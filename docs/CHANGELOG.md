@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.13] - 2026-11-10
+### Added
+- Snippet: "Running Strata Fast Without Losing Quality" (`src/snippets/running-strata-fast-without-hurting-quality.md`) with the three default-on Strata switches that cost output quality (`STRATA_ROUTE_TAIL_SKIP`, `STRATA_PREFILL_CPU_SHARE`, `STRATA_ROUTE_PRIOR`), the speed each one buys back, and the sampling values used alongside them.
+
 ## [2.9.12] - 2026-11-09
 ### Fixed
 - Footer: removed the 48px touch-target height rule from `.footer-nav-link` under `@media (max-width: 767px)`, restoring compact, dense navigation rows on mobile.
