@@ -35,6 +35,25 @@ Needs an owner decision first:
 - [ ] D5: size of `/feed/` and `/data/`.
 - [ ] D6: one analytics script or two.
 
+## Back to Basics pass (2026-11-25)
+
+Subtraction work from applying [Basics](./DESIGN_LANGUAGE.md#basics) to the codebase. The owner approved all of it on 2026-11-25, the quotes merge included. Prove parity by building before and after and diffing the normalised HTML.
+
+- [ ] Delete dead CSS in `tailwind.css`: `.gradient-border` and `gradientShift`, `.text-gradient`, `.btn-shine`, `.pulse-subtle`, `.animate-float`, plus any other keyframes with no users (`float`, `fadeIn`, `enterUp`, `kartikey-glitch-loop`: check each first). Then run a broader sweep for unused selectors. Lower the design baseline.
+- [ ] Replace `.divider-gradient` (one user) with a plain rule.
+- [ ] Make `nav-ask-blink` run once or on hover instead of forever, and respect `prefers-reduced-motion`.
+- [ ] Add `width`/`height` or `aspect-ratio` to template images: game heroes, film posters, Strava maps, the about image. Reserve the EthicalAds slot's height.
+- [ ] Make `medium-zoom` non-blocking (`base.njk`, currently no `defer`) and load it only on pages with zoomable images.
+- [ ] Draw the skills radar with `chartSvg()` and drop Chart.js (`components/skills-radar.njk`).
+- [ ] Self-host the third-party libraries that stay (medium-zoom, PhotoSwipe) in `static/js/`, like Alpine and TypeIt.
+- [ ] Combine the font-lab and chart-lab switchers in `base.njk` into one script, and move the other inline scripts (keyboard nav, code copy, service worker) into one deferred `site.js`.
+- [ ] Replace the keyboard-shortcuts overlay (`base.njk`, `.shortcuts-dialog`) with an inline section on an existing page such as `/colophon/`.
+- [ ] Limit PhotoSwipe to `/gallery/`, and make `/vibes/` images link straight to the full file.
+- [ ] Drop JetBrains Mono: the fonts folder, its `@font-face` and `--font-jetbrains-mono` (same as D3 above).
+- [ ] Merge `/quotes/` and `/quotations/` into one page: the wall on top, the per-author pages as a section below, with a redirect (this decides C10 above).
+- [ ] Mobile check at 375px of the home feed, post toys and footer scene.
+- [ ] Optional: a check for template `<img>` tags without dimensions, which would make "No layout shift" an enforced line.
+
 ## Content
 
 - [ ] Post a 2026 in review. (added 2026-11-10)

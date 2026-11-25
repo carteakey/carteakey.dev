@@ -40,6 +40,31 @@ What decluttering is allowed to do: remove duplicated content, dead or broken ch
 
 The homepage should feel like an index to a body of work. Post pages should feel like reading a page from an active notebook. Collection pages should feel like shelves, ledgers, and folders.
 
+## Basics
+
+What the site will not do. Adapted from the pledge list on [Back to Basics](https://gobacktobasics.com/) and narrowed to fit this site. Each line has a kind:
+
+- **enforced**: a check fails the build or commit. These are law.
+- **monitored**: a check reports but does not block. Treat a regression as a bug.
+- **judgement**: no check exists, so the line states its intent instead. Breaking one needs a reason, not permission.
+
+| Line | Kind | What it means here |
+| --- | --- | --- |
+| No decorative gradients | enforced (`check:design`) | Functional fades stay: scroll-edge fades, the `ink` mask, the grain vignette. Nothing that is there to look glossy. |
+| No layout shift | monitored (Lighthouse CLS, warn above 0.1) | Every template `<img>` sets `width`/`height` or an `aspect-ratio`. Async slots (ads, embeds) reserve their height. |
+| Not slow | monitored (Lighthouse) | No render-blocking third-party scripts. Scripts are `defer` or `async`, and libraries are self-hosted in `static/js/`, not loaded from a CDN. |
+| No reinventing the wheel | enforced (`check:collections`, AGENTS rule 6) | Use the shared primitives and the collection engine before writing page-local equivalents. |
+| No junk | judgement | Delete unused selectors, keyframes, scripts and fonts as soon as you find them, then lower the baseline. |
+| Test mobile | judgement | Check at 375px before calling a change done. The home feed drops masonry below 768px, so look at it there. |
+| Motion has to be the point | judgement | No infinite or attention-seeking animation on icons or chrome. The typewriter and terminal cursor are the exceptions, because they are the personality. All motion respects `prefers-reduced-motion`. |
+| Inline before dialogs | judgement | Don't put information in an overlay that could sit in the page. A lightbox is fine where the reader asked to look closer (`/gallery/`). |
+| Write with thought | judgement | The `human-writer` pass, and no hype (see AGENTS). |
+| Not boring | judgement | See Protected Personality. Subtracting never means making the site generic. |
+
+Deliberately not adopted: "I will not devour details". Density is the point here (see Visual Principles). Progressive blur and liquid glass need no line, because flat surfaces already rule them out.
+
+Last line: **Only what a check can decide becomes a rule.** A taste call stays a guideline with its intent written down. If a guideline keeps getting broken, either write a check for it or rewrite the line.
+
 ## Visual Principles
 
 ### 1. Density is a signal
@@ -520,6 +545,8 @@ Use this when reviewing a page after changes:
 ## Enforcement
 
 The Migration Checklist above is automated where it can be. `npm run check:design` (`utils/check-design.mjs`) is a ratchet: it counts soft radii, pills, soft shadows, gradients, off-palette colours, utility text stacks, inline styles, and raw HTML in posts, compares them with `utils/design-baseline.json`, and fails on anything new. It also validates `authored_by`, changelog order and `updated` date, and the tag registry. It runs in the git pre-commit hook (`.githooks/`, enabled by `npm install`) and in `npm run build`, so a regression cannot reach a deploy. Paying down debt lowers the baseline; it never goes up without `--force` and a reason.
+
+**Rules vs guidelines.** A rule is something a check can decide yes or no; if it has no check, it is a guideline. Each line in [Basics](#basics) says which it is. To promote a guideline to a rule, add the check first (for example, a scan for template `<img>` tags without dimensions), then change its kind. Don't turn taste calls (density, motion, when to use a dialog) into checks: a checker becomes the target, and the site ends up looking like the declutter branch.
 
 ## One-Line Prompt Version
 
