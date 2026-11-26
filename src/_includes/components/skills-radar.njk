@@ -43,18 +43,26 @@
 ] %}
 
 <div class="not-prose space-y-6">
-  {{ chartSvg({
-    type: "multiples",
-    labels: skillLabels,
-    series: roleProfiles,
-    yMax: 10,
-    unit: "/10",
-    limit: 5,
-    kicker: "Role comparison · 0–10 scale",
-    title: "Strongest in analytics and data engineering; light on ML deployment",
-    caption: "Hover any panel to read each competency score. Full comparison table in Data below.",
-    source: "Self-assessment across 13 data competencies"
-  }) | safe }}
+  {# Skills are unordered categories, so the role comparison is a table, not a line chart. #}
+  {% set roleColumns = ["Me", "Data Eng.", "Analyst", "Scientist", "ML Eng."] %}
+  <figure class="data-card chart-card not-prose">
+    <div class="data-card-head"><div>
+      <p class="data-card-kicker">Role comparison · 0–10 scale</p>
+      <h3 class="data-card-title">Strongest in analytics and data engineering; light on ML deployment</h3>
+    </div></div>
+    <div class="chart-table-wrap chart-table-wrap-full">
+      <table class="chart-table">
+        <thead><tr><th>Competency</th>{% for col in roleColumns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for skill in skillLabels %}
+          {% set i = loop.index0 %}
+          <tr><td>{{ skill }}</td>{% for profile in roleProfiles %}<td>{{ profile.values[i] }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <figcaption class="data-card-foot"><span class="chart-caption">Me is my self-rating; the four roles are typical profiles.</span><span class="chart-meta">Self-assessment across 13 data competencies</span></figcaption>
+  </figure>
 
   {{ chartSvg({
     type: "rank",

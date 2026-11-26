@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/quotations/` merged into `/quotes/` as a Longer Passages section, with a 301 from the old URL and feed links now pointing at `/quotes/#<slug>`.
 - medium-zoom and PhotoSwipe are self-hosted. medium-zoom loads deferred and only on pages with zoomable images, and PhotoSwipe is used only on `/gallery/`; `/vibes/` images link straight to the full file.
 - Inline scripts in `base.njk` moved to a deferred `site.js`, and the font-lab and chart-lab switchers became one script.
-- The `/cv/` skills radar is now a build-time `chartSvg()` chart (small multiples and a rank chart), so Chart.js is gone from the site.
+- The `/cv/` skills radar is now a skills-by-role comparison table plus a build-time `chartSvg()` rank chart, so Chart.js is gone from the site. Skills are unordered categories, so the comparison is a table, not a line chart.
 - The nav "ask" eye blinks once on hover or focus instead of looping, and not at all under reduced motion.
 - Template images carry intrinsic dimensions and the EthicalAds slot reserves its height, to stop layout shift.
 
