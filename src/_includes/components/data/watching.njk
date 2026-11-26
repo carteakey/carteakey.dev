@@ -21,7 +21,7 @@
     <div class="flex gap-3.5 sm:gap-4">
       {% if film.poster %}
       <a href="{{ film.url or watching.profileUrl }}" class="media-thumb media-thumb-poster shrink-0" aria-label="{{ film.title }} poster">
-        <img src="{{ film.poster }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="media-thumb-image">
+        <img src="{{ film.poster }}" alt="" width="600" height="900" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="media-thumb-image">
       </a>
       {% else %}
       <div class="media-thumb media-thumb-poster media-thumb-placeholder shrink-0" aria-hidden="true">

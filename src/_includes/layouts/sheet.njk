@@ -25,7 +25,7 @@ layout: layouts/base.njk
   <div class="my-6">
     {% if image %}
       <a href="{{ image }}" target="_blank" rel="noopener noreferrer" class="surface block overflow-hidden">
-        <img src="{{ image }}" alt="{{ imageAlt or title }}" class="w-full h-auto block m-0" loading="eager">
+        <img src="{{ image }}" alt="{{ imageAlt or title }}" width="{{ imageWidth or 1200 }}" height="{{ imageHeight or 1200 }}" class="w-full h-auto block m-0" loading="eager">
       </a>
       <p class="feed-summary text-center mt-2 italic">Click image to view or download full-resolution asset (1200 × 1200 px)</p>
     {% endif %}

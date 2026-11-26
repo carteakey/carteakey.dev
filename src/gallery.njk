@@ -46,6 +46,8 @@ collectionArchetype: wall
       {% set thumbnail = "./src/static" + photo.path %}
       <img src="{% thumbnail thumbnail %}" 
            alt="{{ photo.title }}"
+           width="{{ photo.width }}"
+           height="{{ photo.height }}"
            class="object-cover w-full h-full rounded-sm transition-transform duration-300 group-hover:scale-105 blur-[2px]"
            onload="this.classList.remove('blur-[2px]')"
            loading="lazy">

@@ -51,7 +51,7 @@ What the site will not do. Adapted from the pledge list on [Back to Basics](http
 | Line | Kind | What it means here |
 | --- | --- | --- |
 | No decorative gradients | enforced (`check:design`) | Functional fades stay: scroll-edge fades, the `ink` mask, the grain vignette. Nothing that is there to look glossy. |
-| No layout shift | monitored (Lighthouse CLS, warn above 0.1) | Every template `<img>` sets `width`/`height` or an `aspect-ratio`. Async slots (ads, embeds) reserve their height. |
+| No layout shift | enforced (`check:design`, plus Lighthouse CLS) | Every template `<img>` sets `width`/`height` or an `aspect-ratio`. Async slots (ads, embeds) reserve their height. |
 | Not slow | monitored (Lighthouse) | No render-blocking third-party scripts. Scripts are `defer` or `async`, and libraries are self-hosted in `static/js/`, not loaded from a CDN. |
 | No reinventing the wheel | enforced (`check:collections`, AGENTS rule 6) | Use the shared primitives and the collection engine before writing page-local equivalents. |
 | No junk | judgement | Delete unused selectors, keyframes, scripts and fonts as soon as you find them, then lower the baseline. |
