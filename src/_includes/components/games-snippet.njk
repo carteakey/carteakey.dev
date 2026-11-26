@@ -4,7 +4,7 @@
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {% for game in steam | head(3) %}
         <article class="feed-card-full flex flex-col overflow-hidden p-0">
-          <img src="{{ game.library_hero }}" alt="{{ game.name }} hero" loading="lazy" decoding="async" class="h-36 w-full object-cover">
+          <img src="{{ game.library_hero }}" alt="{{ game.name }} hero" width="3840" height="1240" loading="lazy" decoding="async" class="h-36 w-full object-cover">
           <div class="flex flex-col gap-1.5 p-3 text-center">
             <a href="{{ game.url }}" target="_blank" rel="noopener noreferrer" class="editorial-title-link-compact">
               {{ game.name }}

@@ -5920,3 +5920,16 @@ picture img {
   background: color-mix(in srgb, var(--accent-color) 14%, transparent);
 }
 
+/* Reserve EthicalAds slot height so the async client script does not cause layout shift. */
+.ethical-ad-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  contain: layout style;
+}
+
+.ethical-ad-slot[data-ea-type="text"] {
+  min-height: 110px;
+}
+

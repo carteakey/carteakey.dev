@@ -8,11 +8,20 @@
 {% macro halftone(name, shape="square", mode="", class="") %}
 {% set key = name ~ (("-" ~ mode) if mode else "") %}
 {% set responsive = shape == "coast" or shape == "wide" %}
+{% if shape == "coast" %}
+  {% set stillW = 990 %}{% set stillH = 248 %}
+  {% set mobileW = 675 %}{% set mobileH = 270 %}
+{% elif shape == "wide" %}
+  {% set stillW = 788 %}{% set stillH = 315 %}
+  {% set mobileW = 540 %}{% set mobileH = 360 %}
+{% else %}
+  {% set stillW = 324 %}{% set stillH = 324 %}
+{% endif %}
 <div class="halftone halftone-{{ shape }} {{ class }}" data-halftone="{{ name }}"{% if mode %} data-halftone-mode="{{ mode }}"{% endif %} aria-hidden="true">
   {% for theme in ["day", "night"] %}
   <picture class="halftone-still halftone-still-{{ theme }}">
-    {% if responsive %}<source media="(max-width: 639px)" srcset="/img/halftone/{{ key }}-m-{{ theme }}.svg?v={{ versions.version }}">{% endif %}
-    <img src="/img/halftone/{{ key }}-{{ theme }}.svg?v={{ versions.version }}" alt="" loading="lazy" decoding="async">
+    {% if responsive %}<source media="(max-width: 639px)" srcset="/img/halftone/{{ key }}-m-{{ theme }}.svg?v={{ versions.version }}" width="{{ mobileW }}" height="{{ mobileH }}">{% endif %}
+    <img src="/img/halftone/{{ key }}-{{ theme }}.svg?v={{ versions.version }}" alt="" width="{{ stillW }}" height="{{ stillH }}" loading="lazy" decoding="async">
   </picture>
   {% endfor %}
 </div>
