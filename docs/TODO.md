@@ -51,7 +51,7 @@ Subtraction work from applying [Basics](./DESIGN_LANGUAGE.md#basics) to the code
 - [x] Limit PhotoSwipe to `/gallery/`, and make `/vibes/` images link straight to the full file.
 - [x] Drop JetBrains Mono: the fonts folder, its `@font-face` and `--font-jetbrains-mono` (same as D3 above).
 - [x] Merge `/quotes/` and `/quotations/` into one page: the wall on top, the per-author pages as a section below, with a redirect (this decides C10 above).
-- [ ] Mobile check at 375px of the home feed, post toys and footer scene.
+- [x] Mobile check at 375px of the home feed, post toys and footer scene. (No new overflow; `/quotes/` has the 5px `100vw` overflow that is already live, see C4.)
 - [x] Optional: a check for template `<img>` tags without dimensions, which would make "No layout shift" an enforced line.
 
 ## Content

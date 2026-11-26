@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.0] - 2026-11-25
+### Added
+- Design language: a Basics section listing what the site will not do, each line marked enforced, monitored or judgement, plus a rules-vs-guidelines note under Enforcement.
+- `check:design` fails on a template `<img>` without `width`/`height` or an aspect class, so "No layout shift" is now enforced.
+- `/colophon/` has a Keyboard shortcuts section; `?` goes there.
+
+### Changed
+- `/quotations/` merged into `/quotes/` as a Longer Passages section, with a 301 from the old URL and feed links now pointing at `/quotes/#<slug>`.
+- medium-zoom and PhotoSwipe are self-hosted. medium-zoom loads deferred and only on pages with zoomable images, and PhotoSwipe is used only on `/gallery/`; `/vibes/` images link straight to the full file.
+- Inline scripts in `base.njk` moved to a deferred `site.js`, and the font-lab and chart-lab switchers became one script.
+- The `/cv/` skills radar is now a build-time `chartSvg()` chart (small multiples and a rank chart), so Chart.js is gone from the site.
+- The nav "ask" eye blinks once on hover or focus instead of looping, and not at all under reduced motion.
+- Template images carry intrinsic dimensions and the EthicalAds slot reserves its height, to stop layout shift.
+
+### Removed
+- The keyboard-shortcuts overlay.
+- About 600 lines of unused CSS (gradient borders, shine, float, pulse and other dead classes and keyframes); post dividers are a plain rule.
+- JetBrains Mono (188 KB of font files no page used).
+
 ## [2.17.0] - 2026-11-12
 ### Added
 - Projects: a "How I got here" section grouping older projects by the phases in "Four Phases of a Builder" (`past` in `src/_data/projects.yaml`), with the authorship filter on `/projects`.
