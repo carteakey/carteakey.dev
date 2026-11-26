@@ -30,7 +30,7 @@ Needs an owner decision first:
 - [ ] C1: newsletter copy, weekly or when ready.
 - [ ] C8: which `/blog/` controls collapse on mobile.
 - [ ] C9: badge families on `/projects/`.
-- [ ] C10: `/quotes/` vs `/quotations/` naming.
+- [x] C10: `/quotes/` vs `/quotations/` naming. (merged into `/quotes/` with 301 from `/quotations/`, 2026-11-25)
 - [ ] D2: how many mono weights to load.
 - [ ] D5: size of `/feed/` and `/data/`.
 - [ ] D6: one analytics script or two.
@@ -50,7 +50,7 @@ Subtraction work from applying [Basics](./DESIGN_LANGUAGE.md#basics) to the code
 - [ ] Replace the keyboard-shortcuts overlay (`base.njk`, `.shortcuts-dialog`) with an inline section on an existing page such as `/colophon/`.
 - [ ] Limit PhotoSwipe to `/gallery/`, and make `/vibes/` images link straight to the full file.
 - [x] Drop JetBrains Mono: the fonts folder, its `@font-face` and `--font-jetbrains-mono` (same as D3 above).
-- [ ] Merge `/quotes/` and `/quotations/` into one page: the wall on top, the per-author pages as a section below, with a redirect (this decides C10 above).
+- [x] Merge `/quotes/` and `/quotations/` into one page: the wall on top, the per-author pages as a section below, with a redirect (this decides C10 above).
 - [ ] Mobile check at 375px of the home feed, post toys and footer scene.
 - [ ] Optional: a check for template `<img>` tags without dimensions, which would make "No layout shift" an enforced line.
 
@@ -124,7 +124,7 @@ Guardrails and cleanup from the 2026-09-30 repo review. Open follow-ups stay at 
 - [x] Fix the `package.json` author email to match `src/_data/metadata.yaml`. (2026-09-30)
 - [x] Review `src/_data/cartebase/*.json`: these are cartebase warehouse exports consumed by `src/_data/cartebase.js`, not API fetches, so they stay committed snapshots rather than AssetCache modules. (2026-09-30)
 - [x] Prettier scope decision: the gate stays tooling-only. A trial pass over posts, notes, snippets, and TIL flagged 73 files and did things this site does not want: Markdown tables rewritten into wide aligned grids, `*italic*` swapped for `_italic_`, and code inside fenced blocks reformatted (a sample changed `greet('Kartikey')` to `greet("Kartikey")`). Content prose stays hand-formatted. (2026-10-07)
-- [ ] Resolve the `/quotes/` (wall) vs `/quotations/` (index) overlap. `/quotes/` renders Quote of the Day plus the curated list from `src/_data/quotes.js`; `/quotations/` lists the 5 markdown entries in `src/quotations/`. Both are top-level nav entries (orders 7 and 9). Suggested fix: fold the Quote of the Day surface into `/quotations/`, redirect `/quotes/` to it, and keep one nav entry. Needs an owner decision on which name survives. (measured 2026-10-07)
+- [x] Resolve the `/quotes/` (wall) vs `/quotations/` (index) overlap. `/quotes/` renders Quote of the Day plus the curated list from `src/_data/quotes.js`; `/quotations/` lists the 5 markdown entries in `src/quotations/`. Both are top-level nav entries (orders 7 and 9). Suggested fix: fold the Quote of the Day surface into `/quotations/`, redirect `/quotes/` to it, and keep one nav entry. Needs an owner decision on which name survives. (measured 2026-10-07; merged into `/quotes/` with 301 from `/quotations/`, 2026-11-25)
 - [ ] Move the remaining heavy assets (photography JPGs, GIFs, MP4s - untouched by the PNG pass) per `docs/ideas/image-hosting-r2-worker.md`. Heaviest today: 11.9 MB `bouncing-balls-gemma-html.gif`, 8.9 MB `bench-in-the-fall.jpg`, 7.5 MB `loganime-test-v1-preview.mp4`, 6.7 MB `red-tree-by-the-lake.jpg`. (2026-10-07)
 
 ## Creative Features (2026-02-27)
