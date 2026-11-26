@@ -43,12 +43,12 @@ Subtraction work from applying [Basics](./DESIGN_LANGUAGE.md#basics) to the code
 - [ ] Replace `.divider-gradient` (one user) with a plain rule.
 - [ ] Make `nav-ask-blink` run once or on hover instead of forever, and respect `prefers-reduced-motion`.
 - [ ] Add `width`/`height` or `aspect-ratio` to template images: game heroes, film posters, Strava maps, the about image. Reserve the EthicalAds slot's height.
-- [ ] Make `medium-zoom` non-blocking (`base.njk`, currently no `defer`) and load it only on pages with zoomable images.
+- [x] Make `medium-zoom` non-blocking (`base.njk`, currently no `defer`) and load it only on pages with zoomable images.
 - [ ] Draw the skills radar with `chartSvg()` and drop Chart.js (`components/skills-radar.njk`).
-- [ ] Self-host the third-party libraries that stay (medium-zoom, PhotoSwipe) in `static/js/`, like Alpine and TypeIt.
-- [ ] Combine the font-lab and chart-lab switchers in `base.njk` into one script, and move the other inline scripts (keyboard nav, code copy, service worker) into one deferred `site.js`.
-- [ ] Replace the keyboard-shortcuts overlay (`base.njk`, `.shortcuts-dialog`) with an inline section on an existing page such as `/colophon/`.
-- [ ] Limit PhotoSwipe to `/gallery/`, and make `/vibes/` images link straight to the full file.
+- [x] Self-host the third-party libraries that stay (medium-zoom, PhotoSwipe) in `static/js/`, like Alpine and TypeIt.
+- [x] Combine the font-lab and chart-lab switchers in `base.njk` into one script, and move the other inline scripts (keyboard nav, code copy, service worker) into one deferred `site.js`.
+- [x] Replace the keyboard-shortcuts overlay (`base.njk`, `.shortcuts-dialog`) with an inline section on an existing page such as `/colophon/`.
+- [x] Limit PhotoSwipe to `/gallery/`, and make `/vibes/` images link straight to the full file.
 - [ ] Drop JetBrains Mono: the fonts folder, its `@font-face` and `--font-jetbrains-mono` (same as D3 above).
 - [ ] Merge `/quotes/` and `/quotations/` into one page: the wall on top, the per-author pages as a section below, with a redirect (this decides C10 above).
 - [ ] Mobile check at 375px of the home feed, post toys and footer scene.

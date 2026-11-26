@@ -53,14 +53,7 @@ collectionArchetype: wall
 <script type="application/json" id="vibes-data">{{ vibes.list | dump | safe }}</script>
 <div id="vibes-container"></div>
 
-<!-- PhotoSwipe CSS for lightbox -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.3.8/dist/photoswipe.css">
-
 <script type="module">
-  // Import PhotoSwipe (same version/config as in Gallery)
-  import PhotoSwipeLightbox from 'https://cdn.jsdelivr.net/npm/photoswipe@5.3.8/dist/photoswipe-lightbox.esm.min.js'
-  import PhotoSwipe from 'https://cdn.jsdelivr.net/npm/photoswipe@5.3.8/dist/photoswipe.esm.min.js'
-
   // Hydrate image list from Eleventy data stored in a JSON script tag
   const vibesData = JSON.parse(document.getElementById('vibes-data').textContent || '[]');
 
@@ -180,19 +173,16 @@ collectionArchetype: wall
         if (found_place) break; else height += 25;
       }
 
-      // Create a clickable figure for PhotoSwipe
-      const fig = document.createElement('figure');
+      // Link straight to the full-size file (same tab)
+      const link = document.createElement('a');
       const src = ordered[i][0];
-      const [origW, origH] = ordered[i][1];
-      fig.dataset.pswpSrc = src;
-      fig.dataset.pswpWidth = String(origW);
-      fig.dataset.pswpHeight = String(origH);
-      fig.style.position = 'absolute';
-      fig.style.top = positions[i][1] + 'px';
-      fig.style.left = positions[i][0] + 'px';
-      fig.style.width = w + 'px';
-      fig.style.height = h + 'px';
-      fig.style.margin = '0';
+      link.href = src;
+      link.style.position = 'absolute';
+      link.style.top = positions[i][1] + 'px';
+      link.style.left = positions[i][0] + 'px';
+      link.style.width = w + 'px';
+      link.style.height = h + 'px';
+      link.style.display = 'block';
 
       const img = document.createElement('img');
       img.src = src;
@@ -204,8 +194,8 @@ collectionArchetype: wall
       img.style.objectFit = 'cover';
       img.loading = 'lazy';
 
-      fig.appendChild(img);
-      container.appendChild(fig);
+      link.appendChild(img);
+      container.appendChild(link);
 
       heightCap = Math.max(heightCap, positions[i][1] + h + 50);
       container.style.minHeight = heightCap + 'px';
@@ -215,32 +205,6 @@ collectionArchetype: wall
     }, 60);
   }
 
-  // Initialize PhotoSwipe Lightbox (delegated on #vibes-container figures)
-  const lightbox = new PhotoSwipeLightbox({
-    gallery: '#vibes-container',
-    children: 'figure',
-    pswpModule: PhotoSwipe,
-    padding: { top: 20, bottom: 20, left: 20, right: 20 },
-    maxZoomLevel: 4,
-    imageClickAction: 'zoom',
-    tapAction: 'zoom',
-    preloadFirstSlide: true,
-    showHideAnimationType: 'fade'
-  });
-
-  lightbox.on('itemData', (e) => {
-    const { itemData } = e;
-    if (!itemData.src) {
-      itemData.src = itemData.element?.dataset?.pswpSrc;
-    }
-    if (!itemData.w || !itemData.h) {
-      itemData.w = parseInt(itemData.element?.dataset?.pswpWidth || '0', 10);
-      itemData.h = parseInt(itemData.element?.dataset?.pswpHeight || '0', 10);
-    }
-  });
-
-  lightbox.init();
-
   // Render initial layout
   renderVibes({ shuffle: true });
 
@@ -248,7 +212,6 @@ collectionArchetype: wall
   if (shuffleBtn) {
     shuffleBtn.addEventListener('click', () => {
       renderVibes({ shuffle: true });
-      lightbox.refresh();
     });
   }
 
@@ -258,7 +221,6 @@ collectionArchetype: wall
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       renderVibes({ shuffle: false });
-      lightbox.refresh();
     }, 200);
   }, { passive: true });
 </script>
