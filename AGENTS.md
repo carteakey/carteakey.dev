@@ -4,9 +4,12 @@ You're working at the `carteakey.dev` codebase, a personal blog and portfolio si
 
 The branch is `main`. This is where you should make all your changes.
 
-## Planning
+## Planning & Workflow Split
 
-Intentionally committed implementation work is tracked in Linear: [carteakey.dev](https://linear.app/carteakey/project/carteakeydev-50ebf450810b). Keep `docs/TODO.md` for ideas, research, questions, and future possibilities.
+- **GitHub Issues** ([carteakey/carteakey.dev](https://github.com/carteakey/carteakey.dev/issues)): Site engineering & maintenance backlog (bugs, UI/CSS, performance/Lighthouse, accessibility, Eleventy tooling). Anything closed by a code commit or PR.
+- **Notion (`carteakey.dev` → Publishing Pipeline)**: Editorial & publishing pipeline — post/folio/review ideas, stage tracking (`Idea` → `Outline` → `Hidden Draft` → `Public Draft` → `Preflight` → `Published` → `Distributed`), preflight readiness, cross-platform distribution copy/checklist (X, Substack, Medium, HN/Reddit), and recurring editorial cadence (`/now/`, moderation, `models.yaml`, gallery). Short-form `/notes/` (`notes-twitter-sync`), `/snippets/`, `/til/`, and `/quotations/` stay git-direct and skip the pipeline DB.
+- **Git repository**: Canonical prose, assets, frontmatter visibility (`hidden`/`draft`), media staging (`inbox/`), and parked architectural ideas or owner-decision logs in `docs/TODO.md`. Once a draft enters `src/posts/`, edit prose only in git — Notion links to it via `Repo Path`.
+- **Forge (`~/wikis/forge`)**: Private & cross-project context (scratchpads, disclosures, multi-repo decisions). Do not mirror GitHub Issues or the Notion publishing board into Forge.
 
  ## 📋 PRE-EDIT CHECKLIST
 

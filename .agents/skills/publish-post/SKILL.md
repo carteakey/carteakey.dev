@@ -96,8 +96,14 @@ Then the `visual-check` skill on the post in light, dark, and mobile.
 ## 6. Flip and ship
 
 Set `draft: false` / remove `hidden`, add the changelog row, update `docs/CHANGELOG.md` and
-`versions.json`, and commit with `commit-batches`. After it is live, offer the
-syndication skills (`cross-platform-distribution` for blog posts,
+`versions.json`, and commit with `commit-batches`.
+
+Then sync the **Notion Publishing Pipeline** (skip gracefully if Notion MCP is unavailable; `/notes/` stay git-direct and do not use Notion):
+- Data source: `collection://1b256487-c0b4-8188-9fd3-000b79dceddd` (`carteakey.dev` → **Publishing Pipeline**).
+- Find the matching row by `Repo Path` (or create one if the post started directly in git).
+- Update `Stage` → `Published`, `Published Date` → frontmatter `date`, `Live URL` → canonical `https://carteakey.dev/blog/...`, `Authorship`, `Tags` (1–2 canonical tags), and `Preflight` (`Stamp`, `Voice Pass`, `Fact-Check`, `Visual Check`).
+
+After it is live, offer the syndication skills (`cross-platform-distribution` for blog posts,
 `notes-twitter-sync` for notes) and the newsletter picks it up in the Friday digest.
 
 ## Report

@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.1] - 2026-11-27
+### Changed
+- Workflow & planning docs (`AGENTS.md`, `docs/TODO.md`): formalized the 4-way split across GitHub Issues (site engineering backlog), Notion `Publishing Pipeline` (long-form editorial & cross-platform distribution), git (canonical prose, media `inbox/`, parked ideas, and git-direct `/notes/`, `/snippets/`, `/til/`, `/quotations/`), and Forge (internal working notes & private context).
+- Skills (`publish-post`, `cross-platform-distribution`): wired Notion `Publishing Pipeline` sync (`collection://1b256487-c0b4-8188-9fd3-000b79dceddd`) on publish and distribution.
+
 ## [2.17.0] - 2026-11-12
 ### Added
 - Projects: a "How I got here" section grouping older projects by the phases in "Four Phases of a Builder" (`past` in `src/_data/projects.yaml`), with the authorship filter on `/projects`.

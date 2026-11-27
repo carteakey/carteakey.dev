@@ -61,6 +61,11 @@ Since the author has X Premium (verified checkmark), there are two distinct publ
 ## Invocation Output
 
 When the author asks to distribute or cross-post a blog post:
-1. Provide the **X / Twitter 4–5 Tweet Thread** ready to copy/publish.
+1. Provide the **X / Twitter 4–5 Tweet Thread** (or X Article copy) ready to copy/publish.
 2. Provide the **Substack Package** (Subject Line, Subtitle, Opener, and Shortcode-Cleaned Markdown).
 3. Provide the **Medium Import URL and 5 Tags** for 30-second verbatim publishing.
+4. **Sync to Notion (`Publishing Pipeline`)** when Notion MCP is connected:
+   - Data source: `collection://1b256487-c0b4-8188-9fd3-000b79dceddd`.
+   - Locate the post's row by `Repo Path` or `Live URL` (create one if missing).
+   - Write the generated X, Substack, Medium, and any HN/Reddit copy into the page's `## Distribution Copy` section so it can be copied from any device without committing marketing drafts to git or Forge.
+   - Update the `Distribution` multi-select as channels are posted (`X Thread/Article`, `Substack`, `Medium`, `HN/Reddit`, `Newsletter`, or `Skip`). Once distribution is complete (or skipped), flip `Stage` from `Published` → `Distributed`.

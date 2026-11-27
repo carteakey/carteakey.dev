@@ -35,18 +35,12 @@ Needs an owner decision first:
 - [ ] D5: size of `/feed/` and `/data/`.
 - [ ] D6: one analytics script or two.
 
-## Content
+## Content & Editorial Pipeline
 
-- [ ] Post a 2026 in review. (added 2026-11-10)
-- [ ] Publish the Orcherd post (`src/posts/2026-11-26-orcherd-agent-teams.md`, hidden draft): generate the real stamp with the sketches skill and update `imageAlt`, confirm the binary size and the v0.1 status at publish time, then cross-link the Herding post. (added 2026-11-26)
-
-## App Swaps
-
-- [ ] Add Docker Desktop → OrbStack to App Swaps (`/folio/app-swaps/` + poster + sheet count). Needs real RSS/disk numbers measured on the M3 Pro like the other 11 entries.
+Tracked in Notion (`carteakey.dev` → **Publishing Pipeline**), not here. Keep `docs/TODO.md` for parked site ideas and owner-decision notes; committed site engineering tasks live in GitHub Issues.
 
 ## Homelab
 
-- [ ] Write a post on how the homelab is automated (diagram generator, state sync, update handoffs), linking the earlier Reddit write-up. Author-written; link it from `/uses/#homelab`.
 - [ ] Refresh the CasaKey service diagram in homelabbr: it predates Forgejo on the M1, labels the M1 as "Mac Server", and the anon copy leaked a LAN IP (scrubbed by hand in `src/static/img/homelab/casakey-overview.svg`). Fix the anonymiser, regenerate, recopy.
 
 ## Page pruning (2026-11)
@@ -56,7 +50,7 @@ Needs an owner decision first:
 
 ## Repo Review (2026-10-10)
 
-Findings from the 2026-10-10 review, roughly in priority order. Promote items to Linear when committing to them.
+Findings from the 2026-10-10 review, roughly in priority order. Promote items to GitHub Issues when committing to them.
 
 ### Site and build
 
@@ -125,6 +119,9 @@ Guardrails and cleanup from the 2026-09-30 repo review. Open follow-ups stay at 
 - [x] **`enabled` flags for curated data, site-wide** (2026-10-17, done in 2.8.2): `src/_data/randomFacts.yaml` now keeps every candidate with `enabled: true/false`, so drafts live next to live entries and get switched on by hand. The same pattern could cover other curated YAML lists (bookmarks, projects, uses, quotes, now highlights). A shared `enabled` filter in `eleventy.config.mjs` would keep templates simple. Note the repo is public, so disabled entries stay readable on GitHub; anything truly private belongs outside the repo.
 - [ ] Move heavy images (photography, GIFs, big screenshots) to Cloudflare R2 + Worker once a trigger fires (repo near 1 GB, cold builds over ~5 min, regular photo/video). Plan and numbers: `docs/ideas/image-hosting-r2-worker.md` (2026-10-01). Trigger check 2026-10-07: `.git` 531 MB, `src/static/img` 244 MB after the PNG pass, `src/static/img` holds 319 PNG / 90 JPEG / 7 GIF / 3 MP4, local Eleventy build 6.6 s. No trigger fired yet; `.git` is the one that only grows.
 - [ ] Interactive chooser widgets in posts: `docs/ideas/interactive-chooser-articles.md`.
+- [ ] App Defaults section (either on `/uses/` or a small list, inspired by https://defaults.rknight.me/) — preserved from retired Notion `Dev` backlog.
+- [ ] Digital garden model reference (https://codingkoi.com/garden/digital-garden-model.html) — preserved from retired Notion `Inspirations` page.
+- [ ] Check whether `"Integrate Lim quote"` (from retired Notion `Dev` backlog) is still wanted on `/quotes/`.
 - [ ] **Authorship view in posts** (2026-11-05, bonus): a toggle that shows which passages are mine and which a model wrote, like the contributor colours in Google Docs. Human prose stays plain; model-written blocks get a light shade or margin mark (a small mono `ai` label), using the one accent colour only. Open questions:
   - *Source of truth:* hand-written markers (a `{% ai %}…{% endai %}` paired shortcode, or a per-section frontmatter list) vs computed from git history (who changed each line, author commit vs agent commit, like a `git blame` on the post). Markers are honest but manual; blame is automatic but agents and I share one git identity, so commits would need an `Authored-by:` trailer first.
   - *Granularity:* paragraph-level is enough. Tables, code, and formatting default to "model" under the human-writer split, so the view mostly shows where the voice is mine.
