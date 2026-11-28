@@ -1,10 +1,10 @@
 ---
-title: "Optimizing Inkling 2 Mini on an RTX 4070: From 5.9 to 74.7 tok/s"
-description: "Getting Thinking Machines' Inkling 2 Mini to 74.7 tok/s decode and 2,153 tok/s prefill at 256k context on 12 GB VRAM."
+title: "Optimizing Inkling 2 Mini on an RTX 4070: From 5.9 to 109.6 tok/s"
+description: "Getting Inkling 2 Mini from 5.9 to 109.6 tok/s decode and 2,431 tok/s prefill at 256k context on 12 GB VRAM."
 image: /img/blog-sketches/unique/optimizing-inkling-2-mini-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU with a three-loop ribbon and tachometer"
 date: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-28
 giscusTerm: "/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/"
 authored_by: ai-assisted
 tags:
@@ -12,15 +12,19 @@ tags:
   - Self-Host
 ---
 
+{% update "2026-11-28", "November 28 update: 109.6 tok/s with GSQ-RCO IQ3_S and DFlash 2" %}
+Four days after I wrote this, ISTA-DASLab shipped a 3.5-bit GSQ-RCO IQ3_S quant (99.2% of base task average, 10.5 GB on GPU) and DFlash 2 drafting landed in both Strata 0.1.71 and PolyStrata (PR #358). On my 12 GB card, PolyStrata `poly.6` + DFlash 2 now hits **109.6 tok/s fresh decode**, **2,431 tok/s prefill**, and **100.2 tok/s post-20k decode** at 256k context - see the [IQ3_S and DFlash 2 shootout](#breaking-past-100-tok-s-with-gsq-rco-iq3-s-and-dflash-2) below. I still keep the full 4-bit UD-Q4_K_XL build beside it as `inkling-2-mini-q4`.
+{% endupdate %}
+
 I downloaded Thinking Machines Lab's Inkling 2 Mini (the full 4-bit Unsloth Dynamic quant, 16.4 GiB plus the vision projector and DSpark drafter) onto {% device "yeti-cachy" %} expecting a quick drop-in on my 12 GB RTX 4070 and 64 GB of DDR5.
 
 The first boot didn't even load. Unsloth's prebuilt binary only knew the older architecture name, while the Hugging Face upload had already moved to the looped layout. Switching to a fresh llama.cpp master build got past loading, immediately OOM'd because passing `-ngl 99` alongside `--fit on` silently aborts the fitter, and then crawled at **5.9 tok/s** once I fixed the flags.
 
-After fourteen sweeps, a custom VRAM borrowing patch in llama.cpp, and a shootout across five engines, that same full 4-bit GGUF now runs on my 12 GB card at **74.7 tok/s steady decode** and **2,153 tok/s prefill** with an elastic **256k context** and CPU vision loaded. No 2-bit quant cuts and no draft model needed.
+After fourteen sweeps, a custom VRAM borrowing patch in llama.cpp, and a shootout across five engines, that same full 4-bit GGUF ran on my 12 GB card at **74.7 tok/s steady decode** and **2,153 tok/s prefill** with an elastic **256k context** and CPU vision loaded - and swapping to the newer GSQ-RCO IQ3_S quant with DFlash 2 later pushed the same card to **109.6 tok/s**.
 
 {% progression_chart {
-  kicker: "Decode · Inkling 2 Mini UD-Q4_K_XL · RTX 4070 12 GB",
-  title: "From 5.9 tok/s on llama.cpp master to 74.7 tok/s and 2,153 tok/s prefill on PolyStrata",
+  kicker: "Decode · Inkling 2 Mini · RTX 4070 12 GB",
+  title: "From 5.9 tok/s on llama.cpp master to 74.7 tok/s on Q4 and 109.6 tok/s with IQ3_S + DFlash 2",
   unit: "t/s",
   points: [
     { val: 5.89, lbl: "master b12621", sub: "--fit on" },
@@ -29,9 +33,10 @@ After fourteen sweeps, a custom VRAM borrowing patch in llama.cpp, and a shootou
     { val: 52.04, lbl: "8.2G LRU cache", sub: "dynamic MoE" },
     { val: 65.80, lbl: "+DSpark + 0.70", sub: "184 t/s pp" },
     { val: 68.66, lbl: "Elastic llama", sub: "820/727 t/s pp" },
-    { val: 74.65, lbl: "PolyStrata w4a8", sub: "2,036/2,153 t/s pp", highlight: true }
+    { val: 74.65, lbl: "PolyStrata Q4", sub: "2,153 t/s pp" },
+    { val: 109.62, lbl: "IQ3_S + DFlash 2", sub: "2,431 t/s pp", highlight: true }
   ],
-  caption: "Steady-state decode (256-token greedy coding probes after warmup) on RTX 4070 12 GB + i5-12600K (performance governor)."
+  caption: "Steady-state decode (256-token greedy coding probes after warmup) on RTX 4070 12 GB + i5-12600K (performance governor). First seven points use UD-Q4_K_XL; final point uses GSQ-RCO IQ3_S with DFlash 2 on PolyStrata poly.6."
 } %}
 
 ## Why Inkling 2 Mini breaks naive offloading
@@ -160,27 +165,48 @@ And to be straight with you about what it is not good at: deep reasoning and kno
 
 The honest summary: fast, agentic, vision-capable, long-context, self-hostable. Not the smartest single-shot model in the room, not yet.
 
+## Breaking past 100 tok/s with GSQ-RCO IQ3_S and DFlash 2
+
+Four days later, two releases changed the 12 GB math. ISTA-DASLab published a 3.5-bit [GSQ-RCO IQ3_S quant](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) (11.4 GB total, 10.5 GB on GPU because the BF16 token embedding stays in system RAM) that holds 99.2% of the base model's average across AIME25, GPQA-Diamond, and LiveCodeBench v6. Around the same time, upstream [Strata v0.2.23](https://github.com/Niko1221/Strata/releases/tag/v0.2.23) (engine 0.1.71) replaced DSpark with the [DFlash 2](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2) block-diffusion drafter, and PolyStrata shipped `v0.2.20-poly.6` alongside open PR #358 for DFlash 2.
+
+Unsloth's UD-Q4_K_XL is still higher precision (it keeps layers 0 through 19 in native NVFP4), while GSQ-RCO IQ3_S trims 6.2 GB off the file so nearly every routed expert fits inside 12 GB VRAM instead of spilling half the model to DDR5. I ran a bracketed shootout on the same RTX 4070 to see how Strata 0.1.71 and PolyStrata compare:
+
+| Engine & Config | Context | GPU Experts | Fresh Decode | Edit Decode | 8k Prefill | Post-20k Decode |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: |
+| **PolyStrata `poly.6` + PR #358 (IQ3_S + DFlash 2, w=4)** | **256k** | **2,567** | **109.6 tok/s** *(pk 128.7)* | **112.5 tok/s** | **2,431 tok/s** | **100.2 tok/s** |
+| PolyStrata `poly.6` (IQ3_S, `--lookup 3`) | 256k | 2,899 | 96.9 tok/s | 108.3 tok/s | 2,442 tok/s | 102.1 tok/s |
+| Strata 0.1.71 (IQ3_S + DFlash 2) | 128k | 2,588 | 109.1 tok/s *(pk 120.7)* | 112.1 tok/s | 1,100 tok/s | 60.8 tok/s |
+| Strata 0.1.71 (IQ3_S, plain) | 128k | 3,072 | 87.7 tok/s | 85.6 tok/s | 1,181 tok/s | 32.9 tok/s |
+| PolyStrata `poly.6` (UD-Q4_K_XL, `--lookup 3`) | 256k | 1,678 | 78.6 tok/s | 74.5 tok/s | 2,285 tok/s | 95.8 tok/s |
+
+On UD-Q4_K_XL, Strata 0.1.71 still trailed PolyStrata (52.4 vs 78.6 tok/s decode, 797 vs 2,285 tok/s on 8k prompts). On IQ3_S, Strata's DFlash 2 drafter matched PolyStrata on fresh decode, which showed speculative decoding finally pays off once the weights stop fighting for VRAM. Prefill stayed less than half as fast, and Strata capped its VRAM KV cache at 14,592 tokens, so a 20k prompt spilled to host RAM and cut post-20k decode almost in half.
+
+PolyStrata's open DFlash 2 PR loaded the 594 MiB Q8_0 converted drafter fine, then skipped drafting because `engine.hpp` gated block guesses behind having 100% of experts in VRAM. I added an opt-in `STRATA_FORCE_BLOCK_DRAFT=1` switch so it drafts with 2,567 of 3,072 experts on GPU. Sweeping the window size put `--window 4` on top (whereas `--window 8` dropped post-20k decode to 66.5 tok/s), and `STRATA_PREFILL_IQ1S=int8` routed the three IQ1_S layers onto Ada's INT8 prefill path too.
+
 ## 256k today, and where it fits in my stack
 
-Because Inkling 2 Mini is natively trained for 1M context with only 8 full-attention KV slots across all 48 visits (the other 40 are fixed 1,024-token sliding windows), its FP8 KV cache only costs about 16.5 KiB per token. Under PolyStrata's elastic `--vram-pool`, bumping `--max-context` from 128k to **256k** only adds ~13 MiB of static score buffer at boot - short chats keep the full ~1,800-expert pool, and a completely full 256k session still fits inside 12 GB (~4.1 GiB KV plus ~4.1 GiB left for GPU experts). Reaching 512k or native 1M will just take host-RAM KV streaming (`--kv-resident`), which PolyStrata already has for Qwen3.5 and hasn't wired to Inkling 2 yet.
+Because Inkling 2 Mini is natively trained for 1M context with only 8 full-attention KV slots across all 48 visits (the other 40 are fixed 1,024-token sliding windows), its FP8 KV cache only costs about 16.5 KiB per token. Under PolyStrata's elastic `--vram-pool`, bumping `--max-context` from 128k to **256k** only adds ~13 MiB of static score buffer at boot - short chats keep almost the whole expert pool on GPU, and a completely full 256k session still fits inside 12 GB (~4.1 GiB KV plus ~3.5-4.1 GiB left for GPU experts). Reaching 512k or native 1M will just take host-RAM KV streaming (`--kv-resident`), which PolyStrata already has for Qwen3.5 and hasn't wired to Inkling 2 yet.
 
-I'm honest with myself about where this sits in my stack. On a 64 GB RAM box, Qwen3.8-Flash-Next stays my default daily driver because a 180B-class model at ~73 tok/s is hard to beat. Inkling 2 Mini earns its slot right next to it in Pi when I want faster 2,000+ tok/s long-prompt ingest, fast CPU vision without a speed drop, clean 4-bit weights with 256k headroom, or ~40 GB of system RAM back for heavy local builds.
+I'm honest with myself about where this sits in my stack. On a 64 GB RAM box, Qwen3.8-Flash-Next stays my default daily driver because a 180B-class model at ~73 tok/s is hard to beat. Inkling 2 Mini earns its slot right next to it in Pi when I want 100+ tok/s coding edits, 2,400+ tok/s long-prompt ingest, fast CPU vision without a speed drop, or ~40 GB of system RAM back for heavy local builds. I now serve GSQ-RCO IQ3_S + DFlash 2 as `inkling-2-mini`, and keep near-lossless UD-Q4_K_XL right beside it as `inkling-2-mini-q4` (also upgraded to `poly.6`, where faster cache refill lifted post-20k decode to 95.8 tok/s).
 
-Here are the exact engine flags I'm serving through `llama-swap.yaml`:
+Here are the exact engine flags I'm serving for `inkling-2-mini` through `llama-swap.yaml`:
 
 ```bash
-STRATA_PREFILL_NVFP4=w4a8 STRATA_INK_FAST_CTRL=1 STRATA_INK_PRESTAGE=0 \
+STRATA_PREFILL_NVFP4=w4a8 STRATA_PREFILL_IQ1S=int8 \
+STRATA_INK_FAST_CTRL=1 STRATA_INK_PRESTAGE=0 STRATA_FORCE_BLOCK_DRAFT=1 \
 taskset -c 0-11 vendor/polystrata/build/strata-poly \
-  --model /mnt/media/models/unsloth/Inkling-2-Mini-GGUF/Inkling-2-Mini-UD-Q4_K_XL.gguf \
+  --model /mnt/dev/models/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf \
+  --draft-model /mnt/dev/models/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/dflash2-Inkling-2-Mini-Q8_0.gguf \
   --max-context 262144 --kv fp8 --vram-pool --loop-bf16 \
-  --prompt-batch 2048 --lock-experts --threads 12 \
+  --prompt-batch 2048 --lock-experts --threads 12 --window 4 --lookup 3 \
   --conversation-cache-mib 3072 --conversation-cache-slots 4
 ```
 
 ## Changelog
 
 | Date | Note |
-|---|---|
+| --- | --- |
+| 2026-11-28 | Added GSQ-RCO IQ3_S + DFlash 2 shootout (Strata 0.1.71 vs PolyStrata `poly.6` + PR #358), reaching 109.6 tok/s decode and 2,431 tok/s prefill |
 | 2026-11-24 | Added a self-description section (written by Inkling 2 Mini itself) |
 | 2026-11-24 | Added a community-reception section (forum praise, criticisms, forum-reported speed claims labeled) |
 | 2026-11-24 | Added a peer-comparison section (Qwen3.6-35B-A3B, Gemma 4 26B-A4B, Qwen3.8-27B) and a quantization/effective-intelligence note |
