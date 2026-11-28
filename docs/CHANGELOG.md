@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.0] - 2026-11-28
+### Added
+- Design language: a Basics section listing what the site will not do, each line marked enforced, monitored or judgement, plus a rules-vs-guidelines note under Enforcement.
+- `check:design` fails on a template `<img>` without `width`/`height` or an aspect class, so "No layout shift" is now enforced.
+- `/colophon/` has a Keyboard shortcuts section; `?` goes there.
+
+### Changed
+- `/quotations/` merged into `/quotes/` as a Longer Passages section, with a 301 from the old URL and feed links now pointing at `/quotes/#<slug>`.
+- medium-zoom and PhotoSwipe are self-hosted. medium-zoom loads deferred and only on pages with zoomable images, and PhotoSwipe is used only on `/gallery/`; `/vibes/` images link straight to the full file.
+- Inline scripts in `base.njk` moved to a deferred `site.js`, and the font-lab and chart-lab switchers became one script.
+- The `/cv/` skills radar is now a skills-by-role comparison table plus a build-time `chartSvg()` rank chart, so Chart.js is gone from the site. Skills are unordered categories, so the comparison is a table, not a line chart.
+- The nav "ask" eye blinks once on hover or focus instead of looping, and not at all under reduced motion.
+- Template images carry intrinsic dimensions and the EthicalAds slot reserves its height, to stop layout shift.
+
+### Removed
+- The keyboard-shortcuts overlay.
+- About 600 lines of unused CSS (gradient borders, shine, float, pulse and other dead classes and keyframes); post dividers are a plain rule.
+- JetBrains Mono (188 KB of font files no page used).
+
 ## [2.17.1] - 2026-11-27
 ### Changed
 - Workflow & planning docs (`AGENTS.md`, `docs/TODO.md`): formalized the 4-way split across GitHub Issues (site engineering backlog), Notion `Publishing Pipeline` (long-form editorial & cross-platform distribution), git (canonical prose, media `inbox/`, parked ideas, and git-direct `/notes/`, `/snippets/`, `/til/`, `/quotations/`), and Forge (internal working notes & private context).

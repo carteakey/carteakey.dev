@@ -111,18 +111,6 @@ snippetTags:
     every /snippets/tags/<tag>/ page. Three tags fit on one line, so it is a bare
     list with no controls.
 
-quotations:
-  page: src/quotations.njk
-  archetype: index
-  engine: true
-  types: [quotation]
-  views: [stream]
-  anchors: true
-  row: { showType: false }
-  why: >-
-    A quotation is its text; a list row would reduce it to "Quotation from X".
-    Stream shows the words, and anchors keep /feed links to /quotations/#slug working.
-
 projects:
   page: src/projects.njk
   archetype: wall
@@ -202,7 +190,10 @@ quotes:
   page: src/quotes.njk
   archetype: wall
   engine: false
-  why: Quote of the day plus a data-driven wall; not feed items.
+  why: >-
+    Quote of the day plus a data-driven wall of saved lines, followed by a
+    stream of longer passages from src/quotations/ with #slug anchors for /feed
+    links.
 
 vibes:
   page: src/vibes.njk

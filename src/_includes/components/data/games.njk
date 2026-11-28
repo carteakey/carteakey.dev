@@ -9,7 +9,7 @@
 <div class="not-prose grid gap-3 md:grid-cols-3">
     {% for game in steam | head(8) %}
     <article class="surface surface-hover rounded-sm overflow-hidden p-0">
-        <img src="{{ game.library_hero }}" alt="{{ game.name }} hero" loading="lazy" decoding="async" class="h-36 w-full object-cover">
+        <img src="{{ game.library_hero }}" alt="{{ game.name }} hero" width="3840" height="1240" loading="lazy" decoding="async" class="h-36 w-full object-cover">
         
         <div class="flex flex-col items-center gap-1 p-3 text-center">
             <a href="{{ game.url }}" target="_blank" rel="noopener noreferrer" class="text-sm editorial-title accent-link" style="text-decoration:none;">

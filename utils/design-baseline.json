@@ -22,7 +22,7 @@
       "inline-style": 1
     },
     "src/_includes/components/data/workouts.njk": {
-      "inline-style": 2
+      "inline-style": 1
     },
     "src/_includes/components/editorial-sidebar.njk": {
       "utility-text-stack": 1
@@ -40,9 +40,6 @@
     },
     "src/_includes/components/site-status.njk": {
       "off-palette-colour": 10
-    },
-    "src/_includes/components/skills-radar.njk": {
-      "inline-style": 2
     },
     "src/_includes/components/watching-snippet.njk": {
       "inline-style": 1

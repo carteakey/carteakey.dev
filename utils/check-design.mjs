@@ -89,11 +89,43 @@ const add = (file, rule, n) => {
   (counts[file] ||= {})[rule] = n;
 };
 
+const IMG_DIMENSION_SCOPE = (file) =>
+  file.startsWith("src/_includes/") || path.dirname(file) === "src";
+const ASPECT_RATIO_CLASS = /\baspect-[a-z0-9/[\]-]+\b/;
+
+function findUndimensionedImgs(text) {
+  const cleaned = text.replace(/\{#[\s\S]*?#\}/g, (m) =>
+    m.replace(/[^\n]/g, " "),
+  );
+  const issues = [];
+  for (const match of cleaned.matchAll(
+    /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi,
+  )) {
+    const tag = match[0];
+    const hasWidth = /\bwidth\s*=/i.test(tag);
+    const hasHeight = /\bheight\s*=/i.test(tag);
+    const classAttr = tag.match(/\bclass\s*=\s*"([^"]*)"/i)?.[1] || "";
+    const hasAspect = ASPECT_RATIO_CLASS.test(classAttr);
+    if (!(hasWidth && hasHeight) && !hasAspect) {
+      const line = cleaned.slice(0, match.index).split("\n").length;
+      issues.push(line);
+    }
+  }
+  return issues;
+}
+
 // ── 1. Templates ───────────────────────────────────────────────────────────
 for (const file of await walk("src", [".njk"])) {
   const text = await readFile(file, "utf8");
   for (const [rule, re] of Object.entries(TEMPLATE_RULES))
     add(file, rule, count(text, re));
+  if (IMG_DIMENSION_SCOPE(file)) {
+    for (const line of findUndimensionedImgs(text)) {
+      hardErrors.push(
+        `${file}:${line}: <img> is missing width/height attributes or an aspect-ratio class`,
+      );
+    }
+  }
 }
 
 // ── 2. Posts and notes: markup, frontmatter, changelog ─────────────────────

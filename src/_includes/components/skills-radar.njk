@@ -1,295 +1,79 @@
-<p class="editorial-support mb-8">
-  Where I stand across the data landscape. Each axis represents a core competency area - the overlays show typical skill profiles for different roles, and the highlighted area is where I fit in.
+<p class="editorial-support mb-6">
+  Where I stand across the data landscape (0–10 self-rating across 13 core competencies), alongside typical profiles for four data roles.
 </p>
 
-<style>
-  .skills-chart-container {
-    position: relative;
-    max-width: 700px;
-    margin: 2rem auto;
-    padding: 1.5rem;
-    background: var(--surface-bg, #f9fafb);
-    border: 1px solid var(--surface-border, #e5e7eb);
-    border-radius: 0.125rem;
-  }
-  .dark .skills-chart-container {
-    background: var(--surface-bg, #111827);
-    border: 1px solid var(--surface-border, #374151);
-  }
-  .skills-chart-canvas {
-    width: 100% !important;
-    height: auto !important;
-  }
-  .skills-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: center;
-    margin-top: 1rem;
-  }
-  .skills-legend-item {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.85rem;
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #4b5563;
-    cursor: pointer;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.125rem;
-    transition: background 0.15s;
-  }
-  .skills-legend-item:hover {
-    background: rgba(0,0,0,0.05);
-  }
-  .dark .skills-legend-item {
-    color: #9ca3af;
-  }
-  .dark .skills-legend-item:hover {
-    background: rgba(255,255,255,0.05);
-  }
-  .skills-legend-item.dimmed {
-    opacity: 0.35;
-  }
-  .skills-legend-dot {
-    width: 8px;
-    height: 8px;
-    flex-shrink: 0;
-  }
+{% set skillLabels = [
+  "Data Pipelines",
+  "Databases",
+  "Data Tools",
+  "Automation & Scripting",
+  "Storytelling",
+  "Data Visualization",
+  "Business Insights",
+  "Metrics & Reporting",
+  "Experimentation",
+  "Inference",
+  "Stats & ML Modeling",
+  "Model Deployment",
+  "ML Ops"
+] %}
 
-  .skills-details {
-    max-width: 700px;
-    margin: 2rem auto 0;
-  }
-  .skills-details h3 {
-    margin-top: 1.5rem;
-  }
-  .skill-bar-container {
-    margin-bottom: 0.75rem;
-  }
-  .skill-bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.85rem;
-    font-family: var(--font-serif);
-    color: #4b5563;
-    margin-bottom: 0.2rem;
-  }
-  .dark .skill-bar-label {
-    color: #d1d5db;
-  }
-  .skill-bar {
-    height: 4px;
-    background: #e5e7eb;
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .dark .skill-bar {
-    background: #374151;
-  }
-  .skill-bar-fill {
-    height: 100%;
-    border-radius: 2px;
-    transition: width 0.6s ease;
-  }
-</style>
+{% set mySkillRows = [
+  { skill: "Data Pipelines", score: 7 },
+  { skill: "Databases", score: 8 },
+  { skill: "Data Tools", score: 7 },
+  { skill: "Automation & Scripting", score: 8 },
+  { skill: "Storytelling", score: 8 },
+  { skill: "Data Visualization", score: 8 },
+  { skill: "Business Insights", score: 9 },
+  { skill: "Metrics & Reporting", score: 9 },
+  { skill: "Experimentation", score: 4 },
+  { skill: "Inference", score: 4 },
+  { skill: "Stats & ML Modeling", score: 5 },
+  { skill: "Model Deployment", score: 2 },
+  { skill: "ML Ops", score: 1 }
+] %}
 
-<div class="not-prose">
-  <div class="skills-chart-container">
-    <canvas id="skillsRadar" class="skills-chart-canvas" width="600" height="600"></canvas>
-    <div class="skills-legend" id="skillsLegend"></div>
-  </div>
+{% set roleProfiles = [
+  { label: "Kartikey (Me)", values: [7, 8, 7, 8, 8, 8, 9, 9, 4, 4, 5, 2, 1] },
+  { label: "Data Engineers", values: [10, 9, 8, 7, 2, 3, 4, 5, 2, 1, 3, 5, 7] },
+  { label: "Data Analysts", values: [3, 4, 6, 4, 10, 9, 10, 10, 4, 3, 3, 1, 1] },
+  { label: "Data Scientists", values: [4, 4, 5, 5, 5, 6, 6, 5, 9, 9, 9, 4, 3] },
+  { label: "ML Engineers", values: [6, 5, 5, 8, 2, 2, 3, 3, 5, 6, 6, 10, 10] }
+] %}
 
-  <div class="skills-details">
-    <h3 class="editorial-kicker mb-3">Breakdown</h3>
-    <p class="editorial-support-compact mb-6">How I'd rate myself across these dimensions, from my actual experience.</p>
-    <div id="skillBars"></div>
-  </div>
+<div class="not-prose space-y-6">
+  {# Skills are unordered categories, so the role comparison is a table, not a line chart. #}
+  {% set roleColumns = ["Me", "Data Eng.", "Analyst", "Scientist", "ML Eng."] %}
+  <figure class="data-card chart-card not-prose">
+    <div class="data-card-head"><div>
+      <p class="data-card-kicker">Role comparison · 0–10 scale</p>
+      <h3 class="data-card-title">Strongest in analytics and data engineering; light on ML deployment</h3>
+    </div></div>
+    <div class="chart-table-wrap chart-table-wrap-full">
+      <table class="chart-table">
+        <thead><tr><th>Competency</th>{% for col in roleColumns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for skill in skillLabels %}
+          {% set i = loop.index0 %}
+          <tr><td>{{ skill }}</td>{% for profile in roleProfiles %}<td>{{ profile.values[i] }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <figcaption class="data-card-foot"><span class="chart-caption">Me is my self-rating; the four roles are typical profiles.</span><span class="chart-meta">Self-assessment across 13 data competencies</span></figcaption>
+  </figure>
+
+  {{ chartSvg({
+    type: "rank",
+    data: mySkillRows,
+    x: "skill",
+    y: "score",
+    limit: 13,
+    unit: "of 10",
+    highlight: [1, 3, 4, 5, 6, 7],
+    kicker: "Breakdown · Kartikey (Me)",
+    title: "How I rate myself across these 13 dimensions, from actual experience",
+    caption: "Highlighted rows mark 8+/10 core strengths."
+  }) | safe }}
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script>
-(function() {
-  const labels = [
-    'Data Pipelines',
-    'Databases',
-    'Data Tools',
-    'Automation & Scripting',
-    'Storytelling',
-    'Data Visualization',
-    'Business Insights',
-    'Metrics & Reporting',
-    'Experimentation',
-    'Inference',
-    'Stats & ML Modeling',
-    'Model Deployment',
-    'ML Ops'
-  ];
-
-  // My actual skill levels (0-10 scale)
-  // Story: strong storytelling/consulting + solid data engineering + some DS, not ML eng
-  const mySkills = {
-    label: 'Kartikey (Me)',
-    data: [7, 8, 7, 8, 8, 8, 9, 9, 4, 4, 5, 2, 1],
-    borderColor: '#f59e0b',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderWidth: 2.5,
-    pointRadius: 5,
-    pointBackgroundColor: '#f59e0b',
-    pointBorderColor: '#fff',
-    pointBorderWidth: 1.5,
-    pointHoverRadius: 7,
-    order: 0
-  };
-
-  // Typical role profiles - heavily polarized toward each role's core strengths
-  const roles = [
-    {
-      label: 'Data Engineers',
-      data: [10, 9, 8, 7, 2, 3, 4, 5, 2, 1, 3, 5, 7],
-      borderColor: '#16a34a',
-      backgroundColor: 'rgba(22, 163, 74, 0.08)',
-      borderWidth: 1.5,
-      pointRadius: 3,
-      pointBackgroundColor: '#16a34a',
-      borderDash: [],
-      order: 3
-    },
-    {
-      label: 'Data Analysts',
-      data: [3, 4, 6, 4, 10, 9, 10, 10, 4, 3, 3, 1, 1],
-      borderColor: '#dc2626',
-      backgroundColor: 'rgba(220, 38, 38, 0.08)',
-      borderWidth: 1.5,
-      pointRadius: 3,
-      pointBackgroundColor: '#dc2626',
-      borderDash: [],
-      order: 2
-    },
-    {
-      label: 'Data Scientists',
-      data: [4, 4, 5, 5, 5, 6, 6, 5, 9, 9, 9, 4, 3],
-      borderColor: '#2563eb',
-      backgroundColor: 'rgba(37, 99, 235, 0.08)',
-      borderWidth: 1.5,
-      pointRadius: 3,
-      pointBackgroundColor: '#2563eb',
-      borderDash: [],
-      order: 4
-    },
-    {
-      label: 'ML Engineers',
-      data: [6, 5, 5, 8, 2, 2, 3, 3, 5, 6, 6, 10, 10],
-      borderColor: '#ea580c',
-      backgroundColor: 'rgba(234, 88, 12, 0.08)',
-      borderWidth: 1.5,
-      pointRadius: 3,
-      pointBackgroundColor: '#ea580c',
-      borderDash: [],
-      order: 5
-    }
-  ];
-
-  const allDatasets = [mySkills, ...roles];
-
-  // Detect dark mode
-  const isDark = document.documentElement.classList.contains('dark');
-  const gridColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
-  const labelColor = isDark ? '#9ca3af' : '#4b5563';
-  const tickColor = isDark ? '#6b7280' : '#9ca3af';
-
-  const ctx = document.getElementById('skillsRadar').getContext('2d');
-  const chart = new Chart(ctx, {
-    type: 'radar',
-    data: {
-      labels: labels,
-      datasets: allDatasets
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: true,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: isDark ? '#1f2937' : '#fff',
-          titleColor: isDark ? '#f3f4f6' : '#111827',
-          bodyColor: isDark ? '#d1d5db' : '#4b5563',
-          borderColor: isDark ? '#374151' : '#e5e7eb',
-          borderWidth: 1,
-          padding: 12,
-          cornerRadius: 8,
-          callbacks: {
-            label: function(ctx) {
-              return ctx.dataset.label + ': ' + ctx.raw + '/10';
-            }
-          }
-        }
-      },
-      scales: {
-        r: {
-          beginAtZero: true,
-          max: 10,
-          ticks: {
-            stepSize: 2,
-            color: tickColor,
-            backdropColor: 'transparent',
-            font: { size: 10 }
-          },
-          grid: {
-            color: gridColor,
-            circular: true
-          },
-          angleLines: {
-            color: gridColor
-          },
-          pointLabels: {
-            color: labelColor,
-            font: {
-              size: 11,
-              weight: '500'
-            },
-            padding: 15
-          }
-        }
-      },
-      interaction: {
-        mode: 'nearest',
-        intersect: false
-      }
-    }
-  });
-
-  // Build custom legend with toggle
-  const legendEl = document.getElementById('skillsLegend');
-  const hidden = {};
-
-  allDatasets.forEach((ds, i) => {
-    const item = document.createElement('div');
-    item.className = 'skills-legend-item';
-    item.innerHTML = '<span class="skills-legend-dot" style="background:' + ds.borderColor + '"></span>' + ds.label;
-    item.addEventListener('click', () => {
-      hidden[i] = !hidden[i];
-      chart.setDatasetVisibility(i, !hidden[i]);
-      chart.update();
-      item.classList.toggle('dimmed', hidden[i]);
-    });
-    legendEl.appendChild(item);
-  });
-
-  // Build skill bars for my profile
-  const barsEl = document.getElementById('skillBars');
-  const barColor = '#f59e0b';
-  labels.forEach((label, i) => {
-    const val = mySkills.data[i];
-    const pct = val * 10;
-    const div = document.createElement('div');
-    div.className = 'skill-bar-container';
-    div.innerHTML =
-      '<div class="skill-bar-label"><span>' + label + '</span><span>' + val + '/10</span></div>' +
-      '<div class="skill-bar"><div class="skill-bar-fill" style="width:' + pct + '%;background:' + barColor + '"></div></div>';
-    barsEl.appendChild(div);
-  });
-})();
-</script>

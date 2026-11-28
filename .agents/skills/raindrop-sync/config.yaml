@@ -37,7 +37,7 @@ features:
     tag: "site-quotation"
     target: "src/quotations/"
     auto_route: true
-    description: "Sourced passages with author, URL, date, and 1-2 registered tags (/quotations/)."
+    description: "Sourced passages with author, URL, date, and 1-2 registered tags (/quotes/#passages)."
 
   bookmark:
     enabled: true

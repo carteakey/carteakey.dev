@@ -6,7 +6,8 @@
   Herding multi-agent teams on Herdr UI (cross-harness coordination across terminal panes,
   durable SQLite state, multi-agent self-improvement), plus a performance month: self-hosted
   pixel font, AVIF post heroes, and layout-shift fixes on the feeds. The AI page was rewritten
-  around a three-tier model stack and the Hermes agents.
+  around a three-tier model stack and the Hermes agents. Late in the month a back-to-basics pass
+  deleted dead CSS, fonts and the shortcuts overlay, and merged /quotations/ into /quotes/.
 
 2026-10: >-
   Charts moved to one build-time SVG renderer, so `/data/` and `/listening/` dropped Chart.js,

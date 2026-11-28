@@ -9,6 +9,7 @@ eleventyNavigation:
   order: 7
 collectionArchetype: wall
 ---
+{% from "components/feed-card.njk" import feedCard %}
 
 <div class="max-w-[1400px] mx-auto space-y-10">
     <div class="max-w-3xl mx-auto">
@@ -50,6 +51,21 @@ collectionArchetype: wall
             {% endfor %}
         </div>
     </section>
+
+    <!-- Longer Passages Section -->
+    {% set quotationItems = collections.feed | collectionItems({ types: ["quotation"] }) %}
+    {% if quotationItems.length %}
+    <section id="passages" class="not-prose max-w-3xl mx-auto">
+        <h2 class="editorial-kicker mb-6">Longer Passages</h2>
+        <div class="collection-stream">
+            {% for item in quotationItems %}
+                {% set attrs = 'id="' ~ item.original.fileSlug ~ '"' %}
+                {{ feedCard(item, { variant: 'stream', showType: false, date: item.date, outerAttrs: attrs }) }}
+                {% set backlinkUrl = item.url %}{% include "components/backlinks.njk" %}{% set backlinkUrl = null %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
 </div>
 
 {% include "components/feed-masonry-script.njk" %}

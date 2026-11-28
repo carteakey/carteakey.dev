@@ -49,49 +49,47 @@
     try { document.documentElement.dataset.aiFilter = localStorage.aiFilter || "all"; } catch (e) {}
   </script>
   <script defer src="/static/js/ai-filter.js?v={{ versions.version }}"></script>
-  {# Font lab (/lab/fonts/): ?font=<id> swaps font roles for this browser tab; ?font=off resets. #}
+  {# Font lab (/lab/fonts/) and Chart lab (/lab/charts/): ?font=<id> and ?chart=<id> persist per tab; =off resets. #}
   <script>
     (() => {
-      const labels = { {% for v in fontLab.variants %}{{ v.id | dump | safe }}: {{ v.label | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor %} };
-      let id = new URLSearchParams(location.search).get("font");
-      try {
-        if (id === "off") { sessionStorage.removeItem("fontLab"); id = null; }
-        else if (id) sessionStorage.setItem("fontLab", id);
-        else id = sessionStorage.getItem("fontLab");
-      } catch (error) {}
-      if (!id || !Object.hasOwn(labels, id)) return;
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = `/lab/fonts/${id}.css`;
-      document.head.appendChild(link);
-      document.addEventListener("DOMContentLoaded", () => {
-        const bar = document.createElement("div");
-        bar.className = "font-lab-banner";
-        bar.innerHTML = `Font lab · <b></b> · <a href="/lab/fonts/">variants</a> · <a href="?font=off">turn off</a>`;
-        bar.querySelector("b").textContent = labels[id];
-        document.body.appendChild(bar);
+      const params = new URLSearchParams(location.search);
+      const runLab = ({ param, key, name, path, labels, apply }) => {
+        let id = params.get(param);
+        try {
+          if (id === "off") { sessionStorage.removeItem(key); id = null; }
+          else if (id) sessionStorage.setItem(key, id);
+          else id = sessionStorage.getItem(key);
+        } catch (error) {}
+        if (!id || !Object.hasOwn(labels, id)) return;
+        apply(id);
+        document.addEventListener("DOMContentLoaded", () => {
+          const bar = document.createElement("div");
+          bar.className = "font-lab-banner";
+          bar.innerHTML = `${name} · <b></b> · <a href="${path}">variants</a> · <a href="?${param}=off">turn off</a>`;
+          bar.querySelector("b").textContent = labels[id];
+          document.body.appendChild(bar);
+        });
+      };
+      runLab({
+        param: "font",
+        key: "fontLab",
+        name: "Font lab",
+        path: "/lab/fonts/",
+        labels: { {% for v in fontLab.variants %}{{ v.id | dump | safe }}: {{ v.label | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor %} },
+        apply: (id) => {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = `/lab/fonts/${id}.css`;
+          document.head.appendChild(link);
+        },
       });
-    })();
-  </script>
-  
-  {# Chart lab (/lab/charts/): ?chart=plain|ink|dots sets html[data-chart] for this tab; ?chart=off resets. #}
-  <script>
-    (() => {
-      const labels = { plain: "Plain", ink: "Ink only", dots: "Dots only" };
-      let id = new URLSearchParams(location.search).get("chart");
-      try {
-        if (id === "off") { sessionStorage.removeItem("chartLab"); id = null; }
-        else if (id) sessionStorage.setItem("chartLab", id);
-        else id = sessionStorage.getItem("chartLab");
-      } catch (error) {}
-      if (!id || !Object.hasOwn(labels, id)) return;
-      document.documentElement.dataset.chart = id;
-      document.addEventListener("DOMContentLoaded", () => {
-        const bar = document.createElement("div");
-        bar.className = "font-lab-banner";
-        bar.innerHTML = `Chart lab · <b></b> · <a href="/lab/charts/">variants</a> · <a href="?chart=off">turn off</a>`;
-        bar.querySelector("b").textContent = labels[id];
-        document.body.appendChild(bar);
+      runLab({
+        param: "chart",
+        key: "chartLab",
+        name: "Chart lab",
+        path: "/lab/charts/",
+        labels: { plain: "Plain", ink: "Ink only", dots: "Dots only" },
+        apply: (id) => { document.documentElement.dataset.chart = id; },
       });
     })();
   </script>
@@ -298,25 +296,6 @@
       <main id="main-content" class="{% if fullWidth %}-mx-[calc(50vw-50%)] w-screen px-4 md:px-8{% endif %} {% if templateClass %}{{ templateClass }}{% endif %}">
 
         {{ content | safe }}
-
-          <script>
-            document
-              .getElementById("toggleDarkMode")
-              .addEventListener("click", function () {
-                if (isDarkMode()) {
-                  localStorage.theme = "light";
-                  document.documentElement.classList.remove("dark");
-                } else {
-                  localStorage.theme = "dark";
-                  document.documentElement.classList.add("dark");
-                }
-                switchPrismTheme();
-                if (typeof window.syncThemeColorMeta === "function") {
-                  window.syncThemeColorMeta();
-                }
-              });
-
-          </script>
       </main>
 
       <footer class="not-prose flex w-full pt-3 pb-2 flex-col md:flex-row justify-between items-center gap-3 border-t border-gray-300/80 dark:border-gray-700 mt-6">
@@ -380,7 +359,6 @@
             { url: "/notes/", label: "Notes", icon: "file-text" },
             { url: "/snippets/", label: "Snippets", icon: "code" },
             { url: "/folio/", label: "Folio", icon: "layers" },
-            { url: "/quotations/", label: "Quotations", icon: "message-circle" },
             { url: "/feed/", label: "Feed", icon: "activity" }
           ] },
           { title: "Me", links: [
@@ -423,44 +401,17 @@
         {# Made with love section #}
         <div class="mt-4 footer-smallprint flex items-center justify-between flex-wrap gap-2">
           <span>Made with ❤️ · <a href="https://www.11ty.dev/" target="_blank" rel="noopener">Eleventy</a> + <a href="https://tailwindcss.com/" target="_blank" rel="noopener">Tailwind</a> · <a href="/colophon/">Colophon</a> · © {{ metadata.author.name }} {{ currentYear }}</span>
-          <button onclick="document.getElementById('shortcuts-overlay').style.display='flex'" title="Keyboard shortcuts" class="footer-shortcuts-button">? shortcuts</button>
+          <a href="{{ '/colophon/#keyboard-shortcuts' | url }}" title="Keyboard shortcuts" class="footer-shortcuts-button">? shortcuts</a>
         </div>
       </div>
     </div>
   </div>
 
-  {# Medium Zoom for click-to-zoom images #}
-  <script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
-  <script>
-    if (typeof mediumZoom === 'function') {
-      mediumZoom('[data-zoomable]', { background: 'rgba(0,0,0,0.85)' });
-    }
-  </script>
-
-  {# Code block copy buttons #}
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('pre[class*="language-"]').forEach((pre) => {
-        const code = pre.querySelector('code');
-        if (!code) return;
-        const btn = document.createElement('button');
-        btn.className = 'copy-code-btn';
-        btn.title = 'Copy code';
-        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-        btn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(code.textContent);
-            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-            setTimeout(() => {
-              btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-            }, 2000);
-          } catch { btn.textContent = '!'; }
-        });
-        pre.style.position = 'relative';
-        pre.appendChild(btn);
-      });
-    });
-  </script>
+  {# Medium Zoom: only loaded on pages that contain zoomable images. #}
+  {% if content and 'data-zoomable' in content %}
+  <script defer src="/static/js/vendor/medium-zoom.min.js?v={{ versions.version }}"></script>
+  {% endif %}
+  <script defer src="/static/js/site.js?v={{ versions.version }}"></script>
 
   {# Easter Eggs - loaded from external file #}
   <script defer src="/static/js/easter-eggs.js?v={{ versions.version }}"></script>
@@ -473,109 +424,6 @@
       data-sample-rate="{{ monitoring.webVitalsSampleRate }}"
     ></script>
   {% endif %}
-
-  {# Service Worker Registration for Offline Support #}
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/static/js/sw.js')
-          .then(registration => {
-            // Service worker registered successfully
-          })
-          .catch(error => {
-            console.warn('Service worker registration failed:', error);
-          });
-      });
-    }
-  </script>
-
-  {# ── Keyboard shortcuts ── #}
-  <div id="shortcuts-overlay" class="shortcuts-dialog-backdrop" onclick="document.getElementById('shortcuts-overlay').style.display='none'">
-    <div class="shortcuts-dialog" onclick="event.stopPropagation()">
-      <div class="shortcuts-dialog-header">
-        <h2 class="shortcuts-dialog-title">Keyboard Shortcuts</h2>
-        <button onclick="document.getElementById('shortcuts-overlay').style.display='none'" class="shortcuts-dialog-close" aria-label="Close keyboard shortcuts">✕</button>
-      </div>
-      <table class="shortcuts-table">
-        <tr><td class="shortcuts-dialog-section" colspan="2">Navigation</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">H</kbd></td><td class="shortcuts-table-desc">Home</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">B</kbd></td><td class="shortcuts-table-desc">Writing</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">F</kbd></td><td class="shortcuts-table-desc">Feed</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">S</kbd></td><td class="shortcuts-table-desc">Snippets</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">N</kbd></td><td class="shortcuts-table-desc">Now</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">T</kbd></td><td class="shortcuts-table-desc">TIL</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">R</kbd></td><td class="shortcuts-table-desc">Reading</td></tr>
-        <tr><td class="shortcuts-dialog-section" colspan="2">Site</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">/</kbd></td><td class="shortcuts-table-desc">Search</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">D</kbd></td><td class="shortcuts-table-desc">Toggle dark mode</td></tr>
-        <tr><td class="shortcuts-table-key"><kbd class="shortcuts-kbd">?</kbd></td><td class="shortcuts-table-desc">This overlay</td></tr>
-      </table>
-    </div>
-  </div>
-  <script>
-  (function() {
-    const nav = { h:'/', b:'/blog/', f:'/feed/', s:'/snippets/', n:'/now/', t:'/tags/til/', r:'/reading/' };
-    document.addEventListener('keydown', function(e) {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
-      // No modifier keys - bare letter shortcuts only (allow Shift for ? key)
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.shiftKey && e.key !== '?') return;
-      const k = e.key.toLowerCase();
-      if (nav[k]) { window.location.href = nav[k]; return; }
-      if (k === 'd') { document.getElementById('toggleDarkMode')?.click(); return; }
-      if (k === '/') { e.preventDefault(); window.location.href = '/search/'; return; }
-      if (e.key === '?') {
-        const o = document.getElementById('shortcuts-overlay');
-        o.style.display = o.style.display === 'none' ? 'flex' : 'none';
-        return;
-      }
-      if (e.key === 'Escape') { document.getElementById('shortcuts-overlay').style.display = 'none'; }
-    });
-    const checkOverlay = function() {
-      if (window.location.hash === '#shortcuts' || new URLSearchParams(window.location.search).has('shortcuts')) {
-        const o = document.getElementById('shortcuts-overlay');
-        if (o) o.style.display = 'flex';
-      }
-    };
-    checkOverlay();
-    window.addEventListener('hashchange', checkOverlay);
-  })();
-  </script>
-
-  {# ── Standardized View Counter Client ── #}
-  <script>
-  (function() {
-    document.addEventListener('DOMContentLoaded', function () {
-      const counters = document.querySelectorAll('[data-view-counter]');
-      counters.forEach(async function (el) {
-        if (el.dataset.viewHandled === 'true') return;
-        const slug = el.dataset.viewSlug;
-        if (!slug) return;
-        el.dataset.viewHandled = 'true';
-
-        const countEl = el.querySelector('[data-view-count]');
-        if (!countEl) return;
-
-        const viewStorageKey = 'viewed_' + slug;
-        const hasViewed = sessionStorage.getItem(viewStorageKey) === 'true';
-
-        try {
-          const res = await fetch('/.netlify/functions/upvote?slug=' + encodeURIComponent(slug) + (hasViewed ? '' : '&trackView=true'));
-          if (!res.ok) return;
-          const data = await res.json();
-          if (data && data.views !== undefined) {
-            countEl.textContent = Number(data.views).toLocaleString();
-            if (!hasViewed) {
-              sessionStorage.setItem(viewStorageKey, 'true');
-            }
-          }
-        } catch (err) {
-          // graceful fallback
-        }
-      });
-    });
-  })();
-  </script>
 
   {% if hasEthicalAds and metadata.ethicalAds and metadata.ethicalAds.publisher %}
     <script async src="https://media.ethicalads.io/media/client/ethicalads.min.js"></script>

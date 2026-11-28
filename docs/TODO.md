@@ -16,7 +16,7 @@ Ready to do (no decision needed):
 - [ ] C7: keep wikilink chip brackets attached when wrapping.
 - [ ] A2: let table cells wrap on mobile.
 - [ ] D1: subset Ioskeley Mono (four files at 94 KB each).
-- [ ] D3: stop JetBrains Mono downloading as a fallback.
+- [x] D3: stop JetBrains Mono downloading as a fallback. (dropped in 2.18.0, 2026-11-25)
 - [ ] D4: self-host Fraunces.
 - [ ] E1: raise dark-mode contrast of small grey labels to 4.5:1.
 
@@ -30,10 +30,29 @@ Needs an owner decision first:
 - [ ] C1: newsletter copy, weekly or when ready.
 - [ ] C8: which `/blog/` controls collapse on mobile.
 - [ ] C9: badge families on `/projects/`.
-- [ ] C10: `/quotes/` vs `/quotations/` naming.
+- [x] C10: `/quotes/` vs `/quotations/` naming. (merged into `/quotes/` with 301 from `/quotations/`, 2026-11-25)
 - [ ] D2: how many mono weights to load.
 - [ ] D5: size of `/feed/` and `/data/`.
 - [ ] D6: one analytics script or two.
+
+## Back to Basics pass (2026-11-25)
+
+Subtraction work from applying [Basics](./DESIGN_LANGUAGE.md#basics) to the codebase. The owner approved all of it on 2026-11-25, the quotes merge included. Prove parity by building before and after and diffing the normalised HTML.
+
+- [x] Delete dead CSS in `tailwind.css`: `.gradient-border` and `gradientShift`, `.text-gradient`, `.btn-shine`, `.pulse-subtle`, `.animate-float`, plus any other keyframes with no users (`float`, `fadeIn`, `enterUp`, `kartikey-glitch-loop`: check each first). Then run a broader sweep for unused selectors. Lower the design baseline.
+- [x] Replace `.divider-gradient` (one user) with a plain rule.
+- [x] Make `nav-ask-blink` run once or on hover instead of forever, and respect `prefers-reduced-motion`.
+- [x] Add `width`/`height` or `aspect-ratio` to template images: game heroes, film posters, Strava maps, the about image. Reserve the EthicalAds slot's height.
+- [x] Make `medium-zoom` non-blocking (`base.njk`, currently no `defer`) and load it only on pages with zoomable images.
+- [x] Draw the skills radar with `chartSvg()` and drop Chart.js (`components/skills-radar.njk`).
+- [x] Self-host the third-party libraries that stay (medium-zoom, PhotoSwipe) in `static/js/`, like Alpine and TypeIt.
+- [x] Combine the font-lab and chart-lab switchers in `base.njk` into one script, and move the other inline scripts (keyboard nav, code copy, service worker) into one deferred `site.js`.
+- [x] Replace the keyboard-shortcuts overlay (`base.njk`, `.shortcuts-dialog`) with an inline section on an existing page such as `/colophon/`.
+- [x] Limit PhotoSwipe to `/gallery/`, and make `/vibes/` images link straight to the full file.
+- [x] Drop JetBrains Mono: the fonts folder, its `@font-face` and `--font-jetbrains-mono` (same as D3 above).
+- [x] Merge `/quotes/` and `/quotations/` into one page: the wall on top, the per-author pages as a section below, with a redirect (this decides C10 above).
+- [x] Mobile check at 375px of the home feed, post toys and footer scene. (No new overflow; `/quotes/` has the 5px `100vw` overflow that is already live, see C4.)
+- [x] Optional: a check for template `<img>` tags without dimensions, which would make "No layout shift" an enforced line.
 
 ## Content & Editorial Pipeline
 
@@ -100,7 +119,7 @@ Guardrails and cleanup from the 2026-09-30 repo review. Open follow-ups stay at 
 - [x] Fix the `package.json` author email to match `src/_data/metadata.yaml`. (2026-09-30)
 - [x] Review `src/_data/cartebase/*.json`: these are cartebase warehouse exports consumed by `src/_data/cartebase.js`, not API fetches, so they stay committed snapshots rather than AssetCache modules. (2026-09-30)
 - [x] Prettier scope decision: the gate stays tooling-only. A trial pass over posts, notes, snippets, and TIL flagged 73 files and did things this site does not want: Markdown tables rewritten into wide aligned grids, `*italic*` swapped for `_italic_`, and code inside fenced blocks reformatted (a sample changed `greet('Kartikey')` to `greet("Kartikey")`). Content prose stays hand-formatted. (2026-10-07)
-- [ ] Resolve the `/quotes/` (wall) vs `/quotations/` (index) overlap. `/quotes/` renders Quote of the Day plus the curated list from `src/_data/quotes.js`; `/quotations/` lists the 5 markdown entries in `src/quotations/`. Both are top-level nav entries (orders 7 and 9). Suggested fix: fold the Quote of the Day surface into `/quotations/`, redirect `/quotes/` to it, and keep one nav entry. Needs an owner decision on which name survives. (measured 2026-10-07)
+- [x] Resolve the `/quotes/` (wall) vs `/quotations/` (index) overlap. `/quotes/` renders Quote of the Day plus the curated list from `src/_data/quotes.js`; `/quotations/` lists the 5 markdown entries in `src/quotations/`. Both are top-level nav entries (orders 7 and 9). Suggested fix: fold the Quote of the Day surface into `/quotations/`, redirect `/quotes/` to it, and keep one nav entry. Needs an owner decision on which name survives. (measured 2026-10-07; merged into `/quotes/` with 301 from `/quotations/`, 2026-11-25)
 - [ ] Move the remaining heavy assets (photography JPGs, GIFs, MP4s - untouched by the PNG pass) per `docs/ideas/image-hosting-r2-worker.md`. Heaviest today: 11.9 MB `bouncing-balls-gemma-html.gif`, 8.9 MB `bench-in-the-fall.jpg`, 7.5 MB `loganime-test-v1-preview.mp4`, 6.7 MB `red-tree-by-the-lake.jpg`. (2026-10-07)
 
 ## Creative Features (2026-02-27)

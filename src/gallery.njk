@@ -46,6 +46,8 @@ collectionArchetype: wall
       {% set thumbnail = "./src/static" + photo.path %}
       <img src="{% thumbnail thumbnail %}" 
            alt="{{ photo.title }}"
+           width="{{ photo.width }}"
+           height="{{ photo.height }}"
            class="object-cover w-full h-full rounded-sm transition-transform duration-300 group-hover:scale-105 blur-[2px]"
            onload="this.classList.remove('blur-[2px]')"
            loading="lazy">
@@ -58,10 +60,10 @@ collectionArchetype: wall
 </div>
 
 <!-- PhotoSwipe -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.3.8/dist/photoswipe.css">
+<link rel="stylesheet" href="/static/js/vendor/photoswipe.css?v={{ versions.version }}">
 <script type="module">
-import PhotoSwipeLightbox from 'https://cdn.jsdelivr.net/npm/photoswipe@5.3.8/dist/photoswipe-lightbox.esm.min.js'
-import PhotoSwipe from 'https://cdn.jsdelivr.net/npm/photoswipe@5.3.8/dist/photoswipe.esm.min.js'
+import PhotoSwipeLightbox from '/static/js/vendor/photoswipe-lightbox.esm.min.js?v={{ versions.version }}'
+import PhotoSwipe from '/static/js/vendor/photoswipe.esm.min.js?v={{ versions.version }}'
 
 const lightbox = new PhotoSwipeLightbox({
   gallery: '#gallery',
