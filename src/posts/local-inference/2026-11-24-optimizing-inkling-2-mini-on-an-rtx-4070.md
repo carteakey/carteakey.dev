@@ -226,14 +226,18 @@ Live decode numbers on the 12 GB card (GSQ-RCO IQ3_S + DFlash 2, `poly.6`, same 
 
 The first two points are shootout anchors (steady fresh probes at 31 tokens, post-20K decode after a 24.3k-token prompt); the rest are real requests from the live log as the conversation grew. The 27.2 t/s dip is the very first request after boot - cold experts, no conversation in the cache. Past ~100K, decode settles in the 55-70 t/s band, matching the ~16.5 KiB/token KV cost: ~1.7 GiB of FP8 KV is parked in the pool, which evicts GPU experts out to host RAM.
 
-On a 64 GB RAM box, Qwen3.8-Flash-Next is still my default daily driver because a 180B-class model at ~73 tok/s is hard to beat. I reach for Inkling 2 Mini in Pi when I want 100+ tok/s coding edits, 2,400+ tok/s long-prompt ingest, CPU vision without a speed drop, or ~40 GB of system RAM back for heavy local builds. I'm serving GSQ-RCO IQ3_S + DFlash 2 as `inkling-2-mini` now, with near-lossless UD-Q4_K_XL right beside it as `inkling-2-mini-q4` (also upgraded to `poly.6`, where faster cache refill pushed post-20k decode to 95.8 tok/s).
+That live session actually ran all the way to 200.6K tokens before I switched models to Qwen3.8 in another chat and switched back. Cold-prefilling the 201K conversation with images hit a real VRAM-pool bug at 158.7K tokens (`no VRAM for the attention cache (2 MiB more)`): `strata-poly` splits prompts around images into separate `read()` and `eval()` calls, and `read_groups()` kept multi-gigabyte `carry_map_` scratch mapped across those calls while `Engine::cover()` only shrunk the expert cache. Reclaiming idle `carry_map_` and widened `stage_map_` inside `cover()` (opened upstream as [PolyStrata PR #373](https://github.com/simplexai-labs/PolyStrata/pull/373)) fixed it cleanly - a full 201K cold prompt with images now prefills at 1,286 tok/s with zero errors.
+
+Because PolyStrata bundles upstream Strata `0.1.66` (`v0.2.20`) alongside `strata-poly`, I ended up pruning Metal and SYCL out of one Ada `sm_89` fork ([`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean), 215k lines removed) that builds both engines for this box. That also upgraded my Qwen3.8-Flash-Next daily driver to **76.7 tok/s** decode and **1,784 / 1,849 tok/s** on 8k/32k prompts (+24% prefill via layer-major fused-IQ kernels and 15 default Ada switches), and caught a sneaky PCIe ASPM cold-probe bug that had been randomly throttling Qwen3.8 down to ~60 tok/s when the card woke from Gen1. I also tested Qwen3.8's own DFlash 2 drafter on the same 12 GB card, and unlike Inkling (where 84% of experts fit in VRAM and there's no built-in MTP), Qwen3.8's native MTP Q2_0 still beat DFlash 2 (76.3 vs 72.4 tok/s).
+
+On a 64 GB RAM box, Qwen3.8-Flash-Next is still my default daily driver because a 180B-class model at ~76 tok/s is hard to beat. I reach for Inkling 2 Mini in Pi when I want 100+ tok/s coding edits, 2,400+ tok/s long-prompt ingest, CPU vision without a speed drop, or ~40 GB of system RAM back for heavy local builds. I'm serving GSQ-RCO IQ3_S + DFlash 2 as `inkling-2-mini` now, with near-lossless UD-Q4_K_XL right beside it as `inkling-2-mini-q4` (also upgraded to `poly.6`, where faster cache refill pushed post-20k decode to 95.8 tok/s).
 
 Here are the exact engine flags I'm serving for `inkling-2-mini` through `llama-swap.yaml`:
 
 ```bash
 STRATA_PREFILL_NVFP4=w4a8 STRATA_PREFILL_IQ1S=int8 \
 STRATA_INK_FAST_CTRL=1 STRATA_INK_PRESTAGE=0 STRATA_FORCE_BLOCK_DRAFT=1 \
-taskset -c 0-11 vendor/polystrata/build/strata-poly \
+taskset -c 0-11 vendor/polystrata-lean/build/strata-poly \
   --model /mnt/dev/models/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf \
   --draft-model /mnt/dev/models/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/dflash2-Inkling-2-Mini-Q8_0.gguf \
   --max-context 262144 --kv fp8 --vram-pool --loop-bf16 \
@@ -245,6 +249,7 @@ taskset -c 0-11 vendor/polystrata/build/strata-poly \
 
 | Date | Note |
 | --- | --- |
+| 2026-11-28 | Fixed a 201K multi-piece image-prompt VRAM-pool bug ([PolyStrata PR #373](https://github.com/simplexai-labs/PolyStrata/pull/373)) and consolidated both Inkling 2 Mini and Qwen3.8-Flash-Next onto [`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean) |
 | 2026-11-28 | Added a live-decode-vs-context chart (~109.6 t/s at 31 tokens, ~45 t/s at 135K live context) |
 | 2026-11-28 | Added GSQ-RCO IQ3_S + DFlash 2 shootout (Strata 0.1.71 vs PolyStrata `poly.6` + PR #358), reaching 109.6 tok/s decode and 2,431 tok/s prefill |
 | 2026-11-24 | Added a self-description section (written by Inkling 2 Mini itself) |
