@@ -187,6 +187,45 @@ PolyStrata's open DFlash 2 PR loaded the 594 MiB Q8_0 converted drafter fine, th
 
 Because Inkling 2 Mini is natively trained for 1M context with only 8 full-attention KV slots across all 48 visits (the other 40 are fixed 1,024-token sliding windows), its FP8 KV cache only costs about 16.5 KiB per token. Under PolyStrata's elastic `--vram-pool`, bumping `--max-context` from 128k to **256k** only adds ~13 MiB of static score buffer at boot - short chats keep almost the whole expert pool on GPU, and a full 256k session still fits inside 12 GB (~4.1 GiB KV plus ~3.5-4.1 GiB left for GPU experts). Reaching 512k or native 1M will take host-RAM KV streaming (`--kv-resident`), which PolyStrata already has for Qwen3.5 and hasn't wired to Inkling 2 yet.
 
+Live decode numbers on the 12 GB card (GSQ-RCO IQ3_S + DFlash 2, `poly.6`, same engine flags as the serving config) across a growing live conversation:
+
+{% chart {
+  type: "line",
+  data: [
+    { ctx: "31 tok", tps: 109.6 },
+    { ctx: "24K", tps: 100.2 },
+    { ctx: "68.9K", tps: 27.2 },
+    { ctx: "69.5K", tps: 62.5 },
+    { ctx: "72.3K", tps: 64.2 },
+    { ctx: "75.7K", tps: 70.7 },
+    { ctx: "77.7K", tps: 74.5 },
+    { ctx: "98.7K", tps: 63.9 },
+    { ctx: "103.6K", tps: 57.2 },
+    { ctx: "108.9K", tps: 66.9 },
+    { ctx: "115.8K", tps: 68.5 },
+    { ctx: "119.9K", tps: 59.4 },
+    { ctx: "124.2K", tps: 55.2 },
+    { ctx: "127.4K", tps: 59.7 },
+    { ctx: "130.5K", tps: 46.8 },
+    { ctx: "134.2K", tps: 45.2 },
+    { ctx: "136.6K", tps: 45.8 }
+  ],
+  x: "ctx",
+  y: "tps",
+  mark: ["31 tok"],
+  notes: [{ at: "68.9K", text: "cold first request,\nright after boot", dx: 60, dy: -10 }],
+  kicker: "Decode · IQ3_S + DFlash 2 · live context",
+  title: "Fresh decode holds ~109 t/s at 31 tokens, fades to ~45 t/s at 135K live context",
+  source: "PolyStrata poly.6 live log + shootout anchors (2026-11-28) · yeti-cachy 12 GB",
+  n: 17,
+  range: "31 tok → 136.6K live context",
+  unit: "t/s",
+  digits: 1,
+  xTicks: 8
+} %}
+
+The first two points are shootout anchors (steady fresh probes at 31 tokens, post-20K decode after a 24.3k-token prompt); the rest are real requests from the live log as the conversation grew. The 27.2 t/s dip is the very first request after boot - cold experts, no conversation in the cache. Past ~100K, decode settles in the 55-70 t/s band, matching the ~16.5 KiB/token KV cost: ~1.7 GiB of FP8 KV is parked in the pool, which evicts GPU experts out to host RAM.
+
 On a 64 GB RAM box, Qwen3.8-Flash-Next is still my default daily driver because a 180B-class model at ~73 tok/s is hard to beat. I reach for Inkling 2 Mini in Pi when I want 100+ tok/s coding edits, 2,400+ tok/s long-prompt ingest, CPU vision without a speed drop, or ~40 GB of system RAM back for heavy local builds. I'm serving GSQ-RCO IQ3_S + DFlash 2 as `inkling-2-mini` now, with near-lossless UD-Q4_K_XL right beside it as `inkling-2-mini-q4` (also upgraded to `poly.6`, where faster cache refill pushed post-20k decode to 95.8 tok/s).
 
 Here are the exact engine flags I'm serving for `inkling-2-mini` through `llama-swap.yaml`:
@@ -206,6 +245,7 @@ taskset -c 0-11 vendor/polystrata/build/strata-poly \
 
 | Date | Note |
 | --- | --- |
+| 2026-11-28 | Added a live-decode-vs-context chart (~109.6 t/s at 31 tokens, ~45 t/s at 135K live context) |
 | 2026-11-28 | Added GSQ-RCO IQ3_S + DFlash 2 shootout (Strata 0.1.71 vs PolyStrata `poly.6` + PR #358), reaching 109.6 tok/s decode and 2,431 tok/s prefill |
 | 2026-11-24 | Added a self-description section (written by Inkling 2 Mini itself) |
 | 2026-11-24 | Added a community-reception section (forum praise, criticisms, forum-reported speed claims labeled) |
