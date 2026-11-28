@@ -422,7 +422,7 @@
         );
         sub(row, "2  nvidia       nemotron, on NVIDIA's free endpoint");
         const local = el("span");
-        local.append("3  local        gemma-4-26b QAT + MTP on ");
+        local.append("3  local        inkling-2-mini on ");
         const a = el("a", "", "yeti");
         a.href = "/devices/yeti-cachy/";
         local.append(a, ", Kartikey's own box, through a tunnel");

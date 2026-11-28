@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.1] - 2026-11-28
+### Changed
+- agentcart (`/ask/`): switched default local model from `gemma-4-26b-qat-mtp` to `inkling-2-mini` (`netlify/edge-functions/ask.js`, `src/static/js/ask-terminal.js`) and documented the `/v1`-scoped Tailscale Funnel endpoint on `yeti-cachy`.
+
 ## [2.18.0] - 2026-11-28
 ### Added
 - Design language: a Basics section listing what the site will not do, each line marked enforced, monitored or judgement, plus a rules-vs-guidelines note under Enforcement.

@@ -6,7 +6,7 @@ A terminal on the site that answers questions about carteakey.dev from its publi
 
 The page and code are deployed (v2.9.0, 2026-10-17); the cart stays "unplugged" until these are done.
 
-- [ ] **Tunnel llama-swap** (L3MS, `:8080`) to a public HTTPS URL. Netlify can't reach `localhost`. The method from "Exposing local LLMs to the internet" works; keep llama-swap's API key on, so the tunnel isn't an open proxy.
+- [x] **Tunnel llama-swap** (L3MS, `:8080`) to a public HTTPS URL: `tailscale funnel --bg --https=10000 --set-path=/v1 http://127.0.0.1:8080/v1` on `yeti-cachy`, exposing only `/v1` at `https://yeti-cachy.llama-alnair.ts.net:10000/v1` with `LLAMA_SWAP_API_KEY` enforced (`/` and `/ui` return 404; unauthenticated `/v1/models` returns 401).
 - [ ] **Set Netlify env vars** (Site settings → Environment variables, or `netlify env:set`):
   - `ASK_OPENROUTER_API_KEY`: a separate OpenRouter key, not the QOTD one
   - `ASK_NVIDIA_API_KEY`: from build.nvidia.com
@@ -50,8 +50,8 @@ Nothing is on until a hop is configured: with no hop keys, `/api/ask` is a 404 a
 | `ASK_NVIDIA_MODELS` | Optional; default `nvidia/nemotron-3-super-120b-a12b`. Check the id against NVIDIA's catalogue |
 | `LOCAL_LLM_URL` | Public tunnel URL to llama-swap's OpenAI-compatible `/v1` |
 | `LOCAL_LLM_TOKEN` | llama-swap API key (`LLAMA_SWAP_API_KEY`), so the tunnel isn't an open proxy |
-| `LOCAL_LLM_MODEL` | Default `gemma-4-26b-qat-mtp` |
-| `ASK_LOCAL_THINKING` | `1` keeps Gemma's thinking on (off by default: it made a 42-token answer take 30 s) |
+| `LOCAL_LLM_MODEL` | Default `inkling-2-mini` |
+| `ASK_LOCAL_THINKING` | `1` keeps thinking on (off by default via `chat_template_kwargs.enable_thinking: false`, supported by PolyStrata for Inkling 2 Mini and llama.cpp for Gemma) |
 | `ASK_ROUTE` | Hop order, default `openrouter,nvidia,local` |
 | `ASK_LIMIT`, `ASK_GLOBAL_DAILY`, `ASK_MAX_PARALLEL` | Per-IP limit (12), daily cap (500), concurrent answers (5) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Already set for upvotes; without them the limit and queue are off |
