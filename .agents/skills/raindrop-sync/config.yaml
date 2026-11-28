@@ -1,0 +1,149 @@
+# Feature toggles and routing config for the raindrop-sync skill.
+# Flip any feature's `enabled` flag to true/false to turn it on or off.
+# Disabled features are ignored during discovery (their tags are not queried and
+# auto-routing will never select them). Per-run chat overrides also work
+# (e.g. "import clips, skip forge" or "only bookmarks and post ideas").
+
+raindrop:
+  inbox_collection: "Site Inbox"
+  in_place_trigger_tag: "site-clip"   # pull from any collection without moving it
+  skip_tag: "site-skip"
+  processed_tags:
+    site: "site-imported"
+    notion: "notion-imported"
+    forge: "forge-imported"
+  keep_in_collection: true            # never auto-move items into curated collections like Reference
+
+behavior:
+  require_confirmation: true          # always show routing table before writing anything
+  verify_primary_attribution: true    # inspect source content to catch indirect quotes
+  strip_tracking_params: true         # strip utm_*, fbclid, gclid, etc.
+  run_fast_checks: true               # npm run lint && check:content && check:design (when site files change)
+  auto_commit: false                  # only commit when explicitly asked
+
+features:
+  # ── Core public site destinations (carteakey.dev) ─────────────────────────
+  quote:
+    enabled: true
+    scope: site
+    tag: "site-quote"
+    target: "src/_data/quotes.js"
+    auto_route: true
+    description: "Short standalone aphorisms and life lessons (/quotes/)."
+
+  quotation:
+    enabled: true
+    scope: site
+    tag: "site-quotation"
+    target: "src/quotations/"
+    auto_route: true
+    description: "Sourced passages with author, URL, date, and 1-2 registered tags (/quotations/)."
+
+  bookmark:
+    enabled: true
+    scope: site
+    tag: "site-bookmark"
+    target: "src/_data/bookmarks.yaml"
+    auto_route: true
+    description: "Blogroll sites and standout essays/tools (/bookmarks/)."
+
+  note:
+    enabled: true
+    scope: site
+    tag: "site-note"
+    target: "src/notes/"
+    auto_route: true
+    draft_hidden: true
+    description: "Short commentary drafts seeded from Raindrop notes (always hidden: true)."
+
+  # ── Extended public site destinations ─────────────────────────────────────
+  til:
+    enabled: true
+    scope: site
+    tag: "site-til"
+    target: "src/til/"
+    auto_route: false
+    draft_hidden: true
+    description: "Compact learned facts or tricks (drafted hidden: true)."
+
+  lexicon:
+    enabled: true
+    scope: site
+    tag: "site-lexicon"
+    target: "src/lexicon/"
+    auto_route: false
+    description: "Named concepts and mental models (like ikea-effect, sisyphean)."
+
+  snippet:
+    enabled: true
+    scope: site
+    tag: "site-snippet"
+    target: "src/snippets/"
+    auto_route: false
+    description: "Reusable shell commands, configs, or technical recipes."
+
+  skill:
+    enabled: false
+    scope: site
+    tag: "site-skill"
+    target: "src/skill-library/"
+    auto_route: false
+    description: "External agent skills curated for /ai/skills/."
+
+  app_swap:
+    enabled: false
+    scope: site
+    tag: "site-swap"
+    target: "src/_data/lightweightApps.yaml"
+    auto_route: false
+    draft_disabled: true
+    description: "Lightweight Mac app swap candidates (added with enabled: false until measured)."
+
+  media_inbox:
+    enabled: false
+    scope: site
+    tag: "site-media"
+    target: "inbox/"
+    auto_route: false
+    description: "Download Raindrop-saved image URLs into inbox/ for media-import / Sortling."
+
+  # ── Editorial & research pipeline (Notion + Forge) ────────────────────────
+  post_idea:
+    enabled: true
+    scope: notion
+    tag: "post-idea"
+    target: "Notion: carteakey.dev -> Publishing Pipeline (Idea)"
+    requires_mcp: "notion"
+    auto_route: false
+    description: "Create an Idea entry in Notion Publishing Pipeline with URL, highlights, and steering note."
+
+  post_source:
+    enabled: true
+    scope: notion
+    tag: "post-source"
+    target: "Existing draft sources: frontmatter or Notion card"
+    requires_mcp: "notion"
+    auto_route: false
+    description: "Attach a verified primary source + highlights to an active post draft or Notion card."
+
+  forge:
+    enabled: true
+    scope: forge
+    tag: "forge"
+    target: "Forge vault (inbox/ or projects/<slug>/)"
+    requires_mcp: "forge"
+    auto_route: false
+    description: "Distill private dev/project/homelab references into Forge via forge MCP (never public)."
+
+  # ── Reading & backlog maintenance (on-demand workflows) ───────────────────
+  read_later_triage:
+    enabled: true
+    scope: maintenance
+    collection: "Read Later"
+    description: "Cluster, summarize, and prioritize unread items in Raindrop Read Later."
+
+  unsorted_mining:
+    enabled: false
+    scope: maintenance
+    collection: "Unsorted"
+    description: "Audit Raindrop Unsorted for duplicates, broken links, or gems worth promoting."
