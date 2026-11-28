@@ -2,7 +2,7 @@
 
 ## Fable site review (2026-11-12)
 
-Work order from an external model review of the live site: [docs/reviews/2026-11-12-fable-site-review.md](./reviews/2026-11-12-fable-site-review.md). Each item there has evidence, a file to start in, and a "done when" check. Task IDs below match the file. Nothing actioned yet.
+Work order from an external model review of the live site. The review is a private Forge note, `carteakey.dev — site review 2026-11-12`. Each item there has evidence, a file to start in, and a "done when" check. Task IDs below match the file. Nothing actioned yet.
 
 Ready to do (no decision needed):
 
@@ -76,7 +76,7 @@ Findings from the 2026-10-10 review, roughly in priority order. Promote items to
 - [ ] Prune the page surface: ~60 top-level page templates, 35 registered in `eleventyNavigation`. Merge near-duplicates (see `/quotes/` vs `/quotations/` below) and move dormant pages to an archive or the `/more/` index instead of nav. Fewer pages means less for the design guard, `verify`, and upkeep to cover.
 - [ ] Split `eleventy.config.mjs` (2,164 lines, 81 filters/shortcodes/collections/hooks) into plugin modules, e.g. `config/filters.mjs`, `shortcodes.mjs`, `collections.mjs`, `images.mjs`. No behaviour change; makes diffs reviewable and the logic importable for tests.
 - [ ] Reduce CSS weight: one 5,239-line `src/static/css/tailwind.css` ships as 186 kB minified on every page. Split the source into `@import`ed partials (tokens, prose, components, collections, footer), audit dead selectors, and consider loading bespoke page styles (folios, footer scene) only where used.
-- [ ] Start the media move before the parked R2 trigger: `.git` is 527 MB, `src/static/img` 240 MB, `_site` 367 MB. Moving photography, GIFs, and MP4s off-repo also eases the Netlify build-minute pressure behind batched pushes. Plan: `docs/ideas/image-hosting-r2-worker.md`.
+- [ ] Start the media move before the parked R2 trigger: `.git` is 527 MB, `src/static/img` 240 MB, `_site` 367 MB. Moving photography, GIFs, and MP4s off-repo also eases the Netlify build-minute pressure behind batched pushes. Plan: Forge note `carteakey.dev — image hosting on R2 (parked plan)`.
 - [ ] Add unit tests (`node:test`) for publishing logic: `hidden`/`draft` visibility, date rules, feed text normalization, tag collections. Current checks cover lint, content rules, design drift, and generated HTML, but nothing would catch a draft leaking into the feed. Depends on the config split.
 - [x] Refresh Lighthouse data: the monthly workflow now appends each run to `src/_data/lighthouse.json` for `/stats/`. (2026-10-17)
 - [ ] Lighthouse fixes from the 2026-10-17 run: mobile LCP is 8–15 s (fonts are 680–870 KB per page), homepage CLS 0.119, contrast and touch-target failures, a `<dl>` structure error on `/now/`, an unnamed button on posts, and skipped heading levels.
@@ -120,7 +120,7 @@ Guardrails and cleanup from the 2026-09-30 repo review. Open follow-ups stay at 
 - [x] Review `src/_data/cartebase/*.json`: these are cartebase warehouse exports consumed by `src/_data/cartebase.js`, not API fetches, so they stay committed snapshots rather than AssetCache modules. (2026-09-30)
 - [x] Prettier scope decision: the gate stays tooling-only. A trial pass over posts, notes, snippets, and TIL flagged 73 files and did things this site does not want: Markdown tables rewritten into wide aligned grids, `*italic*` swapped for `_italic_`, and code inside fenced blocks reformatted (a sample changed `greet('Kartikey')` to `greet("Kartikey")`). Content prose stays hand-formatted. (2026-10-07)
 - [x] Resolve the `/quotes/` (wall) vs `/quotations/` (index) overlap. `/quotes/` renders Quote of the Day plus the curated list from `src/_data/quotes.js`; `/quotations/` lists the 5 markdown entries in `src/quotations/`. Both are top-level nav entries (orders 7 and 9). Suggested fix: fold the Quote of the Day surface into `/quotations/`, redirect `/quotes/` to it, and keep one nav entry. Needs an owner decision on which name survives. (measured 2026-10-07; merged into `/quotes/` with 301 from `/quotations/`, 2026-11-25)
-- [ ] Move the remaining heavy assets (photography JPGs, GIFs, MP4s - untouched by the PNG pass) per `docs/ideas/image-hosting-r2-worker.md`. Heaviest today: 11.9 MB `bouncing-balls-gemma-html.gif`, 8.9 MB `bench-in-the-fall.jpg`, 7.5 MB `loganime-test-v1-preview.mp4`, 6.7 MB `red-tree-by-the-lake.jpg`. (2026-10-07)
+- [ ] Move the remaining heavy assets (photography JPGs, GIFs, MP4s - untouched by the PNG pass) per the Forge note `carteakey.dev — image hosting on R2 (parked plan)`. Heaviest today: 11.9 MB `bouncing-balls-gemma-html.gif`, 8.9 MB `bench-in-the-fall.jpg`, 7.5 MB `loganime-test-v1-preview.mp4`, 6.7 MB `red-tree-by-the-lake.jpg`. (2026-10-07)
 
 ## Creative Features (2026-02-27)
 - [x] Add a reviews section for product reviews and buying articles, prefaced by an essay on the upper-midrange buying philosophy. (2026-06-24)
@@ -136,8 +136,8 @@ Guardrails and cleanup from the 2026-09-30 repo review. Open follow-ups stay at 
 
 ## Parked ideas
 - [x] **`enabled` flags for curated data, site-wide** (2026-10-17, done in 2.8.2): `src/_data/randomFacts.yaml` now keeps every candidate with `enabled: true/false`, so drafts live next to live entries and get switched on by hand. The same pattern could cover other curated YAML lists (bookmarks, projects, uses, quotes, now highlights). A shared `enabled` filter in `eleventy.config.mjs` would keep templates simple. Note the repo is public, so disabled entries stay readable on GitHub; anything truly private belongs outside the repo.
-- [ ] Move heavy images (photography, GIFs, big screenshots) to Cloudflare R2 + Worker once a trigger fires (repo near 1 GB, cold builds over ~5 min, regular photo/video). Plan and numbers: `docs/ideas/image-hosting-r2-worker.md` (2026-10-01). Trigger check 2026-10-07: `.git` 531 MB, `src/static/img` 244 MB after the PNG pass, `src/static/img` holds 319 PNG / 90 JPEG / 7 GIF / 3 MP4, local Eleventy build 6.6 s. No trigger fired yet; `.git` is the one that only grows.
-- [ ] Interactive chooser widgets in posts: `docs/ideas/interactive-chooser-articles.md`.
+- [ ] Move heavy images (photography, GIFs, big screenshots) to Cloudflare R2 + Worker once a trigger fires (repo near 1 GB, cold builds over ~5 min, regular photo/video). Plan and numbers: Forge note `carteakey.dev — image hosting on R2 (parked plan)` (2026-10-01). Trigger check 2026-10-07: `.git` 531 MB, `src/static/img` 244 MB after the PNG pass, `src/static/img` holds 319 PNG / 90 JPEG / 7 GIF / 3 MP4, local Eleventy build 6.6 s. No trigger fired yet; `.git` is the one that only grows.
+- [ ] Interactive chooser widgets in posts: Forge note `carteakey.dev — interactive chooser widgets (parked idea)`.
 - [ ] App Defaults section (either on `/uses/` or a small list, inspired by https://defaults.rknight.me/) — preserved from retired Notion `Dev` backlog.
 - [ ] Digital garden model reference (https://codingkoi.com/garden/digital-garden-model.html) — preserved from retired Notion `Inspirations` page.
 - [ ] Check whether `"Integrate Lim quote"` (from retired Notion `Dev` backlog) is still wanted on `/quotes/`.
@@ -452,7 +452,7 @@ After: https://carteakey.dev
 - [x] Add blogroll section - Curated list of blogs you recommend
 - [x] Newsletter signup - Simple email collection via Netlify Forms
 
-- [ ] Personal site inspirations series: structured site deconstructions live in `docs/inspirations/` (see [vipul.xyz.md](file:///home/kchauhan/repos/carteakey.dev/docs/inspirations/vipul.xyz.md)).
+- [ ] Personal site inspirations series: structured site deconstructions live in Forge (`carteakey.dev — site inspirations index`, first entry `carteakey.dev — inspiration vipul.xyz`).
 
 ## Completed Features ✅
 - [x] Upvote system
