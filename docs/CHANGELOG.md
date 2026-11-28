@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.2] - 2026-11-28
+### Changed
+- Docs: moved internal working notes out of the public repo into the private Forge vault: closed audits, fact-checks and research logs (`docs/history/`), the 2026-11-12 site review (`docs/reviews/`), parked ideas (`docs/ideas/`) and site inspirations (`docs/inspirations/`). `docs/TODO.md` now names the Forge notes instead.
+
 ## [2.18.1] - 2026-11-28
 ### Changed
 - agentcart (`/ask/`): switched default local model from `gemma-4-26b-qat-mtp` to `inkling-2-mini` (`netlify/edge-functions/ask.js`, `src/static/js/ask-terminal.js`) and documented the `/v1`-scoped Tailscale Funnel endpoint on `yeti-cachy`.
