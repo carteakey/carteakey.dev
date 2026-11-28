@@ -62,7 +62,7 @@ taskset -c 0-11 $LLAMA_CPP_CUDA_PATH \
 --host 0.0.0.0 --port 8001
 ```
 
-`--fit` probes free VRAM at startup and automatically computes the optimal `-ngl` + `--override-tensor` placement. No manual tuning needed. To see exactly what it would choose without running the server, use `llama-fit-params` directly - see the [n-cpu-moe / override-tensor section](#n-cpu-moe--override-tensor) below.
+`--fit` probes free VRAM at startup and automatically computes the optimal `-ngl` + `--override-tensor` placement. No manual tuning needed. To see exactly what it would choose without running the server, use `llama-fit-params` directly - see the [n-cpu-moe / override-tensor section](#n-cpu-moe-override-tensor) below.
 
 **Advanced:** for a deterministic, zero-startup-overhead version with the placement hardcoded, see the [optimized run script](https://github.com/carteakey/l3ms/blob/main/run-models/run-llama-cpp-gpt-oss-120b-optimized.sh) in the l3ms repo (`-ngl 37 --override-tensor ...`).
 
@@ -146,7 +146,7 @@ I've compiled all of these lessons (and much more) into a dedicated master refer
 1. **CHECK YOUR RAM SPEED** - Seriously. See [below](#check-your-ram-speed-seriously). This was a 3x improvement for me.
 2. **Run on Linux** - +~20% TPS (CUDA driver + scheduler).
 3. **Build llama.cpp from source with CUDA**. Keep it updated - MoE performance has improved significantly in recent builds.
-4. **Use `llama-fit-params` or `--override-tensor`** to place expert layers optimally. See [below](#n-cpu-moe--override-tensor).
+4. **Use `llama-fit-params` or `--override-tensor`** to place expert layers optimally. See [below](#n-cpu-moe-override-tensor).
 5. **Set `--parallel 1`** - single inference slot reclaims KV cache VRAM for model weights.
 6. **Go headless** - `sudo systemctl isolate multi-user.target` stops the compositor and display manager, freeing 200–400 MB RAM and VRAM before inference starts. See [snippet](https://carteakey.dev/snippets/headless-mode-cachyos).
 7. **Pin threads to P-cores** (`taskset -c 0-11` on i5-12600K).

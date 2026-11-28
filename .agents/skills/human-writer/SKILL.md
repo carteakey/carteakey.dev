@@ -244,10 +244,11 @@ Use this 5-step loop whenever you are **rewriting** a post (Mode B) or **fine-tu
 └───────────────────────────────────┬─────────────────────────────────────┘
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ 4. REVIEW SIDE-BY-SIDE IN BROWSER (localhost:8085)                      │
-│    - Open the post URL in the local dev server                          │
-│    - Compare Before (left) vs After (right) or Word Diff                │
-│    - Ask for tweaks or edit live (After updates on every save)          │
+| 4. REVIEW SIDE-BY-SIDE IN BROWSER (npm run preview -> :8086)             |
+|    - Open http://yeti-cachy.llama-alnair.ts.net:8086/<post-url>         |
+|      (or http://localhost:8086/<post-url>; :8080 is llama-swap)         |
+|    - Compare Before (left) vs After (right) or Word Diff                |
+|    - Ask for tweaks or edit live (After updates on every save)          |
 └───────────────────────────────────┬─────────────────────────────────────┘
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -648,7 +649,7 @@ Plus the model profile, the linter, and declauding's verification steps, below.
    | `cadence`, `density` | 3.3, 1.4 | 1.1, 0.9 | **Ignore.** These fire on the author's own short sentences and one-line asides ("Not usable if you're tight on RAM."). This is voice. |
    | `triad`, `list-shape`, `negation-first`, `typography`, `significance` | about equal | about equal | Ignore as linter hits. Part 1 already found triads and not-X-but-Y don't discriminate here; Part 2 §1/§6 cover the real cases. |
    | `flat-certainty` | 0.37 | 0.22 | Lexical hits are mostly the author's "genuinely". Keep entries 43–47 in the sentence pass, but don't count a linter hit as evidence. |
-   | `header`, `participle` | 1.2, 1.0 | 1.4, 1.3 | Weak signal. Check against Part 2 §15/§20 only. |
+   | `header`, `participle` | 1.2, 1.0 | 1.4, 1.3 | Weak signal. Check `participle` against Part 2 §15 and `header` against Part 2 §20 **and §32** (never flatten an existing heading that already has a clear hook, even when `declaude_lint` labels it `coy header`). |
    | `juridical`, `verification`, `aphorism`, `retroactive`, `exhaustive`, `self-grading`, `spec-ese`, `rhetorical-q`, `agency` | **0** | present | **Act on these.** They never fired on a human post. Check the row in `references/exceptions.md`, then fix. |
    | `em-dash` | (should be 0) | present | Always fix (Part 1). |
 

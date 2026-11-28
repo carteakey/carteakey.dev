@@ -130,7 +130,7 @@ for (const dir of CONTENT_DIRS) {
 
     if (isPost) {
       const cl = body.match(
-        /^## [^\n]*Changelog[^\n]*\n\n\| Date \| Note \|\n\| --- \| --- \|\n((?:\|[^\n]*\n?)+)/m,
+        /^## [^\n]*Changelog[^\n]*\n\n\| Date \| Note \|\n\|\s*:?---+:?\s*\|\s*:?---+:?\s*\|\n((?:\|[^\n]*\n?)+)/m,
       );
       if (cl) {
         const dates = [...cl[1].matchAll(/^\|\s*(\d{4}-\d\d-\d\d)\s*\|/gm)].map(

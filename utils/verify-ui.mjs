@@ -194,6 +194,37 @@ async function verifySocialPreview(html, label) {
   }
 }
 
+function verifySamePageAnchors(html, label) {
+  const ids = new Set();
+  for (const match of html.matchAll(/\bid=["']([^"']+)["']/gi)) {
+    ids.add(match[1]);
+  }
+  const body = html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, "");
+  const broken = [];
+  for (const match of body.matchAll(/<a\b[^>]*\bhref=["']#([^"']+)["']/gi)) {
+    const raw = match[1];
+    if (!raw || raw === "top") continue;
+    let target = raw;
+    try {
+      target = decodeURIComponent(raw);
+    } catch {
+      /* keep raw */
+    }
+    if (!ids.has(target) && !ids.has(raw)) {
+      broken.push(`#${raw}`);
+    }
+  }
+  if (broken.length > 0) {
+    check(
+      false,
+      `${label}: broken same-page anchor(s): ${[...new Set(broken)].join(", ")}`,
+    );
+  }
+}
+
 async function main() {
   const home = await readOutput("index.html");
   const archive = await readOutput("blog/index.html");
@@ -218,6 +249,7 @@ async function main() {
         html,
         `Post (${path.relative(outputDir, file)})`,
       );
+      verifySamePageAnchors(html, `Post (${path.relative(outputDir, file)})`);
     }
   }
 

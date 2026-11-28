@@ -45,25 +45,25 @@ When I share a throughput number or memory ceiling, I measured it on this node. 
 
 This is a workbench reference, not a linear tutorial. Jump straight to the part that matches your problem:
 
-- Slow MoE generation: check [the 3-tier memory hierarchy and RAM speed](#6-1-the-memory-hierarchy-the-most-important-mental-model), then [layer placement and dynamic expert caching](#10-layer-placement-the-core-optimization-for-moe), and [P-core thread pinning](#14-3-taskset-p-core-pinning-linux).
-- A model that won't load or crashes mid-session: start with [`--fit` placement](#10-4-fit-automatic-placement), [context and KV cache sizing](#11-context-and-kv-cache), and the [known OOM and TG variability table](#known-tg-variability-root-causes).
-- A model with a huge PLE table (like Qwen3.8-Flash-Next) thrashing RAM: see [the `--no-mmap` PLE exception](#15-1-no-mmap) and [3-tier NVMe streaming](#6-1-the-memory-hierarchy-the-most-important-mental-model).
-- Vision failing at load or on the first image: go to [Vision / Multimodal](#20-vision-multimodal). The projector needs its own VRAM headroom (or a CPU offload path) and a large enough micro-batch.
-- MTP speculation that isn't faster than plain decoding: check [target vs draft KV precision](#19-2-target-and-draft-kv-cache-precision), [rejection spirals on offloaded MoEs](#19-1-mtp-drafting-configuration-flags), and [Thinking Mode sampling](#13-1-temp-temperature).
+- Slow MoE generation: check [the 3-tier memory hierarchy and RAM speed](#6-1-the-memory-hierarchy-the-most-important-mental-model), then [layer placement and dynamic expert caching](#10-layer-placement-and-expert-caching-the-core-optimization-for-moe), and [P-core thread pinning](#14-3-taskset-p-core-pinning-linux).
+- A model that won't load or crashes mid-session: start with [`--fit` placement](#10-4-fit-automatic-placement), [context and KV cache sizing](#11-context-linear-attention-and-kv-cache), and the [known OOM and TG variability table](#known-tg-variability-and-crash-root-causes).
+- A model with a huge PLE table (like Qwen3.8-Flash-Next) thrashing RAM: see [the `--no-mmap` PLE exception](#15-1-no-mmap-and-the-critical-ple-exception) and [3-tier NVMe streaming](#6-1-the-memory-hierarchy-the-most-important-mental-model).
+- Vision failing at load or on the first image: go to [Vision / Multimodal](#20-vision-multimodal-mmproj). The projector needs its own VRAM headroom (or a CPU offload path) and a large enough micro-batch.
+- MTP speculation that isn't faster than plain decoding: check [target vs draft KV precision](#19-2-target-and-draft-kv-cache-precision), [rejection spirals on offloaded MoEs](#19-1-mtp-drafting-configuration-flags), and [Thinking Mode sampling](#13-1-temp-greedy-decoding-vs-thinking-mode-sampling).
 - Coding agents that feel sluggish despite fast decode: measure the full inspect-and-edit loop in [Coding Workloads](#18-coding-workloads-what-to-measure).
-- Pushing a flagship MoE past llama.cpp's layer-offload ceiling: read [Dynamic Per-Expert Caching](#10-5-static-placement-vs-dynamic-per-expert-caching) and [Custom Inference Engines & Specialized Forks](#22-custom-inference-engines-specialized-forks-strata-ik-llama-cpp).
+- Pushing a flagship MoE past llama.cpp's layer-offload ceiling: read [Dynamic Per-Expert Caching](#10-5-static-placement-vs-dynamic-per-expert-caching) and [Custom Inference Engines & Specialized Forks](#22-custom-inference-engines-and-specialized-forks-strata-ik-llama-cpp).
 - More than one GPU: read the [Multi-GPU Primer](#21-multi-gpu-primer) before guessing tensor split ratios.
-- LM Studio or Ollama users: the [hardware](#6-hardware), [OS tuning](#7-os-choice), and [security](#23-security-notes) sections still apply directly, even where CLI flags don't.
+- LM Studio or Ollama users: the [hardware](#6-hardware), [OS tuning](#7-os-choice-and-kernel-tuning), and [security](#23-security-notes) sections still apply directly, even where CLI flags don't.
 
 ### 1.2 Start with the Symptom
 
 | Symptom | Check first | Then change |
 | --- | --- | --- |
-| Model fails to load or dies late in a session | Free VRAM and real serving context | Drop slots to 1, quantize KV (`q8_0` or `K8V4`), raise `--fit-target` headroom, then tune [placement](#10-layer-placement-the-core-optimization-for-moe) |
+| Model fails to load or dies late in a session | Free VRAM and real serving context | Drop slots to 1, quantize KV (`q8_0` or `K8V4`), raise `--fit-target` headroom, then tune [placement](#10-layer-placement-and-expert-caching-the-core-optimization-for-moe) |
 | Prompt processing is slow | Prefill speed with a realistic prompt | Sweep [`--ubatch-size`](#12-2-ubatch-size-ub-physical-micro-batch); verify GPU offload and Flash Attention |
-| Token generation is slow | Decode speed, RAM MT/s, CPU frequency | Fix XMP and OS power state, then compare [placement / expert caching](#10-layer-placement-the-core-optimization-for-moe) and [P-core pinning](#14-3-taskset-p-core-pinning-linux) |
-| Speculation adds no speed | Draft acceptance rate and end-to-end loop time | Cap `--spec-draft-n-max` to 2, set `--spec-draft-p-min 0.7`, or check [KV precision](#19-2-target-and-draft-kv-cache-precision) and [PLE quantization](#15-1-no-mmap) |
-| Reasoning model loops inside `<think>` | Sampling temperature and penalties | Switch from greedy (`temp 0`) to [official Thinking Mode sampling](#13-1-temp-temperature) (`temp 1.0, top-p 0.95, top-k 20`) |
+| Token generation is slow | Decode speed, RAM MT/s, CPU frequency | Fix XMP and OS power state, then compare [placement / expert caching](#10-layer-placement-and-expert-caching-the-core-optimization-for-moe) and [P-core pinning](#14-3-taskset-p-core-pinning-linux) |
+| Speculation adds no speed | Draft acceptance rate and end-to-end loop time | Cap `--spec-draft-n-max` to 2, set `--spec-draft-p-min 0.7`, or check [KV precision](#19-2-target-and-draft-kv-cache-precision) and [PLE quantization](#15-1-no-mmap-and-the-critical-ple-exception) |
+| Reasoning model loops inside `<think>` | Sampling temperature and penalties | Switch from greedy (`temp 0`) to [official Thinking Mode sampling](#13-1-temp-greedy-decoding-vs-thinking-mode-sampling) (`temp 1.0, top-p 0.95, top-k 20`) |
 | Two GPUs are slower than one | Split mode and PCIe interconnect | Start with [layer mode](#21-multi-gpu-primer); treat tensor mode as experimental |
 
 ### 1.3 Safe Starting Profiles
@@ -570,7 +570,7 @@ I don't rank quants by a single number. I shortlist by size, KLD, and maintainer
 ## 10. Layer Placement & Expert Caching: The Core Optimization for MoE
 
 {% callout "tip", "Running a dense model that fits in VRAM?" %}
-Use `-ngl 99` (or let `--fit` handle it) and skip ahead to [§11 (Context and KV Cache)](#11-context-and-kv-cache). Layer placement and expert offloading only apply when a model exceeds your GPU's VRAM.
+Use `-ngl 99` (or let `--fit` handle it) and skip ahead to [§11 (Context and KV Cache)](#11-context-linear-attention-and-kv-cache). Layer placement and expert offloading only apply when a model exceeds your GPU's VRAM.
 {% endcallout %}
 
 For hybrid MoE setups, how you divide tensors between VRAM, system RAM, and NVMe SSD is where most of your performance lives. You want attention weights, shared experts, and the KV cache on the GPU first, and then as many hot routed experts in remaining VRAM as will fit.
