@@ -320,17 +320,36 @@
       {% set contentToRender = item.original.templateContent %}
       {% if contentToRender %}
         {% if isQuotation %}
-          <div class="relative mt-2 max-h-44 overflow-hidden">
-            <div class="italic border-l-2 pl-3 py-0.5 relative editorial-support-compact max-w-none not-prose" style="border-color: var(--accent-color);">
-              <span class="absolute left-1 -top-1.5 text-2xl font-serif text-gray-400 opacity-40 leading-none">"</span>
-              <div class="relative z-10">{{ contentToRender | safe }}</div>
+          <div x-data="{ expanded: false, isOverflowing: false }"
+               x-init="const measure = () => { if ($refs.content && $refs.content.offsetParent !== null) isOverflowing = $refs.content.scrollHeight > 184; }; $nextTick(measure); setTimeout(measure, 100); if (typeof ResizeObserver !== 'undefined' && $refs.content) new ResizeObserver(measure).observe($refs.content); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);">
+            <div x-ref="content" class="relative mt-2" :class="!expanded && isOverflowing ? 'max-h-44 overflow-hidden' : ''">
+              <div class="italic border-l-2 pl-3 py-0.5 relative editorial-support-compact max-w-none not-prose" style="border-color: var(--accent-color);">
+                <span class="absolute left-1 -top-1.5 text-2xl font-serif text-gray-400 opacity-40 leading-none">"</span>
+                <div class="relative z-10">{{ contentToRender | safe }}</div>
+              </div>
+              <div x-show="!expanded && isOverflowing" x-cloak class="feed-surface-note-fade absolute bottom-0 left-0 right-0 h-8 pointer-events-none"></div>
             </div>
-            <div class="feed-surface-note-fade absolute bottom-0 left-0 right-0 h-8 pointer-events-none"></div>
+            <div x-show="isOverflowing" x-cloak class="mt-1.5">
+              <button
+                type="button"
+                @click="expanded = !expanded"
+                :aria-expanded="expanded.toString()"
+                class="editorial-meta-link text-[color:var(--accent-color)] hover:underline cursor-pointer bg-transparent border-0 p-0"
+              >
+                <span x-show="!expanded">Read full quotation &darr;</span>
+                <span x-show="expanded">Show less &uarr;</span>
+              </button>
+            </div>
           </div>
           <div class="flex flex-col mt-2 shrink-0">
-            <span class="font-medium text-gray-900 dark:text-gray-100 text-sm">
-              - {% if item.original.data.authorUrl %}<a href="{{ item.original.data.authorUrl }}" target="_blank" rel="noopener" class="hover:underline">{{ item.original.data.author }}</a>{% else %}{{ item.original.data.author }}{% endif %}
-            </span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-medium text-gray-900 dark:text-gray-100 text-sm">
+                - {% if item.original.data.authorUrl %}<a href="{{ item.original.data.authorUrl }}" target="_blank" rel="noopener" class="hover:underline">{{ item.original.data.author }}</a>{% else %}{{ item.original.data.author }}{% endif %}
+              </span>
+              {% if item.url %}
+                <a href="{{ item.url | url }}" class="editorial-meta-link shrink-0">Permalink &rarr;</a>
+              {% endif %}
+            </div>
             {% if item.original.data.source %}
               <span class="text-xs text-gray-500 mt-0.5 leading-snug">
                 {% if item.original.data.sourceUrl %}
