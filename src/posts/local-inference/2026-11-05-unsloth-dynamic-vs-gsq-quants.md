@@ -74,15 +74,15 @@ I ran coding probes across both quants on the same box (RTX 4070 12 GB, 64 GB DD
 | **SSD Spill (read_bytes)** | ~3.5 KB/tok | ~3.4 KB/tok | ~3.4 KB/tok |
 | **DeepSWE v1.1 (Quality)** | 46.9 | **58.4** | **58.4** |
 
-Higher bit precision on the routing gates gives cleaner logits that agree more often with the MTP draft head, lifting draft acceptance from 72.5% to 77.0% (and up to 88.3% on algorithmic code).
+Higher bit precision on the routing gates gives cleaner logits that agree more often with the MTP draft head. That lifted draft acceptance from 72.5% to 77.0% (and up to 88.3% on algorithmic code).
 
 ### Why tok/s dropped at first - and how `ADAPT_FETCH` bought it back
 
 On the first run, decode speed dropped by about 10 tok/s for two reasons:
-1. **Larger expert pairs in VRAM:** Because Q5_0 down-expert matrices are larger than IQ3_XXS pairs (1.64 MB vs 1.37 MB), the 4.33 GiB VRAM cache holds 375 fewer expert pairs, sending more misses to the CPU worker threads.
-2. **Heavier CPU AVX-2 dots:** Running 5-bit Q5_0 matrix multiplications in host RAM is heavier per miss than 3-bit IQ3_XXS (and if your CPU governor sits in `powersave`, cores idle between misses and drop another ~5 tok/s).
+1. **Larger expert pairs in VRAM:** Q5_0 down-expert matrices are larger than IQ3_XXS pairs (1.64 MB vs 1.37 MB), so the 4.33 GiB VRAM cache holds 375 fewer expert pairs and sends more misses to the CPU worker threads.
+2. **Heavier CPU AVX-2 dots:** Running 5-bit Q5_0 matrix multiplications in host RAM is heavier per miss than 3-bit IQ3_XXS (and if your CPU governor sits in `powersave`, cores idle between misses and cost another ~5 tok/s).
 
-We couldn't just grow the VRAM cache past 2,711 pairs, because that already fills 11,562 MiB out of 12,282 MiB on the card:
+I couldn't just grow the VRAM cache past 2,711 pairs, because that already fills 11,562 MiB out of 12,282 MiB on the card:
 
 ```text
 Native dense attention/projections:   2,680 MiB
@@ -95,6 +95,6 @@ K8V4 KV cache + CUDA verify windows:  1,642 MiB
 Total active VRAM:                   11,562 MiB (out of 12,282 MiB)
 ```
 
-Instead of adding slots, two config and cache changes bought the speed back two days later: raising the CPU prefill share limit from 1,024 to 3,072 tokens lifted 2K prefill from 939 to 1,116 tok/s, and porting upstream's `STRATA_ADAPT_FETCH=1` switch (which admits a fetched expert into an idle resident slot instead of discarding it) raised the cache hit rate from 46.6% to 67.2% and brought steady decode back up to **70.4 tok/s**.
+Instead of adding slots, two config and cache changes bought the speed back two days later. Raising the CPU prefill share limit from 1,024 to 3,072 tokens lifted 2K prefill from 939 to 1,116 tok/s. Porting upstream's `STRATA_ADAPT_FETCH=1` switch (which keeps a fetched expert in an idle resident slot instead of discarding it) raised the cache hit rate from 46.6% to 67.2% and brought steady decode back up to **70.4 tok/s**.
 
-At 70.4 tok/s, UD-IQ2_XS runs at virtually the same speed as my old IQ3_XXS setup while scoring 11.5 points higher on DeepSWE v1.1 and using 4.4 GB less host RAM.
+At 70.4 tok/s, UD-IQ2_XS runs at roughly the same speed as my old IQ3_XXS setup while scoring 11.5 points higher on DeepSWE v1.1 and using 4.4 GB less host RAM.

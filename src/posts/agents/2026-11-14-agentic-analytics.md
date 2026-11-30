@@ -28,10 +28,10 @@ Company, people, partner and product names are left out, and so are business fig
 | Data jobs | 20+ Databricks jobs across 4 pipelines |
 | Repositories | 20 that I authored or co-authored (12 active) |
 | Commits | 2,801 in total. 63% carry an AI co-author tag |
-| Agent sessions | 538 in 14 weeks (Aug–Nov 2026) |
+| Agent sessions | 538 in 14 weeks (Aug to Nov 2026) |
 | Dated analysis sessions | 7 in 2025, 392 in 2026 |
 | Onboarding | A new analyst ran production data refreshes on day 4 |
-| Estimated time saved | ~400–700 hours a year, about 20–35% of one analyst's year |
+| Estimated time saved | ~400 to 700 hours a year, about 20 to 35% of one analyst's year |
 
 ## Architecture
 
@@ -40,7 +40,7 @@ The agents sit between the sources and the outputs. The sources are the data war
 The design choices behind it:
 
 - Skills live in one place. There's a single master copy of every skill in a toolkit repo. It's symlinked into each agent's skill folder and pushed to the desktop app. A weekly read-only agent reports any drift between copies.
-- Each repo carries its own operating manual (`CLAUDE.md`, 90–390 lines). It covers who owns what, table catalogs, "never inline this" rules, notebooks that must change together, version-control recipes, and folders that must never be committed.
+- Each repo carries its own operating manual (`CLAUDE.md`, 90 to 390 lines). It covers who owns what, table catalogs, "never inline this" rules, notebooks that must change together, version-control recipes, and folders that must never be committed.
 - Numbers travel with their definitions. Every analysis folder has a definitions file and a learnings file. A `facts.json` carries each figure into decks together with its definition and source query. Corrections are logged rather than overwritten.
 - Scheduled agents default to read-only or draft. They never publish or push to git, and when they run unattended they write down the assumptions they made.
 
@@ -65,7 +65,7 @@ What makes them work:
 
 - Guardrails sit inside the runbook. On a new analyst's first sell-out refresh, the skill noticed the latest week was still in progress: a handful of units against a normal week's volume. It offered the safe option, "drop the partial week, load through last Saturday (recommended)".
 - Intel skills are institutional memory. Each records how a metric is built, which rows to trust, and which mistakes have been made before. That makes the agent, or a new person, safe to quote a number.
-- Skills grow out of real work. When I've done a manual process twice, it becomes a skill. When a fix is found, it goes into the skill, not into a chat transcript.
+- Skills grow out of real work. When I've done a manual process twice, it becomes a skill, and when a fix is found it goes straight into the skill so the next run picks it up.
 
 ## Scheduled agents
 
@@ -126,31 +126,31 @@ No stopwatch data exists, so every figure here is an estimate, built as runs per
 {% wide %}
 | Workflow | Runs / yr | Manual | With agent | Hours saved / yr | Basis for run count |
 |---|---|---|---|---|---|
-| Guided data refreshes (11 runbooks) | ~110 | 1.5–2.5 h | 15–30 min | 140–220 | Weekly sell-out; monthly sell-in, CRM and SKU syncs; quarterly expenses and pricebook; ad hoc loads |
-| Reviews and reconciliations | ~70 | 2–3 h | 30–45 min | 90–170 | 36 versioned P&L reviews in 6 months, plus monthly rebate and retention reconciliations |
-| Meeting notes + action items | ~300 | 15–20 min | 3–5 min review | 50–85 | ~6 transcribed meetings a week |
-| Daily action-item capture | ~250 | 15–25 min | ~5 min review | 40–85 | Daily schedule |
-| Weekly ticket hygiene | 50 | 60–90 min | ~15 min | 35–60 | Weekly schedule |
-| Workspace hygiene (lint, drift, repo sweep, memory, config) | ~150 | 10–15 min | ~2 min | 20–30 | Weekly agents and on-demand skills |
-| Stakeholder self-serve | ~24 | 1–2 h of analyst time | 0 | 25–50 | Refresh, review and primer skills that stakeholders run themselves |
-| **Total** | | | | **~400–700 h** | About 10–17 working weeks; central estimate ~550 h |
+| Guided data refreshes (11 runbooks) | ~110 | 1.5-2.5 h | 15-30 min | 140-220 | Weekly sell-out; monthly sell-in, CRM and SKU syncs; quarterly expenses and pricebook; ad hoc loads |
+| Reviews and reconciliations | ~70 | 2-3 h | 30-45 min | 90-170 | 36 versioned P&L reviews in 6 months, plus monthly rebate and retention reconciliations |
+| Meeting notes + action items | ~300 | 15-20 min | 3-5 min review | 50-85 | ~6 transcribed meetings a week |
+| Daily action-item capture | ~250 | 15-25 min | ~5 min review | 40-85 | Daily schedule |
+| Weekly ticket hygiene | 50 | 60-90 min | ~15 min | 35-60 | Weekly schedule |
+| Workspace hygiene (lint, drift, repo sweep, memory, config) | ~150 | 10-15 min | ~2 min | 20-30 | Weekly agents and on-demand skills |
+| Stakeholder self-serve | ~24 | 1-2 h of analyst time | 0 | 25-50 | Refresh, review and primer skills that stakeholders run themselves |
+| **Total** | | | | **~400-700 h** | About 10-17 working weeks; central estimate ~550 h |
 {% endwide %}
 
 Not in the total:
 
-- Monthly newsletter draft: its first scheduled run is Dec 2026. Projected saving: 36–60 h/yr.
-- Onboarding: a new analyst was productive on production refreshes on day 4, against an assumed 3–4 weeks of shadowing before. That's roughly 2–3 weeks of ramp saved per hire, plus most of the senior time spent shadowing.
+- Monthly newsletter draft: its first scheduled run is Dec 2026. Projected saving: 36-60 h/yr.
+- Onboarding: a new analyst was productive on production refreshes on day 4, against an assumed 3-4 weeks of shadowing before. That's roughly 2-3 weeks of ramp saved per hire, plus most of the senior time spent shadowing.
 - Throughput: dated analysis sessions went from 7 (2025) to 392 (2026). Commits went from ~15 a month before agents to ~300 a month from March 2026 (peak 497 in June), about 70% of them AI co-authored. That's more output, not hours saved, and commits are a rough proxy.
 
 These ones are measured, from logs and release notes:
 
 | Change | Before | After |
 |---|---|---|
-| Renewal-program dashboard pipeline runtime | ~30 min | ~3 min (−90%) |
+| Renewal-program dashboard pipeline runtime | ~30 min | ~3 min (-90%) |
 | Trial-dashboard refresh group | 3.5 h | 1.2 h |
-| Activations job compute per run | | −41% (task-seconds, 3 runs) |
+| Activations job compute per run | | -41% (task-seconds, 3 runs) |
 | Over-scheduled dashboard refreshes | 168 a week | 5 a week |
-| Platform spend on my workloads | | An estimated 35–43% cut (pending billing confirmation) |
+| Platform spend on my workloads | | An estimated 35-43% cut (pending billing confirmation) |
 | Quarterly P&L refresh, ticket open to close | 4 weeks (2025) | ~1 day (2026, larger scope). Ticket timestamps, not effort |
 
 ## Lessons
@@ -160,11 +160,11 @@ These ones are measured, from logs and release notes:
 3. Unattended means read-only or draft. Scheduled agents report, draft and propose; a person publishes.
 4. Definitions before numbers. Agents make it cheap to produce figures, so the bottleneck becomes whether two figures mean the same thing. Definitions files and facts files close that gap.
 5. Measure the agents too. Usage archives, cost hooks and drift checks caught problems: a 2× cost overstatement and a 7× overcount in the usage dashboard itself, and an hourly dashboard schedule nobody needed.
-6. Expect resurfacing bugs. With several people and agents editing the same notebooks, old fixes came back. The fix was a written version-control recipe and "change these together" lists, not more care.
+6. Expect resurfacing bugs. With several people and agents editing the same notebooks, old fixes came back. Writing down a version-control recipe and "change these together" lists stopped it.
 
 ## How I counted
 
 - Git: author-filtered across all branches, merges excluded, Nov 2026 snapshot. Repos where I'm not an author are excluded. In shared repos only my commits are counted.
 - AI co-authorship: counted by `Co-authored-by` trailers naming the agent. This understates AI involvement, since many agent-assisted commits carry no trailer.
-- Agent sessions: taken from a local usage archive that covers Aug 10 – Nov 13, 2026 only. Earlier 2026 usage wasn't archived.
+- Agent sessions: taken from a local usage archive that covers Aug 10 to Nov 13, 2026 only. Earlier 2026 usage wasn't archived.
 - Time saved: estimates only. No hours were tracked before or after automation.

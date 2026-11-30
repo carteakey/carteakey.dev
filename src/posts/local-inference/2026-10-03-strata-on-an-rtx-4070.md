@@ -15,9 +15,10 @@ tags:
 
 {% update "2026-11-28", "November 2026 Checkpoint: Q8_0 PLE (74.8 tok/s), UD-IQ2_XS (70.4 tok/s), and polystrata-lean 0.1.66 (76.7 tok/s)" %}
 Since my initial 53.2 tok/s run, three waves of tuning landed on this same 12 GB card:
-- **October (IQ3_XXS + uncompressed Q8_0 PLE):** Swapping the NVMe-mapped n-gram table shard from IQ4_NL to uncompressed Q8_0 cost zero extra VRAM and lifted steady decode to **74.8 tok/s** (and **73.5 tok/s** on stock DDR5-5200 with [elastic `--kv-grow`](/blog/local-inference/local-recursive-self-inference-improvement/)) while enforcing Thinking Mode sampling server-side.
-- **Early November ([Unsloth Dynamic V3.1 UD-IQ2_XS](/blog/local-inference/unsloth-dynamic-vs-gsq-quants/)):** Moving to UD-IQ2_XS gained **+11.5 points on DeepSWE** (58.4 vs 46.9) at the same fast-RAM budget. Raising the CPU prefill share limit to 3,072 tokens and porting upstream's `STRATA_ADAPT_FETCH` switch (which admits fetched experts into idle resident slots) brought decode back from 55.6 to **70.4 tok/s** and the cache hit rate from 46.6% to 67.2%. The switch changes cache residency, not routing or weights; Strata's [cache-parity test](https://github.com/Niko1221/Strata/blob/30ec18ec7094550fcc594fd948220d511d80464e/bench/results/2026-09-27-cache-parity/README.md) measured that class of change as accuracy-neutral.
-- **Late November ([`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean), Strata `0.1.66`):** Consolidating Qwen3.8 onto the same pruned Ada `sm_89` fork I run for [Inkling 2 Mini](/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/) (15 default Ada switches, layer-major fused-IQ prefill, and strict routing restored as the upstream default) pushed UD-IQ2_XS to **76.3 - 76.7 tok/s** steady decode, lifted 8k prefill from 1,436 to **1,784 tok/s** (+24%, and **1,849 tok/s** at 32k), and left **599 MiB** of VRAM free after CUDA graph capture (eliminating the `#2065` driver-paging warning). The sweep also caught a PCIe ASPM cold-probe bug: waking from Gen1 (3.4 GB/s), Strata's startup H2D probe occasionally read 5.9 - 8.5 GB/s and clamped `pcie_frac` to 0.10, silently costing ~15 tok/s until restart. Warming the link before probing and pinning `--pcie-frac 0.30` fixed those 55 - 61 tok/s dips. I also benchmarked `incoai/Qwen3.8-Flash-Next-DFlash2` (`Q4_0` 324 MiB and `Q8_0` 726 MiB packs), and on 12 GB native MTP Q2_0 still beat DFlash 2 (76.3 vs 72.4 tok/s, 75.3% vs 66.2% acceptance) because Qwen3.8 only caches 11% of its experts in VRAM.
+- **October (IQ3_XXS + uncompressed Q8_0 PLE):** Swapping the NVMe n-gram table from IQ4_NL to uncompressed Q8_0 cost zero extra VRAM, lifted steady decode to **74.8 tok/s** (and **73.5 tok/s** on stock DDR5-5200 with [elastic `--kv-grow`](/blog/local-inference/local-recursive-self-inference-improvement/)), and let me enforce Thinking Mode sampling server-side.
+- **Early November ([Unsloth Dynamic V3.1 UD-IQ2_XS](/blog/local-inference/unsloth-dynamic-vs-gsq-quants/)):** Moving to UD-IQ2_XS gained **+11.5 points on DeepSWE** (58.4 vs 46.9) at the same fast-RAM budget. Raising the CPU prefill share limit to 3,072 tokens and porting upstream's `STRATA_ADAPT_FETCH` switch (which keeps fetched experts in idle resident slots) brought decode back from 55.6 to **70.4 tok/s** and lifted the cache hit rate from 46.6% to 67.2%. Because that switch only changes cache residency, Strata's [cache-parity test](https://github.com/Niko1221/Strata/blob/30ec18ec7094550fcc594fd948220d511d80464e/bench/results/2026-09-27-cache-parity/README.md) measured it as accuracy-neutral.
+- **Late November ([`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean), Strata `0.1.66`):** Moving Qwen3.8 onto the same pruned Ada `sm_89` fork I run for [Inkling 2 Mini](/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/) pushed UD-IQ2_XS to **76.3 to 76.7 tok/s** decode and lifted 8k prefill from 1,436 to **1,784 tok/s** (+24%, and **1,849 tok/s** at 32k) via layer-major fused-IQ kernels and 15 default Ada switches. It also left **599 MiB** of free VRAM after CUDA graph capture, which cleared the `#2065` driver-paging warning.
+- **ASPM cold-probe fix & DFlash 2 check:** That sweep caught a PCIe ASPM bug where waking from Gen1 (3.4 GB/s) made Strata's startup probe read 5.9 to 8.5 GB/s and clamp `pcie_frac` to 0.10, costing ~15 tok/s until restart. Warming the link before probing and pinning `--pcie-frac 0.30` eliminated those 55 to 61 tok/s dips. I also benchmarked `incoai/Qwen3.8-Flash-Next-DFlash2` (`Q4_0` 324 MiB and `Q8_0` 726 MiB packs): on 12 GB, native MTP Q2_0 still beat DFlash 2 (76.3 vs 72.4 tok/s, 75.3% vs 66.2% acceptance) because Qwen3.8 only caches 11% of its experts in VRAM.
 {% endupdate %}
 
 ## Where I was
@@ -38,7 +39,7 @@ strata serve:
     (174835 hits / 236824 lookups)
 ```
 
-Same card, same box, with a 128k KV cache preallocated and a 60k-token prompt loaded: **53.2 tok/s decode** and **2,013 tok/s prefill** out of the box, climbing past **70 tok/s** on regular coding sessions after tuning. The broader argument about why single-model engines like this are showing up is in the companion essay, [The Rise of Overfit Inference Engines](/blog/local-inference/the-rise-of-overfit-inference-engines/).
+Same card, same box, with a 128k KV cache preallocated and a 60k-token prompt loaded: **53.2 tok/s decode** and **2,013 tok/s prefill** out of the box. After tuning, regular coding sessions climbed past **70 tok/s**. The broader argument about why single-model engines like this are showing up is in the companion essay, [The Rise of Overfit Inference Engines](/blog/local-inference/the-rise-of-overfit-inference-engines/).
 
 ## The headline numbers
 
@@ -57,17 +58,34 @@ Against my best llama.cpp setup, Strata is **more than twice as fast** in sustai
 | UD-IQ2_XS + CPU share + `ADAPT_FETCH` (`strata-lean`) | 70.4 | 3.4× | 2.6× |
 | **UD-IQ2_XS on `polystrata-lean` (Strata 0.1.66, current)** | **76.7** | **3.7×** | **2.8×** |
 
-The last four rows run on my pruned Ada `sm_89` forks (`carteakey/strata-lean`, now consolidated into [`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean)), which strip non-CUDA backends, pin `sm_89`, and pair [`--kv-grow`](/blog/local-inference/local-recursive-self-inference-improvement/) with `ADAPT_FETCH`, layer-major fused-IQ prefill, and `--pcie-frac 0.30` (plus a 4x ASPM warmup in the PCIe probe).
+The last four rows run on my pruned Ada `sm_89` forks (`carteakey/strata-lean`, now merged into [`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean)), which strip non-CUDA backends and pin `sm_89`. On top of that, they pair [`--kv-grow`](/blog/local-inference/local-recursive-self-inference-improvement/) with `ADAPT_FETCH`, layer-major fused-IQ prefill, `--pcie-frac 0.30`, and a 4x ASPM warmup in the PCIe probe.
 
 Context length widens that gap further: both llama.cpp baselines were recorded on short prompts, and the llama.cpp MTP branch drops below plain master past 16k context, whereas Strata's 53.2 tok/s sweep had nearly 60,000 tokens sitting in context. Note that **the rows don't all use the same quantization** (AtomicChat 4.27-bit on llama.cpp vs ISTA-DASLab IQ3_XXS and [Unsloth UD-IQ2_XS](/blog/local-inference/unsloth-dynamic-vs-gsq-quants/) on Strata), so this compares complete serving setups rather than a single isolated variable.
 
-{% diagram_card {
-  src: "./src/static/img/diagrams/qwen38-flash-next-throughput-comparison.png",
-  alt: "Bar chart of decode throughput on an RTX 4070 12GB: llama.cpp master 20.8 tok/s, llama.cpp MTP V2 27.06, Strata at 60k context 53.2, DDR5-5800 65.8, strata-lean fork on stable DDR5-5200 at 69.6, --kv-grow on stable DDR5-5200 at 73.5, Full Q8_0 PLE on DDR5-5800 at 74.8, and UD-IQ2_XS with ADAPT_FETCH at 70.4 tok/s.",
-  kicker: "Decode · RTX 4070 12GB + 64GB DDR5",
-  title: "Measured Serving Setups",
-  badge: "20.8 → 74.8 tok/s (70.4 served)",
-  caption: "Comparing serving setups and fork checkpoints. After reverting from DDR5-5800 to stock DDR5-5200 for stability, the strata-lean fork reaches 69.6 t/s with the calibrated sm_89 MMVQ table, and --kv-grow reaches 73.5 t/s with a 3,277-slot cache. The current served tier runs Unsloth Dynamic UD-IQ2_XS at 70.4 t/s with ADAPT_FETCH (+11.5 DeepSWE over IQ3_XXS at virtually the same speed)."
+{% chart {
+  type: "rank",
+  data: [
+    { setup: "UD-IQ2_XS · polystrata-lean (Strata 0.1.66, current)", sub: "DDR5-5200 · ADAPT_FETCH + --pcie-frac 0.30", tps: 76.7 },
+    { setup: "IQ3_XXS · full Q8_0 PLE", sub: "DDR5-5800 OC", tps: 74.8 },
+    { setup: "IQ3_XXS · lean fork + --kv-grow", sub: "DDR5-5200 · 3,277 slots", tps: 73.5 },
+    { setup: "UD-IQ2_XS · strata-lean + ADAPT_FETCH", sub: "DDR5-5200 · +11.5 pt DeepSWE", tps: 70.4 },
+    { setup: "IQ3_XXS · lean 4070 fork", sub: "DDR5-5200 · sm_89 MMVQ table", tps: 69.6 },
+    { setup: "IQ3_XXS · Strata sustained code", sub: "DDR5-5800 · IQ4_NL PLE", tps: 65.8 },
+    { setup: "IQ3_XXS · Strata 60k-context sweep", sub: "IQ4_NL PLE · 128k KV preallocated", tps: 53.2 },
+    { setup: "AD-4.27bpw · llama.cpp MTP + NVMe prefetch", sub: "16k context", tps: 27.1 },
+    { setup: "AD-4.27bpw · llama.cpp master", sub: "no MTP head", tps: 20.8 }
+  ],
+  x: "setup",
+  y: "tps",
+  sub: "sub",
+  highlight: [0],
+  unit: "tok/s",
+  digits: 1,
+  kicker: "Decode · RTX 4070 12 GB + 64 GB DDR5",
+  title: "polystrata-lean on UD-IQ2_XS hits 76.7 tok/s, 3.7x faster than llama.cpp master",
+  source: "yeti-cachy serving checkpoints (2026-09-30 to 2026-11-28)",
+  n: 9,
+  range: "20.8 to 76.7 tok/s"
 } %}
 
 ## How to run it in Strata
@@ -97,7 +115,7 @@ vendor/strata/.venv/bin/python vendor/strata/serve/server.py \
   --engine strata --config vendor/strata/strata-iq3_xxs.json
 ```
 
-Under the hood, that launches the Strata binary with these flags:
+That launches the Strata binary with these flags:
 
 ```sh
 engine/strata \
@@ -115,7 +133,7 @@ engine/strata \
 
 - `--expert-cache auto` and `--expert-profile` seed VRAM with the hottest experts across all layers and adapt residency online while you chat.
 - `--ple-gguf` memory-maps Shard 2 straight from NVMe so the n-gram table doesn't touch GPU VRAM.
-- `--kv k8v4 --max-context 131072` quantizes keys to 8-bit and values to 4-bit, preallocating a full 128k context window inside the card's VRAM budget.
+- `--kv k8v4 --max-context 131072` quantizes keys to 8-bit and values to 4-bit and preallocates a full 128k context window inside the card's VRAM budget.
 - `--spec 4 --mtp` runs the model's native MTP head in VRAM to verify up to three draft tokens in a single forward pass.
 
 Strata is a young solo-developer project that pins host RAM and runs custom CUDA kernels. I build it from a local source checkout rather than running a downloaded binary as an opaque appliance; if you try it, pin a commit hash and read the diff before updating.
@@ -140,7 +158,7 @@ That works because MoE routing isn't uniform. Caching just 13% of the total expe
 
 A 75% cache hit rate doesn't mean three out of four tokens run purely on the GPU. Because Qwen routes ten experts per layer across all 48 layers, every token requires **480 individual expert lookups** (~800 MiB of expert weights). A 75% hit rate means about 360 of those lookups happen directly in VRAM while the remaining ~120 misses fall back to host DDR5. Almost every token still touches the CPU - it just moves about a quarter of the weight bytes it used to, while Strata overlaps CPU worker threads and async PCIe streaming with GPU compute.
 
-Watch your host RAM headroom: the pinned arena in DDR5 holds the full copy of every expert (the hot set in VRAM is a duplicate), and the page-cached n-gram rows bring total host memory in use to **52.5 GB** during real tool calls, leaving about 11.5 GB for the OS and desktop.
+Watch your host RAM headroom: the pinned arena in DDR5 holds the full copy of every expert (the hot set in VRAM is a duplicate), and the page-cached n-gram rows bring total host memory in use to **52.5 GB** during real tool calls. That leaves about 11.5 GB for the OS and desktop.
 
 {% image_cc "./src/static/img/local-inference/strata-qwen38-flash-next-dashboard.png", "Live Strata runtime telemetry dashboard running Qwen3.8-Flash-Next on an NVIDIA GeForce RTX 4070 with 12GB VRAM", "w-full border border-surface-border my-6", "Live Strata telemetry on the RTX 4070: 67.6 tok/s decode, 1,959 tok/s prefill, 3,086 experts cached in VRAM (5.0 GB), and 52.5 GB of host RAM in use during a real agentic session." %}
 
@@ -182,7 +200,7 @@ The same numbers as a picture, with the November tier at the two sizes I re-meas
   yLabel: "t/s"
 } %}
 
-The two IQ2 bars are the current tier at the same prompt sizes. At 2K it reads 1,116 tok/s against the old sweep's 1,089, because the CPU prefill share now covers chunks up to 3,072 tokens instead of 1,024. At 8K it reads 1,884 against 1,944, which is the cost of the smarter quant and the smaller expert cache, not the prompt path.
+The two IQ2 bars are the current tier at the same prompt sizes. At 2K it reads 1,116 tok/s against the old sweep's 1,089, because the CPU prefill share now covers chunks up to 3,072 tokens instead of 1,024. At 8K it reads 1,884 against 1,944 because of the smarter quant and smaller expert cache rather than the prompt path.
 
 ## Greedy decoding vs Thinking Mode sampling
 
@@ -212,11 +230,11 @@ What it does show: on this exact card, Strata serves a 176B model at 53 to 75 to
 
 | Date | Note |
 | --- | --- |
-| 2026-11-28 | Consolidated onto `carteakey/polystrata-lean` (Strata `0.1.66`, 76.3 - 76.7 tok/s decode, 1,784 / 1,849 tok/s pp8k/pp32k, 599 MiB VRAM headroom), fixed the PCIe ASPM Gen1 cold-probe dip (`--pcie-frac 0.30` + 4x warmup), and verified native MTP Q2_0 beats DFlash 2 on 12 GB (76.3 vs 72.4 tok/s). |
+| 2026-11-28 | Consolidated onto `carteakey/polystrata-lean` (Strata `0.1.66`, 76.3 to 76.7 tok/s decode, 1,784 / 1,849 tok/s pp8k/pp32k, 599 MiB VRAM headroom), fixed the PCIe ASPM Gen1 cold-probe dip (`--pcie-frac 0.30` + 4x warmup), and verified native MTP Q2_0 beats DFlash 2 on 12 GB (76.3 vs 72.4 tok/s). |
 | 2026-11-09 | Added the prefill chart: the 1K to 60K sweep with the current tier at 2K and 8K. |
-| 2026-11-07 | Moved to UD-IQ2_XS (+11.5 pt DeepSWE, decode 59.7 tok/s), raised the CPU prefill share to 3,072 tokens (2K prefill 939 → 1,116 tok/s), and ported `STRATA_ADAPT_FETCH=1` (decode 55.6 → 70.4 tok/s, hit rate 46.6% → 67.2%). |
+| 2026-11-07 | Moved to UD-IQ2_XS (+11.5 pt DeepSWE, decode 59.7 tok/s), raised the CPU prefill share to 3,072 tokens (2K prefill 939 to 1,116 tok/s), and ported `STRATA_ADAPT_FETCH=1` (decode 55.6 to 70.4 tok/s, hit rate 46.6% to 67.2%). |
 | 2026-10-18 | Added DDR5-5800 scaling (65.8 tok/s) and uncompressed Q8_0 PLE on NVMe (74.8 tok/s text, 73.3 tok/s vision, 0 MiB extra VRAM). |
-| 2026-10-16 | Measured Thinking Mode sampling vs greedy decoding (57.3 → 54.5 tok/s, -4.9% penalty) and enforced sampling defaults server-side. |
+| 2026-10-16 | Measured Thinking Mode sampling vs greedy decoding (57.3 to 54.5 tok/s, -4.9% penalty) and enforced sampling defaults server-side. |
 | 2026-10-14 | Refreshed to Strata v0.1.44.1 (62.2 tok/s steady decode, 1,992 tok/s 8k prefill on IQ3_XXS). |
 | 2026-10-07 | Benchmarked Strata v0.1.40.2 (56.1 tok/s) against upstream llama.cpp native MTP and MoE LRU cache (23.9 tok/s) on the same IQ3_XXS quant. |
 | 2026-10-03 | Split the technical Strata benchmarks, memory layout, and 60k context sweep out from [The Rise of Overfit Inference Engines](/blog/local-inference/the-rise-of-overfit-inference-engines/). |
