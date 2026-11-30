@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.3] - 2026-11-30
+### Fixed
+- Feed cards (`feed-card.njk`): quotations in the homepage and `/feed/` grid views now detect overflow before clamping, add an inline "Read full quotation / Show less" toggle, and include a direct permalink to `/quotes/#<slug>`.
+
+### Changed
+- Posts (`human-writer` + `declauding` pass): de-stuffed and restructured the Inkling 2 Mini RTX 4070 guide (moved the IQ3_S + DFlash 2 shootout right after the Q4 shootout, boxed Inkling's self-written section in a callout, fixed overlapping x-axis labels on the progression chart, and clarified physical vs effective active parameters), updated the Strata RTX 4070 post with a live build-time rank chart through 76.7 tok/s, and tightened recent Orcherd, Unsloth vs GSQ, and Agentic Analytics drafts.
+
 ## [2.18.2] - 2026-11-28
 ### Changed
 - Docs: moved internal working notes out of the public repo into the private Forge vault: closed audits, fact-checks and research logs (`docs/history/`), the 2026-11-12 site review (`docs/reviews/`), parked ideas (`docs/ideas/`) and site inspirations (`docs/inspirations/`). `docs/TODO.md` now names the Forge notes instead.
