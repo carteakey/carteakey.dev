@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.5] - 2026-12-01
+### Fixed
+- Image shortcodes (`eleventy.config.mjs`): use a `png` fallback instead of `jpeg` for `.png` and `.webp` sources (`image`, `image_cc`, `gallery`, `diagram_card`). `medium-zoom` clones the fallback `<img>` outside `<picture>` when opening fullscreen zoom, which previously loaded the JPEG fallback and flattened transparent `.sketch-draw` diagrams onto a solid black background.
+
 ## [2.18.4] - 2026-12-01
 ### Added
 - Reviews (`/reviews/you-can-see-everything/`): published an Excalidraw plot-map review of *You Can See Everything* with its source (`diagrams/you-can-see-everything-plot.excalidraw`) and transparent diagram asset (`src/static/img/diagrams/you-can-see-everything-plot.png`).

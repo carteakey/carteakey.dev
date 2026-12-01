@@ -396,6 +396,15 @@ async function copyPostAssets(srcDir, destDir) {
   }
 }
 
+function responsiveImageFormats(src) {
+  // Preserve alpha for PNG/WebP sources: medium-zoom clones the fallback <img>
+  // outside <picture> (using its srcset), so a JPEG fallback flattens
+  // transparent diagrams onto a solid black background when zoomed.
+  return /\.(png|webp)$/i.test(src)
+    ? ["avif", "webp", "png"]
+    : ["avif", "webp", "jpeg"];
+}
+
 async function imageShortcode(src, alt, css, zoomSrc) {
   // Preserve animation for GIFs by bypassing transformation
   if (/\.gif$/i.test(src)) {
@@ -403,7 +412,7 @@ async function imageShortcode(src, alt, css, zoomSrc) {
   }
   let metadata = await cachedImage(src, {
     widths: [400, 800, 1200, "auto"],
-    formats: ["avif", "webp", "jpeg"],
+    formats: responsiveImageFormats(src),
     outputDir: `${IMAGE_CACHE_DIR}/`,
   });
 
@@ -435,7 +444,7 @@ async function imageShortcodeWithCaptions(src, alt, css, caption) {
   }
   let metadata = await cachedImage(src, {
     widths: [400, 800, 1200, "auto"],
-    formats: ["avif", "webp", "jpeg"],
+    formats: responsiveImageFormats(src),
     outputDir: `${IMAGE_CACHE_DIR}/`,
   });
 
@@ -467,7 +476,7 @@ async function galleryShortcode(items = []) {
       if (!src) return "";
       const metadata = await cachedImage(src, {
         widths: [400, 800],
-        formats: ["avif", "webp", "jpeg"],
+        formats: responsiveImageFormats(src),
         outputDir: `${IMAGE_CACHE_DIR}/`,
       });
       const imageMarkup = generateHTML(
@@ -2247,7 +2256,7 @@ export default function (eleventyConfig) {
     if (!src) return "";
     const metadata = await cachedImage(src, {
       widths: [400, 800, 1200, "auto"],
-      formats: ["avif", "webp", "jpeg"],
+      formats: responsiveImageFormats(src),
       outputDir: `${IMAGE_CACHE_DIR}/`,
     });
     const imageMarkup = generateHTML(
