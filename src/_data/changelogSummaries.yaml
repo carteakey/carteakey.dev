@@ -2,6 +2,9 @@
 # plain voice: what the month was about, not every entry. Months without a
 # summary show only the generated counts. src/_data/changelog.js reads this.
 
+2026-12: >-
+  Kicking off December with a plotted diagram review of You Can See Everything.
+
 2026-11: >-
   Herding multi-agent teams on Herdr UI (cross-harness coordination across terminal panes,
   durable SQLite state, multi-agent self-improvement), plus a performance month: self-hosted

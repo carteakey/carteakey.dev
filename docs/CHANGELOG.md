@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.4] - 2026-12-01
+### Added
+- Reviews (`/reviews/you-can-see-everything/`): published an Excalidraw plot-map review of *You Can See Everything* with its source (`diagrams/you-can-see-everything-plot.excalidraw`) and transparent diagram asset (`src/static/img/diagrams/you-can-see-everything-plot.png`).
+
 ## [2.18.3] - 2026-11-30
 ### Fixed
 - Feed cards (`feed-card.njk`): quotations in the homepage and `/feed/` grid views now detect overflow before clamping, add an inline "Read full quotation / Show less" toggle, and include a direct permalink to `/quotes/#<slug>`.
