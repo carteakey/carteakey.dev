@@ -15,11 +15,11 @@ tags:
   - Games
 ---
 
-[MarioBench](/blog/mariobench-initial-observations/) started with one prompt: write a complete, playable Super Mario clone in a single file. It has since grown into [**CRTBench**](https://github.com/carteakey/crtbench): an experiment in generated retro games across several genres. Mario was the starting point. The broader question is whether a model can connect code, controls, sound, and presentation into something worth playing.
+[MarioBench](/blog/mariobench-initial-observations/) started with one prompt: write a complete, playable Super Mario clone in a single file. It has since grown into [**CRTBench**](https://github.com/carteakey/qualms/tree/main/benchmarks/crtbench): an experiment in generated retro games across several genres inside [`qualms`](https://github.com/carteakey/qualms). Mario was the starting point. The broader question is whether a model can connect code, controls, sound, and presentation into something worth playing.
 
 ## Four genres, fourteen games
 
-The [current repository](https://github.com/carteakey/crtbench/tree/c4d20a9) contains 16 recorded entries, with **14 active browser games across four tracks** and two archived entries. That is the snapshot reviewed on September 18, 2026, not a claim to cover every retro genre yet.
+The [benchmark package](https://github.com/carteakey/qualms/tree/main/benchmarks/crtbench) contains 16 recorded entries, with **14 active browser games across four tracks** and two archived entries. That is the snapshot reviewed on September 18, 2026, not a claim to cover every retro genre yet.
 
 {% wide %}
 | Track | Active entries | What makes it an interesting test |
@@ -46,7 +46,7 @@ These three images come from the repository's preview gallery. They illustrate t
   { src: "./src/static/img/mariobench/blocks.png", alt: "Repository preview of Blockfall 1989, a falling-block puzzle game", caption: "Falling-block track: Blockfall 1989. Rotation, placement, and clearing have to agree about the board." }
 ] %}
 
-[Browse the arcade](https://carteakey.github.io/crtbench/) or [inspect the games and metadata](https://github.com/carteakey/crtbench). I prefer linked playable artifacts here: readers can choose a game and focus its controls, while this post stays readable without several competing canvases and soundtracks.
+[Browse the arcade](https://carteakey.github.io/qualms/crtbench/) or [inspect the games and metadata](https://github.com/carteakey/qualms/tree/main/benchmarks/crtbench). I prefer linked playable artifacts here: readers can choose a game and focus its controls, while this post stays readable without several competing canvases and soundtracks.
 
 ## What the community examples add
 
@@ -54,7 +54,7 @@ The two r/LocalLLaMA threads capture why this experiment is appealing. [ChopStic
 
 “One shot” needs a precise definition, though. In the second thread, the author says the harness used file tools and that the model wrote JavaScript tests. One user prompt can still lead to multiple tool calls and internal revisions. That is useful evidence about a workflow, but it isn't automatically equivalent to one uninterrupted, tool-free model response.
 
-CRTBench's [submission rules](https://github.com/carteakey/crtbench/blob/main/SUBMISSIONS.md) target the stricter version: one inference turn, no agentic tools, no human edits, and a self-contained artifact.
+CRTBench's [submission rules](https://github.com/carteakey/qualms/blob/main/benchmarks/crtbench/SUBMISSIONS.md) target the stricter version: one inference turn, no agentic tools, no human edits, and a self-contained artifact.
 
 {% callout "warning", "Provenance is still unresolved" %}
 The existing gallery still needs a provenance pass against that standard. My original Qwen and Gemini Full reviews below include startup repairs; some new entries link only to the subreddit homepage; and the ChopSticks entry's normalized quant and reasoning fields differ from the linked author's setup. I am treating those as unresolved records, not certified strict-track results. A schema or syntax validator cannot establish generation history.

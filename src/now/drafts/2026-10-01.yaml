@@ -31,7 +31,7 @@ updates:
     themselves in as you scroll.
   # CONFIRM: is CRTBench ready to mention publicly? The Mario and CRTBench posts are still drafts.
   - >-
-    Tinkering with a benchmark of generated retro games, <a href="https://github.com/carteakey/crtbench">CRTBench</a>.
+    Tinkering with a benchmark of generated retro games, <a href="https://github.com/carteakey/qualms/tree/main/benchmarks/crtbench">CRTBench</a>.
     It started as "can a model write a Mario clone" and got out of hand.
   # OFFLINE: add one thing that isn't a screen (a hike, a trip, a book, something from the library).
   # The last offline entry on /now/ was Oct 2025 (Rouge Conservation Area and the Toronto libraries).

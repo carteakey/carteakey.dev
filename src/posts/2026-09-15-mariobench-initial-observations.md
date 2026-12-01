@@ -53,7 +53,7 @@ These are the labels used in my experiment notes. This is a comparison of partic
 | Gemini 2.5 Pro, Standard | An earlier minimal platforming baseline | Overwritten by the later Gemini run; excluded from the current ranking |
 {% endwide %}
 
-The original files and experiment notes live in my [qualms repository](https://github.com/carteakey/qualms); the expanded gallery now lives in [CRTBench](https://github.com/carteakey/crtbench).
+The original files and experiment notes live in my [qualms repository](https://github.com/carteakey/qualms); the expanded gallery lives in its [CRTBench package](https://github.com/carteakey/qualms/tree/main/benchmarks/crtbench).
 
 The repository also contains a more detailed prompt specifying collision behavior, camera rules, and other requirements. That is a separate test specification. I don't want to quietly apply its extra requirements to runs made with the minimal prompt.
 
