@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.2] - 2026-12-02
+### Fixed
+- Wide tables (`.wide-wrap` in `src/static/css/tailwind.css`): removed the opaque background mat, inner vertical table margin, redundant desktop horizontal padding at `xl+`, and duplicate mobile border that created ugly blank gaps around scrollable `{% wide %}` tables.
+
 ## [2.19.1] - 2026-12-02
 ### Added
 - Notes: published [Passing the Baton from Gemini 3.8 Flash](/notes/passing-the-baton-gemini-3-8-flash/) with Tokemon lifetime token share screenshot.
