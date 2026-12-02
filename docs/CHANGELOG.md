@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.6] - 2026-12-01
+### Fixed
+- Dependencies (`pnpm-workspace.yaml`, `pnpm-lock.yaml`): pinned transitive build-time overrides `'cross-spawn@6': '^6.0.7'` (`6.0.10`, fixes Dependabot #71 / `GHSA-ghv9-86vm-4v8m` via `npm-run-all`) and `'ws@8': '^8.23.0'` (`8.23.1`, fixes `GHSA-37g9-w4hg-h9qr` via `@11ty/eleventy-dev-server` / `openai`); `pnpm audit` now reports 0 vulnerabilities.
+
 ## [2.18.5] - 2026-12-01
 ### Fixed
 - Image shortcodes (`eleventy.config.mjs`): use a `png` fallback instead of `jpeg` for `.png` and `.webp` sources (`image`, `image_cc`, `gallery`, `diagram_card`). `medium-zoom` clones the fallback `<img>` outside `<picture>` when opening fullscreen zoom, which previously loaded the JPEG fallback and flattened transparent `.sketch-draw` diagrams onto a solid black background.
