@@ -9,56 +9,9 @@ eleventyNavigation:
 collectionArchetype: index
 ---
 
-{% set directoryGroups = [
-  {
-    title: "Read",
-    items: [
-      { path: "/blog/", desc: "Essays and deep dives" },
-      { path: "/notes/", desc: "Short notes and updates" },
-      { path: "/snippets/", desc: "Code and config snippets" },
-      { path: "/folio/", desc: "Visual essays and obsessions" },
-      { path: "/feed/", desc: "Everything, newest first" },
-      { path: "/tags/", desc: "Browse by topic, incl. TIL and lexicon" }
-    ]
-  },
-  {
-    title: "Me",
-    items: [
-      { path: "/about/", desc: "Who I am" },
-      { path: "/now/", desc: "What I'm on right now" },
-      { path: "/CARTEAKEY.md", desc: "CLAUDE.md, but for me" },
-      { path: "/cv/", desc: "Work history and skills" },
-      { path: "/projects/", desc: "Things I've built" },
-      { path: "/ai/", desc: "AI stack, prompts and skills" },
-      { path: "/uses/", desc: "Software, gear, tools and devices" }
-    ]
-  },
-  {
-    title: "Logs",
-    items: [
-      { path: "/data/", desc: "My life in data: reading, films, music, games, workouts" },
-      { path: "/gallery/", desc: "Photography" },
-      { path: "/vibes/", desc: "Saved images and memes" },
-      { path: "/quotes/", desc: "Saved lines, longer passages, and a quote of the day" }
-    ]
-  },
-  {
-    title: "Site",
-    items: [
-      { path: "/colophon/", desc: "How it's built" },
-      { path: "/changelog/", desc: "What changed" },
-      { path: "/stats/", desc: "Numbers and site health" },
-      { path: "/bookmarks/", desc: "Links and blogs I like" },
-      { path: "/guestbook/", desc: "Say hi" },
-      { path: "/newsletter/", desc: "Weekly digest" },
-      { path: "/page-list/", desc: "Every page, flat" }
-    ]
-  }
-] %}
-
 {% set totalPages = 0 %}
-{% for group in directoryGroups %}
-  {% set totalPages = totalPages + group.items.length %}
+{% for group in siteDirectory | enabled %}
+  {% set totalPages = totalPages + (group.items | enabled | length) %}
 {% endfor %}
 
 {% set pageEyebrow = "Site Index" %}
@@ -68,22 +21,36 @@ collectionArchetype: index
 {% set itemLabel = "pages" %}
 {% include "components/page-header.njk" %}
 
-<div class="space-y-10 not-prose mt-6">
-  {% for group in directoryGroups %}
-    <section aria-labelledby="section-{{ group.title | slugify }}">
-      <div class="flex items-baseline justify-between border-b border-gray-200 dark:border-gray-800 pb-1.5 mb-3">
-        <h2 id="section-{{ group.title | slugify }}" class="editorial-kicker">{{ group.title }}</h2>
-        <span class="meta-line">{{ group.items.length }} pages</span>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3">
-        {% for item in group.items %}
-          <div class="flex items-baseline gap-2.5 py-1 min-w-0 border-b border-gray-100 dark:border-gray-900">
-            <a href="{{ item.path | url }}" class="font-mono text-[0.85rem] font-semibold accent-link shrink-0" aria-label="{{ item.path }} — {{ item.desc }}">{{ item.path }}</a>
-            <span class="meta-line text-xs opacity-40 shrink-0">·</span>
-            <span class="editorial-support-compact min-w-0">{{ item.desc }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    </section>
+<div class="directory-grid not-prose mt-6">
+  {% for colNum in [1, 2, 3, 4] %}
+    <div class="directory-col">
+      {% for group in siteDirectory | enabled %}
+        {% if group.col == colNum %}
+          {% set visibleItems = group.items | enabled %}
+          <section aria-labelledby="section-{{ group.title | slugify }}">
+            <div class="directory-col-head">
+              <h2 id="section-{{ group.title | slugify }}" class="editorial-kicker">{{ group.title }}</h2>
+              <span class="meta-line">{{ visibleItems.length }}</span>
+            </div>
+            <ul class="directory-list">
+              {% for item in visibleItems %}
+                <li>
+                  <a href="{{ item.path | url }}" class="directory-item">
+                    <span class="directory-item-head">
+                      {% feather item.icon, class="directory-item-icon" %}
+                      <span class="directory-item-label">{{ item.label }}</span>
+                      {% if item.path != ('/' + item.label) %}
+                        <span class="directory-item-path">{{ item.path }}</span>
+                      {% endif %}
+                    </span>
+                    <span class="directory-item-desc">{{ item.desc }}</span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      {% endfor %}
+    </div>
   {% endfor %}
 </div>

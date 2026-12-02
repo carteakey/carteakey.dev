@@ -126,8 +126,8 @@ more:
   archetype: index
   engine: false
   why: >-
-    A categorized directory of site pages, not dated content; its groups are
-    authored in the template.
+    A categorized 4-column directory of site pages backed by src/_data/siteDirectory.yaml
+    (synced with the footer), not dated content.
 
 blog-folder:
   page: src/blog/folder.njk

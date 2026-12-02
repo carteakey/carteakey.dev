@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.1] - 2026-12-02
+### Added
+- Notes: published [Passing the Baton from Gemini 3.8 Flash](/notes/passing-the-baton-gemini-3-8-flash/) with Tokemon lifetime token share screenshot.
+- Directory (`src/_data/siteDirectory.yaml`): created a single YAML source of truth synced between `/more/` and the footer navigation.
+
+### Changed
+- More (`/more/`): redesigned into a balanced 4-column masonry directory (`Read`, `Me`, `Logs` + `Connect`, `Site`) with Feather icons, slash paths, and descriptions below each item, synced with the 4-column footer (`src/more.njk`, `src/_includes/layouts/base.njk`, `src/static/css/tailwind.css`).
+
 ## [2.19.0] - 2026-12-02
 ### Added
 - agentcart (`/ask/`): added `GET /api/ask` (and `?ping=1`) reporting live configured routes and `yeti-cachy` reachability/model status without consuming rate-limit quota; wired `/route` and `/doctor` to query it directly instead of printing hardcoded lines.

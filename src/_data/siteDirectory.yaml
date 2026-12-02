@@ -1,0 +1,139 @@
+# Single source of truth for /more/ (expanded 4-column masonry index) and the site footer (compact 4-column links).
+# `col` (1-4) assigns which column a section stacks into on /more/.
+# Items render in the footer by default; set `footer: false` for pages that only belong on /more/.
+# Groups with `footerGroup` render as their own section on /more/ and fold into that group in the 4-column footer.
+# Supports `enabled: false` via the shared `enabled` filter.
+
+- title: Read
+  col: 1
+  items:
+    - path: /blog/
+      label: Writing
+      icon: edit-3
+      desc: Essays and deep dives
+    - path: /notes/
+      label: Notes
+      icon: file-text
+      desc: Short notes and updates
+    - path: /snippets/
+      label: Snippets
+      icon: code
+      desc: Code and config snippets
+    - path: /folio/
+      label: Folio
+      icon: layers
+      desc: Visual essays and obsessions
+    - path: /feed/
+      label: Feed
+      icon: activity
+      desc: Everything, newest first
+    - path: /tags/
+      label: Tags
+      icon: tag
+      desc: Browse by topic, incl. TIL and lexicon
+      footer: false
+
+- title: Me
+  col: 2
+  items:
+    - path: /about/
+      label: About
+      icon: user
+      desc: Who I am
+    - path: /now/
+      label: Now
+      icon: clock
+      desc: What I'm on right now
+    - path: /CARTEAKEY.md
+      label: CARTEAKEY.md
+      icon: file
+      desc: CLAUDE.md, but for me
+      footer: false
+    - path: /cv/
+      label: CV
+      icon: briefcase
+      desc: Work history and skills
+    - path: /projects/
+      label: Projects
+      icon: box
+      desc: Things I've built
+    - path: /ai/
+      label: AI
+      icon: cpu
+      desc: AI stack, prompts and skills
+    - path: /uses/
+      label: Uses
+      icon: tool
+      desc: Software, gear, tools and devices
+
+- title: Logs
+  col: 3
+  items:
+    - path: /data/
+      label: Life in data
+      icon: bar-chart-2
+      desc: Reading, films, music, games, workouts
+    - path: /gallery/
+      label: Gallery
+      icon: camera
+      desc: Photography
+    - path: /vibes/
+      label: Vibes
+      icon: image
+      desc: Saved images and memes
+    - path: /quotes/
+      label: Quotes
+      icon: book-open
+      desc: Saved lines, passages, and quote of the day
+
+- title: Connect
+  col: 3
+  footerGroup: Site
+  items:
+    - path: /newsletter/
+      label: Newsletter
+      icon: mail
+      desc: Weekly digest
+    - path: /guestbook/
+      label: Guestbook
+      icon: message-square
+      desc: Say hi
+    - path: /support/
+      label: Support
+      icon: coffee
+      desc: Tip jar and support
+
+- title: Site
+  col: 4
+  items:
+    - path: /ask/
+      label: Ask
+      icon: terminal
+      desc: Terminal Q&A over the site
+      footer: false
+    - path: /search/
+      label: Search
+      icon: search
+      desc: Search posts, notes, and pages
+    - path: /stats/
+      label: Stats
+      icon: bar-chart
+      desc: Numbers and site health
+    - path: /changelog/
+      label: Changelog
+      icon: list
+      desc: What changed
+    - path: /bookmarks/
+      label: Bookmarks
+      icon: bookmark
+      desc: Links and blogs I like
+    - path: /colophon/
+      label: Colophon
+      icon: sliders
+      desc: How it's built
+      footer: false
+    - path: /page-list/
+      label: Page list
+      icon: map
+      desc: Every page, flat
+      footer: false
