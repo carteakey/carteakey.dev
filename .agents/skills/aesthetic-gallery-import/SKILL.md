@@ -86,8 +86,8 @@ Check the dry-run output, then run it without `--dry-run`.
 - `--meta` adds `aestheticScore` and `source: cartebase-top-aesthetic` to each entry.
   The gallery shows the score in the lightbox caption and says in its intro how many
   photos were shortlisted this way.
-- Titles and descriptions come from the local vision model (`--model Ollama`, the
-  default). Do not switch to a hosted model for personal photos without asking.
+- Titles and descriptions come from the local vision model (`--model Local`, the
+  default, talking to `LOCAL_LLM_URL` / `llama-swap`). Do not switch to a hosted model for personal photos without asking.
 - Read every generated title against the photo. Fix ones that are wrong or overclaim
   in `src/_data/photos.yaml`, and run them through the `human-writer` skill.
 

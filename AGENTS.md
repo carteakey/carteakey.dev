@@ -132,7 +132,7 @@ This project uses a manual versioning process. It is your responsibility to keep
 
 - Data helpers like `src/_data/stats.js` expect Eleventy collections (`data.collections.posts`, `tagList`, etc.); when creating new computed data, follow the pattern of exporting plain objects with functions.
 
-- Required env secrets: Spotify (`SPOTIFY_CLIENT_ID/SECRET/REFRESH_TOKEN`), Steam (`STEAM_API_KEY/STEAM_USER_ID`), Upstash (`UPSTASH_REDIS_REST_URL/TOKEN`), OpenAI (`OPENAI_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`, optional model/site vars), Ollama (`OLLAMA_API_URL`). Load them locally via `.env` before running data-dependent builds.
+- Required env secrets: Spotify (`SPOTIFY_CLIENT_ID/SECRET/REFRESH_TOKEN`), Steam (`STEAM_API_KEY/STEAM_USER_ID`), Upstash (`UPSTASH_REDIS_REST_URL/TOKEN`), OpenAI (`OPENAI_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`, optional model/site vars), Local LLM (`LOCAL_LLM_URL`, `LOCAL_LLM_TOKEN`). Load them locally via `.env` before running data-dependent builds.
 
 - agentcart (`/ask/`, `netlify/edge-functions/ask.js`): the site's terminal Q&A. Its env vars (`ASK_*`, `LOCAL_LLM_*`), routing, limits, corpus rules and local testing live in [`docs/AGENTCART.md`](./docs/AGENTCART.md). New public content is indexed automatically on the next build; hidden pages never are.
 
@@ -146,7 +146,7 @@ This project uses a manual versioning process. It is your responsibility to keep
   - For already-hosted remote images such as `https://img.carteakey.dev/...`, use the remote shortcodes so Eleventy does not download and re-optimize them at build time.
   - `{% remote_image "https://img.carteakey.dev/my-image.png", "Alt text", "optional-css-classes" %}`
   - `{% remote_image_cc "https://img.carteakey.dev/my-image.png", "Alt text", "optional-css-classes", "Optional visible caption" %}`
-  - Also use scripts `utils/add-photo.mjs` / `utils/bulk-add-photos.mjs` to append entries to `src/_data/photos.yaml` and copy assets into `src/static/img/photography/{real|virtual}` (requires Ollama/OpenAI creds). GIFs bypass processing via `mapSrcToPublicUrl`.
+  - Also use scripts `utils/add-photo.mjs` / `utils/bulk-add-photos.mjs` to append entries to `src/_data/photos.yaml` and copy assets into `src/static/img/photography/{real|virtual}` (requires Local LLM or OpenAI creds). GIFs bypass processing via `mapSrcToPublicUrl`.
   - Post attachments are copied once into `_site/blog` by the `eleventy.after` hook, so keep post asset URLs under `/blog/...`. Legacy `/posts/...` asset URLs are kept alive by `src/_redirects`.
   - `npm run images:optimize` losslessly recompresses PNGs in `src/static/img` (only rewrites when smaller); `npm run images:check` reports what is still compressible.
 

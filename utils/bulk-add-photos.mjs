@@ -191,8 +191,8 @@ async function main() {
       alias: "m",
       type: "string",
       description: "AI model to use for description",
-      choices: ["Ollama", "OpenAI"],
-      default: "Ollama",
+      choices: ["Local", "OpenAI"],
+      default: "Local",
     })
     .option("category", {
       alias: "c",

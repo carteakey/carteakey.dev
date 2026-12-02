@@ -13,6 +13,7 @@
   const usage = root.querySelector("[data-usage]");
 
   const ENDPOINT = "/api/ask";
+  const STORAGE_KEY = "agentcart:v1";
   const FRAMES = ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"];
   const VERBS = [
     "Warming up the token soup",
@@ -30,6 +31,7 @@
 
   const state = {
     history: [], // { role, content } turns sent back for follow-ups
+    turns: [], // completed Q&A turns persisted in sessionStorage
     lastHits: [],
     sent: [], // prompt history for ↑/↓
     sentIdx: -1,
@@ -381,6 +383,72 @@
     showContext();
   }
 
+  function saveSession() {
+    try {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          history: state.history.slice(-12),
+          turns: state.turns.slice(-10),
+          lastHits: state.lastHits,
+          sent: state.sent.slice(-20),
+        }),
+      );
+    } catch {}
+  }
+
+  function clearSession() {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {}
+  }
+
+  function restoreSession() {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.turns) || !saved.turns.length) return;
+      state.history = Array.isArray(saved.history) ? saved.history : [];
+      state.turns = saved.turns.slice(-10);
+      state.lastHits = Array.isArray(saved.lastHits) ? saved.lastHits : [];
+      state.sent = Array.isArray(saved.sent) ? saved.sent : [];
+      for (const turn of state.turns) {
+        append(el("div", "term-row term-user", turn.q));
+        if (turn.hits?.length) {
+          const toolRow = append(
+            bullet(
+              "Search",
+              JSON.stringify(
+                turn.q.length > 60 ? `${turn.q.slice(0, 57)}…` : turn.q,
+              ),
+            ),
+          );
+          const pages = new Set(turn.hits.map((h) => h.u)).size;
+          sub(
+            toolRow,
+            `Found ${turn.hits.length} excerpts in ${pages} page${pages === 1 ? "" : "s"}`,
+          );
+          citeRows(toolRow, turn.hits);
+        }
+        if (turn.thoughtSecs) {
+          const thought = append(el("div", "term-row term-bullet is-dim"));
+          thought.append(
+            el("span", "term-glyph", "✻"),
+            el("span", "term-tool-arg", `Thought for ${turn.thoughtSecs}s`),
+          );
+        }
+        const answerRow = append(el("div", "term-row term-bullet"));
+        const answerBody = el("div", "term-answer");
+        answerBody.innerHTML = markdown(turn.answer || "", turn.hits || []);
+        answerRow.append(el("span", "term-glyph", "⏺"), answerBody);
+        if (turn.footer) sub(answerRow, turn.footer);
+      }
+      showContext();
+      scroll(true);
+    } catch {}
+  }
+
   // ── Commands ──────────────────────────────────────────────────────────
   const COMMANDS = {
     "/help": [
@@ -399,7 +467,9 @@
           .querySelectorAll(".term-row, .term-box, .term-spinner")
           .forEach((n) => n.remove());
         state.history = [];
+        state.turns = [];
         state.lastHits = [];
+        clearSession();
         showContext();
       },
     ],
@@ -414,20 +484,43 @@
     ],
     "/route": [
       "How a question finds a model",
-      () => {
+      async () => {
         const row = append(bullet("Route"));
-        sub(
-          row,
-          "1  openrouter   free tier: gemma-4-31b, nemotron-3.5-lightning, gemma-4-26b",
-        );
-        sub(row, "2  nvidia       nemotron, on NVIDIA's free endpoint");
-        const local = el("span");
-        local.append("3  local        inkling-2-mini on ");
-        const a = el("a", "", "yeti");
-        a.href = "/devices/yeti-cachy/";
-        local.append(a, ", Kartikey's own box, through a tunnel");
-        sub(row, local);
-        sub(row, "4  out of service");
+        let hops = null;
+        try {
+          const res = await fetch(ENDPOINT);
+          if (res.status === 404) {
+            sub(row, "No model routes are configured right now (unplugged).");
+            return;
+          }
+          if (res.ok) hops = (await res.json()).hops || [];
+        } catch {}
+
+        if (hops?.length) {
+          const grouped = [];
+          for (const h of hops) {
+            const prev = grouped[grouped.length - 1];
+            if (prev && prev.provider === h.provider) prev.models.push(h.model);
+            else grouped.push({ provider: h.provider, models: [h.model] });
+          }
+          grouped.forEach((g, idx) => {
+            const n = idx + 1;
+            const label = g.provider.padEnd(12);
+            if (g.provider === "local") {
+              const local = el("span");
+              local.append(`${n}  ${label} ${g.models.join(", ")} on `);
+              const a = el("a", "", "yeti");
+              a.href = "/devices/yeti-cachy/";
+              local.append(a, ", Kartikey's own box, through a tunnel");
+              sub(row, local);
+            } else {
+              sub(row, `${n}  ${label} ${g.models.join(", ")}`);
+            }
+          });
+          sub(row, `${grouped.length + 1}  out of service`);
+        } else {
+          sub(row, "Could not query /api/ask for active routes.");
+        }
         sub(
           row,
           "A hop is skipped if no token arrives in time. Retrieval is BM25 over published pages.",
@@ -478,7 +571,7 @@
       "Check the terminal's health",
       async () => {
         const row = append(bullet("Doctor"));
-        const pause = () => new Promise((r) => setTimeout(r, 260));
+        const pause = () => new Promise((r) => setTimeout(r, 180));
         let corpus = "✗ corpus: unreachable";
         try {
           const res = await fetch("/ask/corpus.json", { method: "HEAD" });
@@ -489,12 +582,42 @@
             ? `✓ corpus: /ask/corpus.json${kb ? ` (${kb} KB)` : ""}`
             : `✗ corpus: HTTP ${res.status}`;
         } catch {}
+
+        const hopLines = [];
+        try {
+          const res = await fetch(`${ENDPOINT}?ping=1`);
+          if (res.status === 404) {
+            hopLines.push("✗ routes: none configured (unplugged)");
+          } else if (res.ok) {
+            const info = await res.json();
+            const counts = {};
+            for (const h of info.hops || [])
+              counts[h.provider] = (counts[h.provider] || 0) + 1;
+            for (const [provider, count] of Object.entries(counts)) {
+              if (provider === "local" && info.local) {
+                const l = info.local;
+                hopLines.push(
+                  l.reachable
+                    ? `✓ yeti (${l.model}): reachable (${l.status}, ${l.ms}ms)`
+                    : `✗ yeti (${l.model}): unreachable (${l.reason || "error"})`,
+                );
+              } else {
+                hopLines.push(
+                  `✓ ${provider}: configured (${count} model${count === 1 ? "" : "s"})`,
+                );
+              }
+            }
+          } else {
+            hopLines.push(`✗ api: HTTP ${res.status}`);
+          }
+        } catch {
+          hopLines.push("✗ api: unreachable");
+        }
+
         for (const line of [
           "✓ terminal: renders, mostly",
           corpus,
-          "✓ openrouter: free, therefore busy",
-          "✓ nvidia: nemotron, probably awake",
-          "✓ yeti: fans audible",
+          ...hopLines,
           "✓ wallet: $0.00 (stable)",
           "✓ cart: eyes open",
         ]) {
@@ -633,6 +756,7 @@
     let hits = [];
     let meta = null;
     let thinkStart = null;
+    let thoughtSecs = null;
     let firstWordAt = null;
     let coldStart = null; // timer for the "loading gemma" joke
 
@@ -762,13 +886,13 @@
               const thought = placeBeforeSpinner(
                 el("div", "term-row term-bullet is-dim"),
               );
+              thoughtSecs = Math.max(
+                1,
+                Math.round(spin.elapsed() - (thinkStart ?? 0)),
+              );
               thought.append(
                 el("span", "term-glyph", "✻"),
-                el(
-                  "span",
-                  "term-tool-arg",
-                  `Thought for ${Math.max(1, Math.round(spin.elapsed() - (thinkStart ?? 0)))}s`,
-                ),
+                el("span", "term-tool-arg", `Thought for ${thoughtSecs}s`),
               );
               logo.happy();
               firstWordAt = performance.now();
@@ -795,10 +919,8 @@
               genSecs > 0.2
                 ? ` · ${(ev.tokens / genSecs).toFixed(1)} tok/s`
                 : "";
-            sub(
-              answerRow || append(bullet(null)),
-              `${model} via ${where} · ${ev.tokens} tok · ${(ev.ms / 1000).toFixed(1)}s${tps}`,
-            );
+            const footer = `${model} via ${where} · ${ev.tokens} tok · ${(ev.ms / 1000).toFixed(1)}s${tps}`;
+            sub(answerRow || append(bullet(null)), footer);
             if (ev.limit)
               usage.textContent = `${Math.max(ev.limit - ev.used, 0)}/${ev.limit} left this session`;
             state.lastHits = hits;
@@ -806,7 +928,9 @@
               { role: "user", content: q },
               { role: "assistant", content: answer },
             );
+            state.turns.push({ q, hits, thoughtSecs, answer, footer });
             if (contextLeft() <= 5) compact(true);
+            saveSession();
             showContext();
           } else if (ev.t === "down") {
             spin.stop();
@@ -1003,6 +1127,14 @@
     if (!window.getSelection()?.toString()) input.focus();
   });
 
+  root.querySelectorAll("[data-starter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (state.busy) return;
+      input.value = btn.dataset.starter || "";
+      submit();
+    });
+  });
+
   // ?preview=limit|queue|down shows those screens without a backend, since
   // locally there is no Upstash and so no limit or queue to hit.
   const preview = new URLSearchParams(location.search).get("preview");
@@ -1019,6 +1151,8 @@
       logo.idle();
       notice("Your turn. (Preview: no question was sent.)");
     }, 5400);
+  } else {
+    restoreSession();
   }
 
   input.focus({ preventScroll: true });

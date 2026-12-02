@@ -5424,6 +5424,23 @@ picture img {
 .term-tips { color: var(--term-dim); margin: 0 0 1.1rem; }
 .term-tips p { margin: 0; }
 .term-tips ol { margin: 0.25rem 0 0; padding-left: 1.6rem; list-style: decimal; }
+.term-starters { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 1.1rem; }
+.term-starter {
+  all: unset;
+  box-sizing: border-box;
+  border: 1px solid var(--term-rule);
+  padding: 0.2rem 0.55rem;
+  color: var(--term-dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.term-starter:hover,
+.term-starter:focus-visible {
+  border-color: var(--term-accent);
+  color: var(--term-accent);
+  background: var(--term-select);
+}
 
 /* Transcript rows */
 .term-row { margin: 0 0 0.9rem; white-space: pre-wrap; word-break: break-word; }

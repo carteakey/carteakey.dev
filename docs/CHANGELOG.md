@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.0] - 2026-12-02
+### Added
+- agentcart (`/ask/`): added `GET /api/ask` (and `?ping=1`) reporting live configured routes and `yeti-cachy` reachability/model status without consuming rate-limit quota; wired `/route` and `/doctor` to query it directly instead of printing hardcoded lines.
+- agentcart (`/ask/`): added clickable starter prompt buttons under the welcome tips (`src/ask.njk`, `src/static/css/tailwind.css`) and `sessionStorage` transcript persistence across page refreshes, cleared on `/clear` (`src/static/js/ask-terminal.js`).
+
+### Changed
+- agentcart (`netlify/edge-functions/ask.js`): refreshed default OpenRouter free model fallbacks to include `openrouter/free`, `nvidia/nemotron-3.5-super-vl:free`, and `baidu/ernie-5.5-flash-preview:free`.
+- Local LLM tooling: removed remaining live Ollama references across photo import scripts (`utils/photo-helpers.mjs`, `utils/add-photo.mjs`, `utils/bulk-add-photos.mjs`), `AGENTS.md`, and the `aesthetic-gallery-import` skill in favor of `LOCAL_LLM_URL`/`LOCAL_LLM_TOKEN` (`llama-swap`), and deleted stale `OLLAMA_*` env vars from Netlify.
+- Reading (`src/_data/reading.js`): added optional `GOODREADS_RSS_KEY` support and a public profile fallback for `currently-reading` when unauthenticated Goodreads RSS returns 404 on a cold cache.
+
 ## [2.18.8] - 2026-12-02
 ### Fixed
 - QOTD (`src/_data/qotd.js`): wired `LOCAL_LLM_URL`/`LOCAL_LLM_TOKEN` (`inkling-2-mini` on `yeti-cachy`) as the primary provider, replaced dead OpenRouter `:free` model slugs with `openrouter/free` and active free models (`max_tokens: 500`), added daily topic rotation and first-line sanitization, limited `Saved Lines` fallback to concise quotes (`<= 240` chars), and stopped caching fallback quotes for 24h so transient outages recover on the next build.

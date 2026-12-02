@@ -95,7 +95,7 @@ async function main() {
       type: "select",
       name: "model",
       message: "Which AI model would you like to use for the description?",
-      choices: ["Ollama", "OpenAI"],
+      choices: ["Local", "OpenAI"],
     },
   ]);
 

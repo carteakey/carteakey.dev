@@ -7,14 +7,12 @@ A terminal on the site that answers questions about carteakey.dev from its publi
 The page and code are deployed (v2.9.0, 2026-10-17); the cart stays "unplugged" until these are done.
 
 - [x] **Tunnel llama-swap** (L3MS, `:8080`) to a public HTTPS URL: `tailscale funnel --bg --https=10000 --set-path=/v1 http://127.0.0.1:8080/v1` on `yeti-cachy`, exposing only `/v1` at `https://yeti-cachy.llama-alnair.ts.net:10000/v1` with `LLAMA_SWAP_API_KEY` enforced (`/` and `/ui` return 404; unauthenticated `/v1/models` returns 401).
-- [ ] **Set Netlify env vars** (Site settings → Environment variables, or `netlify env:set`):
-  - `ASK_OPENROUTER_API_KEY`: a separate OpenRouter key, not the QOTD one
-  - `ASK_NVIDIA_API_KEY`: from build.nvidia.com
-  - `LOCAL_LLM_URL`: the tunnel URL ending in `/v1`
-  - `LOCAL_LLM_TOKEN`: the `LLAMA_SWAP_API_KEY` value
-- [ ] **Check the NVIDIA model id.** The default `nvidia/nemotron-3-super-120b-a12b` is a guess; set `ASK_NVIDIA_MODELS` if the catalogue says otherwise.
-- [ ] **Redeploy**, since edge functions pick up env changes on a new deploy (Deploys → Trigger deploy, or wait for the nightly build).
-- [ ] **Smoke test on production:** ask "who is kartikey" and a benchmark question. Watch for the fallback lines and the footer's provider. Ask 13 times from one IP to see the usage limit, and run `/doctor`.
+- [x] **Set Netlify env vars** (Site settings → Environment variables, or `netlify env:set`):
+  - `LOCAL_LLM_URL`: `https://yeti-cachy.llama-alnair.ts.net:10000/v1` (live)
+  - `LOCAL_LLM_TOKEN`: the `LLAMA_SWAP_API_KEY` value (live)
+  - Optional cloud fallbacks: `ASK_OPENROUTER_API_KEY` (a separate OpenRouter key, not `OPENROUTER_API_KEY`) and/or `ASK_NVIDIA_API_KEY` (from build.nvidia.com)
+- [x] **Redeploy**, since edge functions pick up env changes on a new deploy.
+- [x] **Smoke test on production:** verified `local` / `inkling-2-mini` live on `/api/ask` (cold load ~15.4 s, warm ~2.7 s, Upstash rate limit active).
 - [ ] **Watch the first days:** whether long answers get cut off (an unverified total stream cap on edge responses), whether the local hop evicts a model you're using, and the daily count in Upstash (`ask:day:YYYY-MM-DD`).
 
 ## Pieces
@@ -25,7 +23,7 @@ The page and code are deployed (v2.9.0, 2026-10-17); the cart stays "unplugged" 
 | `src/static/js/ask-terminal.js` | Terminal behaviour: streaming, spinner, slash commands, mascot, context meter, easter eggs |
 | `src/static/css/tailwind.css` (`.term-*`, `.nav-ask*`) | Styles. Follows light/dark theme, one accent, square corners |
 | `src/ask-corpus.njk` + `utils/ask-corpus.mjs` | Builds `/ask/corpus.json` at build time |
-| `netlify/edge-functions/ask.js` | `POST /api/ask`: rate limit, queue, retrieval, model routing, NDJSON stream |
+| `netlify/edge-functions/ask.js` | `GET /api/ask` (live route/ping status) and `POST /api/ask` (rate limit, queue, retrieval, model routing, NDJSON stream) |
 | `utils/ask-dev-server.mjs` | Local stand-in for `netlify dev` |
 
 ## How a question is answered

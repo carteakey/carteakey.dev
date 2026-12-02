@@ -36,9 +36,12 @@ const PROVIDERS = {
     base: env("OPENROUTER_API_URL") || "https://openrouter.ai/api/v1",
     key: env("ASK_OPENROUTER_API_KEY"), // not the shared key QOTD builds with
     models: list(env("ASK_OPENROUTER_MODELS")) || [
+      "openrouter/free",
       "google/gemma-4-31b-it:free",
-      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3.5-super-vl:free",
       "google/gemma-4-26b-a4b-it:free",
+      "baidu/ernie-5.5-flash-preview:free",
+      "nvidia/nemotron-3.5-lightning:free",
     ],
     ttfb: 7000,
     headers: {
@@ -89,7 +92,10 @@ function list(value) {
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+    },
   });
 
 // ── Rate limit (Upstash REST; skipped when not configured, e.g. locally) ──
@@ -411,7 +417,65 @@ export default async function handler(request, context) {
   const hops = route();
   if (!hops.length) return json({ error: "not found" }, 404);
 
-  if (request.method !== "POST") return json({ error: "POST only" }, 405);
+  if (request.method === "GET") {
+    const url = new URL(request.url);
+    const payload = {
+      ok: true,
+      hops: hops.map(({ name, model }) => ({ provider: name, model })),
+      limits: {
+        perIp: LIMIT_PER_IP,
+        windowHours: LIMIT_WINDOW_S / 3600,
+        daily: LIMIT_GLOBAL_DAY,
+        maxParallel: MAX_PARALLEL,
+      },
+    };
+    if (url.searchParams.get("ping") === "1") {
+      const localHop = hops.find((h) => h.name === "local");
+      if (localHop) {
+        const t0 = Date.now();
+        try {
+          const res = await fetch(
+            `${localHop.hop.base.replace(/\/$/, "")}/models`,
+            {
+              headers: { Authorization: `Bearer ${localHop.hop.key}` },
+              signal: AbortSignal.timeout(4000),
+            },
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const found = (data.data || []).find(
+              (m) => m.id === localHop.model,
+            );
+            payload.local = {
+              reachable: true,
+              model: localHop.model,
+              modelPresent: Boolean(found),
+              status: found?.status?.value || "unknown",
+              ms: Date.now() - t0,
+            };
+          } else {
+            payload.local = {
+              reachable: false,
+              model: localHop.model,
+              reason: `HTTP ${res.status}`,
+              ms: Date.now() - t0,
+            };
+          }
+        } catch (err) {
+          payload.local = {
+            reachable: false,
+            model: localHop.model,
+            reason: err.name === "TimeoutError" ? "timeout" : err.message,
+            ms: Date.now() - t0,
+          };
+        }
+      }
+    }
+    return json(payload, 200);
+  }
+
+  if (request.method !== "POST")
+    return json({ error: "GET or POST only" }, 405);
 
   let body;
   try {

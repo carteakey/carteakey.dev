@@ -25,18 +25,25 @@ export function convertDMSToDD(dms, ref) {
 }
 
 export async function getPhotoDescription(imagePath, model) {
-  const isOllama = model === "Ollama";
+  const isLocal = model === "Local";
 
   try {
-    const client = isOllama
+    const client = isLocal
       ? new OpenAI({
-          baseURL: process.env.OLLAMA_API_URL || "http://localhost:11434",
-          apiKey: "ollama",
+          baseURL: (
+            process.env.LOCAL_LLM_URL || "http://localhost:8080/v1"
+          ).replace(/\/$/, ""),
+          apiKey:
+            process.env.LOCAL_LLM_TOKEN ||
+            process.env.LLAMA_SWAP_API_KEY ||
+            "local",
         })
       : new OpenAI();
     const imageAsBase64 = await fs.readFile(imagePath, { encoding: "base64" });
     const response = await client.chat.completions.create({
-      model: isOllama ? "llama3.2-vision" : "gpt-4-turbo",
+      model: isLocal
+        ? process.env.LOCAL_VISION_MODEL || "gemma-4-26b-qat-mtp"
+        : "gpt-4-turbo",
       messages: [
         {
           role: "user",
@@ -54,7 +61,7 @@ export async function getPhotoDescription(imagePath, model) {
     return response.choices[0]?.message?.content || null;
   } catch (error) {
     console.error(
-      `Error getting description from ${isOllama ? "Ollama" : "OpenAI"} for ${path.basename(imagePath)}:`,
+      `Error getting description from ${isLocal ? "Local" : "OpenAI"} for ${path.basename(imagePath)}:`,
       error.message,
     );
     return null;
