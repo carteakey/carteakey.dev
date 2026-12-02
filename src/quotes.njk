@@ -73,9 +73,13 @@ collectionArchetype: wall
 <!-- The script itself, loaded AFTER your root element. -->
 <script src="/static/js/typeit.min.js?v={{ versions.version }}"></script>
 <script>
-    const instance = new TypeIt("#qotd", {
-        speed: 30,
-        waitUntilVisible: true
-    })
-    instance.go();
+    (() => {
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduceMotion || typeof TypeIt === "undefined") return;
+        const instance = new TypeIt("#qotd", {
+            speed: 30,
+            waitUntilVisible: true
+        });
+        instance.go();
+    })();
 </script>

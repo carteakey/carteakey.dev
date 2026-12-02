@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.8] - 2026-12-02
+### Fixed
+- QOTD (`src/_data/qotd.js`): wired `LOCAL_LLM_URL`/`LOCAL_LLM_TOKEN` (`inkling-2-mini` on `yeti-cachy`) as the primary provider, replaced dead OpenRouter `:free` model slugs with `openrouter/free` and active free models (`max_tokens: 500`), added daily topic rotation and first-line sanitization, limited `Saved Lines` fallback to concise quotes (`<= 240` chars), and stopped caching fallback quotes for 24h so transient outages recover on the next build.
+- Quotes (`/quotes/`): guarded `TypeIt` QOTD animation with `prefers-reduced-motion` (`src/quotes.njk`).
+- Status (`src/_data/status.js`): replaced stale `ollama` (`OLLAMA_API_URL`) check with `local_llm` (`LOCAL_LLM_URL`, `LOCAL_LLM_TOKEN`).
+
 ## [2.18.7] - 2026-12-02
 ### Fixed
 - agentcart (`/ask/`): pressing `/` outside the prompt now focuses the terminal input and opens the slash-command menu instead of navigating to `/search/` (`src/static/js/ask-terminal.js`, `src/static/js/site.js`), fixed the blur timeout race that hid the menu on quick re-focus, and updated the cold-start loading label to show the active local model name.

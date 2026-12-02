@@ -2,13 +2,75 @@ import OpenAI from "openai";
 import { AssetCache } from "@11ty/eleventy-fetch";
 import quotes from "./quotes.js";
 
+const QOTD_TOPICS = [
+  "simplicity in engineering",
+  "curiosity and science",
+  "craftsmanship and making things",
+  "patience and time",
+  "reading and books",
+  "learning from failure",
+  "attention and focus",
+  "solitude and thinking",
+  "writing and clarity",
+  "systems and complexity",
+  "doubt and skepticism",
+  "persistence and habits",
+  "music and art",
+  "tools and technology",
+  "observation and wonder",
+  "memory and history",
+  "restraint and editing",
+  "play and experimentation",
+  "courage and independence",
+  "perspective and humility",
+  "architecture and design",
+  "change and adaptation",
+  "nature and stillness",
+  "discovery and invention",
+  "conversation and listening",
+  "work and boredom",
+  "freedom and responsibility",
+  "humor and absurdity",
+  "teaching and learning",
+  "long-term thinking",
+];
+
+function dailyTopic() {
+  const now = new Date();
+  const start = Date.UTC(now.getUTCFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now.getTime() - start) / 86400000);
+  return QOTD_TOPICS[dayOfYear % QOTD_TOPICS.length];
+}
+
+function buildQuotePrompt() {
+  const topic = dailyTopic();
+  return (
+    `Give one concise, well-known quote (1 to 2 sentences) about ${topic}. ` +
+    "Reply with a single line of plain text only in the format: Quote - Author. " +
+    "No commentary, no markdown, no disclaimer."
+  );
+}
+
 function cleanQuoteText(raw) {
   if (!raw || typeof raw !== "string") return "";
-  return raw
+  const stripped = raw
     .trim()
     .replace(/^```[a-z]*\n?/i, "")
     .replace(/\n?```$/i, "")
     .trim();
+  // Take only the first non-empty line so trailing disclaimers are dropped.
+  const firstLine =
+    stripped
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find(Boolean) || "";
+  if (!firstLine || firstLine.length > 320) return "";
+  if (
+    /\b(unknown author|anonymous|as an ai|i can't|i cannot)\b/i.test(firstLine)
+  ) {
+    return "";
+  }
+  return firstLine;
 }
 
 function getRandomLocalQuote() {
@@ -26,7 +88,13 @@ function getRandomLocalQuote() {
     };
   }
 
-  const picked = available[Math.floor(Math.random() * available.length)];
+  // Prefer concise lines so multi-paragraph passages don't stretch the homepage card.
+  const concise = available.filter(
+    (item) => (item.quote || "").trim().length <= 240,
+  );
+  const pool = concise.length ? concise : available;
+
+  const picked = pool[Math.floor(Math.random() * pool.length)];
   const rawText = (picked.quote || "").trim();
   const text = rawText.replace(/\s*\n+\s*/g, " ");
   const author = (picked.author || "").trim();
@@ -40,6 +108,39 @@ function getRandomLocalQuote() {
   };
 }
 
+async function getLocalLlmQuote() {
+  const baseURL = process.env["LOCAL_LLM_URL"];
+  const apiKey = process.env["LOCAL_LLM_TOKEN"];
+  if (!baseURL || !apiKey) {
+    throw new Error("LOCAL_LLM_URL or LOCAL_LLM_TOKEN is not set");
+  }
+
+  const model = process.env["LOCAL_LLM_MODEL"] || "inkling-2-mini";
+  const client = new OpenAI({
+    baseURL: baseURL.replace(/\/$/, ""),
+    apiKey,
+    timeout: 25000,
+  });
+
+  const completion = await client.chat.completions.create({
+    model,
+    messages: [{ role: "user", content: buildQuotePrompt() }],
+    max_tokens: 140,
+    temperature: 0.7,
+    chat_template_kwargs: { enable_thinking: false },
+  });
+
+  const cleaned = cleanQuoteText(completion.choices?.[0]?.message?.content);
+  if (!cleaned) {
+    throw new Error(`Local model ${model} returned an unusable quote`);
+  }
+
+  return {
+    quote: cleaned,
+    provider: `Local (${model})`,
+  };
+}
+
 async function getOpenRouterQuote() {
   const apiKey = process.env["OPENROUTER_API_KEY"];
   if (!apiKey) {
@@ -50,7 +151,7 @@ async function getOpenRouterQuote() {
     baseURL:
       process.env["OPENROUTER_API_URL"] || "https://openrouter.ai/api/v1",
     apiKey,
-    timeout: 10000,
+    timeout: 12000,
     defaultHeaders: {
       "HTTP-Referer": process.env["SITE_URL"] || "https://carteakey.dev",
       "X-Title": process.env["SITE_NAME"] || "carteakey.dev",
@@ -60,27 +161,24 @@ async function getOpenRouterQuote() {
   const configuredModel = process.env["OPENROUTER_MODEL"];
   const candidateModels = [
     configuredModel,
+    "openrouter/free",
     "google/gemma-4-31b-it:free",
     "google/gemma-4-26b-a4b-it:free",
+    "baidu/ernie-5.5-flash-preview:free",
+    "nvidia/nemotron-3.5-super-vl:free",
     "nvidia/nemotron-3.5-lightning:free",
-    "nvidia/nemotron-3-super-120b-a12b:free",
-    "thinkingmachines/inkling:free",
   ].filter(Boolean);
 
   const uniqueModels = [...new Set(candidateModels)];
+  const prompt = buildQuotePrompt();
 
   let lastError = null;
   for (const model of uniqueModels) {
     try {
       const completion = await client.chat.completions.create({
         model,
-        messages: [
-          {
-            role: "user",
-            content:
-              "Tell me a rare inspirational quote and its author. Just the quote and the author in plain text, please.",
-          },
-        ],
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 500,
       });
 
       const content = completion.choices?.[0]?.message?.content;
@@ -88,7 +186,7 @@ async function getOpenRouterQuote() {
       if (cleaned) {
         return {
           quote: cleaned,
-          provider: `OpenRouter (${model})`,
+          provider: `OpenRouter (${completion.model || model})`,
         };
       }
     } catch (err) {
@@ -98,45 +196,6 @@ async function getOpenRouterQuote() {
   }
 
   throw lastError || new Error("All OpenRouter candidate models failed");
-}
-
-async function checkOllamaAvailable() {
-  try {
-    const ollamaUrl =
-      process.env["OLLAMA_API_URL"] || "http://localhost:11434/v1";
-    const response = await fetch(ollamaUrl.replace("/v1", "/api/tags"), {
-      signal: AbortSignal.timeout(2000),
-    });
-    return response.ok;
-  } catch (e) {
-    return false;
-  }
-}
-
-async function getOllamaQuote() {
-  const client = new OpenAI({
-    baseURL: process.env["OLLAMA_API_URL"] || "http://localhost:11434/v1",
-    apiKey: "ollama", // required by sdk but unused
-    timeout: 8000,
-  });
-
-  const completion = await client.chat.completions.create({
-    model: process.env["OLLAMA_MODEL"] || "llama3.1:8b-instruct-q6_K",
-    messages: [
-      {
-        role: "user",
-        content:
-          "Tell me a rare inspirational quote and its author. Just the quote and the author in plain English text, please.",
-      },
-    ],
-  });
-
-  const content = completion.choices?.[0]?.message?.content;
-  const cleaned = cleanQuoteText(content);
-  return {
-    quote: cleaned,
-    provider: "Ollama",
-  };
 }
 
 async function getOpenAIQuote() {
@@ -152,17 +211,14 @@ async function getOpenAIQuote() {
 
   const completion = await client.chat.completions.create({
     model: process.env["OPENAI_MODEL"] || "gpt-4o-mini",
-    messages: [
-      {
-        role: "user",
-        content:
-          "Tell me a rare inspirational quote and its author. Just the quote and the author in plain text, please.",
-      },
-    ],
+    messages: [{ role: "user", content: buildQuotePrompt() }],
+    max_tokens: 140,
   });
 
-  const content = completion.choices?.[0]?.message?.content;
-  const cleaned = cleanQuoteText(content);
+  const cleaned = cleanQuoteText(completion.choices?.[0]?.message?.content);
+  if (!cleaned) {
+    throw new Error("OpenAI returned an unusable quote");
+  }
   return {
     quote: cleaned,
     provider: "OpenAI",
@@ -170,24 +226,23 @@ async function getOpenAIQuote() {
 }
 
 async function generateQuote() {
+  if (process.env["LOCAL_LLM_URL"] && process.env["LOCAL_LLM_TOKEN"]) {
+    try {
+      return await getLocalLlmQuote();
+    } catch (error) {
+      console.warn(
+        "Local LLM QOTD failed, trying other providers:",
+        error.message || error,
+      );
+    }
+  }
+
   if (process.env["OPENROUTER_API_KEY"]) {
     try {
       return await getOpenRouterQuote();
     } catch (error) {
       console.warn(
         "OpenRouter QOTD failed, trying other providers:",
-        error.message || error,
-      );
-    }
-  }
-
-  const useOllama = await checkOllamaAvailable();
-  if (useOllama) {
-    try {
-      return await getOllamaQuote();
-    } catch (error) {
-      console.warn(
-        "Ollama QOTD failed, trying other providers:",
         error.message || error,
       );
     }
@@ -208,15 +263,17 @@ async function generateQuote() {
 }
 
 export default async function () {
-  let qotd = new AssetCache("qotd");
+  const qotd = new AssetCache("qotd");
 
   if (qotd.isCacheValid("1d")) {
     const cached = await qotd.getCachedValue();
-    // Bypass cache if it holds the legacy static Alvin Toffler fallback
+    // Bypass cache if it holds a static/local fallback so a transient outage
+    // recovers on the next build instead of pinning Saved Lines for 24h.
     if (
       cached &&
       cached.quote &&
       cached.provider !== "Fallback" &&
+      cached.provider !== "Saved Lines" &&
       !cached.quote.includes("Alvin Toffler")
     ) {
       return cached;
@@ -225,15 +282,15 @@ export default async function () {
 
   try {
     const result = await generateQuote();
-    await qotd.save(result, "json");
+    if (result.provider !== "Fallback" && result.provider !== "Saved Lines") {
+      await qotd.save(result, "json");
+    }
     return result;
   } catch (e) {
     console.warn(
       "QOTD generation failed, falling back to saved quotes:",
       e.message || e,
     );
-    const result = getRandomLocalQuote();
-    await qotd.save(result, "json");
-    return result;
+    return getRandomLocalQuote();
   }
 }

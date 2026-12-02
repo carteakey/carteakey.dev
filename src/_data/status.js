@@ -15,7 +15,7 @@ const envGroups = {
   upstash: ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"],
   openai: ["OPENAI_API_KEY"],
   openrouter: ["OPENROUTER_API_KEY"],
-  ollama: ["OLLAMA_API_URL"],
+  local_llm: ["LOCAL_LLM_URL", "LOCAL_LLM_TOKEN"],
 };
 
 function hasAll(names) {
