@@ -5352,18 +5352,19 @@ picture img {
 
 /* ── agentcart (/ask/) ─────────────────────────────────────────────────────
    A terminal session you can ask about the site, styled after a coding-agent
-   CLI. Always dark: a terminal is a terminal. One accent (the lifted dark-
-   theme ultramarine), everything else is fg / dim / rule. Square corners,
-   no shadows, no gradients. Markup lives in src/ask.njk, behaviour in
+   CLI. Follows the site's light/dark theme with one accent (--accent-color),
+   everything else is fg / dim / rule. Square corners, no shadows, no
+   gradients. Markup lives in src/ask.njk, behaviour in
    src/static/js/ask-terminal.js. */
 .term {
-  --term-bg: #0b0b0f;
-  --term-fg: #d9d8d0;
-  --term-dim: #7c7b85;
-  --term-faint: #4a4a55;
-  --term-rule: #24242c;
-  --term-accent: #6d6dff;
-  --term-select: #23234d;
+  --term-bg: #f6f4ee;
+  --term-fg: #1c1b18;
+  --term-strong: #09090b;
+  --term-dim: #57554d;
+  --term-faint: #8f8a7e;
+  --term-rule: #d2cdc3;
+  --term-accent: var(--accent-color);
+  --term-select: color-mix(in srgb, var(--accent-color) 12%, var(--term-bg));
   display: flex;
   flex-direction: column;
   height: min(80vh, 820px);
@@ -5375,6 +5376,16 @@ picture img {
   font-size: 13.5px;
   line-height: 1.55;
   font-variant-ligatures: none;
+}
+.dark .term {
+  --term-bg: #0b0b0f;
+  --term-fg: #d9d8d0;
+  --term-strong: #fff;
+  --term-dim: #7c7b85;
+  --term-faint: #4a4a55;
+  --term-rule: #24242c;
+  --term-accent: var(--accent-color);
+  --term-select: #23234d;
 }
 .term ::selection { background: var(--term-select); }
 .term a { color: inherit; text-decoration: underline; text-decoration-color: var(--term-faint); text-underline-offset: 3px; }
@@ -5438,7 +5449,7 @@ picture img {
 .term-answer ul, .term-answer ol { margin: 0 0 0.6em; padding-left: 1.4em; }
 .term-answer ul { list-style: "· "; }
 .term-answer ol { list-style: decimal; }
-.term-answer strong { color: #fff; font-weight: 600; }
+.term-answer strong { color: var(--term-strong); font-weight: 600; }
 .term-answer code { color: var(--term-accent); background: none; border: 0; padding: 0; font: inherit; }
 .term-answer pre { margin: 0.4em 0 0.7em; padding: 0.5em 0.75em; background: none; border: 0; border-left: 2px solid var(--term-faint); overflow-x: auto; white-space: pre; font: inherit; }
 .term-answer pre code { color: var(--term-fg); }

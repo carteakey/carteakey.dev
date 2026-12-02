@@ -735,7 +735,8 @@
             if (ev.provider === "local")
               coldStart = setTimeout(() => {
                 if (meta) return;
-                spin.set("Loading gemma into 12 GB of VRAM");
+                const localName = ev.model?.split("/").pop() || "local model";
+                spin.set(`Loading ${localName} into 12 GB of VRAM`);
                 spin.note("yeti's fans are spinning up");
               }, 5000);
           } else if (ev.t === "route") {
@@ -960,11 +961,43 @@
   });
 
   // Esc interrupts even while the textarea is disabled mid-answer.
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && state.busy) state.busy.abort();
-  });
+  // Pressing "/" anywhere on /ask/ focuses the prompt (starting a slash
+  // command when empty) instead of triggering the global /search/ shortcut.
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && state.busy) {
+        state.busy.abort();
+        return;
+      }
+      if (
+        e.key === "/" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        e.target !== input &&
+        e.target.tagName !== "INPUT" &&
+        e.target.tagName !== "TEXTAREA" &&
+        !e.target.isContentEditable
+      ) {
+        e.preventDefault();
+        logo.poke();
+        if (input.disabled) return;
+        input.focus();
+        if (!input.value) {
+          input.value = "/";
+          state.menuIdx = 0;
+          renderMenu();
+          autosize();
+        }
+      }
+    },
+    true,
+  );
   input.addEventListener("blur", () =>
-    setTimeout(() => (menu.hidden = true), 100),
+    setTimeout(() => {
+      if (document.activeElement !== input) menu.hidden = true;
+    }, 100),
   );
   screen.addEventListener("mouseup", () => {
     if (!window.getSelection()?.toString()) input.focus();

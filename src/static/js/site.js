@@ -99,6 +99,7 @@
     r: "/reading/",
   };
   document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented) return;
     if (
       e.target.tagName === "INPUT" ||
       e.target.tagName === "TEXTAREA" ||

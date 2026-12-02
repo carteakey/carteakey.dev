@@ -23,7 +23,7 @@ The page and code are deployed (v2.9.0, 2026-10-17); the cart stays "unplugged" 
 |---|---|
 | `src/ask.njk` | The page: terminal markup, welcome box, mascot |
 | `src/static/js/ask-terminal.js` | Terminal behaviour: streaming, spinner, slash commands, mascot, context meter, easter eggs |
-| `src/static/css/tailwind.css` (`.term-*`, `.nav-ask*`) | Styles. Always dark, one accent, square corners |
+| `src/static/css/tailwind.css` (`.term-*`, `.nav-ask*`) | Styles. Follows light/dark theme, one accent, square corners |
 | `src/ask-corpus.njk` + `utils/ask-corpus.mjs` | Builds `/ask/corpus.json` at build time |
 | `netlify/edge-functions/ask.js` | `POST /api/ask`: rate limit, queue, retrieval, model routing, NDJSON stream |
 | `utils/ask-dev-server.mjs` | Local stand-in for `netlify dev` |
