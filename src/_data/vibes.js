@@ -1,6 +1,9 @@
 import fs from "fs/promises";
 import path from "path";
+import { load } from "js-yaml";
 import sharp from "sharp";
+
+const MANUAL_DATA_PATH = new URL("./vibes-manual.yaml", import.meta.url);
 
 const allowedExtensions = new Set([
   ".jpg",
@@ -23,16 +26,33 @@ function toDisplayName(filename) {
     .trim();
 }
 
+async function loadDisabledFiles() {
+  try {
+    const raw = await fs.readFile(MANUAL_DATA_PATH, "utf8");
+    const parsed = load(raw);
+    const entries = Array.isArray(parsed?.entries) ? parsed.entries : [];
+    return new Set(
+      entries
+        .filter((entry) => entry && entry.file && entry.enabled === false)
+        .map((entry) => String(entry.file)),
+    );
+  } catch (_) {
+    return new Set();
+  }
+}
+
 // Returns an array of [url, [width, height]] for images under /img/vibes/
 export default async function () {
   const srcDir = path.resolve("src/static/img/vibes");
   const urlBase = "/img/vibes";
+  const disabledFiles = await loadDisabledFiles();
 
   let rawEntries = [];
   try {
     const files = await fs.readdir(srcDir);
 
     for (const file of files) {
+      if (disabledFiles.has(file)) continue;
       const ext = path.extname(file).toLowerCase();
       if (!allowedExtensions.has(ext)) continue;
 

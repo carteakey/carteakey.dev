@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.3] - 2026-12-02
+### Added
+- Vibes (`src/_data/vibes.js`, `src/_data/vibes-manual.yaml`): added `enabled: false` override support so curated cuts stay on disk while omitted from `/vibes/` and `/feed/`, and saved the Gemini 4 Hydrogen visual audit workflow as `.agents/skills/vibe-check/SKILL.md`.
+- Quotes (`src/_data/quotes.js`): migrated Arthur Schopenhauer's "The art of not reading" passage from `/vibes/` to `/quotes/` as text.
+
+### Changed
+- Vibes (`/vibes/`): disabled 15 low-vibe/text-screenshot/near-duplicate images from the initial Hydrogen audit (leaving 24 active images).
+
 ## [2.19.2] - 2026-12-02
 ### Fixed
 - Wide tables (`.wide-wrap` in `src/static/css/tailwind.css`): removed the opaque background mat, inner vertical table margin, redundant desktop horizontal padding at `xl+`, and duplicate mobile border that created ugly blank gaps around scrollable `{% wide %}` tables.

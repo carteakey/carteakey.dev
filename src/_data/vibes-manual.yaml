@@ -1,0 +1,49 @@
+# Overrides for /vibes/ images in src/static/img/vibes/.
+# Set enabled: false to hide an image from /vibes/ and /feed/ while keeping
+# the file on disk (curated via the vibe-check skill).
+entries:
+  - file: einstein-simplicity.webp
+    enabled: false
+    reason: Dated 2013 pixel-shades quote graphic.
+  - file: found-on-linkedin.webp
+    enabled: false
+    reason: Generic corporate LinkedIn Power BI Wojak meme.
+  - file: github-is-down-carry-on.jpeg
+    enabled: false
+    reason: Stale fake-xkcd office chair dev webcomic.
+  - file: im-tired-boss.webp
+    enabled: false
+    reason: Ephemeral dark-mode Twitter venting screenshot.
+  - file: kindness.png
+    enabled: false
+    reason: Dry dark-mode Reddit text-only comment screenshot.
+  - file: naval-single-player-game-earbuds.jpeg
+    enabled: false
+    reason: Clunky hustle-podcast collage meme.
+  - file: pazuzu-demon-eats-colors.webp
+    enabled: false
+    reason: Text-only Twitter banter screenshot.
+  - file: radiohead-ketchup-at-mcdonalds.webp
+    enabled: false
+    reason: Low-effort scribbled-out Facebook screenshot.
+  - file: schopenhauer-art-of-not-reading.jpeg
+    enabled: false
+    reason: Plain text quote wall; moved to /quotes/ as text.
+  - file: steam-spring-sale.webp
+    enabled: false
+    reason: Stale Evil Kermit format with Reddit watermark; near-duplicate of spring-sale.webp.
+  - file: thanksgiving-predictive-analytics-turkey.jpeg
+    enabled: false
+    reason: Dry corporate data-analytics cartoon.
+  - file: the-parasite-extraction-cycle.jpeg
+    enabled: false
+    reason: Mid-sentence cropped prose screenshot with no visual hook.
+  - file: tldr.png
+    enabled: false
+    reason: Blurry, overused iMessage reaction screenshot.
+  - file: whatever-works-distribution-curve.jpeg
+    enabled: false
+    reason: Cluttered PKM Twitter double-Wojak chart.
+  - file: x-axis-war-crimes.webp
+    enabled: false
+    reason: Ephemeral light-mode Twitter quote-tweet screenshot.
