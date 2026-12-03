@@ -21,6 +21,21 @@ There are **5 content destinations**:
 
 ## Workflow
 
+### Step 0 — Drain Remote Capture Inbox (Optional, When `IMGCART_TOKEN` Is Configured)
+
+If images were captured from iPhone, Pixel, or another machine into `img.carteakey.dev`'s private staging inbox (`_inbox/`), pull raw originals (EXIF preserved) into `inbox/` first:
+
+```bash
+node utils/drain-imgcart-inbox.mjs pull --dir inbox --convert-heic
+```
+
+- Writes downloaded files to `inbox/` and records their remote `id`, `hint` (`auto | photo | vibes | ai-memes | infographic`), `note`, `device`, and AI `alt`/`tags` in `inbox/.imgcart-drained.json`.
+- Remote objects stay untouched in R2 until Step 5 (`ack`), so a failed or cancelled run never loses captures.
+- If an item has `hint: "infographic"` and is approved for `img.carteakey.dev`, you can promote it server-side without re-uploading:
+  ```bash
+  node utils/drain-imgcart-inbox.mjs promote <id> --slug <kebab-slug> --visibility public
+  ```
+
 ### Step 1 — Decision Model Classification with Sortling
 
 Do NOT guess, read files manually, or rely on fragile regexes. Run `sortling.py` in dry-run mode using the `media-import` profile. Sortling uses local decision models (`local-d3` or `local-clef` via `llama-swap` on port `:8080`) to evaluate images semantically and visually against the categories:
@@ -159,5 +174,11 @@ Ask the user to confirm the routing before touching any files.
    git commit -m "feat(media): import [N] photos / [N] ai-memes / [N] vibes"
    ```
 2. Automatically delete the imported files from source (`~/Downloads` or `inbox/`), leaving NOTA files and `imgcart` intact.
-3. If `inbox/manifest.yaml` was tracking the imported files, remove their entries from `inbox/manifest.yaml`.
-4. Remind user of unpushed batch status (aim for ~5–10 commits per push to conserve Netlify minutes).
+3. If `inbox/.imgcart-drained.json` tracks imported IDs from `img.carteakey.dev`, acknowledge and remove only the imported IDs from the remote inbox (leave NOTA IDs untouched):
+   ```bash
+   node utils/drain-imgcart-inbox.mjs ack <id1> <id2>
+   # or, if everything in inbox/ was imported:
+   node utils/drain-imgcart-inbox.mjs ack --all
+   ```
+4. If `inbox/manifest.yaml` was tracking the imported files, remove their entries from `inbox/manifest.yaml`.
+5. Remind user of unpushed batch status (aim for ~5–10 commits per push to conserve Netlify minutes).

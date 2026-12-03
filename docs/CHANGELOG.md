@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.4] - 2026-12-02
+### Added
+- Media capture (`utils/drain-imgcart-inbox.mjs`, `.agents/skills/media-import/SKILL.md`): added `list`, `pull` (with optional `--convert-heic`), `ack`, and `promote` commands to drain raw originals and hints from `img.carteakey.dev`'s private `_inbox/` into `inbox/` for Sortling classification.
+
 ## [2.19.3] - 2026-12-02
 ### Added
 - Vibes (`src/_data/vibes.js`, `src/_data/vibes-manual.yaml`): added `enabled: false` override support so curated cuts stay on disk while omitted from `/vibes/` and `/feed/`, and saved the Gemini 4 Hydrogen visual audit workflow as `.agents/skills/vibe-check/SKILL.md`.
