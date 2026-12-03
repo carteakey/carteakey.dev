@@ -132,7 +132,7 @@ This project uses a manual versioning process. It is your responsibility to keep
 
 - Data helpers like `src/_data/stats.js` expect Eleventy collections (`data.collections.posts`, `tagList`, etc.); when creating new computed data, follow the pattern of exporting plain objects with functions.
 
-- Required env secrets: Spotify (`SPOTIFY_CLIENT_ID/SECRET/REFRESH_TOKEN`), Steam (`STEAM_API_KEY/STEAM_USER_ID`), Upstash (`UPSTASH_REDIS_REST_URL/TOKEN`), OpenAI (`OPENAI_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`, optional model/site vars), Local LLM (`LOCAL_LLM_URL`, `LOCAL_LLM_TOKEN`). Load them locally via `.env` before running data-dependent builds.
+- Required env secrets: Spotify (`SPOTIFY_CLIENT_ID/SECRET/REFRESH_TOKEN`), Steam (`STEAM_API_KEY/STEAM_USER_ID`), Upstash (`UPSTASH_REDIS_REST_URL/TOKEN`), OpenAI (`OPENAI_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`, optional model/site vars), Local LLM (`LOCAL_LLM_URL`, `LOCAL_LLM_TOKEN`), ImgCart (`IMGCART_URL`, `IMGCART_TOKEN`). Load them locally via `.env` before running data-dependent builds or media imports.
 
 - agentcart (`/ask/`, `netlify/edge-functions/ask.js`): the site's terminal Q&A. Its env vars (`ASK_*`, `LOCAL_LLM_*`), routing, limits, corpus rules and local testing live in [`docs/AGENTCART.md`](./docs/AGENTCART.md). New public content is indexed automatically on the next build; hidden pages never are.
 
@@ -140,13 +140,20 @@ This project uses a manual versioning process. It is your responsibility to keep
 - Netlify Function `netlify/functions/upvote.js` powers the upvote widget; GET returns counts, POST increments. Local changes should preserve method handling and JSON payload structure.
 
 - Image tooling: ALWAYS use custom Eleventy shortcodes for images rather than standard markdown `![]()` syntax.
-  - For repo-owned images, use project-root-relative paths (e.g., `"./src/static/img/..."`).
-  - `{% image "./src/static/img/my-image.png", "Alt text", "optional-css-classes" %}`
-  - `{% image_cc "./src/static/img/my-image.png", "Alt text", "optional-css-classes", "Optional visible caption" %}`
-  - For already-hosted remote images such as `https://img.carteakey.dev/...`, use the remote shortcodes so Eleventy does not download and re-optimize them at build time.
-  - `{% remote_image "https://img.carteakey.dev/my-image.png", "Alt text", "optional-css-classes" %}`
-  - `{% remote_image_cc "https://img.carteakey.dev/my-image.png", "Alt text", "optional-css-classes", "Optional visible caption" %}`
-  - Also use scripts `utils/add-photo.mjs` / `utils/bulk-add-photos.mjs` to append entries to `src/_data/photos.yaml` and copy assets into `src/static/img/photography/{real|virtual}` (requires Local LLM or OpenAI creds). GIFs bypass processing via `mapSrcToPublicUrl`.
+  - **Default for all NEW media (`img.carteakey.dev` / R2-first):** Route new photography, vibes, AI memes, post screenshots, GIFs, and infographics through `https://img.carteakey.dev` (edge-cached at Cloudflare PoPs via `caches.default`) instead of committing new binaries to `src/static/img/`. Keep only tiny versioned post thumbnails (`src/static/img/blog-sketches/unique/{slug}-stamp-trim.png`), Excalidraw sources (`diagrams/`), and small inline sketches in git.
+  - **Prefix convention on `img.carteakey.dev`:**
+    - Photography (`/gallery/`): `carteakey/photos/<slug>.webp` + `carteakey/photos/thumbs/<slug>.webp` → `node utils/drain-imgcart-inbox.mjs upload <file> --slug carteakey/photos/<slug> --max-edge 1600 --webp --thumb-width 480` (strips EXIF/GPS automatically) → prepend `{ path, thumb, width, height, ... }` to `src/_data/photos.yaml`.
+    - Vibes (`/vibes/`): `carteakey/vibes/<slug>.webp` → append `{ url, width, height, title, date, enabled: true }` under `remote:` in `src/_data/vibes-manual.yaml`.
+    - AI Memes (`/folio/agent-tick/`): `carteakey/ai-memes/<slug>.webp` → set `image: "https://img.carteakey.dev/carteakey/ai-memes/<slug>.webp"` in `src/_data/ai-memes.yaml`.
+    - Posts / Notes / Reviews: `carteakey/posts/<post-slug>/<name>.webp` or `carteakey/notes/<slug>.webp` → embed with `{% remote_image %}` or `{% remote_image_cc %}`.
+    - Infographics: `infographics/<slug>.png` (or promote directly from `_inbox/` via `node utils/drain-imgcart-inbox.mjs promote <id> --slug infographics/<slug>`).
+  - For already-hosted remote images (`https://img.carteakey.dev/...`), ALWAYS use the remote shortcodes so Eleventy does not download and re-optimize them at build time:
+    - `{% remote_image "https://img.carteakey.dev/carteakey/posts/slug/example.webp", "Alt text", "optional-css-classes" %}`
+    - `{% remote_image_cc "https://img.carteakey.dev/carteakey/posts/slug/example.webp", "Alt text", "optional-css-classes", "Optional visible caption" %}`
+  - For existing repo-owned images, sketches, and thumbnails, use project-root-relative paths (e.g., `"./src/static/img/..."`):
+    - `{% image "./src/static/img/my-image.png", "Alt text", "optional-css-classes" %}`
+    - `{% image_cc "./src/static/img/my-image.png", "Alt text", "optional-css-classes", "Optional visible caption" %}`
+  - Legacy local photo scripts (`utils/add-photo.mjs` / `utils/bulk-add-photos.mjs`) still work for local `src/static/img/photography/` imports; prefer `drain-imgcart-inbox.mjs upload` for new additions. GIFs bypass processing via `mapSrcToPublicUrl`.
   - Post attachments are copied once into `_site/blog` by the `eleventy.after` hook, so keep post asset URLs under `/blog/...`. Legacy `/posts/...` asset URLs are kept alive by `src/_redirects`.
   - `npm run images:optimize` losslessly recompresses PNGs in `src/static/img` (only rewrites when smaller); `npm run images:check` reports what is still compressible.
 
