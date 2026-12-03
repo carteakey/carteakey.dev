@@ -1,6 +1,8 @@
-# Overrides for /vibes/ images in src/static/img/vibes/.
-# Set enabled: false to hide an image from /vibes/ and /feed/ while keeping
-# the file on disk (curated via the vibe-check skill).
+# Overrides and remote entries for /vibes/ (consumed by src/_data/vibes.js).
+# - entries: set enabled: false to hide a local src/static/img/vibes/ file
+#   from /vibes/ and /feed/ while keeping it on disk (curated via vibe-check).
+# - remote: optional list of externally hosted images on img.carteakey.dev
+#   ({ url, width, height, title, date, enabled }) so new vibes avoid git bloat.
 entries:
   - file: einstein-simplicity.webp
     enabled: false

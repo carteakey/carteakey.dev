@@ -43,8 +43,12 @@ collectionArchetype: wall
             data-pswp-height="{{ photo.height }}"
             data-pswp-title="{{ photo.title }}"
             data-pswp-description="{% if photo.category == 'real' %}📍 {{ photo.location }}&#10;📱 {{ photo.device }}{% else %}🎮 {{ photo.game }}&#10;💻 {{ photo.platform }}{% endif %}&#10;📅 {{ photo.date }}{% if photo.aestheticScore %}&#10;◎ Apple aesthetic score {{ photo.aestheticScore }}{% endif %}">
+      {% if photo.path and (photo.path.startsWith("http://") or photo.path.startsWith("https://")) %}
+      <img src="{{ photo.thumb or photo.path }}"
+      {% else %}
       {% set thumbnail = "./src/static" + photo.path %}
-      <img src="{% thumbnail thumbnail %}" 
+      <img src="{% thumbnail thumbnail %}"
+      {% endif %}
            alt="{{ photo.title }}"
            width="{{ photo.width }}"
            height="{{ photo.height }}"

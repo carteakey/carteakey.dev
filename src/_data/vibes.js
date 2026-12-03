@@ -26,26 +26,38 @@ function toDisplayName(filename) {
     .trim();
 }
 
-async function loadDisabledFiles() {
+async function loadManualData() {
   try {
     const raw = await fs.readFile(MANUAL_DATA_PATH, "utf8");
     const parsed = load(raw);
     const entries = Array.isArray(parsed?.entries) ? parsed.entries : [];
-    return new Set(
+    const disabledFiles = new Set(
       entries
         .filter((entry) => entry && entry.file && entry.enabled === false)
         .map((entry) => String(entry.file)),
     );
+    const remote = Array.isArray(parsed?.remote)
+      ? parsed.remote.filter(
+          (entry) =>
+            entry &&
+            entry.enabled !== false &&
+            typeof entry.url === "string" &&
+            entry.url.startsWith("http") &&
+            Number(entry.width) > 0 &&
+            Number(entry.height) > 0,
+        )
+      : [];
+    return { disabledFiles, remote };
   } catch (_) {
-    return new Set();
+    return { disabledFiles: new Set(), remote: [] };
   }
 }
 
-// Returns an array of [url, [width, height]] for images under /img/vibes/
+// Returns an array of [url, [width, height]] for local /img/vibes/ and remote img.carteakey.dev vibes
 export default async function () {
   const srcDir = path.resolve("src/static/img/vibes");
   const urlBase = "/img/vibes";
-  const disabledFiles = await loadDisabledFiles();
+  const { disabledFiles, remote } = await loadManualData();
 
   let rawEntries = [];
   try {
@@ -75,6 +87,7 @@ export default async function () {
           width: meta.width,
           height: meta.height,
           filename: file,
+          title: toDisplayName(file) || "Vibe",
           date: timestamp,
         });
       } catch (_) {
@@ -86,12 +99,30 @@ export default async function () {
     rawEntries = [];
   }
 
+  for (const item of remote) {
+    const parsedDate = item.date ? new Date(item.date) : new Date();
+    const safeDate = Number.isNaN(parsedDate.valueOf())
+      ? new Date()
+      : parsedDate;
+    const fallbackName = path.basename(item.url.split("?")[0]);
+    rawEntries.push({
+      url: item.url,
+      width: Number(item.width),
+      height: Number(item.height),
+      filename: fallbackName,
+      title: item.title
+        ? String(item.title).trim()
+        : toDisplayName(fallbackName) || "Vibe",
+      date: safeDate,
+    });
+  }
+
   const list = rawEntries.map((entry) => [
     entry.url,
     [entry.width, entry.height],
   ]);
   const feed = rawEntries.map((entry) => {
-    const displayName = toDisplayName(entry.filename) || "Vibe";
+    const displayName = entry.title || toDisplayName(entry.filename) || "Vibe";
     return {
       title: displayName,
       date: entry.date,

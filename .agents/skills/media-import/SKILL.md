@@ -10,12 +10,12 @@ description: >
 
 Use this skill when importing, sorting, or triaging images, screenshots, memes, diagrams, or photographs from `~/Downloads` or the repo's `inbox/` staging area into `carteakey.dev` and `img.carteakey.dev`.
 
-There are **5 content destinations**:
-1. **Photography (`src/static/img/photography/{real|virtual}/` + `src/_data/photos.yaml`)**: Camera photos, street photography, landscapes, and game screenshots with EXIF metadata.
-2. **AI Memes Folio (`src/static/img/folio/ai-memes/` + `src/_data/ai-memes.yaml`)**: Memes specifically satirizing AI models, agents, prompt engineering, rate limits, and AI labs.
-3. **Vibes Page (`src/static/img/vibes/`)**: General memes, aesthetic illustrations, internet culture, and quotes.
-4. **Infographics (`inbox/imgcart/` or `~/Downloads/imgcart/`)**: High-resolution architecture diagrams, cost analyses, benchmarks, and model timelines staged for upload to `https://img.carteakey.dev`.
-5. **NOTA (None of the Above)**: Personal documents, receipts, private photos, tickets, and duplicates to leave intact.
+There are **5 content destinations** (prefer hosting **new** images on `https://img.carteakey.dev` via `utils/drain-imgcart-inbox.mjs upload` / `promote` so `.git` stays lean; keep existing repo binaries untouched):
+1. **Photography (`https://img.carteakey.dev/carteakey/photos/<slug>.webp` + `.../thumbs/<slug>.webp` + `src/_data/photos.yaml`)**: Camera photos, street photography, landscapes, and game screenshots. Read EXIF/GPS before stripping, then upload GPS-stripped 1600px + 480w WebP copies via `drain-imgcart-inbox.mjs upload --max-edge 1600 --webp --thumb-width 480` and prepend `{ path, thumb, width, height, ... }` to `src/_data/photos.yaml`.
+2. **AI Memes Folio (`https://img.carteakey.dev/carteakey/ai-memes/<slug>.webp` + `src/_data/ai-memes.yaml`)**: Memes satirizing AI models, agents, prompt engineering, rate limits, and AI labs. Upload via `drain-imgcart-inbox.mjs upload --slug carteakey/ai-memes/<slug> --webp` and set `image:` in `src/_data/ai-memes.yaml` to the returned URL.
+3. **Vibes Page (`https://img.carteakey.dev/carteakey/vibes/<slug>.webp` + `src/_data/vibes-manual.yaml` `remote:`)**: General memes, aesthetic illustrations, internet culture. Upload via `drain-imgcart-inbox.mjs upload --slug carteakey/vibes/<slug> --webp` and append `{ url, width, height, title, date, enabled: true }` under `remote:` in `src/_data/vibes-manual.yaml`.
+4. **Infographics & Post Media (`https://img.carteakey.dev/infographics/<slug>` or `carteakey/posts/<post-slug>/<name>`)**: Promote straight from `_inbox/` via `drain-imgcart-inbox.mjs promote <id> --slug infographics/<slug>` or upload via `drain-imgcart-inbox.mjs upload`, then embed with `{% remote_image %}` / `{% remote_image_cc %}`.
+5. **NOTA (None of the Above)**: Personal documents, receipts, private photos, tickets, and duplicates to leave intact (never ack NOTA IDs unless the author asks).
 
 ---
 

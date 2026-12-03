@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.5] - 2026-12-02
+### Added
+- Remote R2 image routing (`img.carteakey.dev`): added `<link rel="preconnect" href="https://img.carteakey.dev" crossorigin />` in `base.njk`, remote URL + `thumb` support in `src/gallery.njk` and `/feed/` (`eleventy.config.mjs`), `remote:` entries in `src/_data/vibes.js` / `vibes-manual.yaml`, and an EXIF-stripping `upload` command (`--max-edge`, `--webp`, `--thumb-width`) in `utils/drain-imgcart-inbox.mjs`.
+
+### Changed
+- Media import skill (`.agents/skills/media-import/SKILL.md`): switched default new-media publishing across photography, vibes, AI memes, and infographics to `img.carteakey.dev` prefixes so new binaries stop growing `.git`.
+
 ## [2.19.4] - 2026-12-02
 ### Added
 - Media capture (`utils/drain-imgcart-inbox.mjs`, `.agents/skills/media-import/SKILL.md`): added `list`, `pull` (with optional `--convert-heic`), `ack`, and `promote` commands to drain raw originals and hints from `img.carteakey.dev`'s private `_inbox/` into `inbox/` for Sortling classification.

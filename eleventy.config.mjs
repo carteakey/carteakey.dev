@@ -1885,7 +1885,7 @@ export default function (eleventyConfig) {
           url: photo.path,
           summary: truncate(photo.description || "", 200),
           media: {
-            src: photo.path,
+            src: photo.thumb || photo.path,
             alt: photo.title,
             width: photo.width,
             height: photo.height,

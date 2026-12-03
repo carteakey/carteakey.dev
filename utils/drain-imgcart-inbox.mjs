@@ -16,6 +16,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 
 const DEFAULT_BASE_URL = "https://img.carteakey.dev";
 const DRAIN_STATE_FILE = ".imgcart-drained.json";
@@ -331,6 +332,163 @@ async function cmdPromote(config, args) {
   console.log(`Promoted ${id} -> ${payload.url} (${payload.visibility})`);
 }
 
+function getFlagValue(args, name, fallback = "") {
+  const idx = args.indexOf(name);
+  return idx >= 0 && args[idx + 1] ? args[idx + 1] : fallback;
+}
+
+async function uploadBufferToImgcart(
+  config,
+  { buffer, fileName, contentType, slug, visibility, alt, tags },
+) {
+  const form = new FormData();
+  form.append("file", new File([buffer], fileName, { type: contentType }));
+  if (slug) form.append("slug", slug);
+  if (visibility) form.append("visibility", visibility);
+  if (alt) form.append("alt", alt);
+  if (tags) form.append("tags", tags);
+
+  return fetchJson(`${config.baseUrl}/api/upload`, {
+    method: "POST",
+    headers: authHeaders(config),
+    body: form,
+  });
+}
+
+async function cmdUpload(config, args) {
+  const fileArg = args.find((arg, index) => {
+    if (arg.startsWith("--")) return false;
+    const prev = index > 0 ? args[index - 1] : "";
+    return ![
+      "--slug",
+      "--visibility",
+      "--alt",
+      "--tags",
+      "--max-edge",
+      "--thumb-width",
+      "--thumb-slug",
+    ].includes(prev);
+  });
+  if (!fileArg) {
+    console.error(
+      "Usage: node utils/drain-imgcart-inbox.mjs upload <file> --slug <prefix/slug> [--visibility public|private] [--alt ...] [--tags a,b] [--max-edge 1600] [--webp] [--thumb-width 480 --thumb-slug <prefix/thumbs/slug>]",
+    );
+    process.exit(1);
+  }
+
+  const absPath = path.resolve(process.cwd(), fileArg);
+  const slug = getFlagValue(args, "--slug");
+  const visibility = getFlagValue(args, "--visibility", "public");
+  const alt = getFlagValue(args, "--alt");
+  const tags = getFlagValue(args, "--tags");
+  const maxEdgeRaw = Number.parseInt(getFlagValue(args, "--max-edge", "0"), 10);
+  const thumbWidthRaw = Number.parseInt(
+    getFlagValue(args, "--thumb-width", "0"),
+    10,
+  );
+  const thumbSlug = getFlagValue(args, "--thumb-slug");
+  const toWebp = args.includes("--webp");
+
+  const rawBytes = await fs.readFile(absPath);
+  let outBuffer = rawBytes;
+  let ext = path.extname(absPath).toLowerCase() || ".jpg";
+  let contentType =
+    ext === ".png"
+      ? "image/png"
+      : ext === ".webp"
+        ? "image/webp"
+        : ext === ".gif"
+          ? "image/gif"
+          : ext === ".avif"
+            ? "image/avif"
+            : "image/jpeg";
+
+  // Auto-orient, strip EXIF/GPS, and optionally resize/re-encode via sharp
+  if (ext !== ".gif" && (maxEdgeRaw > 0 || toWebp)) {
+    let pipeline = sharp(rawBytes).rotate();
+    if (maxEdgeRaw > 0) {
+      pipeline = pipeline.resize({
+        width: maxEdgeRaw,
+        height: maxEdgeRaw,
+        fit: "inside",
+        withoutEnlargement: true,
+      });
+    }
+    if (toWebp) {
+      outBuffer = await pipeline.webp({ quality: 86 }).toBuffer();
+      ext = ".webp";
+      contentType = "image/webp";
+    } else if (ext === ".png") {
+      outBuffer = await pipeline.png({ compressionLevel: 9 }).toBuffer();
+      contentType = "image/png";
+    } else {
+      outBuffer = await pipeline
+        .jpeg({ quality: 88, mozjpeg: true })
+        .toBuffer();
+      ext = ".jpg";
+      contentType = "image/jpeg";
+    }
+  }
+
+  const outMeta = await sharp(outBuffer).metadata();
+  const baseName = `${path.basename(slug || absPath, path.extname(slug || absPath))}${ext}`;
+  const mainPayload = await uploadBufferToImgcart(config, {
+    buffer: outBuffer,
+    fileName: baseName,
+    contentType,
+    slug,
+    visibility,
+    alt,
+    tags,
+  });
+
+  let thumbPayload = null;
+  if (thumbWidthRaw > 0 && ext !== ".gif") {
+    const thumbBuf = await sharp(rawBytes)
+      .rotate()
+      .resize({
+        width: thumbWidthRaw,
+        height: thumbWidthRaw,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 82 })
+      .toBuffer();
+    const resolvedThumbSlug =
+      thumbSlug ||
+      (slug
+        ? `${path.posix.dirname(slug)}/thumbs/${path.posix.basename(slug)}`
+        : "");
+    thumbPayload = await uploadBufferToImgcart(config, {
+      buffer: thumbBuf,
+      fileName: `${path.basename(baseName, ext)}-thumb.webp`,
+      contentType: "image/webp",
+      slug: resolvedThumbSlug,
+      visibility,
+      alt: alt ? `${alt} (thumbnail)` : "",
+      tags: tags || "thumb",
+    });
+  }
+
+  console.log(
+    JSON.stringify(
+      {
+        url: mainPayload.url,
+        key: mainPayload.key,
+        visibility: mainPayload.visibility,
+        width: outMeta.width || null,
+        height: outMeta.height || null,
+        bytes: outBuffer.byteLength,
+        thumbUrl: thumbPayload ? thumbPayload.url : "",
+        thumbKey: thumbPayload ? thumbPayload.key : "",
+        automation: mainPayload.automation || null,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
 async function main() {
   await loadDotEnv();
   const [command = "list", ...args] = process.argv.slice(2);
@@ -344,6 +502,8 @@ async function main() {
     await cmdAck(config, args);
   } else if (command === "promote") {
     await cmdPromote(config, args);
+  } else if (command === "upload") {
+    await cmdUpload(config, args);
   } else {
     console.error(`Unknown command: ${command}`);
     process.exit(1);
