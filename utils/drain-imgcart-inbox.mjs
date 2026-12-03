@@ -57,31 +57,58 @@ function getConfig() {
   );
   const token =
     process.env.IMGCART_TOKEN || process.env.IMGCART_AUTH_SECRET || "";
+  const cfAccessClientId = process.env.CF_ACCESS_CLIENT_ID || "";
+  const cfAccessClientSecret = process.env.CF_ACCESS_CLIENT_SECRET || "";
   if (!token) {
     console.error(
       "Missing IMGCART_TOKEN (set IMGCART_TOKEN in .env or environment).",
     );
     process.exit(1);
   }
-  return { baseUrl, token };
+  return { baseUrl, token, cfAccessClientId, cfAccessClientSecret };
 }
 
-function authHeaders(token, extra = {}) {
-  return {
-    authorization: `Bearer ${token}`,
+function authHeaders(config, extra = {}) {
+  const headers = {
+    authorization: `Bearer ${config.token}`,
     accept: "application/json",
     ...extra,
   };
+  if (config.cfAccessClientId && config.cfAccessClientSecret) {
+    headers["CF-Access-Client-Id"] = config.cfAccessClientId;
+    headers["CF-Access-Client-Secret"] = config.cfAccessClientSecret;
+  }
+  return headers;
 }
 
 async function fetchJson(url, options) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, { redirect: "manual", ...options });
+  if (response.status >= 300 && response.status < 400) {
+    const location = response.headers.get("location") || "";
+    if (location.includes("cloudflareaccess.com")) {
+      throw new Error(
+        `Cloudflare Access intercepted ${url} (redirect to ${location.split("?")[0]}). Disable/bypass Access on img.carteakey.dev/api/* or set CF_ACCESS_CLIENT_ID + CF_ACCESS_CLIENT_SECRET.`,
+      );
+    }
+    throw new Error(
+      `Unexpected redirect HTTP ${response.status} from ${url} -> ${location}`,
+    );
+  }
+  const contentType = response.headers.get("content-type") || "";
   const text = await response.text();
+  if (!contentType.includes("application/json")) {
+    const hint = text.includes("Cloudflare Access")
+      ? " (blocked by Cloudflare Access login page; bypass Access on /api/* or pass CF_ACCESS_CLIENT_ID/SECRET)"
+      : "";
+    throw new Error(
+      `Expected JSON from ${url} (HTTP ${response.status}, got ${contentType || "unknown"})${hint}`,
+    );
+  }
   let data = {};
   try {
     data = text ? JSON.parse(text) : {};
   } catch {
-    data = { raw: text };
+    throw new Error(`Invalid JSON from ${url} (HTTP ${response.status})`);
   }
   if (!response.ok) {
     const detail = data.message || data.error || response.statusText;
@@ -157,7 +184,7 @@ function tryConvertHeicToJpeg(filePath) {
 
 async function cmdList(config) {
   const data = await fetchJson(`${config.baseUrl}/api/inbox`, {
-    headers: authHeaders(config.token),
+    headers: authHeaders(config),
   });
   if (!data.items || data.items.length === 0) {
     console.log("Inbox is empty.");
@@ -187,7 +214,7 @@ async function cmdPull(config, args) {
 
   await fs.mkdir(targetDir, { recursive: true });
   const data = await fetchJson(`${config.baseUrl}/api/inbox`, {
-    headers: authHeaders(config.token),
+    headers: authHeaders(config),
   });
   if (!data.items || data.items.length === 0) {
     console.log("Inbox is empty; nothing to pull.");
@@ -201,7 +228,8 @@ async function cmdPull(config, args) {
   for (const item of data.items) {
     const fileUrl = `${config.baseUrl}/api/inbox/file?id=${encodeURIComponent(item.id)}`;
     const response = await fetch(fileUrl, {
-      headers: { authorization: `Bearer ${config.token}` },
+      redirect: "manual",
+      headers: authHeaders(config, { accept: "*/*" }),
     });
     if (!response.ok) {
       console.error(`Failed to download ${item.id}: HTTP ${response.status}`);
@@ -268,7 +296,7 @@ async function cmdAck(config, args) {
 
   const result = await fetchJson(`${config.baseUrl}/api/inbox/delete`, {
     method: "POST",
-    headers: authHeaders(config.token, { "content-type": "application/json" }),
+    headers: authHeaders(config, { "content-type": "application/json" }),
     body: JSON.stringify({ ids }),
   });
   const ackedSet = new Set(ids);
@@ -297,7 +325,7 @@ async function cmdPromote(config, args) {
 
   const payload = await fetchJson(`${config.baseUrl}/api/inbox/promote`, {
     method: "POST",
-    headers: authHeaders(config.token, { "content-type": "application/json" }),
+    headers: authHeaders(config, { "content-type": "application/json" }),
     body: JSON.stringify({ id, slug, visibility }),
   });
   console.log(`Promoted ${id} -> ${payload.url} (${payload.visibility})`);
