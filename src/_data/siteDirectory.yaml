@@ -81,6 +81,10 @@
       label: Vibes
       icon: image
       desc: Saved images and memes
+    - path: /walls/
+      label: Walls
+      icon: monitor
+      desc: Wallpapers, posters, and album covers
     - path: /quotes/
       label: Quotes
       icon: book-open

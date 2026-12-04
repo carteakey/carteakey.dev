@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.20.0] - 2026-12-03
+### Added
+- `/walls/` slashpage (`src/walls.njk`, `src/_data/wallsArchive.js`): a build-time shelf of public plates from walls.carteakey.dev (featured first, one per collection before repeats), collection counts, and links to the `/today/desktop` and `/today/phone` wallpaper of the day. Cached 6 hours; renders without plates if walls is unreachable. Listed on `/more/` under Logs and registered in `collectionViews.yaml`.
+- Note: "From a Heavy Git History to Walls".
+
 ## [2.19.5] - 2026-12-02
 ### Added
 - Remote R2 image routing (`img.carteakey.dev`): added `<link rel="preconnect" href="https://img.carteakey.dev" crossorigin />` in `base.njk`, remote URL + `thumb` support in `src/gallery.njk` and `/feed/` (`eleventy.config.mjs`), `remote:` entries in `src/_data/vibes.js` / `vibes-manual.yaml`, and an EXIF-stripping `upload` command (`--max-edge`, `--webp`, `--thumb-width`) in `utils/drain-imgcart-inbox.mjs`.

@@ -180,6 +180,12 @@ gallery:
   engine: false
   why: Photo masonry with a PhotoSwipe lightbox; images are the content.
 
+walls:
+  page: src/walls.njk
+  archetype: wall
+  engine: false
+  why: A build-time shelf of plates from walls.carteakey.dev; the items are remote images, not feed entries.
+
 guestbook:
   page: src/guestbook.njk
   archetype: wall

@@ -1,0 +1,55 @@
+---
+layout: layouts/base.njk
+title: Walls
+description: Wallpapers, posters, and album covers I keep, served from walls.carteakey.dev.
+permalink: /walls/
+fullWidth: true
+collectionArchetype: wall
+---
+
+<div class="max-w-[1400px] mx-auto space-y-8">
+  <div class="max-w-3xl mx-auto px-4 md:px-0">
+    {% include "components/breadcrumbs.njk" %}
+
+    {% set pageEyebrow = "Wallpaper Press" %}
+    {% set pageTitle = "Walls" %}
+    {% set pageDescription = "Halftone, dither, ASCII, and anime plates, plus the posters and album covers I keep around. They live in their own archive at <a href=\"" ~ wallsArchive.origin ~ "\" class=\"accent-link\">walls.carteakey.dev</a>; this shelf is a sample pulled in when the site builds. <a href=\"/notes/from-a-heavy-git-history-to-walls/\" class=\"accent-link\">How it came to be</a>." %}
+    {% set itemCount = wallsArchive.total %}
+    {% set itemLabel = "plates" %}
+    {% set pageBadges = [] %}
+    {% for collection in wallsArchive.collections %}
+      {% set pageBadges = (pageBadges.push({ label: collection.name ~ " · " ~ collection.count }), pageBadges) %}
+    {% endfor %}
+    {% include "components/page-header.njk" %}
+
+    <ul class="directory-list mt-6">
+      <li>
+        <a href="{{ wallsArchive.origin }}/today/desktop" class="directory-item">
+          <span class="directory-item-head"><span class="directory-item-label">Today, desktop</span><span class="directory-item-path">/today/desktop</span></span>
+          <span class="directory-item-desc">The wallpaper of the day. Every machine I own shows this one.</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ wallsArchive.origin }}/today/phone" class="directory-item">
+          <span class="directory-item-head"><span class="directory-item-label">Today, phone</span><span class="directory-item-path">/today/phone</span></span>
+          <span class="directory-item-desc">Same collection, shaped for a phone.</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  {% if wallsArchive.shelf | length %}
+  <div class="columns-2 md:columns-3 lg:columns-4 gap-3 px-4 md:px-0">
+    {% for plate in wallsArchive.shelf %}
+    <a href="{{ plate.page }}" class="block mb-3 break-inside-avoid border border-surface-border">
+      <img src="{{ plate.thumb }}" alt="{{ plate.title }}" width="{{ plate.width }}" height="{{ plate.height }}" loading="lazy" decoding="async" class="block w-full h-auto">
+      <span class="meta-line block px-2 py-1">{{ plate.collection }} · {{ plate.title }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="max-w-3xl mx-auto px-4 md:px-0 meta-line">The archive could not be reached during this build. Browse it at <a href="{{ wallsArchive.origin }}" class="accent-link">walls.carteakey.dev</a>.</p>
+  {% endif %}
+
+  <p class="max-w-3xl mx-auto px-4 md:px-0 meta-line"><a href="{{ wallsArchive.origin }}" class="accent-link">See all {{ wallsArchive.total }} plates →</a></p>
+</div>
