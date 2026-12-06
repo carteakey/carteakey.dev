@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as yaml from "js-yaml";
@@ -71,6 +72,21 @@ async function resolveImagePath(imgPath, postDir) {
   return null;
 }
 
+// X media upload needs a local file, so fetch img.carteakey.dev images to a temp dir.
+async function downloadRemoteImage(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "syndicate-"));
+    const file = path.join(dir, path.basename(new URL(url).pathname));
+    await fs.writeFile(file, Buffer.from(await res.arrayBuffer()));
+    return file;
+  } catch (err) {
+    console.warn(`Warning: could not download image "${url}": ${err.message}`);
+    return null;
+  }
+}
+
 async function extractImages(body, frontmatter, postDir) {
   const raw = [];
   if (frontmatter.image) raw.push(frontmatter.image);
@@ -79,8 +95,17 @@ async function extractImages(body, frontmatter, postDir) {
   while ((match = imageRegex.exec(body)) !== null) {
     raw.push(match[1]);
   }
+  const remoteRegex = /{% remote_image(?:_cc)?\s+"(https:\/\/[^"]+)"/g;
+  while ((match = remoteRegex.exec(body)) !== null) {
+    raw.push(match[1]);
+  }
   const resolved = [];
   for (const img of new Set(raw)) {
+    if (img.startsWith("https://")) {
+      const file = await downloadRemoteImage(img);
+      if (file) resolved.push(file);
+      continue;
+    }
     const full = await resolveImagePath(img, postDir);
     if (full) resolved.push(full);
     else console.warn(`Warning: could not locate image "${img}", skipping`);
@@ -156,7 +181,8 @@ function buildThread(text, canonicalUrl, maxLength = 250) {
   // Append permalink to final tweet if it fits, else append as concluding tweet
   const permalinkNotice = `\n\n${canonicalUrl}`;
   const lastIdx = rawTweets.length - 1;
-  if ((rawTweets[lastIdx] + permalinkNotice).length <= maxLength) {
+  // X shortens every link to 23 characters (t.co), so count it that way.
+  if (rawTweets[lastIdx].length + 2 + 23 <= maxLength) {
     rawTweets[lastIdx] += permalinkNotice;
   } else {
     rawTweets.push(`Read more on carteakey.dev:\n${canonicalUrl}`);

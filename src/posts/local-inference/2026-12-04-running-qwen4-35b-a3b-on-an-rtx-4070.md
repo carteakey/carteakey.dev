@@ -1,0 +1,153 @@
+---
+title: "Running Qwen4-35B-A3B on an RTX 4070: ~119 tok/s With Full Q8_0 PLE"
+description: "Qwen4-35B-A3B at ~119 tok/s on 12 GB VRAM with Q8_0 PLE, compared to Inkling 2 Mini and Qwen3.8-Flash-Next."
+image: /img/blog-sketches/unique/running-qwen4-35b-a3b-on-an-rtx-4070-stamp-trim.png
+imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU beside an NVMe SSD and an analog speedometer"
+date: 2026-12-04
+giscusTerm: "/blog/local-inference/qwen4-35b-a3b-on-an-rtx-4070/"
+authored_by: ai-assisted
+tags:
+  - AI
+  - Self-Host
+---
+
+Alibaba shipped **Qwen4-35B-A3B** today, and it's essentially Qwen3.8-Flash-Next shrunk down to 35B total parameters (~3.8B active per token) with native vision, MTP, and a 20 GB n-gram table.
+
+I wanted it running on {% device "yeti-cachy" %} (12 GB RTX 4070 and 64 GB DDR5) without giving up quality on aggressive low-bit packs. So I grabbed Unsloth's **UD-Q4_K_XL** weights and paired them with the **Q8_0 PLE** table on NVMe, plus the Q8_0 MTP drafter and BF16 vision projector.
+
+On a fresh `llama.cpp` build, it ran at **37 tok/s** decode. Switching to Strata `0.1.74` (the `v0.2.26` tree) with MTP and elastic K8V4 cache jumped straight to **~119 tok/s** steady decode (peaking around 128 tok/s) and **3,024 tok/s** prefill, all inside 12 GB of VRAM.
+
+{% progression_chart {
+  kicker: "Decode · Qwen4-35B-A3B (UD-Q4_K_XL + Q8_0 PLE) · RTX 4070 12 GB",
+  title: "From 37 tok/s on llama.cpp to ~119 tok/s on Strata 0.1.74",
+  unit: "t/s",
+  points: [
+    { val: 36.95, lbl: "llama.cpp b12999", sub: "534 t/s pp2k, no MTP" },
+    { val: 116.5, lbl: "Strata defaults", sub: "--spec 4, 4 runs 115.7–117.1" },
+    { val: 118.9, lbl: "--spec 3", sub: "2 runs, 110 t/s sampled", highlight: true }
+  ],
+  caption: "Steady-state greedy decode on RTX 4070 12 GB + i5-12600K (performance governor), all on Unsloth UD-Q4_K_XL + Q8_0 PLE. The last step is small but repeated in an interleaved rerun."
+} %}
+
+## Fitting 43 GB on a 12 GB card
+
+The trick with Qwen4 is that almost half its footprint is the 20.3 GB `Q8_0` PLE lookup table, which stays on NVMe via direct I/O and never touches VRAM or system RAM. The 23 GB trunk streams from DDR5 while Strata's adaptive cache keeps **2,531 expert slots** hot on the GPU (~90% hit rate during decode), leaving total process RAM around **24 GB**.
+
+KV cache is surprisingly light too. Only 10 of Qwen4's 40 layers are full-attention, so even at **256k context** the elastic `k8v4` cache tops out around 2.25 GB. I briefly tested 1M context (which works via YaRN), but it drops the GPU expert cache down to 1,899 slots. Staying at the native **256k** window keeps speed and recall intact without scaling RoPE.
+
+## Is Q4 actually costing me anything?
+
+I didn't want to answer this with my own five prompts, so I leaned on Unsloth's quant evals, which are far bigger than anything I'd run at home. Short version: UD-Q4_K_XL is basically free.
+
+| Unsloth eval | UD-Q4_K_XL | Reference |
+| :--- | :--- | :--- |
+| GSM8K / MATH-500 / CRUXEval-O / MMLU-Pro (thinking) | 95.0% | 95.3% BF16 |
+| BFCL v3 AST tool calling | 0.863 | 0.870 UD-Q8_K_XL |
+| RULER-style recall at 32k / 64k / 128k | 1.000 / 1.000 / 1.000 | same on UD-Q8_K_XL |
+| Mean KLD over 11 eval sets | 0.0375 | 0.0171 UD-Q8_K_XL |
+
+They also found a Q8_0 PLE table cuts KLD by about 6% on UD-Q4_K_XL, while BF16 PLE adds nothing over Q8_0. That's the reason the 20 GB Q8_0 table is worth the SSD space.
+
+## What helped and what didn't
+
+Strata's Ada defaults did basically all of the heavy lifting. Four baseline runs landed between 115.7 and 117.1 tok/s, and bumping the MTP draft window to 5 (117.7) or enabling the fast norm kernel (117.6) only nudged the top of that range.
+
+So I went the other way. Unsloth found draft depth 2 fastest on llama.cpp, and my probe was greedy code, the friendliest case for long drafts. In an interleaved rerun with prose at my real sampling (temperature 1.0) added, `--spec 3` beat `--spec 5` on both: 118.9 vs 117.1 tok/s on code and 110.5 vs 107.5 tok/s on prose, with draft acceptance up from 72% to 77%. That's small, but it repeated, so 3 is what I serve now.
+
+| Draft window | Greedy code | Sampled prose | Draft acceptance |
+| :--- | :--- | :--- | :--- |
+| `--spec 5` (2 runs) | 117.1 tok/s | 107.5 tok/s | 72% |
+| `--spec 4` | 117.8 tok/s | 105.8 tok/s | 72% |
+| `--spec 3` (2 runs) | **118.9 tok/s** | **110.5 tok/s** | **77%** |
+
+The only change with a clear signal was a loss: pinning helper threads to the Alder Lake E-cores dropped decode to 105.3 tok/s. PLE reads through mmap (115.0) were within noise. Quantizing the MTP projections to Q4 somehow used *more* VRAM and stole expert slots. A late baseline drifted down to 107.9 tok/s, so the last few arms of that sweep need a rerun before I'd call them slower.
+
+The biggest catch wasn't speed at all. I'd copied an 8k thinking-budget cap from our QFN config, which quietly cut `<think>` short even when I asked for `xhigh` effort. Qwen4 is trained to pace its own thinking from `reasoning_effort` (`off`, `low`, `high`, `xhigh`), so dropping the token cap to zero (on both Qwen4 and QFN) let it actually finish its thoughts.
+
+## What Qwen's own benchmarks say
+
+Before my own tests, here's the official picture. Qwen published Qwen4 against Flash-Next, the 27B dense and Inkling 2 Mini, and the short version is that Qwen4 trades blows with Flash-Next at a fraction of the size. It wins 6 of 12, mostly repository work, agents and multimodal, and loses badly on FrontierCode and a little on GPQA and Terminal Bench.
+
+{% chart {
+  type: "rank",
+  data: [
+    { bench: "HealthBench Pro", sub: "47.4 vs 34.8", pct: 136.2 },
+    { bench: "Chartography", sub: "27.8 vs 24.6", pct: 113.0 },
+    { bench: "NL2Repo", sub: "51.7 vs 48.1", pct: 107.5 },
+    { bench: "DeepSWE v1.1", sub: "61.8 vs 58.7", pct: 105.3 },
+    { bench: "AutomationBench", sub: "57.9 vs 55.9", pct: 103.6 },
+    { bench: "VideoIndex", sub: "52.9 vs 51.4", pct: 102.9 },
+    { bench: "Work360", sub: "42.9 vs 43.7", pct: 98.2 },
+    { bench: "APEX Agents", sub: "59.0 vs 61.0", pct: 96.7 },
+    { bench: "AA-Briefcase (Elo)", sub: "1,486 vs 1,567", pct: 94.8 },
+    { bench: "GPQA", sub: "86.9 vs 91.7", pct: 94.8 },
+    { bench: "Terminal Bench 4.1", sub: "21.2 vs 24.2", pct: 87.6 },
+    { bench: "FrontierCode-AA", sub: "16.1 vs 27.1", pct: 59.4 }
+  ],
+  x: "bench",
+  y: "pct",
+  sub: "sub",
+  unit: "%",
+  digits: 1,
+  highlight: ["HealthBench Pro", "Chartography", "NL2Repo", "DeepSWE v1.1", "AutomationBench", "VideoIndex"],
+  kicker: "Official benchmarks · Qwen4-35B-A3B as % of Qwen3.8-Flash-Next",
+  title: "Qwen4 beats Flash-Next on 6 of 12 benchmarks at a fraction of the size",
+  source: "Qwen4-35B-A3B official benchmarks, via Unsloth's Qwen4 docs"
+} %}
+
+| Benchmark | Qwen4-35B-A3B | Qwen3.8-Flash-Next | Qwen3.8-27B | Inkling 2 Mini |
+| :--- | ---: | ---: | ---: | ---: |
+| DeepSWE v1.1 | **61.8** | 58.7 | 42.2 | 48.2 |
+| Terminal Bench 4.1 | 21.2 | **24.2** | 5.6 | 5.6 |
+| FrontierCode-AA | 16.1 | **27.1** | 14.9 | 15.1 |
+| NL2Repo | **51.7** | 48.1 | 42.3 | 41.8 |
+| Work360 | 42.9 | **43.7** | 37.1 | 30.4 |
+| APEX Agents | 59.0 | **61.0** | 47.5 | 50.9 |
+| AA-Briefcase (Elo) | 1,486 | **1,567** | 1,391 | 1,263 |
+| AutomationBench | **57.9** | 55.9 | 48.2 | 41.8 |
+| HealthBench Pro | **47.4** | 34.8 | 29.8 | 45.7 |
+| GPQA | 86.9 | **91.7** | 89.2 | 86.9 |
+| Chartography | **27.8** | 24.6 | **27.8** | 22.1 |
+| VideoIndex | **52.9** | 51.4 | 51.9 | 44.0 |
+
+These are Qwen's numbers at full precision, not mine and not at Q4.
+
+## Against Inkling 2 Mini and Qwen3.8-Flash-Next
+
+I ran all three daily drivers through `llama-swap` on the workloads I care about: Hermes/Home Assistant tool calls, blog prose, and unbounded `xhigh` MarioBench game generation. One sample per task, so read this as a vibe check rather than a ranking.
+
+| Workload | Qwen4-35B-A3B | Inkling 2 Mini | Qwen3.8-Flash-Next |
+| :--- | :--- | :--- | :--- |
+| Cold load | 15.8s | **13.8s** | 58.8s |
+| Hermes / HA first tool call | 4/4 sensible (`systemctl --user` ok) | 4/4 sensible (dropped `--user`) | 4/4 sensible (`systemctl --user` ok) |
+| Prose (`human-writer`) | **14.7s** · 31.5/1k contractions | 20.1s · 0.0/1k contractions | 28.0s · 34.1/1k contractions |
+| MarioBench run 1 | **177s** · 17.9k tok · 791 lines | 667s · 59.6k tok · 792 lines | 458s · 25.9k tok · 1,221 lines, **fails `node --check`** |
+| MarioBench run 2 | 805 lines, WebAudio | 593 lines, no audio, **player spawns inside the floor** | **1,261 lines**, WebAudio |
+
+On tool calling, all three made a sensible first call on every case, though Qwen4 and QFN both remembered `systemctl --user` while Inkling dropped it. On prose, Qwen4 was the fastest and followed every style rule, whereas Inkling ignored contractions completely. MarioBench is where one sample falls apart: QFN wrote the biggest game both times but shipped a syntax error in run 1, Qwen4 only added WebAudio in run 2, and Inkling burned 3x Qwen4's tokens thinking for a game the same size. Inkling's run 2 game also passed `node --check` but is broken: the player and enemies spawn inside the brick floor and holding right does nothing. I only caught that by loading it in a headless browser.
+
+## What this comparison can't tell me
+
+- **One sample at temperature 1.0.** Two MarioBench runs flipped both syntax and audio between runs, so a single run can't separate these models.
+- **Tool calls stop at turn one.** The harness checks the first call, never feeds back a fake result, and never sees whether the model actually toggles the lights or asks before cutting the UPS. That second turn is the part I actually care about.
+- **Line counts and `node --check` aren't "does the game play".** Nothing here loads the page, presses right, or checks for console errors.
+- **Prose metrics are style proxies.** Contractions per 1k words catch Inkling's stiffness, but they don't tell me which draft I'd actually keep.
+
+The quality numbers I trust for Qwen4 are Unsloth's above. The table in this section is about how each model *feels* on my workloads, and it needs repeats and a second turn before it's more than that. I've since run that bigger eval, three samples each with multi-turn tool calls, and the results are in [my 3 best local models for a 12 GB GPU](/notes/best-local-models-for-a-12gb-gpu/).
+
+## The Loop add-on
+
+Strata 0.2.26 ships an optional 147 MB Loop adapter for Qwen4 that runs the model's core twice per token, which Strata says lands "a little closer to the original model". Two gotchas: the server silently strips the Loop flags unless the run config's `model_name` is exactly `qwen4-35b-a3b-ud-q4_k_xl` (mine had a `-ple_q8` suffix, so my first Loop run was just MTP-off), and Strata turns MTP off when Loop is on.
+
+| Config | Greedy code | Sampled prose |
+| :--- | :--- | :--- |
+| No Loop, MTP `--spec 5` | 116.4 tok/s | 107.0 tok/s |
+| Loop, MTP off (Strata's default) | 65.2 tok/s | 64.9 tok/s |
+| Loop + MTP kept on | **80.6 tok/s** | **74.8 tok/s** |
+| 3 Loop passes + MTP | 61.3 tok/s | 56.9 tok/s |
+
+Keeping MTP on with Loop works and claws back about a quarter of the cost. I've added it as an unlisted `qwen4-loop` tier rather than the default, because a 30% decode hit needs a quality win I haven't measured yet. In my longer eval it also ran out of VRAM on every long-context request, which looks like my config rather than Loop itself, so it's parked until I retest it.
+
+## How it's wired now
+
+It's now my pinned (`ttl: 0`) daily driver in `llama-swap` and `pi` at 256k elastic context. Since Qwen4 supports `reasoning_effort` per request, I also added a `home-assistant` alias with `setParamsByID` that flips thinking off (`0.7 / 0.8 / 20`, presence penalty 1.5) for instant smart-home commands, while coding and `pi` sessions stay on `high` or `xhigh` with zero model reload.
