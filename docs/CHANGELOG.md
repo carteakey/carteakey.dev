@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.1] - 2026-12-06
+### Fixed
+- Konami code: typed at human speed, `B` also fired the "go to Writing" shortcut and left the page before `A`. The Konami listener now runs first and claims `B` mid-code; `B` on its own still opens `/blog/`.
+- Achievements respect `prefers-reduced-motion`: no falling icons, banner bounce, or Outpost 31 screen shake.
+
 ## [2.21.0] - 2026-12-06
 ### Added
 - Achievements (`src/_data/achievements.yaml`, `src/static/js/easter-eggs.js`, `docs/EASTER_EGGS.md`): 7 Steam-style hidden achievements (Konami code, Grant Us Eyes, Vault 76 Overseer, Outpost 31, 12GB VRAM Miracle, Escaped, Nightmare Slain), Bloodborne-style Insight from unique page visits, halftone Amygdala art (`amygdala-day.png`, `amygdala-night.png`), and a ledger with a `Disable effects` toggle at `/colophon/#achievements`. Progress stays in `localStorage`.

@@ -470,15 +470,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const actualKey = e.key;
 
         if (actualKey === expectedKey || actualKey.toLowerCase() === expectedKey.toLowerCase()) {
+            // B is also the "go to Writing" shortcut (site.js). Mid-code, it belongs to the Konami code.
+            if (konamiIndex === 8) e.preventDefault();
             konamiIndex++;
             if (konamiIndex === konamiCode.length) {
                 triggerKonamiEasterEgg();
                 konamiIndex = 0;
             }
         } else {
-            konamiIndex = 0;
+            konamiIndex = actualKey === konamiCode[0] ? 1 : 0;
         }
-    });
+    }, true);
 
     function triggerKonamiEasterEgg() {
         window.unlockAchievement('konami');
@@ -495,7 +497,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
                   background: rgba(251, 191, 36, 0.95); color: black; padding: 2rem 3rem; 
                   border-radius: 0.25rem; font-size: 2rem; font-weight: bold; z-index: 9999;
-                  box-shadow: 0 10px 40px rgba(0,0,0,0.3); animation: bounce 0.5s;">
+                  box-shadow: 0 10px 40px rgba(0,0,0,0.3); ${window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'animation: bounce 0.5s;'}">
         🎉 You found the Konami Code! 🎮
       </div>
     `;
@@ -504,6 +506,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function createFloatingIcon(iconName) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const icon = document.createElement('div');
         const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-${iconName}">
       ${getIconPath(iconName)}
@@ -785,6 +788,9 @@ style.textContent = `
   }
   .outpost31-shake {
     animation: outpost31-shake 0.36s ease-in-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .outpost31-shake { animation: none; }
   }
 `;
 document.head.appendChild(style);
