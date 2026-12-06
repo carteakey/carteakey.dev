@@ -2,38 +2,11 @@
 
 ## Fable site review (2026-11-12)
 
-Work order from an external model review of the live site. The review is a private Forge note, `carteakey.dev — site review 2026-11-12`. Each item there has evidence, a file to start in, and a "done when" check. Task IDs below match the file. Nothing actioned yet.
+Tracked in GitHub Issues:
 
-Ready to do (no decision needed):
-
-- [ ] B2: label homepage card dates as "Updated" when they differ from `/blog/`.
-- [ ] B3: fade the bottom of clipped note cards.
-- [ ] C2: 404 pill buttons to square, and fix its `/posts/` link.
-- [ ] C3: remove the decorative circles on `/data/`.
-- [ ] C4: stop `.wide-wrap` overflowing the viewport (`100vw` includes the scrollbar).
-- [ ] C5: show 2024 as a zero bar on the `/stats/` cadence chart.
-- [ ] C6: `/search/` onto the shared page header; align headers on `/gallery/`, `/vibes/`, `/quotes/`.
-- [ ] C7: keep wikilink chip brackets attached when wrapping.
-- [ ] A2: let table cells wrap on mobile.
-- [ ] D1: subset Ioskeley Mono (four files at 94 KB each).
-- [x] D3: stop JetBrains Mono downloading as a fallback. (dropped in 2.18.0, 2026-11-25)
-- [ ] D4: self-host Fraunces.
-- [ ] E1: raise dark-mode contrast of small grey labels to 4.5:1.
-
-Needs an owner decision first:
-
-- [ ] A1: drop or shrink the AI Assisted banner on posts.
-- [ ] A3: chart min-width on mobile.
-- [ ] A4: body text size (try 16–17px in the font lab).
-- [ ] A5: long-lived drafts on the homepage.
-- [ ] B1: pinned cards filling the homepage's first row.
-- [ ] C1: newsletter copy, weekly or when ready.
-- [ ] C8: which `/blog/` controls collapse on mobile.
-- [ ] C9: badge families on `/projects/`.
-- [x] C10: `/quotes/` vs `/quotations/` naming. (merged into `/quotes/` with 301 from `/quotations/`, 2026-11-25)
-- [ ] D2: how many mono weights to load.
-- [ ] D5: size of `/feed/` and `/data/`.
-- [ ] D6: one analytics script or two.
+- [#156](https://github.com/carteakey/carteakey.dev/issues/156) Ready-to-do layout, consistency & accessibility fixes (B2, B3, C2–C7, A2, E1)
+- [#157](https://github.com/carteakey/carteakey.dev/issues/157) Font payload optimization (D1, D4; D3 done)
+- [#163](https://github.com/carteakey/carteakey.dev/issues/163) Owner decisions needed (A1, A3–A5, B1, C1, C8–C9, D2, D5–D6; C10 done)
 
 ## Back to Basics pass (2026-11-25)
 
@@ -60,7 +33,7 @@ Tracked in Notion (`carteakey.dev` → **Publishing Pipeline**), not here. Keep 
 
 ## Homelab
 
-- [ ] Refresh the CasaKey service diagram in homelabbr: it predates Forgejo on the M1, labels the M1 as "Mac Server", and the anon copy leaked a LAN IP (scrubbed by hand in `src/static/img/homelab/casakey-overview.svg`). Fix the anonymiser, regenerate, recopy.
+- [#164](https://github.com/carteakey/carteakey.dev/issues/164) Refresh the CasaKey service diagram in `homelabbr` (`casakey-overview.svg`).
 
 ## Page pruning (2026-11)
 
@@ -73,15 +46,15 @@ Findings from the 2026-10-10 review, roughly in priority order. Promote items to
 
 ### Site and build
 
-- [ ] Prune the page surface: ~60 top-level page templates, 35 registered in `eleventyNavigation`. Merge near-duplicates (see `/quotes/` vs `/quotations/` below) and move dormant pages to an archive or the `/more/` index instead of nav. Fewer pages means less for the design guard, `verify`, and upkeep to cover.
-- [ ] Split `eleventy.config.mjs` (2,164 lines, 81 filters/shortcodes/collections/hooks) into plugin modules, e.g. `config/filters.mjs`, `shortcodes.mjs`, `collections.mjs`, `images.mjs`. No behaviour change; makes diffs reviewable and the logic importable for tests.
-- [ ] Reduce CSS weight: one 5,239-line `src/static/css/tailwind.css` ships as 186 kB minified on every page. Split the source into `@import`ed partials (tokens, prose, components, collections, footer), audit dead selectors, and consider loading bespoke page styles (folios, footer scene) only where used.
-- [ ] Start the media move before the parked R2 trigger: `.git` is 527 MB, `src/static/img` 240 MB, `_site` 367 MB. Moving photography, GIFs, and MP4s off-repo also eases the Netlify build-minute pressure behind batched pushes. Plan: Forge note `carteakey.dev — image hosting on R2 (parked plan)`.
-- [ ] Add unit tests (`node:test`) for publishing logic: `hidden`/`draft` visibility, date rules, feed text normalization, tag collections. Current checks cover lint, content rules, design drift, and generated HTML, but nothing would catch a draft leaking into the feed. Depends on the config split.
+- [#165](https://github.com/carteakey/carteakey.dev/issues/165) Prune the page surface (~60 top-level page templates, 35 in nav)
+- [#166](https://github.com/carteakey/carteakey.dev/issues/166) Split `eleventy.config.mjs` into plugin modules
+- [#167](https://github.com/carteakey/carteakey.dev/issues/167) Reduce CSS weight (split `tailwind.css` into partials)
+- [#168](https://github.com/carteakey/carteakey.dev/issues/168) Move heavy media assets (JPGs, GIFs, MP4s) to Cloudflare R2
+- [#169](https://github.com/carteakey/carteakey.dev/issues/169) Add unit tests (`node:test`) for publishing logic
 - [x] Refresh Lighthouse data: the monthly workflow now appends each run to `src/_data/lighthouse.json` for `/stats/`. (2026-10-17)
-- [ ] Lighthouse fixes from the 2026-10-17 run: mobile LCP is 8–15 s (fonts are 680–870 KB per page), homepage CLS 0.119, contrast and touch-target failures, a `<dl>` structure error on `/now/`, an unnamed button on posts, and skipped heading levels.
+- [#149](https://github.com/carteakey/carteakey.dev/issues/149) Lighthouse fixes from the 2026-10-17 run
 - [x] Drop WebC: `src/index.njk` is the only WebC template and uses it only for `eleventy-img`'s component. Switch to the `{% image %}` shortcode and remove `@11ty/eleventy-plugin-webc`.
-- [ ] Consolidate the 20 inline `<script>` blocks in `src/_includes/layouts/base.njk` (~130 lines) into one cached, deferred module. Keep only the theme/accent bootstrap inline to avoid a flash on load. Update the `AGENTS.md` guidance on inline Alpine snippets to match.
+- [x] Consolidate inline `<script>` blocks in `base.njk` (completed in Back to Basics pass).
 - [x] Tidy docs: move one-off files (`docs/overfit-inference-*.md`, `docs/prompt.md`, `docs/instructions.md`) to `docs/history/`; fix the stale "Copilot playbook" heading in `AGENTS.md`.
 - [x] Archive older years of `docs/CHANGELOG.md`: `/changelog/` now groups by month with written summaries and folds the releases, so the file stays whole. (2026-10-17)
 
@@ -120,7 +93,7 @@ Guardrails and cleanup from the 2026-09-30 repo review. Open follow-ups stay at 
 - [x] Review `src/_data/cartebase/*.json`: these are cartebase warehouse exports consumed by `src/_data/cartebase.js`, not API fetches, so they stay committed snapshots rather than AssetCache modules. (2026-09-30)
 - [x] Prettier scope decision: the gate stays tooling-only. A trial pass over posts, notes, snippets, and TIL flagged 73 files and did things this site does not want: Markdown tables rewritten into wide aligned grids, `*italic*` swapped for `_italic_`, and code inside fenced blocks reformatted (a sample changed `greet('Kartikey')` to `greet("Kartikey")`). Content prose stays hand-formatted. (2026-10-07)
 - [x] Resolve the `/quotes/` (wall) vs `/quotations/` (index) overlap. `/quotes/` renders Quote of the Day plus the curated list from `src/_data/quotes.js`; `/quotations/` lists the 5 markdown entries in `src/quotations/`. Both are top-level nav entries (orders 7 and 9). Suggested fix: fold the Quote of the Day surface into `/quotations/`, redirect `/quotes/` to it, and keep one nav entry. Needs an owner decision on which name survives. (measured 2026-10-07; merged into `/quotes/` with 301 from `/quotations/`, 2026-11-25)
-- [ ] Move the remaining heavy assets (photography JPGs, GIFs, MP4s - untouched by the PNG pass) per the Forge note `carteakey.dev — image hosting on R2 (parked plan)`. Heaviest today: 11.9 MB `bouncing-balls-gemma-html.gif`, 8.9 MB `bench-in-the-fall.jpg`, 7.5 MB `loganime-test-v1-preview.mp4`, 6.7 MB `red-tree-by-the-lake.jpg`. (2026-10-07)
+- [#168](https://github.com/carteakey/carteakey.dev/issues/168) Move the remaining heavy assets (photography JPGs, GIFs, MP4s) to Cloudflare R2 (`img.carteakey.dev`).
 
 ## Creative Features (2026-02-27)
 - [x] Add a reviews section for product reviews and buying articles, prefaced by an essay on the upper-midrange buying philosophy. (2026-06-24)
@@ -135,18 +108,10 @@ Guardrails and cleanup from the 2026-09-30 repo review. Open follow-ups stay at 
 - [x] `/watching` - Letterboxd-synced film diary with ratings, poster thumbnails, and recent entries on `/now`. (2026-06-25)
 
 ## Parked ideas
-- [x] **`enabled` flags for curated data, site-wide** (2026-10-17, done in 2.8.2): `src/_data/randomFacts.yaml` now keeps every candidate with `enabled: true/false`, so drafts live next to live entries and get switched on by hand. The same pattern could cover other curated YAML lists (bookmarks, projects, uses, quotes, now highlights). A shared `enabled` filter in `eleventy.config.mjs` would keep templates simple. Note the repo is public, so disabled entries stay readable on GitHub; anything truly private belongs outside the repo.
-- [ ] Move heavy existing images (photography, GIFs, big screenshots) to Cloudflare R2 (`img.carteakey.dev`) once a trigger fires. **2026-12-02 update:** new-media routing is now live via `imgcart` `v0.5.1` (Cloudflare PoP edge caching + private `_inbox/` capture + `utils/drain-imgcart-inbox.mjs upload`), with `/gallery/`, `/vibes/`, `/folio/agent-tick/`, and `{% remote_image %}` all accepting `https://img.carteakey.dev/...` URLs directly. Plan & backup recipe: Forge `[[ImgCart]]` and `carteakey.dev — image hosting on R2 (parked plan)`.
-- [ ] **Zero-import ImgCart feed transition (next phase):** evolve from YAML + `media-import` to uploading directly to ImgCart Library with `site-*` tags (`site-vibe`, `site-ai-meme`, `site-photo`) so Eleventy pulls them via `AssetCache` at build time with zero git commits. Stage 1: store `width`/`height` in ImgCart metadata + pull `site-vibe` / `site-ai-meme` in `src/_data/`. Stage 2: client-side/Worker EXIF-extract, GPS-strip, and resize for `site-photo` -> `src/_data/photos.js`. Stage 3: debounced `NETLIFY_BUILD_URL` rebuild button/hook in ImgCart. Full roadmap: Forge `[[ImgCart]]`.
-- [ ] Interactive chooser widgets in posts: Forge note `carteakey.dev — interactive chooser widgets (parked idea)`.
-- [ ] App Defaults section (either on `/uses/` or a small list, inspired by https://defaults.rknight.me/) — preserved from retired Notion `Dev` backlog.
-- [ ] Digital garden model reference (https://codingkoi.com/garden/digital-garden-model.html) — preserved from retired Notion `Inspirations` page.
-- [ ] Check whether `"Integrate Lim quote"` (from retired Notion `Dev` backlog) is still wanted on `/quotes/`.
-- [ ] **Authorship view in posts** (2026-11-05, bonus): a toggle that shows which passages are mine and which a model wrote, like the contributor colours in Google Docs. Human prose stays plain; model-written blocks get a light shade or margin mark (a small mono `ai` label), using the one accent colour only. Open questions:
-  - *Source of truth:* hand-written markers (a `{% ai %}…{% endai %}` paired shortcode, or a per-section frontmatter list) vs computed from git history (who changed each line, author commit vs agent commit, like a `git blame` on the post). Markers are honest but manual; blame is automatic but agents and I share one git identity, so commits would need an `Authored-by:` trailer first.
-  - *Granularity:* paragraph-level is enough. Tables, code, and formatting default to "model" under the human-writer split, so the view mostly shows where the voice is mine.
-  - *Placement:* off by default, a reader toggle near the `authored_by` badge, plus a one-line ratio ("~70% human by words") that could replace the coarse `ai-assisted` badge.
-  - *Rules:* needs a shortcode + semantic class + `docs/BLOG_POST_FEATURES.md` entry before any post uses it (AGENTS.md rule 6).
+- [x] **`enabled` flags for curated data, site-wide** (2026-10-17, done in 2.8.2)
+- [#168](https://github.com/carteakey/carteakey.dev/issues/168) Move heavy existing images (photography, GIFs, big screenshots) to Cloudflare R2 (`img.carteakey.dev`)
+- [#170](https://github.com/carteakey/carteakey.dev/issues/170) **Zero-import ImgCart feed transition** (`site-*` tags via `AssetCache`)
+- [#171](https://github.com/carteakey/carteakey.dev/issues/171) **Parked ideas:** Authorship view in posts, interactive chooser widgets, App Defaults section, Digital garden model reference, `"Integrate Lim quote"` check
 
 ## Consolidated Backlog (2026-06-29)
 

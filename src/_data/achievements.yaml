@@ -1,0 +1,24 @@
+- id: konami
+  title: "Up, Up, Down, Down..."
+  hint: "Some muscle memory never leaves."
+- id: grant-us-eyes
+  title: "Grant Us Eyes"
+  hint: "Our eyes are yet to open. Keep exploring, or knock at the threshold."
+  hidden: true
+- id: vault-76
+  title: "Vault 76 Overseer"
+  hint: "Reclamation Day. Find the vault in the archive, or ask for it by name."
+- id: outpost-31
+  title: "Outpost 31"
+  hint: "Peak cinema, 1982. Run the copper-wire test."
+- id: cuda-oom
+  title: "12GB VRAM Miracle"
+  hint: "Flip the lights fast enough and the 4070 will give out."
+- id: escaped
+  title: "Escaped"
+  hint: "One way in, no :q out."
+- id: completionist
+  title: "Nightmare Slain"
+  hint: "Every secret on the site, laid bare."
+  hidden: true
+  completionist: true

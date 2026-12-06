@@ -118,6 +118,23 @@ eleventyNavigation:
   </tbody>
 </table>
 
+<h2 id="achievements">Achievements</h2>
+
+<p>A handful of hidden triggers live around the site. Progress is tracked locally in your browser (<span id="achievements-progress">0 / {{ achievements | length }} unlocked</span> · <span id="colophon-insight-count">0</span> Insight). <button type="button" id="toggle-secrets-effects" class="footer-shortcuts-button ml-1">Disable effects</button></p>
+
+<table id="achievements-ledger">
+  <thead><tr><th>Achievement</th><th>Hint</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for item in achievements %}
+    <tr data-achievement-id="{{ item.id }}"{% if item.hidden %} data-achievement-hidden="true" data-achievement-title="{{ item.title }}" data-achievement-hint="{{ item.hint }}"{% endif %} class="opacity-60">
+      <td><strong data-achievement-name>{% if item.hidden %}Hidden achievement{% else %}{{ item.title }}{% endif %}</strong></td>
+      <td data-achievement-desc>{% if item.hidden %}Details hidden until unlocked.{% else %}{{ item.hint }}{% endif %}</td>
+      <td><span data-achievement-status>Locked</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
 <h2>Source</h2>
 
 <p>The source is <a href="https://github.com/carteakey/carteakey.dev">on GitHub</a>. It is not a starter template. It is a long-running personal site with too much history, which is exactly why I like it.</p>

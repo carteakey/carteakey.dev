@@ -3,7 +3,9 @@
 # summary show only the generated counts. src/_data/changelog.js reads this.
 
 2026-12: >-
-  Kicking off December with a plotted diagram review of You Can See Everything.
+  Kicking off December with a plotted diagram review of You Can See Everything. Images moved
+  off the repo to img.carteakey.dev, wallpapers got their own shelf at /walls/, Qwen4 became
+  the local model behind agentcart, and the site picked up a set of hidden achievements.
 
 2026-11: >-
   Herding multi-agent teams on Herdr UI (cross-harness coordination across terminal panes,

@@ -657,6 +657,22 @@
         "You are now in vim. Good luck.",
       );
     },
+    "/vault76": () => {
+      const active = window.toggleVault76Mode?.();
+      sub(
+        append(bullet("vault-76", null, { dim: true })),
+        active
+          ? "Reclamation Day. Pip-Boy CRT mode online."
+          : "Vault 76 CRT mode offline.",
+      );
+    },
+    "/bloodtest": () => {
+      window.runOutpost31Test?.();
+      sub(
+        append(bullet("outpost-31", null, { dim: true })),
+        "Heating copper wire...",
+      );
+    },
     "/upgrade": () => {
       const row = append(bullet("agentcart Max", "$1,000,000/mo"));
       sub(row, "✓ 20× more questions than the free plan");
@@ -1006,6 +1022,7 @@
     state.vim = false;
     hint.textContent = "? for shortcuts";
     notice("Escaped vim. Few do.");
+    window.unlockAchievement?.("escaped");
     scroll(true);
   }
 

@@ -383,7 +383,11 @@
         {# Made with love section #}
         <div class="mt-4 footer-smallprint flex items-center justify-between flex-wrap gap-2">
           <span>Made with ❤️ · <a href="https://www.11ty.dev/" target="_blank" rel="noopener">Eleventy</a> + <a href="https://tailwindcss.com/" target="_blank" rel="noopener">Tailwind</a> · <a href="/colophon/">Colophon</a> · © {{ metadata.author.name }} {{ currentYear }}</span>
-          <a href="{{ '/colophon/#keyboard-shortcuts' | url }}" title="Keyboard shortcuts" class="footer-shortcuts-button">? shortcuts</a>
+          <span class="inline-flex items-center gap-1.5">
+            <a href="{{ '/colophon/#achievements' | url }}" title="Insight" class="footer-shortcuts-button inline-flex items-center gap-1">{% feather "eye", class="w-3 h-3 shrink-0" %}<span id="footer-insight-count">0</span></a>
+            <a href="{{ '/colophon/#achievements' | url }}" title="Site achievements" class="footer-shortcuts-button"><span id="footer-achievements-count">0/{{ achievements | length }}</span> secrets</a>
+            <a href="{{ '/colophon/#keyboard-shortcuts' | url }}" title="Keyboard shortcuts" class="footer-shortcuts-button">? shortcuts</a>
+          </span>
         </div>
       </div>
     </div>

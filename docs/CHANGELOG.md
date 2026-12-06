@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.0] - 2026-12-06
+### Added
+- Achievements (`src/_data/achievements.yaml`, `src/static/js/easter-eggs.js`, `docs/EASTER_EGGS.md`): 7 Steam-style hidden achievements (Konami code, Grant Us Eyes, Vault 76 Overseer, Outpost 31, 12GB VRAM Miracle, Escaped, Nightmare Slain), Bloodborne-style Insight from unique page visits, halftone Amygdala art (`amygdala-day.png`, `amygdala-night.png`), and a ledger with a `Disable effects` toggle at `/colophon/#achievements`. Progress stays in `localStorage`.
+- Footer pills for Insight and `0/7 secrets` next to `? shortcuts`; `/about/` links the ledger and makes *The Thing (1982)* the Outpost 31 trigger.
+- agentcart: `/vault76` (Pip-Boy CRT mode) and `/bloodtest` commands; escaping `/vim` unlocks Escaped.
+- Post: "Running Qwen4-35B-A3B on an RTX 4070".
+- Note: "My 3 Best Local Models for a 12 GB GPU", with side-by-side model cards served from `img.carteakey.dev`.
+
+### Changed
+- agentcart (`netlify/edge-functions/ask.js`, `docs/AGENTCART.md`): switched the default local model from `inkling-2-mini` to `qwen4-35b-a3b` (with optional `ASK_LOCAL_MODEL` override before `LOCAL_LLM_MODEL`).
+- `utils/syndicate-to-x.mjs`: attaches `remote_image` images and counts links as 23 characters, as X does.
+- Note: "From a Heavy Git History to Walls" restructured into one section per service.
+- `docs/TODO.md`: open review and site/build items now point at GitHub issues (#149, #156, #157, #163 to #169).
+
 ## [2.20.0] - 2026-12-03
 ### Added
 - `/walls/` slashpage (`src/walls.njk`, `src/_data/wallsArchive.js`): a build-time shelf of public plates from walls.carteakey.dev (featured first, one per collection before repeats), collection counts, and links to the `/today/desktop` and `/today/phone` wallpaper of the day. Cached 6 hours; renders without plates if walls is unreachable. Listed on `/more/` under Logs and registered in `collectionViews.yaml`.

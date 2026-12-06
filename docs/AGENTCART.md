@@ -48,7 +48,8 @@ Nothing is on until a hop is configured: with no hop keys, `/api/ask` is a 404 a
 | `ASK_NVIDIA_MODELS` | Optional; default `nvidia/nemotron-3-super-120b-a12b`. Check the id against NVIDIA's catalogue |
 | `LOCAL_LLM_URL` | Public tunnel URL to llama-swap's OpenAI-compatible `/v1` |
 | `LOCAL_LLM_TOKEN` | llama-swap API key (`LLAMA_SWAP_API_KEY`), so the tunnel isn't an open proxy |
-| `LOCAL_LLM_MODEL` | Default `inkling-2-mini` |
+| `ASK_LOCAL_MODEL` | Optional agentcart-specific local model override; falls back to `LOCAL_LLM_MODEL`, default `qwen4-35b-a3b` |
+| `LOCAL_LLM_MODEL` | Shared local model fallback (default `inkling-2-mini` in `qotd.js`, `qwen4-35b-a3b` in agentcart) |
 | `ASK_LOCAL_THINKING` | `1` keeps thinking on (off by default via `chat_template_kwargs.enable_thinking: false`, supported by PolyStrata for Inkling 2 Mini and llama.cpp for Gemma) |
 | `ASK_ROUTE` | Hop order, default `openrouter,nvidia,local` |
 | `ASK_LIMIT`, `ASK_GLOBAL_DAILY`, `ASK_MAX_PARALLEL` | Per-IP limit (12), daily cap (500), concurrent answers (5) |

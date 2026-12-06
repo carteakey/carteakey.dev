@@ -62,7 +62,7 @@ const PROVIDERS = {
   local: () => ({
     base: env("LOCAL_LLM_URL"),
     key: env("LOCAL_LLM_TOKEN"),
-    models: [env("LOCAL_LLM_MODEL") || "inkling-2-mini"],
+    models: [env("ASK_LOCAL_MODEL") || env("LOCAL_LLM_MODEL") || "qwen4-35b-a3b"],
     ttfb: 30000,
     // Thinking turned a 42-token answer into a 30 s wait. Grounded short
     // answers don't need it; ASK_LOCAL_THINKING=1 turns it back on.
