@@ -8,6 +8,7 @@ authored_by: ai-assisted
 tags:
   - AI
   - Self-Host
+tweet_url: "https://x.com/_carteakey/status/2129712024007627222"
 ---
 
 My 3 best local models for a 12 GB GPU (RTX 4070), tested and compared:
