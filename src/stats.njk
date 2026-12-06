@@ -41,8 +41,11 @@ collectionArchetype: ledger
 {% endfor %}
 
 {% set postsPerYearData = [] %}
-{% for yr in byYear | keys | sort %}
-  {% set _ = postsPerYearData.push({ year: yr, count: byYear[yr] }) %}
+{# Every year from the first post to now, so a year with no posts shows as a zero bar instead of vanishing. #}
+{% set yearKeys = byYear | keys | sort %}
+{% for y in range(yearKeys | first | int, (yearKeys | last | int) + 1) %}
+  {% set yr = y | string %}
+  {% set _ = postsPerYearData.push({ year: yr, count: byYear[yr] or 0 }) %}
 {% endfor %}
 
 {# ── Hero stat tiles with sparkline ── #}

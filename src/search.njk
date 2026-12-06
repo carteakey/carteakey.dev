@@ -9,9 +9,10 @@ collectionArchetype: index
 ---
 {% include "components/breadcrumbs.njk" %}
 
-<div class=" mx-auto">
-  <h1>Search</h1>
-  <p class="text-gray-600 dark:text-gray-300 mb-6">Find posts and snippets across the site</p>
+<div class="mx-auto">
+  {% set pageTitle = "Search" %}
+  {% set pageDescription = "Find posts and snippets across the site." %}
+  {% include "components/page-header.njk" %}
 
   <div class="mb-6">
     <div class="relative">

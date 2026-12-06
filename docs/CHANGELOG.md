@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.22.0] - 2026-12-06
+### Added
+- Posts show an "X / Twitter" link in the meta row when `tweet_url` is set, like notes already did.
+
+### Changed
+- Qwen4-35B-A3B post: the one-sample comparison is replaced by the three-sample eval (agent cases with a mock, voice-rule drafts, needles, spec and open Mario builds) and its model cards.
+- Mobile tables wrap: cells cap at 11rem, headers, row labels and inline code wrap, and padding is tighter, so 4-column tables stay around 600px at a 375px viewport instead of up to 1,000px (A2).
+- `/search/` uses the shared page header; `/gallery/`, `/vibes/` and `/quotes/` headers line up with the nav's left edge (C6).
+- 404 actions are square site buttons, and "Browse the blog" points at `/blog/` (C2).
+- Removed the decorative corner circles on `/data/` cards (C3).
+- Design baseline lowered to 609.
+
+### Fixed
+- Homepage and feed cards label a post's date "Updated" when it shows `updated` rather than the publish date (B2).
+- Clipped note and quotation cards fade their last lines out (CSS mask) instead of cutting mid-line; the fade element had no styles (B3).
+- `.wide-wrap` no longer overhangs the page by half a scrollbar on desktops with classic scrollbars (C4).
+- `/stats/` publishing cadence shows a zero bar for years without posts, such as 2024 (C5).
+- Wikilink chip brackets stay attached to their text when a line wraps (C7).
+- Dark-mode contrast of byline kickers and figure captions raised from about 3.8:1 to 7.2:1 (E1).
+- Qwen4 post's comment thread key now matches its URL.
+
 ## [2.21.1] - 2026-12-06
 ### Fixed
 - Konami code: typed at human speed, `B` also fired the "go to Writing" shortcut and left the page before `A`. The Konami listener now runs first and claims `B` mid-code; `B` on its own still opens `/blog/`.

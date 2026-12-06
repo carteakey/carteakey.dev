@@ -1676,7 +1676,13 @@ export default function (eleventyConfig) {
         .filter((post) => isVisibleContent(post, now))
         .map(async (post) => {
           post.data.feedType = "post";
-          const postDate = normalizeDate(post.data.updated) || post.date;
+          const updatedDate = normalizeDate(post.data.updated);
+          const postDate = updatedDate || post.date;
+          // The card shows the updated date, so say so when it isn't the publish day.
+          const isUpdated =
+            !!updatedDate &&
+            updatedDate.toISOString().slice(0, 10) !==
+              post.date.toISOString().slice(0, 10);
           const summarySource =
             post.data.description || post.data.excerpt || "";
           const summary = summarySource
@@ -1687,6 +1693,7 @@ export default function (eleventyConfig) {
             type: "post",
             title: post.data.title,
             date: postDate,
+            isUpdated,
             url: post.url,
             summary,
             readingTime: post.data.readingTime,

@@ -89,7 +89,7 @@
     <div class="flex flex-col md:flex-row md:gap-8">
       {# Left column: Date & Type #}
       <div class="shrink-0 md:w-28 pt-1 flex flex-row md:flex-col gap-3 md:gap-1.5 items-center md:items-start mb-3 md:mb-0">
-        <time class="meta-text text-sm md:text-xs text-gray-500 dark:text-gray-400" datetime="{{ (opts.date or item.date) | htmlDateString }}">{{ (opts.date or item.date) | readableDate }}</time>
+        <time class="meta-text text-sm md:text-xs text-gray-500 dark:text-gray-400" datetime="{{ (opts.date or item.date) | htmlDateString }}">{% if item.isUpdated and not opts.date %}Updated {% endif %}{{ (opts.date or item.date) | readableDate }}</time>
         
         <div class="flex items-center gap-1.5 md:mt-0.5">
           {% if opts.showType is not defined or opts.showType %}<span class="badge badge-type badge-compact {{ typeBadgeClass }}">{{ badgeLabel }}</span>{% endif %}
@@ -143,10 +143,9 @@
           {% if isNote or isNow or isTil or isLexicon %}
             <div x-data="{ expanded: false, isOverflowing: false }"
                  x-init="const measure = () => { if ($refs.content) isOverflowing = $refs.content.scrollHeight > 360; }; setTimeout(measure, 50); $refs.content.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', measure, { once: true }); })">
-              <div x-ref="content" :class="!expanded && isOverflowing ? 'max-h-[20rem] overflow-hidden relative' : ''">
+              <div x-ref="content" :class="!expanded && isOverflowing ? 'max-h-[20rem] overflow-hidden relative feed-clip-fade' : ''">
                 {{ item.original.templateContent | safe }}
-                <div x-show="!expanded && isOverflowing" class="feed-surface-note-fade absolute bottom-0 left-0 right-0 h-24 pointer-events-none"></div>
-              </div>
+                              </div>
               <div x-show="isOverflowing" class="mt-2" x-cloak>
                 <button type="button" @click="expanded = !expanded" class="text-xs font-medium transition-colors  hover:underline focus:outline-none" style="color: var(--accent-color);">
                   <span x-show="!expanded">Read full {% if isNote %}note{% elif isNow %}update{% elif isTil %}TIL{% else %}entry{% endif %} &darr;</span>
@@ -301,7 +300,7 @@
       {% if item.pinned %}
         <span class="badge badge-accent badge-compact flex items-center gap-1" title="Pinned" aria-label="Pinned">{% feather "bookmark", class="w-3 h-3" %} Pinned</span>
       {% endif %}
-      <time datetime="{{ (opts.date or item.date) | htmlDateString }}" class="meta-text text-[0.78rem] text-stone-600 dark:text-stone-400 ml-auto">{{ (opts.date or item.date) | readableDate }}</time>
+      <time datetime="{{ (opts.date or item.date) | htmlDateString }}" class="meta-text text-[0.78rem] text-stone-600 dark:text-stone-400 ml-auto">{% if item.isUpdated and not opts.date %}Updated {% endif %}{{ (opts.date or item.date) | readableDate }}</time>
     </div>
 
     {# Title #}
@@ -322,12 +321,11 @@
         {% if isQuotation %}
           <div x-data="{ expanded: false, isOverflowing: false }"
                x-init="const measure = () => { if ($refs.content && $refs.content.offsetParent !== null) isOverflowing = $refs.content.scrollHeight > 184; }; $nextTick(measure); setTimeout(measure, 100); if (typeof ResizeObserver !== 'undefined' && $refs.content) new ResizeObserver(measure).observe($refs.content); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);">
-            <div x-ref="content" class="relative mt-2" :class="!expanded && isOverflowing ? 'max-h-44 overflow-hidden' : ''">
+            <div x-ref="content" class="relative mt-2" :class="!expanded && isOverflowing ? 'max-h-44 overflow-hidden feed-clip-fade feed-clip-fade-short' : ''">
               <div class="italic border-l-2 pl-3 py-0.5 relative editorial-support-compact max-w-none not-prose" style="border-color: var(--accent-color);">
                 <span class="absolute left-1 -top-1.5 text-2xl font-serif text-gray-400 opacity-40 leading-none">"</span>
                 <div class="relative z-10">{{ contentToRender | safe }}</div>
               </div>
-              <div x-show="!expanded && isOverflowing" x-cloak class="feed-surface-note-fade absolute bottom-0 left-0 right-0 h-8 pointer-events-none"></div>
             </div>
             <div x-show="isOverflowing" x-cloak class="mt-1.5">
               <button

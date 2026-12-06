@@ -88,6 +88,15 @@
     }
   }
 
+  // Scrollbar width for full-bleed breakouts (.wide-wrap): 100vw counts a classic scrollbar.
+  const setScrollbarWidth = () => {
+    const w = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.setProperty("--scrollbar-w", `${Math.max(0, w)}px`);
+  };
+  setScrollbarWidth();
+  window.addEventListener("resize", setScrollbarWidth, { passive: true });
+  window.addEventListener("load", setScrollbarWidth, { once: true });
+
   // Keyboard navigation shortcuts
   const nav = {
     h: "/",

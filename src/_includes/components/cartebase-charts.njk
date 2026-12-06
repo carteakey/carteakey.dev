@@ -22,7 +22,6 @@
 
 {% macro wrapped_card(label, title, subtitle="", stats=[], size="large", image="", image_alt="") %}
 <div class="relative overflow-hidden surface {% if size == 'large' %}p-6 md:p-10{% else %}p-5 md:p-6{% endif %}">
-  <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full opacity-10" style="background: var(--accent-color);"></div>
   <div class="relative {% if image %}grid md:grid-cols-[1fr_auto] gap-6 items-center{% endif %}">
     <div>
       <div class="text-[0.78rem] uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 mb-3">{{ label }}</div>

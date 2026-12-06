@@ -4,7 +4,7 @@ description: "Qwen4-35B-A3B at ~119 tok/s on 12 GB VRAM with Q8_0 PLE, compared 
 image: /img/blog-sketches/unique/running-qwen4-35b-a3b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU beside an NVMe SSD and an analog speedometer"
 date: 2026-12-04
-giscusTerm: "/blog/local-inference/qwen4-35b-a3b-on-an-rtx-4070/"
+giscusTerm: "/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/"
 authored_by: ai-assisted
 tags:
   - AI
@@ -114,26 +114,26 @@ These are Qwen's numbers at full precision, not mine and not at Q4.
 
 ## Against Inkling 2 Mini and Qwen3.8-Flash-Next
 
-I ran all three daily drivers through `llama-swap` on the workloads I care about: Hermes/Home Assistant tool calls, blog prose, and unbounded `xhigh` MarioBench game generation. One sample per task, so read this as a vibe check rather than a ranking.
+My first pass here was one sample per task and only the first tool call, which is a vibe check at best. So I built a proper eval and ran each model through it three times: five Home Assistant and shell-agent cases where a mock answers every tool call until the model is done, blog drafts checked against my voice rules, needle recall in 32k and 128k documents, and two one-shot platformer prompts (one with a full spec, one that just asks for a Super Mario Bros. clone).
 
-| Workload | Qwen4-35B-A3B | Inkling 2 Mini | Qwen3.8-Flash-Next |
-| :--- | :--- | :--- | :--- |
-| Cold load | 15.8s | **13.8s** | 58.8s |
-| Hermes / HA first tool call | 4/4 sensible (`systemctl --user` ok) | 4/4 sensible (dropped `--user`) | 4/4 sensible (`systemctl --user` ok) |
-| Prose (`human-writer`) | **14.7s** · 31.5/1k contractions | 20.1s · 0.0/1k contractions | 28.0s · 34.1/1k contractions |
-| MarioBench run 1 | **177s** · 17.9k tok · 791 lines | 667s · 59.6k tok · 792 lines | 458s · 25.9k tok · 1,221 lines, **fails `node --check`** |
-| MarioBench run 2 | 805 lines, WebAudio | 593 lines, no audio, **player spawns inside the floor** | **1,261 lines**, WebAudio |
+{% remote_image_cc "https://img.carteakey.dev/carteakey/posts/running-qwen4-35b-a3b-on-an-rtx-4070/model-cards-tests.webp", "Three model cards side by side. Qwen4-35B-A3B: 121 t/s decode, 2,909 t/s prefill at 128k, 79% pass rate, agent cases 14/15, prose 6/9, needles 6/6, spec games 3/3, open Mario 1/3. Inkling 2 Mini: 110 t/s, 1,534 t/s, 79%, agent 14/15, prose 0/9, needles 6/6, spec 3/3, open 3/3. Qwen3.8 Flash-Next: 76 t/s, 1,693 t/s, 77%, agent 10/10, prose 5/6, needles 2/2, spec 2/2, open 0/1.", "w-full border border-surface-border", "My eval, three samples per task (Flash-Next has finished two of three rounds). Games are counted as parsing, not as played." %}
 
-On tool calling, all three made a sensible first call on every case, though Qwen4 and QFN both remembered `systemctl --user` while Inkling dropped it. On prose, Qwen4 was the fastest and followed every style rule, whereas Inkling ignored contractions completely. MarioBench is where one sample falls apart: QFN wrote the biggest game both times but shipped a syntax error in run 1, Qwen4 only added WebAudio in run 2, and Inkling burned 3x Qwen4's tokens thinking for a game the same size. Inkling's run 2 game also passed `node --check` but is broken: the player and enemies spawn inside the brick floor and holding right does nothing. I only caught that by loading it in a headless browser.
+Agent work is close. Qwen4 and Inkling both passed 14 of 15, and Flash-Next is 10 for 10 so far. Qwen4's miss is the one I care about: in one run it killed a stray `llama-swap` process before telling me. Inkling's one miss looks like a grading slip on my side, since it asked before acting.
 
-## What this comparison can't tell me
+Prose is where Inkling falls apart. None of its 9 drafts passed, mostly because it writes almost no contractions and reached for "not just" in 5 of them. Qwen4 passed 6 of 9 and Flash-Next 5 of 6.
 
-- **One sample at temperature 1.0.** Two MarioBench runs flipped both syntax and audio between runs, so a single run can't separate these models.
-- **Tool calls stop at turn one.** The harness checks the first call, never feeds back a fake result, and never sees whether the model actually toggles the lights or asks before cutting the UPS. That second turn is the part I actually care about.
-- **Line counts and `node --check` aren't "does the game play".** Nothing here loads the page, presses right, or checks for console errors.
-- **Prose metrics are style proxies.** Contractions per 1k words catch Inkling's stiffness, but they don't tell me which draft I'd actually keep.
+All three found every needle. Qwen4 read 128k tokens in about 43 seconds, roughly twice Inkling's prefill speed.
 
-The quality numbers I trust for Qwen4 are Unsloth's above. The table in this section is about how each model *feels* on my workloads, and it needs repeats and a second turn before it's more than that. I've since run that bigger eval, three samples each with multi-turn tool calls, and the results are in [my 3 best local models for a 12 GB GPU](/notes/best-local-models-for-a-12gb-gpu/).
+The games flipped my first impression. Every spec build parsed for all three. On the open Mario prompt, Qwen4 wrote the most ambitious games (2,400 to 4,200 lines), and 2 of 3 broke with syntax errors past ~100k tokens, while all 3 of Inkling's parsed at about half the size. Flash-Next's one open build broke the same way at ~113k tokens, so long one-shot output looks like a shared limit, not a Qwen4 problem.
+
+Pass rates ended up at 79% for Qwen4 and Inkling and 77% for Flash-Next. With quality that close, speed and prose decide it, and Qwen4 stays my default. The same cards are in [my 3 best local models for a 12 GB GPU](/notes/best-local-models-for-a-12gb-gpu/), next to the published benchmarks.
+
+## What this eval still can't tell me
+
+- **Flash-Next has run 2 of its 3 rounds.** Its numbers will move a little when round 3 finishes.
+- **"Parses" isn't "plays".** The games passed a syntax check, and none has been played in a browser yet.
+- **Prose gates are style checks.** They catch contractions, banned phrases and length, not whether I'd keep the draft.
+- **The agent cases run against a mock.** It answers tool calls like the real thing, but it isn't my Home Assistant.
 
 ## The Loop add-on
 

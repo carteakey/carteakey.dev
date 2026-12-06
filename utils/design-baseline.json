@@ -1,9 +1,8 @@
 {
   "counts": {
     "src/_includes/components/cartebase-charts.njk": {
-      "pill-or-circle": 1,
       "utility-text-stack": 8,
-      "inline-style": 4
+      "inline-style": 3
     },
     "src/_includes/components/copy-markdown.njk": {
       "off-palette-colour": 1,

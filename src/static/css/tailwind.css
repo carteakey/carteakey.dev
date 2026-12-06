@@ -2964,6 +2964,10 @@ picture img {
     color: rgb(115 115 115 / 1);
   }
 
+  .dark .post-byline-kicker {
+    color: rgb(161 161 170);
+  }
+
   .post-byline-name {
     font-family: var(--font-display);
     font-size: 1.05rem;
@@ -3674,6 +3678,10 @@ picture img {
     margin-top: 0.4em;
     text-align: center;
     font-style: italic;
+  }
+
+  .dark .site-content figcaption {
+    color: rgb(161 161 170);
   }
 
   /* Tables */
@@ -4398,9 +4406,10 @@ picture img {
   .wide-wrap {
     position: relative;
     z-index: 20;
-    width: 100vw;
-    max-width: 100vw;
-    margin: 1.1em calc(50% - 50vw);
+    /* 100vw includes a classic scrollbar; --scrollbar-w (site.js) takes it back out so the breakout doesn't scroll the page sideways. */
+    width: calc(100vw - var(--scrollbar-w, 0px));
+    max-width: calc(100vw - var(--scrollbar-w, 0px));
+    margin: 1.1em calc(50% - 50vw + var(--scrollbar-w, 0px) / 2);
     padding: 0 clamp(1rem, 4vw, 3.5rem);
     overflow-x: auto;
     overscroll-behavior-inline: contain;
@@ -4512,6 +4521,29 @@ picture img {
     .wide-wrap table th,
     .wide-wrap table tbody td:first-child {
       max-width: none;
+    }
+  }
+
+  /* Phones: let cells, headers, row labels and inline code wrap, and tighten
+     padding, so a 4-column table stays near two screens wide instead of four. */
+  @media (max-width: 767px) {
+    .wide-wrap table th,
+    .wide-wrap table td,
+    .site-content .table-scroll > table th,
+    .site-content .table-scroll > table td {
+      max-width: 11rem;
+      padding: 0.4em 0.5em;
+      white-space: normal;
+    }
+    .wide-wrap table tbody td:first-child,
+    .site-content .table-scroll > table tbody td:first-child {
+      max-width: 8.5rem;
+      white-space: normal;
+    }
+    .wide-wrap table td code,
+    .site-content td code {
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
 
@@ -4922,14 +4954,15 @@ picture img {
   .site-content :is(.post-body, .note-content, .snippet-content, .device .prose-content, .editorial-callout-body, .feed-card-full .site-content)
     :is(p, li, blockquote, td, th)
     a:is([href^="/"], [href^="https://carteakey.dev/"]):not([class])::before {
-    content: "[[";
+    /* U+2060 word joiner: the brackets never wrap away from the link text. */
+    content: "[[\2060";
     opacity: 0.55;
     margin-right: 0.1em;
   }
   .site-content :is(.post-body, .note-content, .snippet-content, .device .prose-content, .editorial-callout-body, .feed-card-full .site-content)
     :is(p, li, blockquote, td, th)
     a:is([href^="/"], [href^="https://carteakey.dev/"]):not([class])::after {
-    content: "]]";
+    content: "\2060]]";
     opacity: 0.55;
     margin-left: 0.1em;
   }
@@ -5055,6 +5088,39 @@ picture img {
   :is(html[data-chart="plain"], html[data-chart="ink"]) .chart-area { fill: var(--accent-color); fill-opacity: 0.13; }
   :is(html[data-chart="plain"], html[data-chart="ink"]) :is(.chart-heat-dot, .chart-heat-zero, .chart-heat-dot-key) { display: none; }
   :is(html[data-chart="plain"], html[data-chart="ink"]) :is(.chart-heat-sq, .chart-heat-sq-key) { display: inline; }
+}
+
+/* 404 actions: square like the rest of the site, not pills. */
+@layer components {
+  .notfound-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    border-radius: 0.16rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .notfound-action-quiet {
+    border: 1px solid rgb(214 207 193 / 0.95);
+    color: rgb(64 64 64);
+  }
+  .notfound-action-quiet:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .dark .notfound-action-quiet { border-color: rgb(63 63 70 / 0.95); color: rgb(228 228 231); }
+}
+
+/* Clipped note and quotation cards fade their last lines out instead of
+   cutting mid-line. A mask, not a paper-coloured overlay, so it works in both
+   themes and over the grain. */
+@layer components {
+  .feed-clip-fade {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+  }
+  .feed-clip-fade-short {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+  }
 }
 
 /* Compact feed card body clamp.
