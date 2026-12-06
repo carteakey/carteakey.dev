@@ -113,7 +113,7 @@ function addInsight(amount, showNotice = false) {
     if (showNotice) {
         showBanner(
             next >= INSIGHT_THRESHOLD
-                ? `👁️ Insight +${amount} (${next}) — Something clings to the corners.`
+                ? `👁️ Insight +${amount} (${next}). Something clings to the corners.`
                 : `👁️ Insight +${amount} (${next}/${INSIGHT_THRESHOLD})`
         );
     }
