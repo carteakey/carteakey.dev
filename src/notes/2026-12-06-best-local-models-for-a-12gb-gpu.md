@@ -16,8 +16,4 @@ My 3 best local models for a 12 GB GPU (RTX 4070), tested and compared:
 - Inkling 2 Mini: close second, great for building things
 - Qwen3.8 Flash-Next: slower, but the most thorough
 
-{% remote_image_cc "https://img.carteakey.dev/carteakey/notes/12gb-model-cards-qwen4-35b-a3b.webp", "Model card for Qwen4-35B-A3B: 121 t/s decode, 2,909 t/s prefill at 128k, 79% qualms pass rate", "max-w-sm border border-surface-border", "Qwen4-35B-A3B on Strata. The full setup is in my Qwen4 post." %}
-
-{% remote_image_cc "https://img.carteakey.dev/carteakey/notes/12gb-model-cards-inkling-2-mini.webp", "Model card for Inkling 2 Mini: 110 t/s decode, 1,534 t/s prefill at 128k, 79% qualms pass rate", "max-w-sm border border-surface-border", "Inkling 2 Mini on PolyStrata." %}
-
-{% remote_image_cc "https://img.carteakey.dev/carteakey/notes/12gb-model-cards-qwen38-flash-next.webp", "Model card for Qwen3.8 Flash-Next: 76 t/s decode, 1,693 t/s prefill at 128k, 77% qualms pass rate", "max-w-sm border border-surface-border", "Qwen3.8 Flash-Next on PolyStrata, 2 of 3 rounds so far. Games were checked for valid code, not played yet." %}
+{% remote_image_cc "https://img.carteakey.dev/carteakey/notes/12gb-model-cards-public.webp", "Three model cards side by side. Qwen4-35B-A3B: 121 t/s decode, 2,909 t/s prefill, AA Intelligence Index 25, best non-hallucination rate. Inkling 2 Mini: 110 t/s, 1,534 t/s, index 20. Qwen3.8 Flash-Next: 76 t/s, 1,693 t/s, index 28, best on Terminal Bench, FrontierCode, HLE-Diamond and Work360.", "w-full border border-surface-border", "Published benchmarks (Qwen's launch chart, model cards, Artificial Analysis) next to the decode and prefill I measured on my RTX 4070." %}
