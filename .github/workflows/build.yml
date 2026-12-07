@@ -46,6 +46,9 @@ jobs:
       - name: Check formatting
         run: pnpm run lint
 
+      - name: Run unit tests
+        run: pnpm test
+
       - name: Restore generated image cache
         uses: actions/cache@v6
         with:

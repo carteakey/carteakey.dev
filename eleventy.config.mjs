@@ -22,6 +22,18 @@ import { chart } from "./utils/charts.mjs";
 import { buildAskCorpus } from "./utils/ask-corpus.mjs";
 import { createBacklinks } from "./utils/backlinks.mjs";
 import {
+  archiveDateSegment,
+  archiveDateTime,
+  collectTagList,
+  dateTimeFromInput,
+  filterTagList,
+  isVisibleContent,
+  selectFeaturedPost,
+  shouldHideContent,
+  sortPosts,
+  stripHtmlToText,
+} from "./utils/publishing.mjs";
+import {
   clearSocialImageCache,
   resolveSocialImage,
 } from "./src/_utils/socialImage.js";
@@ -49,80 +61,6 @@ const IS_PRODUCTION_BUILD =
 
 const SHOW_HIDDEN_CONTENT =
   process.env.SHOW_HIDDEN === "true" || !IS_PRODUCTION_BUILD;
-
-function shouldHideContent(item) {
-  return item?.data?.hidden === true && !SHOW_HIDDEN_CONTENT;
-}
-
-function isVisibleContent(item, now = new Date()) {
-  return !shouldHideContent(item) && (!item?.date || !(item.date > now));
-}
-
-function archiveDateTime(dateInput) {
-  if (typeof dateInput === "string") {
-    return DateTime.fromISO(dateInput);
-  }
-  if (dateInput instanceof Date) {
-    return DateTime.fromJSDate(dateInput);
-  }
-  return DateTime.fromISO(dateInput.toString());
-}
-
-function archiveDateSegment(dateInput) {
-  if (typeof dateInput === "string") {
-    return dateInput;
-  }
-  if (dateInput instanceof Date) {
-    return DateTime.fromJSDate(dateInput).toFormat("yyyy-MM-dd");
-  }
-  return dateInput.toString();
-}
-
-function dateTimeFromInput(dateInput, options = {}) {
-  if (dateInput instanceof DateTime) {
-    return dateInput;
-  }
-  if (dateInput instanceof Date) {
-    const isUtcDateOnly =
-      !options.zone &&
-      dateInput.getUTCHours() === 0 &&
-      dateInput.getUTCMinutes() === 0 &&
-      dateInput.getUTCSeconds() === 0 &&
-      dateInput.getUTCMilliseconds() === 0;
-    if (isUtcDateOnly) {
-      return DateTime.fromJSDate(dateInput, { zone: "utc" });
-    }
-    return DateTime.fromJSDate(dateInput, options);
-  }
-  if (typeof dateInput === "string") {
-    const parsed = DateTime.fromISO(dateInput, options);
-    if (parsed.isValid) {
-      return parsed;
-    }
-
-    return DateTime.fromJSDate(new Date(dateInput), options);
-  }
-  if (typeof dateInput === "number") {
-    return DateTime.fromMillis(dateInput, options);
-  }
-
-  return DateTime.invalid("invalid input");
-}
-
-function stripHtmlToText(content = "") {
-  return String(content)
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function markdownItFootnotes(md) {
   const normalizeLabel = (label) =>
@@ -630,7 +568,10 @@ export const config = {
 
 export default function (eleventyConfig) {
   // Backlinks: "Linked from" lists, built once per build from content entries.
-  const backlinks = createBacklinks({ shouldHide: shouldHideContent });
+  const backlinks = createBacklinks({
+    shouldHide: (item) =>
+      shouldHideContent(item, { showHidden: SHOW_HIDDEN_CONTENT }),
+  });
   eleventyConfig.on("eleventy.before", () => backlinks.reset());
   eleventyConfig.addFilter("backlinks", (url, all) =>
     backlinks.lookup(url, all),
@@ -647,7 +588,7 @@ export default function (eleventyConfig) {
   });
   eleventyConfig.addGlobalData("eleventyComputed", {
     permalink: (data = {}) => {
-      if (data.hidden === true && !SHOW_HIDDEN_CONTENT) {
+      if (shouldHideContent({ data }, { showHidden: SHOW_HIDDEN_CONTENT })) {
         return false;
       }
       return data.permalink;
@@ -947,23 +888,6 @@ export default function (eleventyConfig) {
     return array.slice(0, n);
   });
 
-  function filterTagList(tags) {
-    return (tags || []).filter(
-      (tag) =>
-        [
-          "all",
-          "nav",
-          "post",
-          "posts",
-          "snippets",
-          "agent-skills",
-          "prompts",
-          "quotations",
-          "now",
-        ].indexOf(tag) === -1,
-    );
-  }
-
   eleventyConfig.addFilter("filterTagList", filterTagList);
 
   // Sort tags by post count (descending)
@@ -972,7 +896,8 @@ export default function (eleventyConfig) {
       .map((tag) => ({
         name: tag,
         count: (collections[tag] || []).filter(
-          (post) => !shouldHideContent(post),
+          (post) =>
+            !shouldHideContent(post, { showHidden: SHOW_HIDDEN_CONTENT }),
         ).length,
       }))
       .filter((item) => item.count > 0)
@@ -1372,7 +1297,9 @@ export default function (eleventyConfig) {
     const now = new Date();
     return collectionApi
       .getFilteredByGlob("./src/snippets/**/*.md")
-      .filter((snippet) => isVisibleContent(snippet, now))
+      .filter((snippet) =>
+        isVisibleContent(snippet, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .sort((a, b) => b.date - a.date);
   });
 
@@ -1380,37 +1307,29 @@ export default function (eleventyConfig) {
     const now = new Date();
     return collectionApi
       .getFilteredByGlob("./src/skill-library/**/*.md")
-      .filter((skill) => isVisibleContent(skill, now))
+      .filter((skill) =>
+        isVisibleContent(skill, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .sort((a, b) => b.date - a.date);
   });
 
   // Create an array of all tags (excluding snippet tags)
   eleventyConfig.addCollection("tagList", function (collection) {
-    let tagSet = new Set();
-    collection
-      .getAll()
-      .filter((item) => !item.data.tags?.includes("snippets")) // Only include non-snippet content
-      .filter((item) => !shouldHideContent(item))
-      .forEach((item) => {
-        (item.data.tags || []).forEach((tag) => tagSet.add(tag));
-      });
-
-    return filterTagList([...tagSet]);
+    return collectTagList(collection.getAll(), {
+      showHidden: SHOW_HIDDEN_CONTENT,
+    });
   });
 
   // Custom posts collection: hide hidden posts in production, show them in dev.
   eleventyConfig.addCollection("posts", function (collectionApi) {
     const now = new Date();
-    return collectionApi
-      .getFilteredByGlob("./src/posts/**/*.md")
-      .filter((post) => isVisibleContent(post, now))
-      .sort((a, b) => {
-        // Pinned posts first, then by date (newest first)
-        const aPinned = a.data.pinned ? 1 : 0;
-        const bPinned = b.data.pinned ? 1 : 0;
-        if (aPinned !== bPinned) return bPinned - aPinned;
-        return b.date - a.date;
-      });
+    return sortPosts(
+      collectionApi
+        .getFilteredByGlob("./src/posts/**/*.md")
+        .filter((post) =>
+          isVisibleContent(post, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+        ),
+    );
   });
 
   eleventyConfig.addCollection("pinnedPosts", function (collectionApi) {
@@ -1418,7 +1337,9 @@ export default function (eleventyConfig) {
     return collectionApi
       .getFilteredByGlob("./src/posts/**/*.md")
       .filter(
-        (post) => isVisibleContent(post, now) && post.data.pinned === true,
+        (post) =>
+          isVisibleContent(post, { now, showHidden: SHOW_HIDDEN_CONTENT }) &&
+          post.data.pinned === true,
       )
       .sort((a, b) => b.date - a.date);
   });
@@ -1428,7 +1349,9 @@ export default function (eleventyConfig) {
     const now = new Date();
     return collectionApi
       .getFilteredByGlob("./src/reviews/**/*.md")
-      .filter((review) => isVisibleContent(review, now))
+      .filter((review) =>
+        isVisibleContent(review, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .sort((a, b) => b.date - a.date);
   });
 
@@ -1436,39 +1359,18 @@ export default function (eleventyConfig) {
     const now = new Date();
     return collectionApi
       .getFilteredByTag("prompts")
-      .filter((prompt) => isVisibleContent(prompt, now))
+      .filter((prompt) =>
+        isVisibleContent(prompt, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .sort((a, b) => b.date - a.date);
   });
 
   // Featured post: pick the best post with featured: true from the posts collection
   eleventyConfig.addCollection("featuredPost", function (collectionApi) {
-    const now = new Date();
-    const posts = collectionApi
-      .getFilteredByGlob("./src/posts/**/*.md")
-      .filter(
-        (post) =>
-          isVisibleContent(post, now) &&
-          post.data.draft !== true &&
-          post.data.featured,
-      );
-
-    // Sort by weight (lower first), then by updated/date (newest first)
-    posts.sort((a, b) => {
-      const wA =
-        (typeof a.data.featured === "object"
-          ? a.data.featured.weight
-          : undefined) ?? Infinity;
-      const wB =
-        (typeof b.data.featured === "object"
-          ? b.data.featured.weight
-          : undefined) ?? Infinity;
-      if (wA !== wB) return wA - wB;
-      const dateA = new Date(a.data.updated || a.date).getTime() || 0;
-      const dateB = new Date(b.data.updated || b.date).getTime() || 0;
-      return dateB - dateA;
-    });
-
-    return posts[0] || null;
+    return selectFeaturedPost(
+      collectionApi.getFilteredByGlob("./src/posts/**/*.md"),
+      { showHidden: SHOW_HIDDEN_CONTENT },
+    );
   });
 
   // Group posts by folder for /blog/{folder}/ listings
@@ -1491,7 +1393,9 @@ export default function (eleventyConfig) {
 
     collectionApi
       .getFilteredByGlob("./src/posts/**/*.md")
-      .filter((post) => isVisibleContent(post, now))
+      .filter((post) =>
+        isVisibleContent(post, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .forEach((post) => {
         const relativePath = normalizeRelativePath(post.inputPath);
         const parts = relativePath.split("/");
@@ -1564,7 +1468,8 @@ export default function (eleventyConfig) {
     ];
     return collectionApi.getAll().filter((item) => {
       if (!item.url) return false; // skip items without a URL
-      if (shouldHideContent(item)) return false;
+      if (shouldHideContent(item, { showHidden: SHOW_HIDDEN_CONTENT }))
+        return false;
       const tags = item.data.tags || [];
       const inputPath = item.inputPath || "";
       return (
@@ -1598,7 +1503,9 @@ export default function (eleventyConfig) {
     const now = new Date();
     return collectionApi
       .getFilteredByGlob("src/quotations/**/*.md")
-      .filter((quote) => isVisibleContent(quote, now))
+      .filter((quote) =>
+        isVisibleContent(quote, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .sort((a, b) => b.date - a.date);
   });
 
@@ -1640,7 +1547,9 @@ export default function (eleventyConfig) {
     const now = new Date();
     return collectionApi
       .getFilteredByGlob("./src/notes/**/*.md")
-      .filter((note) => isVisibleContent(note, now))
+      .filter((note) =>
+        isVisibleContent(note, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .sort((a, b) => b.date - a.date);
   });
 
@@ -1649,7 +1558,9 @@ export default function (eleventyConfig) {
     const now = new Date();
     return collectionApi
       .getFilteredByGlob("./src/sheets/**/*.md")
-      .filter((entry) => isVisibleContent(entry, now))
+      .filter((entry) =>
+        isVisibleContent(entry, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .sort((a, b) => b.date - a.date);
   });
 
@@ -1673,7 +1584,9 @@ export default function (eleventyConfig) {
     const posts = await Promise.all(
       collectionApi
         .getFilteredByGlob("./src/posts/**/*.md")
-        .filter((post) => isVisibleContent(post, now))
+        .filter((post) =>
+          isVisibleContent(post, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+        )
         .map(async (post) => {
           post.data.feedType = "post";
           const updatedDate = normalizeDate(post.data.updated);
@@ -1717,7 +1630,9 @@ export default function (eleventyConfig) {
     const reviews = await Promise.all(
       collectionApi
         .getFilteredByGlob("./src/reviews/**/*.md")
-        .filter((review) => isVisibleContent(review, now))
+        .filter((review) =>
+          isVisibleContent(review, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+        )
         .map(async (review) => {
           const image = review.data.image ?? null;
           return {
@@ -1746,7 +1661,9 @@ export default function (eleventyConfig) {
 
     const snippets = collectionApi
       .getFilteredByTag("snippets")
-      .filter((snippet) => isVisibleContent(snippet, now))
+      .filter((snippet) =>
+        isVisibleContent(snippet, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .map((snippet) => {
         snippet.data.feedType = "snippet";
         const summarySource =
@@ -1771,7 +1688,9 @@ export default function (eleventyConfig) {
 
     const prompts = collectionApi
       .getFilteredByTag("prompts")
-      .filter((prompt) => isVisibleContent(prompt, now))
+      .filter((prompt) =>
+        isVisibleContent(prompt, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .map((prompt) => {
         prompt.data.feedType = "prompt";
         const summarySource =
@@ -1794,7 +1713,9 @@ export default function (eleventyConfig) {
 
     const notes = collectionApi
       .getFilteredByGlob("./src/notes/**/*.md")
-      .filter((entry) => isVisibleContent(entry, now))
+      .filter((entry) =>
+        isVisibleContent(entry, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .map((note) => {
         note.data.feedType = "note";
         const summarySource = note.data.description || note.data.excerpt || "";
@@ -1820,7 +1741,9 @@ export default function (eleventyConfig) {
     const sheets = await Promise.all(
       collectionApi
         .getFilteredByGlob("./src/sheets/**/*.md")
-        .filter((entry) => isVisibleContent(entry, now))
+        .filter((entry) =>
+          isVisibleContent(entry, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+        )
         .map(async (entry) => {
           entry.data.feedType = "sheet";
           const summarySource =
@@ -1931,7 +1854,9 @@ export default function (eleventyConfig) {
 
     const tilEntries = collectionApi
       .getFilteredByGlob("./src/til/**/*.md")
-      .filter((entry) => isVisibleContent(entry, now))
+      .filter((entry) =>
+        isVisibleContent(entry, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .map((entry) => {
         const summarySource =
           entry.data.description || entry.data.excerpt || "";
@@ -1952,7 +1877,9 @@ export default function (eleventyConfig) {
 
     const quotationsList = collectionApi
       .getFilteredByGlob("./src/quotations/**/*.md")
-      .filter((entry) => isVisibleContent(entry, now))
+      .filter((entry) =>
+        isVisibleContent(entry, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .map((entry) => {
         const summarySource =
           entry.data.description || entry.data.excerpt || "";
@@ -1972,7 +1899,9 @@ export default function (eleventyConfig) {
 
     const folioEntries = collectionApi
       .getFilteredByGlob("./src/folio/**/index.html")
-      .filter((entry) => isVisibleContent(entry, now))
+      .filter((entry) =>
+        isVisibleContent(entry, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .map((entry) => {
         const summarySource = entry.data.description || "";
         const summary = summarySource
@@ -1991,7 +1920,9 @@ export default function (eleventyConfig) {
 
     const lexiconList = collectionApi
       .getFilteredByGlob("./src/lexicon/**/*.md")
-      .filter((entry) => isVisibleContent(entry, now))
+      .filter((entry) =>
+        isVisibleContent(entry, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .map((entry) => {
         const summarySource =
           entry.data.description || entry.data.excerpt || "";
@@ -2068,7 +1999,9 @@ export default function (eleventyConfig) {
 
     return collectionApi
       .getFilteredByGlob("./src/posts/**/*.md")
-      .filter((post) => isVisibleContent(post, now))
+      .filter((post) =>
+        isVisibleContent(post, { now, showHidden: SHOW_HIDDEN_CONTENT }),
+      )
       .map((post) => ({
         title: post.data.title,
         url: post.url,
@@ -2363,7 +2296,7 @@ export default function (eleventyConfig) {
         (item) =>
           item.inputPath &&
           !item.inputPath.includes("/devices/") &&
-          isVisibleContent(item) &&
+          isVisibleContent(item, { showHidden: SHOW_HIDDEN_CONTENT }) &&
           deviceSlugsIn(item.inputPath).has(slug),
       )
       .sort((a, b) => b.date - a.date);
