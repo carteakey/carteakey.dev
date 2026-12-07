@@ -11,7 +11,12 @@ export default async function () {
     return cache.getCachedValue();
   }
 
-  const fallback = { origin: WALLS_ORIGIN, total: 0, collections: [], shelf: [] };
+  const fallback = {
+    origin: WALLS_ORIGIN,
+    total: 0,
+    collections: [],
+    shelf: [],
+  };
   try {
     const res = await fetch(`${WALLS_ORIGIN}/api/wallpapers?limit=500`, {
       signal: AbortSignal.timeout(15000),
@@ -19,7 +24,11 @@ export default async function () {
     if (!res.ok) throw new Error(`walls responded ${res.status}`);
     const data = await res.json();
     const items = (data.items || []).filter(
-      (item) => item.visibility === "public" && item.thumbUrl && item.width > 0 && item.height > 0,
+      (item) =>
+        item.visibility === "public" &&
+        item.thumbUrl &&
+        item.width > 0 &&
+        item.height > 0,
     );
 
     const counts = new Map();
@@ -32,7 +41,10 @@ export default async function () {
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
     // Featured plates first, then the newest, one per collection before repeats.
-    const ordered = [...items.filter((i) => i.featured), ...items.filter((i) => !i.featured)];
+    const ordered = [
+      ...items.filter((i) => i.featured),
+      ...items.filter((i) => !i.featured),
+    ];
     const shelf = [];
     const seen = new Set();
     for (const pass of [0, 1]) {
@@ -61,7 +73,9 @@ export default async function () {
     await cache.save(result, "json");
     return result;
   } catch (error) {
-    console.warn(`[wallsArchive] ${error.message}; rendering /walls/ without plates`);
+    console.warn(
+      `[wallsArchive] ${error.message}; rendering /walls/ without plates`,
+    );
     return fallback;
   }
 }

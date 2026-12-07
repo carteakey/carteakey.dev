@@ -18,6 +18,17 @@ import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import Image, { generateHTML } from "@11ty/eleventy-img";
 import "dotenv/config";
 import upvotesData from "./src/_data/upvotes.js";
+import {
+  archiveDateSegment,
+  archiveDateTime,
+  collectTagList,
+  dateTimeFromInput,
+  filterTagList,
+  isVisibleContent as isVisibleContentPure,
+  shouldHideContent as shouldHideContentPure,
+  sortPosts,
+  stripHtmlToText,
+} from "./utils/publishing.mjs";
 import { chart } from "./utils/charts.mjs";
 import { buildAskCorpus } from "./utils/ask-corpus.mjs";
 import { createBacklinks } from "./utils/backlinks.mjs";
@@ -50,78 +61,15 @@ const IS_PRODUCTION_BUILD =
 const SHOW_HIDDEN_CONTENT =
   process.env.SHOW_HIDDEN === "true" || !IS_PRODUCTION_BUILD;
 
+// The pure helpers live in utils/publishing.mjs (unit tested via pnpm test);
+// bind the env-derived hidden-content flag once so the many call sites keep
+// their original (item, now) signatures.
+const HIDDEN_OPTIONS = { showHidden: SHOW_HIDDEN_CONTENT };
 function shouldHideContent(item) {
-  return item?.data?.hidden === true && !SHOW_HIDDEN_CONTENT;
+  return shouldHideContentPure(item, HIDDEN_OPTIONS);
 }
-
 function isVisibleContent(item, now = new Date()) {
-  return !shouldHideContent(item) && (!item?.date || !(item.date > now));
-}
-
-function archiveDateTime(dateInput) {
-  if (typeof dateInput === "string") {
-    return DateTime.fromISO(dateInput);
-  }
-  if (dateInput instanceof Date) {
-    return DateTime.fromJSDate(dateInput);
-  }
-  return DateTime.fromISO(dateInput.toString());
-}
-
-function archiveDateSegment(dateInput) {
-  if (typeof dateInput === "string") {
-    return dateInput;
-  }
-  if (dateInput instanceof Date) {
-    return DateTime.fromJSDate(dateInput).toFormat("yyyy-MM-dd");
-  }
-  return dateInput.toString();
-}
-
-function dateTimeFromInput(dateInput, options = {}) {
-  if (dateInput instanceof DateTime) {
-    return dateInput;
-  }
-  if (dateInput instanceof Date) {
-    const isUtcDateOnly =
-      !options.zone &&
-      dateInput.getUTCHours() === 0 &&
-      dateInput.getUTCMinutes() === 0 &&
-      dateInput.getUTCSeconds() === 0 &&
-      dateInput.getUTCMilliseconds() === 0;
-    if (isUtcDateOnly) {
-      return DateTime.fromJSDate(dateInput, { zone: "utc" });
-    }
-    return DateTime.fromJSDate(dateInput, options);
-  }
-  if (typeof dateInput === "string") {
-    const parsed = DateTime.fromISO(dateInput, options);
-    if (parsed.isValid) {
-      return parsed;
-    }
-
-    return DateTime.fromJSDate(new Date(dateInput), options);
-  }
-  if (typeof dateInput === "number") {
-    return DateTime.fromMillis(dateInput, options);
-  }
-
-  return DateTime.invalid("invalid input");
-}
-
-function stripHtmlToText(content = "") {
-  return String(content)
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
-    .trim();
+  return isVisibleContentPure(item, now, HIDDEN_OPTIONS);
 }
 
 function markdownItFootnotes(md) {
@@ -947,23 +895,6 @@ export default function (eleventyConfig) {
     return array.slice(0, n);
   });
 
-  function filterTagList(tags) {
-    return (tags || []).filter(
-      (tag) =>
-        [
-          "all",
-          "nav",
-          "post",
-          "posts",
-          "snippets",
-          "agent-skills",
-          "prompts",
-          "quotations",
-          "now",
-        ].indexOf(tag) === -1,
-    );
-  }
-
   eleventyConfig.addFilter("filterTagList", filterTagList);
 
   // Sort tags by post count (descending)
@@ -1386,31 +1317,17 @@ export default function (eleventyConfig) {
 
   // Create an array of all tags (excluding snippet tags)
   eleventyConfig.addCollection("tagList", function (collection) {
-    let tagSet = new Set();
-    collection
-      .getAll()
-      .filter((item) => !item.data.tags?.includes("snippets")) // Only include non-snippet content
-      .filter((item) => !shouldHideContent(item))
-      .forEach((item) => {
-        (item.data.tags || []).forEach((tag) => tagSet.add(tag));
-      });
-
-    return filterTagList([...tagSet]);
+    return collectTagList(collection.getAll(), HIDDEN_OPTIONS);
   });
 
   // Custom posts collection: hide hidden posts in production, show them in dev.
   eleventyConfig.addCollection("posts", function (collectionApi) {
     const now = new Date();
-    return collectionApi
-      .getFilteredByGlob("./src/posts/**/*.md")
-      .filter((post) => isVisibleContent(post, now))
-      .sort((a, b) => {
-        // Pinned posts first, then by date (newest first)
-        const aPinned = a.data.pinned ? 1 : 0;
-        const bPinned = b.data.pinned ? 1 : 0;
-        if (aPinned !== bPinned) return bPinned - aPinned;
-        return b.date - a.date;
-      });
+    return sortPosts(
+      collectionApi
+        .getFilteredByGlob("./src/posts/**/*.md")
+        .filter((post) => isVisibleContent(post, now, HIDDEN_OPTIONS)),
+    );
   });
 
   eleventyConfig.addCollection("pinnedPosts", function (collectionApi) {

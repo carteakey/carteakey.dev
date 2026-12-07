@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.22.1] - 2026-12-07
+### Added
+- Unit tests for the publishing rules (`utils/publishing.mjs`, `test/publishing.test.mjs`): the visibility, date, feed-text, and tag/sort helpers formerly inlined in `eleventy.config.mjs` now live in a tested pure module. Run them with `pnpm test`; CI runs the suite before the build.
+
+### Fixed
+- `pnpm run verify` no longer fails on a stale easter-egg check: it looked for `showSecretMessage` and `sparkleMode`, which the achievements rework removed. It now checks the triggers that exist (`triggerKonamiEasterEgg`, `grantThirdEye`, `awakenPaleblood`).
+- Prettier debt in `src/_data/wallsArchive.js` formatted, so `pnpm run lint` passes again.
+
 ## [2.22.0] - 2026-12-06
 ### Added
 - Posts show an "X / Twitter" link in the meta row when `tweet_url` is set, like notes already did.

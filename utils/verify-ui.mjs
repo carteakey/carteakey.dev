@@ -273,9 +273,10 @@ async function main() {
   }
   check(
     easterEggs.includes("konamiCode") &&
-      easterEggs.includes("showSecretMessage") &&
-      easterEggs.includes("sparkleMode"),
-    "All three easter-egg triggers remain in the script",
+      easterEggs.includes("triggerKonamiEasterEgg") &&
+      easterEggs.includes("grantThirdEye") &&
+      easterEggs.includes("awakenPaleblood"),
+    "The easter-egg triggers remain in the script",
   );
   check(
     archive.includes("feed-list-row") &&
