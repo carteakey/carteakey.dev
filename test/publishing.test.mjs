@@ -107,11 +107,14 @@ describe("dateTimeFromInput", () => {
     assert.equal(fromIso.isValid, true);
     assert.equal(fromIso.toFormat("yyyy-LL-dd"), "2026-12-07");
 
-    const fromNatural = dateTimeFromInput("Dec 7, 2026", { zone: "utc" });
-    assert.equal(fromNatural.isValid, true);
-    assert.equal(fromNatural.year, 2026);
-    assert.equal(fromNatural.month, 12);
-    assert.equal(fromNatural.day, 7);
+    const fromRfc2822 = dateTimeFromInput("Mon, 07 Dec 2026 09:00:00 GMT", {
+      zone: "utc",
+    });
+    assert.equal(fromRfc2822.isValid, true);
+    assert.equal(fromRfc2822.year, 2026);
+    assert.equal(fromRfc2822.month, 12);
+    assert.equal(fromRfc2822.day, 7);
+    assert.equal(fromRfc2822.hour, 9);
 
     const ms = Date.UTC(2026, 11, 7, 9, 0, 0);
     const fromNumber = dateTimeFromInput(ms, { zone: "utc" });
