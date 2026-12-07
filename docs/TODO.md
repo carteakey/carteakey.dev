@@ -50,7 +50,7 @@ Findings from the 2026-10-10 review, roughly in priority order. Promote items to
 - [#166](https://github.com/carteakey/carteakey.dev/issues/166) Split `eleventy.config.mjs` into plugin modules
 - [#167](https://github.com/carteakey/carteakey.dev/issues/167) Reduce CSS weight (split `tailwind.css` into partials)
 - [#168](https://github.com/carteakey/carteakey.dev/issues/168) Move heavy media assets (JPGs, GIFs, MP4s) to Cloudflare R2
-- [x] [#169](https://github.com/carteakey/carteakey.dev/issues/169) Add unit tests (`node:test`) for publishing logic: helpers live in `utils/publishing.mjs`, tests in `test/publishing.test.mjs` (`pnpm test`), run in CI before the build. (2026-12-07)
+- [#169](https://github.com/carteakey/carteakey.dev/issues/169) Add unit tests (`node:test`) for publishing logic
 - [x] Refresh Lighthouse data: the monthly workflow now appends each run to `src/_data/lighthouse.json` for `/stats/`. (2026-10-17)
 - [#149](https://github.com/carteakey/carteakey.dev/issues/149) Lighthouse fixes from the 2026-10-17 run
 - [x] Drop WebC: `src/index.njk` is the only WebC template and uses it only for `eleventy-img`'s component. Switch to the `{% image %}` shortcode and remove `@11ty/eleventy-plugin-webc`.
