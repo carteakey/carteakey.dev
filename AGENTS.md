@@ -173,4 +173,4 @@ This project uses a manual versioning process. It is your responsibility to keep
 
 - Clear the `.cache/` directory if you need fresh API fetches; Netlify plugin `netlify-plugin-cache` persists it between builds, so handle cache busts deliberately.
 
-- There are no automated tests; sanity-check changes with `npm run build` and spot-verify key pages (`/`, `/posts`, `/now`) in the local server before pushing.
+- Publishing rules have unit tests: `pnpm test` runs `node --test test/*.test.mjs` (node:test, no build, no network) over `utils/publishing.mjs` — hidden/draft visibility, the future-date cutoff, featured selection, tag collection, post ordering, date parsing, and feed text flattening. CI runs it before the build. There is no browser or E2E suite, so still sanity-check visual changes with `npm run build` and spot-verify key pages (`/`, `/posts`, `/now`) in the local server before pushing.

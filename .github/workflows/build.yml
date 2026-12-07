@@ -46,6 +46,11 @@ jobs:
       - name: Check formatting
         run: pnpm run lint
 
+      # Fast unit tests for the publishing rules in utils/publishing.mjs. They
+      # run before the build so a visibility or date regression fails in seconds.
+      - name: Run unit tests
+        run: pnpm test
+
       - name: Restore generated image cache
         uses: actions/cache@v6
         with:

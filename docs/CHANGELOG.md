@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.22.1] - 2026-12-07
+### Added
+- Unit tests for the publishing rules (`test/publishing.test.mjs`, `pnpm test`): hidden/draft visibility, the future-date cutoff, featured-slot selection, tag collection, pinned-then-newest post order, date parsing, and feed text flattening. `node:test` and `node:assert` only, so it needs no build and no network, and `.github/workflows/build.yml` runs it before the build step.
+
+### Changed
+- The visibility, date, feed-text, and tag helpers that were inlined in `eleventy.config.mjs` now live in `utils/publishing.mjs`, and take the build's `showHidden` policy as an argument instead of reading `SHOW_HIDDEN_CONTENT` from module scope. `tagList`, `posts`, and `featuredPost` call into it; behaviour is unchanged.
+- `pnpm run lint` / `format` now cover `test/**/*.mjs`.
+
 ## [2.22.0] - 2026-12-06
 ### Added
 - Posts show an "X / Twitter" link in the meta row when `tweet_url` is set, like notes already did.
