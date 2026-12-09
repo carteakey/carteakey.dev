@@ -1,12 +1,14 @@
 ---
 layout: layouts/home.njk
-description: Personal workbench and writing index of Kartikey Chauhan. Senior Data Analyst at McAfee, exploring analytics, local AI, and homelabs.
+description: I build local-first AI tools, and keep the receipts. Tokemon, Orcherd, Sortling, Aidar and the benchmarks behind them, from Kartikey Chauhan, a data analyst in Toronto.
 language: en
 ogLocale: en_CA
 ---
 {% from "components/feed-card.njk" import feedCard %}
+{% from "components/status-badge.njk" import statusBadge %}
 
 {% set feedItems = collections.feed | head(15) %}
+{% set shippingTitles = ['Tokemon', 'Orcherd', 'Sortling', 'Aidar', 'Lytte'] %}
 
 <div class="home-index-shell not-prose">
   <section class="home-intro-grid">
@@ -16,13 +18,13 @@ ogLocale: en_CA
       </div>
 
       <div>
-        <p class="home-eyebrow">ANALYTICS / LOCAL AI / HOMELABS / INTERNET ARCHIVES</p>
+        <p class="home-eyebrow">I build local-first AI tools, and keep the receipts.</p>
         <h1 class="home-title"><span class="home-title-lead">Hi<span class="home-title-comma">,</span> I’m</span> <span class="home-title-accent">Kartikey.</span></h1>
         <p class="home-typing-line" aria-live="polite">
           I write about <span id="homeTypedTopic" class="home-typed-topic">local AI.</span>
         </p>
         <p class="home-dek">
-          Data analyst in Toronto. This is where I keep notes, benchmarks, half-built projects, and things worth saving.
+          Data analyst · Toronto. This is where I keep the notes, benchmarks, half-built projects and dead ends behind the tools.
         </p>
         <p class="home-dek home-dek-muted">
           Grab a coffee and look around.
@@ -40,6 +42,29 @@ ogLocale: en_CA
       </div>
     </div>
 
+  </section>
+
+  <section class="home-recent-panel animate-enter stagger-1" aria-labelledby="home-shipping-title">
+    <div class="home-panel-head">
+      <h2 id="home-shipping-title" class="home-panel-kicker">Now shipping</h2>
+      <a href="/projects/" class="home-panel-link">All projects →</a>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 mb-8">
+      {% for project in projects.current | enabled %}{% if project.title in shippingTitles %}
+        {% set projectHref = project.url or project.github %}
+        <article class="surface surface-hover surface-compact rounded-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            {% if projectHref %}
+              <a href="{{ projectHref }}" class="editorial-title-link-compact title-hover">{{ project.title }}</a>
+            {% else %}
+              <h3 class="editorial-title-compact m-0">{{ project.title }}</h3>
+            {% endif %}
+            {{ statusBadge(project.status, true) }}
+          </div>
+          <p class="editorial-support-compact mt-2 m-0">{{ project.description }}</p>
+        </article>
+      {% endif %}{% endfor %}
+    </div>
   </section>
 
   <section class="home-recent-panel home-recent-panel-primary animate-enter stagger-1">
