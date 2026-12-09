@@ -380,7 +380,7 @@ async function main() {
     previousTweetId = tweetId;
 
     if (i === 0) {
-      let handle = "krtychn";
+      let handle = "_carteakey";
       try {
         const me = await client.v2.me();
         if (me?.data?.username) handle = me.data.username;
