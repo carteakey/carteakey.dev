@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.22.1] - 2026-12-09
+### Changed
+- Homepage "Now shipping" uses the workbench feed's card shell and 1/2/3-column rhythm instead of a cramped 5-column grid, with an accent Feather icon tile per project (new `icon` field in `projects.yaml`) and the whole card as the click target.
+
 ## [2.22.0] - 2026-12-06
 ### Added
 - Posts show an "X / Twitter" link in the meta row when `tweet_url` is set, like notes already did.

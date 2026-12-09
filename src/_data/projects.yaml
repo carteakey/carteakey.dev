@@ -1,5 +1,6 @@
 current:
   - title: Tokemon
+    icon: activity
     description: "Tracks token use and cost across every coding agent I run, and turns it into a dashboard and an evolving creature. Local-first."
     image_path: "./src/static/img/projects/tokemon.png"
     authored_by: ai-generated
@@ -8,6 +9,7 @@ current:
     github: https://github.com/carteakey/tokemon
 
   - title: Orcherd
+    icon: git-branch
     description: "Runs teams of coding agents - a supervisor, workers and a blind reviewer - in separate git worktrees. One small Rust binary over SQLite."
     image_path: "./src/static/img/projects/orcherd.png"
     authored_by: ai-assisted
@@ -16,6 +18,7 @@ current:
     github: https://github.com/carteakey/orcherd
 
   - title: Sortling
+    icon: folder
     description: "Tidies a Downloads folder with a local model. Dry-run by default, one Python file, no dependencies."
     image_path: "./src/static/img/projects/sortling.png"
     authored_by: ai-generated
@@ -31,12 +34,14 @@ current:
     github: https://github.com/carteakey/alvidaa
 
   - title: Lytte
+    icon: mic
     description: "Self-hosted transcription and meeting notes, turning recordings into searchable summaries."
     image_path: "./src/static/img/projects/lytte.png"
     authored_by: ai-assisted
     status: Preview
 
   - title: Aidar
+    icon: crosshair
     description: "Measures AI-era writing drift across the web, calibrated against benchmark and hardened corpora."
     image_path: "./src/static/img/projects/aidar.png"
     authored_by: ai-generated

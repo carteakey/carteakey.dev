@@ -49,22 +49,28 @@ ogLocale: en_CA
       <h2 id="home-shipping-title" class="home-panel-kicker">Now shipping</h2>
       <a href="/projects/" class="home-panel-link">All projects →</a>
     </div>
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 mb-8">
+    {# Same card shell and column rhythm as the "From the workbench" feed below,
+       with an icon tile in place of the feed's type badge.
+       Icons come from each project's `icon` (a Feather name) in projects.yaml. #}
+    <ul class="home-shipping-list grid gap-3 md:grid-cols-2 lg:grid-cols-3 mb-8">
       {% for project in projects.current | enabled %}{% if project.title in shippingTitles %}
         {% set projectHref = project.url or project.github %}
-        <article class="surface surface-hover surface-compact rounded-sm">
-          <div class="flex flex-wrap items-center gap-2">
-            {% if projectHref %}
-              <a href="{{ projectHref }}" class="editorial-title-link-compact title-hover">{{ project.title }}</a>
-            {% else %}
-              <h3 class="editorial-title-compact m-0">{{ project.title }}</h3>
-            {% endif %}
-            {{ statusBadge(project.status, true) }}
+        <li class="home-shipping-item surface surface-hover surface-compact rounded-sm">
+          <span class="home-shipping-icon" aria-hidden="true">{% feather project.icon or "box", class="w-5 h-5" %}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              {% if projectHref %}
+                <a href="{{ projectHref }}" class="editorial-title-link-compact title-hover home-shipping-link">{{ project.title }}</a>
+              {% else %}
+                <h3 class="editorial-title-compact m-0">{{ project.title }}</h3>
+              {% endif %}
+              {{ statusBadge(project.status, true) }}
+            </div>
+            <p class="editorial-support-compact mt-1 m-0">{{ project.description }}</p>
           </div>
-          <p class="editorial-support-compact mt-2 m-0">{{ project.description }}</p>
-        </article>
+        </li>
       {% endif %}{% endfor %}
-    </div>
+    </ul>
   </section>
 
   <section class="home-recent-panel home-recent-panel-primary animate-enter stagger-1">
