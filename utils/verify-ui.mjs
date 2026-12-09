@@ -273,9 +273,9 @@ async function main() {
   }
   check(
     easterEggs.includes("konamiCode") &&
-      easterEggs.includes("showSecretMessage") &&
-      easterEggs.includes("sparkleMode"),
-    "All three easter-egg triggers remain in the script",
+      easterEggs.includes("unlockAchievement") &&
+      easterEggs.includes("toggleVault76Mode"),
+    "The easter-egg triggers (Konami, achievements, Vault 76) remain in the script",
   );
   check(
     archive.includes("feed-list-row") &&

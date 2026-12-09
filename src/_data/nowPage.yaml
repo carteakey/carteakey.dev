@@ -18,8 +18,8 @@ life:
     enabled: false
 
 highlights:
+  - 'Launch work on <a href="/projects/">Tokemon</a> (token and cost tracking across every coding agent), <a href="/projects/">Orcherd</a> (teams of coding agents in separate worktrees) and <a href="/blog/aidar-tracking-ai-writing-drift/">Aidar</a> (AI-era writing drift), plus a Lytte preview for self-hosted meeting notes.'
   - 'Rooted my Hisense TV (<a href="/blog/alvidaa/alvidaa/">alvidaa</a>) to block its telemetry, run Doom, and replace the ad home screen with an on-TV Go launcher - plus logged my first vendor advisory (<code>VIDAA-PSIRT-2026-005</code>).'
-  - 'Building <a href="/projects/">Herding</a>, a native Rust + GPUI desktop client for Herdr to run multi-agent workspaces and git worktrees without Electron.'
 
 updates:
   - 'Pushed <a href="/blog/local-inference/strata-on-an-rtx-4070/">Strata on the 12 GB 4070</a> from 53 up to <strong>70.4 tok/s</strong> on Qwen3.8-Flash-Next with <code>UD-IQ2_XS</code> and adaptive expert fetching.'

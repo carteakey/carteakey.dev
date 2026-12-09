@@ -1,11 +1,47 @@
----
 current:
+  - title: Tokemon
+    description: "Tracks token use and cost across every coding agent I run, and turns it into a dashboard and an evolving creature. Local-first."
+    image_path: "./src/static/img/projects/tokemon.png"
+    authored_by: ai-generated
+    status: Active
+    url: https://tokemon.lol
+    github: https://github.com/carteakey/tokemon
+
+  - title: Orcherd
+    description: "Runs teams of coding agents - a supervisor, workers and a blind reviewer - in separate git worktrees. One small Rust binary over SQLite."
+    image_path: "./src/static/img/projects/orcherd.png"
+    authored_by: ai-assisted
+    status: Alpha
+    url: https://orcherd.xyz
+    github: https://github.com/carteakey/orcherd
+
+  - title: Sortling
+    description: "Tidies a Downloads folder with a local model. Dry-run by default, one Python file, no dependencies."
+    image_path: "./src/static/img/projects/sortling.png"
+    authored_by: ai-generated
+    status: Active
+    github: https://github.com/carteakey/sortling
+
+  - title: alvidaa
+    description: "A self-installing home-screen launcher for Hisense VIDAA TVs, and the path to root on 2024+ VIDAA firmware."
+    image_path: "./src/static/img/projects/alvidaa.png"
+    authored_by: ai-assisted
+    status: Active
+    url: /blog/alvidaa/
+    github: https://github.com/carteakey/alvidaa
+
+  - title: Lytte
+    description: "Self-hosted transcription and meeting notes, turning recordings into searchable summaries."
+    image_path: "./src/static/img/projects/lytte.png"
+    authored_by: ai-assisted
+    status: Preview
+
   - title: Aidar
-    description: "AI-writing signal tracker being calibrated against benchmark and hardened corpora."
+    description: "Measures AI-era writing drift across the web, calibrated against benchmark and hardened corpora."
     image_path: "./src/static/img/projects/aidar.png"
     authored_by: ai-generated
     status: Active
-    url: /blog/aidar-tracking-ai-writing-drift/
+    url: https://aidar.lol
     github: https://github.com/carteakey/aidar
 
   - title: L3MS
@@ -15,33 +51,6 @@ current:
     status: Active
     url: https://l3ms.carteakey.dev
     github: https://github.com/carteakey/l3ms
-
-  - title: Placedex
-    description: "Location-first checklists with mapped quests and flexible items for anything worth doing."
-    image_path: "./src/static/img/projects/placedex.png"
-    authored_by: ai-assisted
-    status: Active
-
-  - title: Orcherd
-    description: "Runs a team of coding agents - a supervisor, workers, and a blind reviewer - across git worktrees and machines on herdr-core. One small Rust binary over SQLite."
-    image_path: "./src/static/img/projects/orcherd.png"
-    authored_by: ai-assisted
-    status: Alpha
-    github: https://github.com/carteakey/orcherd
-
-  - title: Lytte
-    description: "Private, local-first meeting transcription and summarization across web and desktop surfaces."
-    image_path: "./src/static/img/projects/lytte.png"
-    authored_by: ai-assisted
-    status: Active
-
-  - title: alvidaa
-    description: "A self-installing home-screen launcher for Hisense VIDAA TVs, and the path to root on 2024+ VIDAA firmware."
-    image_path: "./src/static/img/projects/alvidaa.png"
-    authored_by: ai-assisted
-    status: Active
-    url: /blog/alvidaa/
-    github: https://github.com/carteakey/alvidaa
 
 coming_soon:
   - title: Eighteen Dawns
@@ -57,18 +66,6 @@ projects:
     authored_by: ai-assisted
     status: Archived
     github: https://github.com/carteakey/herding
-
-  - title: Tokemon
-    description: "A local-first token garden that turns coding-agent usage metadata into an evolving creature and dashboard."
-    image_path: "./src/static/img/projects/tokemon.png"
-    authored_by: ai-generated
-    status: Active
-    url: https://tokemon-liart.vercel.app
-    github: https://github.com/carteakey/tokemon
-    tags:
-      - go
-      - sqlite
-      - local-ai
 
   - title: window.carteakey.dev
     description: "A live window to Toronto. Raspberry Pi 4B + Pi camera streaming an HLS feed via Cloudflare Tunnel - weather, viewer count, music, timelapse."
@@ -125,16 +122,6 @@ projects:
       - react
       - fastapi
 
-  - title: sortling
-    description: "Tidy screenshots, downloads and documents with decision models. One Python file, no dependencies."
-    image_path: "./src/static/img/projects/sortling.png"
-    authored_by: ai-generated
-    status: Active
-    github: https://github.com/carteakey/sortling
-    tags:
-      - python
-      - local-first
-
   - title: cartebase
     description: "Personal SQLite workspace - a single database for browsing history, bookmarks, music, games, and purchases. Powers the public data dashboard."
     image_path: "./src/static/img/projects/cartebase.png"
@@ -156,6 +143,12 @@ projects:
     tags:
       - quartz
       - markdown
+
+  - title: Placedex
+    description: "Location-first checklists with mapped quests and flexible items for anything worth doing."
+    image_path: "./src/static/img/projects/placedex.png"
+    authored_by: ai-assisted
+    status: Active
 
 # "How I got here": older projects grouped by the phases in
 # /blog/four-phases-of-a-builder/. `authored_by` is how the code was originally

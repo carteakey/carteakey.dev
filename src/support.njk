@@ -10,7 +10,7 @@ eleventyNavigation:
 
 {% set pageEyebrow = "Independent Web" %}
 {% set pageTitle = "Support the site" %}
-{% set pageDescription = "carteakey.dev is an independent personal site. Reading, sharing, and replying are already useful ways to support it." %}
+{% set pageDescription = "carteakey.dev is an independent site where I build local-first AI tools and benchmark everything. Reading, sharing and replying already help." %}
 {% include "components/page-header.njk" %}
 
 <div class="grid gap-4 md:grid-cols-2 not-prose">
@@ -25,7 +25,7 @@ eleventyNavigation:
     </div>
     {% if support.methods.length %}
       <p class="editorial-support mt-2">
-        If something here saved you time, you can leave a one-off tip.
+        If a benchmark, tool or write-up here saved you time, you can leave a one-off tip.
       </p>
       <ul class="mt-4 grid gap-2">
         {% for method in support.methods %}

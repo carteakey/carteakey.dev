@@ -16,6 +16,12 @@ export default function () {
   const provider = process.env.SUPPORT_PROVIDER?.trim() || DEFAULT_PROVIDER;
   const methods = [
     { provider, url, icon: "coffee", detail: "One-off tips" },
+    {
+      provider: "Buy Me a Coffee",
+      url: "https://buymeacoffee.com/carteakey",
+      icon: "coffee",
+      detail: "Same idea, other button",
+    },
   ].filter((method) => isSafeSupportUrl(method.url));
 
   return {
