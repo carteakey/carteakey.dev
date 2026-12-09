@@ -15,7 +15,7 @@ collectionArchetype: wall
 
 {% set pageEyebrow = "Things I Build" %}
 {% set pageTitle = "Projects" %}
-{% set pageDescription = "Local-first AI tools I build and the receipts behind them: Tokemon, Orcherd, Sortling, Aidar and the rest of the workbench." %}
+{% set pageDescription = "Local-first AI tools I build and the benchmarks behind them: Tokemon, Orcherd, Sortling, Aidar and the rest of the workbench." %}
 {% set itemCount = projects.projects | enabled | length %}
 {% set itemLabel = "selected projects" %}
 {% set pageActions = [{ href: "https://github.com/carteakey?tab=repositories", label: "Browse GitHub", external: true, accent: true }] %}
@@ -23,7 +23,7 @@ collectionArchetype: wall
 {% include "components/page-header.njk" %}
 
 <div class="mx-auto" x-data="collectionView('projects-view', 'grid', ['grid', 'list'])" data-ai-filter-scope>
-  <p class="editorial-support mb-4">I build local-first AI tools and keep the receipts. These are the tools currently taking up my evenings, newest and most-used first, mostly running on hardware I own. Each one is labelled by how the code was originally built: Human, AI Assisted or AI Generated. Later maintenance can differ.</p>
+  <p class="editorial-support mb-4">I build local-first AI tools and show my work. These are the tools currently taking up my evenings, newest and most-used first, mostly running on hardware I own. Each one is labelled by how the code was originally built: Human, AI Assisted or AI Generated. Later maintenance can differ.</p>
   <div class="mb-4 not-prose">{% include "components/authorship-filter.njk" %}</div>
   <p class="editorial-support-compact mb-8">Status: <strong>Active</strong> = pushed recently · <strong>Alpha</strong> = usable but rough · <strong>Dormant</strong> = no recent push · <strong>Archived</strong> = repo archived · <strong>Learning</strong> = practice work · <strong>Coming soon</strong> / <strong>Playtesting</strong> = pre-release.</p>
 
