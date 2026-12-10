@@ -1,0 +1,155 @@
+---
+permalink: /search-index.json
+eleventyExcludeFromCollections: true
+---
+{%- set items = [] -%}
+
+{%- for post in collections.posts -%}
+  {%- if post.url and not post.data.hidden and not post.data.draft and '_template' not in (post.inputPath or '') and '1990-01-01-template' not in (post.inputPath or '') -%}
+    {%- set _ = items.push({
+      title: post.data.title or '',
+      description: post.data.description or '',
+      url: post.url,
+      tags: post.data.tags | filterTagList,
+      content: post | safeContent | plainText | truncate(1200),
+      type: 'post',
+      authored_by: post.data.authored_by or 'human',
+      date: post.date | htmlDateString,
+      year: post.date | date('Y')
+    }) -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if collections.notes -%}
+  {%- for note in collections.notes -%}
+    {%- if note.url and not note.data.hidden and not note.data.draft and '_template' not in (note.inputPath or '') -%}
+      {%- set _ = items.push({
+        title: note.data.title or 'Note',
+        description: note.data.description or '',
+        url: note.url,
+        tags: note.data.tags | filterTagList,
+        content: note | safeContent | plainText | truncate(1200),
+        type: 'note',
+        authored_by: note.data.authored_by or 'human',
+        date: note.date | htmlDateString,
+        year: note.date | date('Y')
+      }) -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if collections.til -%}
+  {%- for til in collections.til -%}
+    {%- if til.url and not til.data.hidden and not til.data.draft and '_template' not in (til.inputPath or '') -%}
+      {%- set _ = items.push({
+        title: til.data.title or '',
+        description: til.data.description or '',
+        url: til.url,
+        tags: til.data.tags | filterTagList,
+        content: til | safeContent | plainText | truncate(1200),
+        type: 'til',
+        authored_by: til.data.authored_by or 'human',
+        date: til.date | htmlDateString,
+        year: til.date | date('Y')
+      }) -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if collections.snippets -%}
+  {%- for snippet in collections.snippets -%}
+    {%- if snippet.url and not snippet.data.hidden and not snippet.data.draft and '_template' not in (snippet.inputPath or '') -%}
+      {%- set _ = items.push({
+        title: snippet.data.title or '',
+        description: snippet.data.description or '',
+        url: snippet.url,
+        tags: snippet.data.tags | filterTagList,
+        content: snippet | safeContent | plainText | truncate(1200),
+        type: 'snippet',
+        authored_by: snippet.data.authored_by or 'human',
+        date: snippet.date | htmlDateString,
+        year: snippet.date | date('Y')
+      }) -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if collections.reviews -%}
+  {%- for review in collections.reviews -%}
+    {%- if review.url and not review.data.hidden and not review.data.draft and '_template' not in (review.inputPath or '') -%}
+      {%- set _ = items.push({
+        title: review.data.title or '',
+        description: review.data.description or '',
+        url: review.url,
+        tags: review.data.tags | filterTagList,
+        content: review | safeContent | plainText | truncate(1200),
+        type: 'review',
+        authored_by: review.data.authored_by or 'human',
+        date: review.date | htmlDateString,
+        year: review.date | date('Y')
+      }) -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if collections.quotations -%}
+  {%- for quotation in collections.quotations -%}
+    {%- if not quotation.data.hidden and not quotation.data.draft and '_template' not in (quotation.inputPath or '') -%}
+      {%- set qTitle = quotation.data.title or ('Quotation from ' ~ (quotation.data.author or 'Unknown')) -%}
+      {%- set _ = items.push({
+        title: qTitle,
+        description: quotation.data.description or quotation.data.source or '',
+        url: '/quotes/#' ~ quotation.fileSlug,
+        tags: quotation.data.tags | filterTagList,
+        content: quotation | safeContent | plainText | truncate(1200),
+        type: 'quotation',
+        authored_by: quotation.data.authored_by or 'human',
+        date: quotation.date | htmlDateString,
+        year: quotation.date | date('Y')
+      }) -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if projects -%}
+  {%- set projectLists = [projects.current | enabled, projects.coming_soon | enabled, projects.projects | enabled] -%}
+  {%- for list in projectLists -%}
+    {%- if list -%}
+      {%- for project in list -%}
+        {%- set _ = items.push({
+          title: project.title or '',
+          description: project.description or '',
+          url: project.url or project.github or '/projects/',
+          tags: project.tags or [],
+          content: '',
+          type: 'project',
+          authored_by: project.authored_by or 'human',
+          date: (project.year ~ '-01-01') if project.year else '',
+          year: (project.year ~ '') if project.year else ''
+        }) -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if projects.past -%}
+    {%- for phase in projects.past | enabled -%}
+      {%- if phase.items -%}
+        {%- for project in phase.items | enabled -%}
+          {%- set _ = items.push({
+            title: project.title or '',
+            description: project.description or '',
+            url: project.url or project.github or '/projects/',
+            tags: project.tags or [],
+            content: '',
+            type: 'project',
+            authored_by: project.authored_by or 'human',
+            date: (project.year ~ '-01-01') if project.year else '',
+            year: (project.year ~ '') if project.year else ''
+          }) -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endif -%}
+
+{{ items | dump | safe }}
