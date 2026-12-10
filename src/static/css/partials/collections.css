@@ -1,0 +1,552 @@
+/* Feeds, masonry, collection engine, projects wall/grid, notes index, snippets */
+/* Gallery masonry figures must fill their fixed-height grid cell. Tables content-size
+   their height, so the global figure rule above breaks the fill in Firefox (Chrome
+   stretches, Firefox does not). Unlayered so it beats the global figure rule. */
+figure.gallery-figure {
+  display: block;
+  margin: 0;
+  max-width: none;
+}
+
+@layer components {
+  @media (min-width: 768px) {
+    .feed-masonry[data-masonry-ready] {
+      grid-auto-rows: var(--feed-row-height, 16px);
+      grid-auto-flow: dense;
+    }
+  }
+
+  .feed-card {
+    break-inside: avoid;
+  }
+
+  /* Embedded note/lexicon artwork stays a preview in phone-sized feeds. */
+  @media (max-width: 639px) {
+    .feed-card-full .not-prose img,
+    .feed-card-stream .site-content img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 12rem;
+      margin-inline: auto;
+      object-fit: contain;
+    }
+  }
+}
+
+/* ── Feed list rows (homepage compact activity list) ── */
+@layer components {
+  .feed-list {
+    border-top: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .dark .feed-list {
+    border-top-color: rgb(63 63 70 / 0.9);
+  }
+
+  .feed-list-row {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.3rem 0.55rem;
+    padding: 0.72rem 0;
+    border-bottom: 1px solid rgb(229 223 211 / 0.95);
+  }
+
+  .feed-list-row > div {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .feed-list-row .badge,
+  .feed-list-row .authorship-badge-compact {
+    margin-top: 0.12rem;
+  }
+
+  /* Hide authorship badge in list rows on very narrow mobile */
+  @media (max-width: 640px) {
+    .feed-list-row .authorship-badge-compact {
+      display: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .feed-list-row .authorship-badge-compact {
+      display: none;
+    }
+  }
+
+  .dark .feed-list-row {
+    border-bottom-color: rgb(39 39 42 / 0.85);
+  }
+
+  @media (min-width: 640px) {
+    .feed-list-row-thumb {
+      grid-template-columns: 4rem 2.75rem minmax(0, 1fr) auto;
+    }
+  }
+
+  .feed-list-desc {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: rgb(82 82 91);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dark .feed-list-desc {
+    color: rgb(156 163 175);
+  }
+
+  .feed-list-row:hover .feed-list-title {
+    color: var(--accent-color);
+  }
+
+  .feed-list-date {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: rgb(115 115 115);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dark .feed-list-date {
+    color: rgb(107 114 128);
+  }
+
+  .feed-list-title {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: rgb(17 24 39);
+    line-height: 1.14;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .dark .feed-list-title {
+    color: rgb(229 231 235);
+  }
+}
+
+/* ── Notes index ── */
+@layer components {
+  .collection-view-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Collection engine (components/collection-index.njk) */
+  .collection-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .collection-toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .collection-search {
+    position: relative;
+    display: block;
+  }
+
+  .collection-search-icon {
+    position: absolute;
+    left: 0.6rem;
+    top: 50%;
+    width: 0.875rem;
+    height: 0.875rem;
+    transform: translateY(-50%);
+    color: rgb(156 163 175);
+    pointer-events: none;
+  }
+
+  .collection-search-input {
+    width: 10rem;
+    padding: 0.375rem 0.75rem 0.375rem 2rem;
+    border: 1px solid rgb(214 207 193 / 1);
+    border-radius: 0.125rem;
+    background: transparent;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .collection-search-input::placeholder {
+    color: rgb(156 163 175);
+  }
+
+  .collection-search-input:focus {
+    outline: none;
+  }
+
+  .dark .collection-search-input {
+    border-color: rgb(63 63 70 / 1);
+    color: rgb(243 244 246);
+  }
+
+  .collection-facets,
+  .collection-jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .collection-group-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding-block: 0.5rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .collection-group {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .collection-group + .collection-group-heading {
+    margin-top: 2rem;
+  }
+
+  /* With no toolbar, the page header's rule already sits above the first row. */
+  .collection-index > .collection-list:first-child > .collection-group:first-child {
+    border-top: 0;
+  }
+
+  .collection-stream {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-block: 1rem;
+  }
+
+  .collection-wall {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .collection-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .collection-wall {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .collection-empty {
+    padding-block: 2rem;
+    text-align: center;
+  }
+
+  [data-filtered-out] {
+    display: none !important;
+  }
+
+  /* Non-default views stay hidden until Alpine takes over (and without JS). */
+  .collection-index [x-cloak] {
+    display: none !important;
+  }
+
+  .projects-collection-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .projects-collection-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .projects-collection-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .project-tile {
+    overflow: hidden;
+  }
+
+  .project-tile-media {
+    overflow: hidden;
+    border-bottom: 1px solid rgb(210 205 195 / 0.9);
+    background: rgb(245 241 232 / 0.9);
+  }
+
+  .dark .project-tile-media {
+    border-bottom-color: rgb(63 63 70 / 0.95);
+    background: rgb(24 24 27 / 0.9);
+  }
+
+  .project-tile-media picture {
+    display: block;
+  }
+
+  .project-tile-image {
+    display: block;
+    width: 100%;
+    height: 8.75rem !important;
+    object-fit: cover;
+    transition: transform 180ms ease;
+  }
+
+  /* /projects/ "Now shipping": the wall's tile, but equal-height rows (not
+     masonry) with the footer pinned to the bottom so badges line up. */
+  .projects-current-grid {
+    align-items: stretch;
+  }
+
+  .project-tile-current {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-tile-current .project-tile-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .project-tile-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.65rem;
+  }
+
+  .project-tile-footer .project-tile-code {
+    margin-top: 0;
+  }
+
+  .project-tile:hover .project-tile-image {
+    transform: scale(1.015);
+  }
+
+  .project-tile-body {
+    min-width: 0;
+    padding: 0.78rem 0.85rem 0.82rem;
+  }
+
+  .project-tile-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.65rem;
+  }
+
+  .note-entry-backlink {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: rgb(115 115 115 / 1);
+  }
+
+  .note-entry-backlink:hover {
+    color: var(--accent-color);
+  }
+
+  .dark .note-entry-backlink {
+    color: rgb(161 161 170 / 1);
+  }
+
+
+  .site-content .not-prose .note-entry-title {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.3rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0;
+    color: rgb(17 24 39 / 1);
+  }
+
+  .dark .site-content .not-prose .note-entry-title {
+    color: rgb(250 250 250 / 1);
+  }
+}
+
+/* ── Feed card (full variant, used in /feed grid) ── */
+@layer components {
+  .feed-card-full {
+    background: transparent;
+    border: 1px solid rgb(214 207 193 / 0.98);
+    border-radius: 0.16rem;
+    padding: 0.75rem 0.85rem;
+    transition: border-color 0.15s ease;
+  }
+
+  .feed-card-full:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 42%, rgb(214 207 193));
+  }
+
+  .dark .feed-card-full {
+    background: transparent;
+    border-color: rgb(63 63 70 / 0.95);
+  }
+
+  .dark .feed-card-full:hover {
+    border-color: rgb(63 63 70 / 0.8);
+  }
+
+  /* Links inside note/now content previews in feed cards */
+  .feed-card-full .not-prose a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    transition: color 0.15s ease;
+  }
+
+  .feed-card-full .not-prose a:hover {
+    color: var(--accent-color);
+  }
+}
+
+@layer utilities {
+  .snippet-filter-button,
+  .snippet-favorite-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgb(209 213 219 / 1);
+    border-radius: 0.16rem;
+    background: transparent;
+    color: rgb(107 114 128 / 1);
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .snippet-filter-button {
+    gap: 0.35rem;
+    padding: 0.35rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .snippet-filter-count {
+    min-width: 1.1rem;
+    border-left: 1px solid currentColor;
+    padding-left: 0.35rem;
+    text-align: center;
+  }
+
+  .snippet-favorite-button {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  .snippet-filter-button:hover,
+  .snippet-filter-button.is-active,
+  .snippet-favorite-button:hover,
+  .snippet-favorite-button.is-favorite {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+
+  .snippet-favorite-button.is-favorite svg {
+    fill: currentColor;
+  }
+
+  .dark .snippet-filter-button,
+  .dark .snippet-favorite-button {
+    border-color: rgb(63 63 70 / 1);
+    color: rgb(161 161 170 / 1);
+  }
+
+  .dark .snippet-filter-button:hover,
+  .dark .snippet-filter-button.is-active,
+  .dark .snippet-favorite-button:hover,
+  .dark .snippet-favorite-button.is-favorite {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+
+  /* /blog/ Read filter (read-filter.js); replaced the /learning/ tracker page. */
+  .collection-read-filter {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  [data-collection-item].is-read {
+    opacity: 0.6;
+  }
+}
+
+/* Clipped note and quotation cards fade their last lines out instead of
+   cutting mid-line. A mask, not a paper-coloured overlay, so it works in both
+   themes and over the grain. */
+@layer components {
+  .feed-clip-fade {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+  }
+  .feed-clip-fade-short {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+  }
+}
+
+/* Compact feed card body clamp.
+   Text-only bodies stay capped (with the fade overlay). A body that leads with
+   an image shows the whole image at its natural aspect ratio and clamps only
+   the text after it, so images are never cropped mid-picture. */
+@layer components {
+  .feed-clamp { max-height: 12rem; overflow: hidden; }
+
+  .feed-clamp:has(img) { max-height: none; overflow: visible; }
+  .feed-clamp:has(img) .feed-surface-note-fade { display: none; }
+  .feed-clamp:has(img) picture,
+  .feed-clamp:has(img) img { display: block; width: 100%; height: auto; max-height: none; }
+  .feed-clamp:has(img) p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .feed-clamp:has(img) p:nth-of-type(n + 3) { display: none; }
+  .feed-clamp:has(img) table,
+  .feed-clamp:has(img) .wide-wrap,
+  .feed-clamp:has(img) ul,
+  .feed-clamp:has(img) ol { display: none; }
+}

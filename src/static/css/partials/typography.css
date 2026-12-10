@@ -1,0 +1,669 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   📝 Site Content Typography  (replaces Tailwind prose)
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+
+  /* Base */
+  .site-content {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    line-height: 1.52;
+    color: rgb(17 24 39);
+    word-break: break-word;
+  }
+
+  .dark .site-content {
+    color: rgb(209 213 219);
+  }
+
+  /* Headings */
+  .site-content h1,
+  .site-content h2,
+  .site-content h3,
+  .site-content h4,
+  .site-content h5,
+  .site-content h6 {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    line-height: 1.18;
+    color: rgb(3 7 18);
+  }
+
+  .dark .site-content h1,
+  .dark .site-content h2,
+  .dark .site-content h3,
+  .dark .site-content h4,
+  .dark .site-content h5,
+  .dark .site-content h6 {
+    color: rgb(249 250 251);
+  }
+
+  /* Markdown section headings (no class) share the Fraunces title voice with
+     posts; classed component headings such as card titles keep their own face. */
+  .site-content h2:not([class]),
+  .site-content h3:not([class]) {
+    font-family: var(--font-monument);
+    font-variation-settings: "opsz" 72;
+    letter-spacing: -0.01em;
+  }
+
+  .site-content h1 {
+    font-size: 1.5rem;
+    margin: 0 0 0.45em;
+  }
+
+  .site-content h2 {
+    font-size: 1.2rem;
+    margin: 1.45em 0 0.4em;
+    border-bottom: 1px solid rgb(229 231 235);
+    padding-bottom: 0.22em;
+  }
+
+  .dark .site-content h2 {
+    border-color: rgb(31 41 55);
+  }
+
+  .site-content h3 {
+    font-size: 1.05rem;
+    margin: 1.25em 0 0.35em;
+  }
+
+  .site-content h4 {
+    font-size: 0.95rem;
+    margin: 1.25em 0 0.35em;
+  }
+
+  .site-content h5 {
+    font-size: 0.9rem;
+    margin: 1em 0 0.3em;
+  }
+
+  .site-content h6 {
+    font-size: 0.85rem;
+    margin: 1em 0 0.3em;
+    color: rgb(75 85 99);
+  }
+
+  .dark .site-content h6 {
+    color: rgb(156 163 175);
+  }
+
+  /* Paragraphs */
+  .site-content p {
+    margin: 0 0 0.72em;
+  }
+
+  .site-content p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Links - gray with underline by default, accent on hover. Applies everywhere in content. */
+  .site-content :is(p, li, blockquote, td, th) a,
+  .site-content :is(p, li, blockquote, td, th) a:visited {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgb(156 163 175);
+    transition: color 0.15s, text-decoration-color 0.15s;
+  }
+
+  .site-content :is(p, li, blockquote, td, th) a:hover {
+    color: var(--accent-color);
+    text-decoration-color: var(--accent-color);
+  }
+
+  /* Strong / em / del */
+  .site-content strong {
+    font-weight: 700;
+  }
+
+  .site-content em {
+    font-style: italic;
+  }
+
+  .site-content del {
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+
+  /* Inline code */
+  .site-content :not(pre)>code {
+    font-family: var(--font-mono, ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace);
+    font-size: 0.82em;
+    background: rgb(243 244 246);
+    color: rgb(31 41 55);
+    border: 1px solid rgb(229 231 235);
+    border-radius: 3px;
+    padding: 0.1em 0.35em;
+    box-shadow: none;
+    text-shadow: none;
+    white-space: nowrap;
+  }
+
+  .dark .site-content :not(pre)>code {
+    background: rgb(39 39 42 / 0.7);
+    color: rgb(228 228 231);
+    border-color: rgb(63 63 70 / 0.7);
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  /* Code blocks */
+  .site-content pre {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    border-radius: 2px;
+    margin: 1em 0;
+    padding: 0.9em 1.1em;
+    background: #f6f8fa;
+    border: 1px solid rgb(226 232 240);
+  }
+
+  .dark .site-content pre {
+    background: rgb(17 24 39);
+    border-color: rgb(31 41 55);
+  }
+
+  .site-content pre code {
+    font-size: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+  }
+
+  /* Blockquote */
+  .site-content blockquote {
+    border-left: 3px solid var(--accent-color);
+    margin: 1em 0;
+    padding: 0.2em 1em;
+    font-style: italic;
+    color: rgb(75 85 99);
+  }
+
+  .dark .site-content blockquote {
+    color: rgb(156 163 175);
+  }
+
+  /* Lists */
+  .site-content ul {
+    list-style-type: disc;
+    padding-left: 1.4em;
+    margin: 0 0 0.9em;
+  }
+
+  .site-content ol {
+    list-style-type: decimal;
+    padding-left: 1.4em;
+    margin: 0 0 0.9em;
+  }
+
+  .site-content li {
+    margin: 0.3em 0;
+  }
+
+  .site-content li>ul,
+  .site-content li>ol {
+    margin-top: 0.2em;
+    margin-bottom: 0.2em;
+  }
+
+  .site-content li>p {
+    margin: 0;
+  }
+
+  /* Images */
+  .site-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .site-content figure {
+    margin: 1.25em 0;
+  }
+
+  /* Center pictures/images in post content - scoped to NOT inside not-prose (e.g. avatar) */
+  .site-content picture {
+    display: block;
+    max-width: 100%;
+  }
+
+  .site-content picture img {
+    border-radius: 6px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .note-content {
+    max-width: 52rem;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+  }
+
+  .note-content picture {
+    max-width: min(100%, 34rem);
+  }
+
+  /* Center images in post article body */
+  .post-body picture,
+  article.site-content picture {
+    margin: 1.5em auto;
+    text-align: center;
+  }
+
+  .post-body picture img,
+  article.site-content picture img {
+    margin: 0 auto;
+  }
+
+  .site-content figcaption {
+    font-size: 0.78rem;
+    color: rgb(107 114 128);
+    margin-top: 0.4em;
+    text-align: center;
+    font-style: italic;
+  }
+
+  .dark .site-content figcaption {
+    color: rgb(161 161 170);
+  }
+
+  /* Tables */
+  .site-content .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    margin: 1.1em 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .site-content .table-scroll:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  .site-content .table-scroll > table {
+    margin: 0;
+    min-width: 100%;
+    width: max-content;
+  }
+
+  .site-content table {
+    width: 100%;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 1.1em 0;
+    border: 1px solid rgb(229 223 211 / 0.95);
+    background: rgb(251 250 246 / 0.62);
+  }
+
+  .dark .site-content table {
+    border-color: rgb(63 63 70 / 0.95);
+    background: rgb(20 20 20 / 0.82);
+  }
+
+  .site-content thead th {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.55em 0.8em;
+    border-bottom: 2px solid var(--accent-color);
+    color: rgb(82 82 91);
+    background: rgb(251 250 246 / 0.94);
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .dark .site-content thead th {
+    color: rgb(156 163 175);
+    background: rgb(24 24 27 / 0.95);
+  }
+
+  .site-content thead th code,
+  .wide-wrap table th code {
+    font-size: inherit;
+    font-family: inherit;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    color: inherit;
+    white-space: nowrap;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .site-content td {
+    padding: 0.58em 0.8em;
+    border-bottom: 1px solid rgb(235 230 219 / 0.95);
+    color: rgb(39 39 42);
+    vertical-align: top;
+    max-width: 22rem;
+  }
+
+  .dark .site-content td {
+    border-bottom-color: rgb(39 39 42);
+    color: rgb(228 228 231);
+  }
+
+  .site-content tbody td:first-child {
+    font-weight: 700;
+    color: rgb(17 24 39);
+    width: 1%;
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .dark .site-content tbody td:first-child {
+    color: rgb(250 250 250);
+  }
+
+  /* Table cell inline code */
+  .site-content td code,
+  .wide-wrap table td code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.82em;
+    background: rgb(243 244 246 / 0.85);
+    color: rgb(31 41 55);
+    border: 1px solid rgb(229 231 235 / 0.85);
+    border-radius: 3px;
+    padding: 0.1em 0.35em;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    white-space: nowrap;
+  }
+
+  .dark .site-content td code,
+  .dark .wide-wrap table td code {
+    background: rgb(39 39 42 / 0.7);
+    color: rgb(228 228 231);
+    border-color: rgb(63 63 70 / 0.7);
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Unbox first-column code elements so row headers render cleanly as bold monospace labels */
+  .site-content tbody td:first-child code,
+  .wide-wrap table tbody td:first-child code {
+    font-size: inherit;
+    font-family: inherit;
+    font-weight: inherit;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    color: inherit;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .site-content .table-icon,
+  .wide-wrap .table-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.25em;
+    vertical-align: -0.12em;
+    stroke-width: 2.6;
+  }
+
+  .site-content .table-icon:only-child,
+  .wide-wrap .table-icon:only-child {
+    margin-right: 0;
+  }
+
+  .site-content .table-icon-check,
+  .wide-wrap .table-icon-check {
+    color: rgb(22 163 74);
+  }
+
+  .site-content .table-icon-warn,
+  .wide-wrap .table-icon-warn {
+    color: rgb(202 138 4);
+  }
+
+  .site-content .table-icon-no,
+  .wide-wrap .table-icon-no {
+    color: rgb(220 38 38);
+  }
+
+  .site-content tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .site-content tbody tr:nth-child(even) {
+    background: rgb(255 255 255 / 0.45);
+  }
+
+  .dark .site-content tbody tr:nth-child(even) {
+    background: rgb(255 255 255 / 0.025);
+  }
+
+  @media (max-width: 767px) {
+    .site-content .table-scroll {
+      background:
+        linear-gradient(90deg, rgb(251 250 246) 30%, rgb(251 250 246 / 0)) left center / 1.2rem 100% no-repeat,
+        linear-gradient(270deg, rgb(251 250 246) 30%, rgb(251 250 246 / 0)) right center / 1.2rem 100% no-repeat;
+    }
+
+    .dark .site-content .table-scroll {
+      background:
+        linear-gradient(90deg, rgb(20 20 20) 30%, rgb(20 20 20 / 0)) left center / 1.2rem 100% no-repeat,
+        linear-gradient(270deg, rgb(20 20 20) 30%, rgb(20 20 20 / 0)) right center / 1.2rem 100% no-repeat;
+    }
+
+    .site-content .table-scroll > table {
+      min-width: 100%;
+      width: max-content;
+      font-size: 0.78rem;
+    }
+
+    .site-content th,
+    .site-content td {
+      padding: 0.45em 0.65em;
+      max-width: 20rem;
+      white-space: normal;
+      vertical-align: top;
+    }
+
+    .site-content th,
+    .site-content tbody td:first-child {
+      max-width: none;
+      white-space: nowrap;
+    }
+  }
+
+  /* HR */
+  .site-content hr {
+    border: none;
+    border-top: 1px solid rgb(229 231 235);
+    margin: 1.5em 0;
+  }
+
+  .dark .site-content hr {
+    border-color: rgb(55 65 81);
+  }
+
+  /* Footnotes */
+  .site-content .footnote-ref {
+    font-family: var(--font-mono);
+    font-size: 0.68em;
+    line-height: 1;
+    margin-left: 0.12em;
+    vertical-align: super;
+  }
+
+  .site-content .footnote-ref a,
+  .site-content .footnote-ref a:visited {
+    color: rgb(75 85 99);
+    text-decoration: none;
+    border-bottom: 1px solid rgb(156 163 175);
+  }
+
+  .site-content .footnote-ref a:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+  }
+
+  .dark .site-content .footnote-ref a,
+  .dark .site-content .footnote-ref a:visited {
+    color: rgb(156 163 175);
+    border-color: rgb(75 85 99);
+  }
+
+  .dark .site-content .footnote-ref a:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+  }
+
+  .site-content .footnotes {
+    margin-top: 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgb(229 231 235);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: rgb(75 85 99);
+  }
+
+  .dark .site-content .footnotes {
+    border-color: rgb(55 65 81);
+    color: rgb(156 163 175);
+  }
+
+  .site-content .footnotes ol {
+    padding-left: 1.25rem;
+    margin: 0;
+  }
+
+  .site-content .footnotes li {
+    margin: 0.35rem 0;
+    padding-left: 0.15rem;
+  }
+
+  .site-content .footnotes li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: rgb(107 114 128);
+  }
+
+  .dark .site-content .footnotes li::marker {
+    color: rgb(156 163 175);
+  }
+
+  .site-content .footnotes a,
+  .site-content .footnotes a:visited {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: rgb(156 163 175);
+  }
+
+  .site-content .footnotes a:hover {
+    color: var(--accent-color);
+    text-decoration-color: var(--accent-color);
+  }
+
+  .site-content .footnotes .footnote-backref {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    margin-left: 0.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── .not-prose escape hatch ── */
+  /* Reset all typography on .not-prose children so components render unaffected */
+  .site-content .not-prose {
+    font-family: var(--font-serif);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .site-content .not-prose h1,
+  .site-content .not-prose h2,
+  .site-content .not-prose h3,
+  .site-content .not-prose h4,
+  .site-content .not-prose h5,
+  .site-content .not-prose h6 {
+    font-family: var(--font-display);
+    font-size: inherit;
+    font-weight: 600;
+    margin: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+    color: inherit;
+  }
+
+  .site-content .not-prose p {
+    margin: 0;
+  }
+
+  .site-content .not-prose a {
+    text-decoration: none;
+  }
+
+  /* Re-enable underlines for external links inside feed card note/now previews */
+  .site-content .feed-card-full .not-prose a:not(.device-link):not([href^="/"]):not([href^="https://carteakey.dev/"]) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* Reset not-prose picture centering (e.g. avatars) */
+  .site-content .not-prose picture {
+    margin: 0;
+    text-align: inherit;
+  }
+
+  .site-content .not-prose picture img {
+    border-radius: inherit;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .site-content .not-prose ul,
+  .site-content .not-prose ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .site-content .not-prose pre {
+    font-size: inherit;
+    background: initial;
+    border: initial;
+    padding: initial;
+    margin: initial;
+  }
+
+  .site-content .not-prose code {
+    font-size: inherit;
+    background: initial;
+    border: initial;
+    padding: initial;
+  }
+
+  .site-content .not-prose blockquote {
+    border-left: none;
+    padding: 0;
+    margin: 0;
+    font-style: inherit;
+    color: inherit;
+  }
+
+  .site-content .not-prose table {
+    font-size: inherit;
+  }
+}

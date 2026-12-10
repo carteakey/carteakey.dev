@@ -1,0 +1,707 @@
+/* Post layout, rails, reading progress, meta, body, byline, endbar, TOC */
+@layer utilities {
+  .learning-post-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-block: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .dark .learning-post-panel {
+    border-color: rgb(63 63 70 / 0.95);
+  }
+
+  /* Reading tracker and upvote share one row at the end of a post. */
+  .post-endbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1.5rem;
+    padding: 0.75rem 0;
+    border-block: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .dark .post-endbar {
+    border-color: rgb(63 63 70 / 0.95);
+  }
+
+  /* Let the tracker's text and button join the bar's own row: text first, then
+     Mark as read and the upvote together (wrapping under the text on phones). */
+  .post-endbar .learning-post-panel {
+    display: contents;
+  }
+
+  .post-endbar .learning-post-panel > div {
+    flex: 1 1 100%;
+  }
+
+  @media (min-width: 640px) {
+    .post-endbar .learning-post-panel > div {
+      flex: 1 1 auto;
+    }
+  }
+
+  .post-outline-mobile {
+    margin: 0 0 1.25rem;
+  }
+
+  .post-outline-mobile summary {
+    cursor: pointer;
+  }
+
+  .post-outline-mobile-list {
+    max-height: 50vh;
+    margin-top: 0.6rem;
+    overflow-y: auto;
+    font-size: 0.9rem;
+  }
+
+  .learning-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid rgb(209 213 219 / 1);
+    border-radius: 0.16rem;
+    background: transparent;
+    padding: 0.4rem 0.55rem;
+    color: rgb(82 82 91 / 1);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .learning-toggle:hover,
+  .learning-toggle.is-complete {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+
+  .learning-toggle.is-complete svg {
+    stroke-width: 3;
+  }
+
+  .dark .learning-toggle {
+    border-color: rgb(63 63 70 / 1);
+    color: rgb(161 161 170 / 1);
+  }
+
+  .dark .learning-toggle:hover,
+  .dark .learning-toggle.is-complete {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+
+  @media (max-width: 639px) {
+    .learning-post-panel {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
+  .post-wrap {
+    position: relative;
+    max-width: 56rem;
+    margin: 0 auto;
+  }
+
+  .post-shell {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+  }
+
+  /* Give post rails their own desktop columns instead of squeezing them into
+     the reading measure or floating them outside the viewport. */
+  @media (min-width: 1280px) {
+    .post-wrap {
+      display: grid;
+      grid-template-columns: minmax(13rem, 15rem) minmax(0, 52rem) minmax(13rem, 15rem);
+      column-gap: 1.5rem;
+      width: min(calc(100vw - 3rem), 88rem);
+      max-width: none;
+      margin: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .post-rail-left {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .post-rail-right {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .post-rail-inner {
+      width: 100%;
+    }
+
+    .post-shell {
+      grid-column: 2;
+      grid-row: 1;
+      max-width: none;
+      margin: 0;
+    }
+
+  }
+
+  .post-header {
+    padding-bottom: 0.75rem;
+  }
+
+
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    height: 2px;
+    z-index: 50;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .reading-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-color);
+    transition: width 80ms linear;
+  }
+
+  .post-title-eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: "Press Start 2P", var(--font-monument);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    color: var(--accent-color);
+  }
+
+  .post-title {
+    margin: 0;
+    font-family: var(--font-monument);
+    font-optical-sizing: auto;
+    font-size: 1.85rem;
+    line-height: 1.06;
+    letter-spacing: -0.005em;
+    font-weight: 800;
+    color: rgb(17 24 39 / 1);
+  }
+
+  @media (min-width: 768px) {
+    .post-title {
+      font-size: 2.4rem;
+    }
+  }
+
+  .dark .post-title {
+    color: rgb(250 250 250 / 1);
+  }
+
+  .post-dek {
+    margin-top: 0.55rem;
+    max-width: 50rem;
+    font-family: var(--font-sans);
+    font-size: 1.02rem;
+    line-height: 1.42;
+    color: rgb(82 82 91 / 1);
+  }
+
+  .dark .post-dek {
+    color: rgb(161 161 170 / 1);
+  }
+
+  .post-meta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .post-meta-row {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+  }
+
+  .post-meta-primary,
+  .post-meta-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .post-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgb(82 82 91 / 1);
+  }
+
+  .dark .post-meta-chip {
+    color: rgb(161 161 170 / 1);
+  }
+
+  .post-body {
+    margin-top: 1rem;
+    font-family: var(--font-sans);
+    font-size: 1.04rem;
+    line-height: 1.58;
+    color: rgb(24 24 27 / 1);
+  }
+
+  .dark .post-body {
+    color: rgb(228 228 231 / 1);
+  }
+
+  .post-body h1,
+  .post-body h2,
+  .post-body h3,
+  .post-body h4,
+  .post-body h5,
+  .post-body h6 {
+    font-family: var(--font-sans);
+    line-height: 1.1;
+    letter-spacing: 0;
+    font-weight: 700;
+  }
+
+  /* Section headings share the Fraunces title voice; h4-h6 stay in Aile. */
+  .post-body h2,
+  .post-body h3:not(:where(.data-card-title)) {
+    font-family: var(--font-monument);
+    font-variation-settings: "opsz" 72;
+    letter-spacing: -0.01em;
+  }
+
+  .post-body h2 {
+    font-size: 1.32rem;
+    margin-top: 1.65em;
+    margin-bottom: 0.5em;
+    padding-bottom: 0.22em;
+    border-bottom: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .post-body h3:not(:where(.data-card-title)) {
+    font-size: 1.14rem;
+    margin-top: 1.35em;
+    margin-bottom: 0.4em;
+  }
+
+  .dark .post-body h2 {
+    border-bottom-color: rgb(63 63 70 / 0.9);
+  }
+
+  /* Not inside chart figures: they set their own type. */
+  .post-body :is(p, li):not(:where(.data-card *)) {
+    font-size: 1.04rem;
+    line-height: 1.58;
+  }
+
+  /* End-of-post byline, like a magazine author note. */
+  /* The halftone needs ~6rem before the dots resolve into a face; smaller reads as static. */
+  .post-byline {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .dark .post-byline {
+    border-top-color: rgb(63 63 70 / 0.95);
+  }
+
+  .post-byline-avatar img {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: cover;
+  }
+
+  @media (min-width: 640px) {
+    .post-byline {
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .post-byline-avatar img {
+      width: 6rem;
+      height: 6rem;
+    }
+  }
+
+  .post-byline-kicker {
+    margin: 0 0 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgb(115 115 115 / 1);
+  }
+
+  .dark .post-byline-kicker {
+    color: rgb(161 161 170);
+  }
+
+  .post-byline-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: rgb(17 24 39 / 1);
+    text-decoration: none;
+  }
+
+  .dark .post-byline-name {
+    color: rgb(250 250 250 / 1);
+  }
+
+  .post-byline-name:hover {
+    color: var(--accent-color);
+  }
+
+  .post-byline-copy {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-serif);
+    font-size: 0.92rem;
+    line-height: 1.52;
+    color: rgb(82 82 91 / 1);
+  }
+
+  .dark .post-byline-copy {
+    color: rgb(161 161 170 / 1);
+  }
+
+  .post-byline-links {
+    display: flex;
+    gap: 0.9rem;
+    margin-top: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .post-byline-links a {
+    color: rgb(82 82 91 / 1);
+    text-decoration: none;
+  }
+
+  .post-byline-links a:hover {
+    color: var(--accent-color);
+  }
+
+  .dark .post-byline-links a {
+    color: rgb(161 161 170 / 1);
+  }
+
+
+  .post-panel-title {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgb(82 82 91 / 1);
+  }
+
+  .dark .post-panel-title {
+    color: rgb(161 161 170 / 1);
+  }
+
+  .post-status-copy,
+  .comment-pointer-copy {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.52;
+  }
+
+  .post-status-label {
+    font-family: var(--font-display);
+    font-size: 0.98em;
+    font-weight: 700;
+    color: rgb(17 24 39 / 1);
+  }
+
+  .dark .post-status-label {
+    color: rgb(250 250 250 / 1);
+  }
+
+  .comment-pointer-copy {
+    color: rgb(82 82 91 / 1);
+  }
+
+  .dark .comment-pointer-copy {
+    color: rgb(212 212 216 / 1);
+  }
+
+  .tmpl-post .toc a,
+  .tmpl-post .toc li {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    line-height: 1.42;
+    color: rgb(82 82 91 / 1);
+  }
+
+  .tmpl-post .toc a:hover {
+    color: var(--accent-color);
+  }
+
+  .dark .tmpl-post .toc a,
+  .dark .tmpl-post .toc li {
+    color: rgb(212 212 216 / 1);
+  }
+
+  /* Scrollspy active state - set by the IntersectionObserver in post.njk.
+     Deliberately placed in this same @layer utilities block as the base
+     .tmpl-post .toc a rule above, not the components-layer block where an
+     earlier version of this rule accidentally landed: Tailwind's cascade
+     layers make layer order absolute regardless of selector specificity,
+     so a components-layer rule can never beat a utilities-layer one no
+     matter how specific it is - cost a real debugging round to track down
+     why color wasn't applying despite winning on specificity alone. */
+  .tmpl-post .toc a.toc-active {
+    color: var(--accent-color);
+    font-weight: 600;
+    padding-left: 0.5rem;
+    margin-left: -0.5rem;
+    border-left: 2px solid var(--accent-color);
+  }
+
+  .breadcrumb-link,
+  .breadcrumb-current {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .breadcrumb-link {
+    color: rgb(107 114 128 / 1);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .breadcrumb-link:hover {
+    color: var(--accent-color);
+  }
+
+  .breadcrumb-current {
+    color: rgb(17 24 39 / 1);
+  }
+
+  .breadcrumb-separator {
+    color: rgb(156 163 175 / 1);
+  }
+
+  .dark .breadcrumb-link {
+    color: rgb(161 161 170 / 1);
+  }
+
+  .dark .breadcrumb-current {
+    color: rgb(244 244 245 / 1);
+  }
+
+  .dark .breadcrumb-separator {
+    color: rgb(113 113 122 / 1);
+  }
+
+  .post-action-button,
+  .comment-pointer-cta,
+  .post-series-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border: 1px solid rgb(214 207 193 / 0.96);
+    background: rgb(251 249 244 / 0.88);
+    color: rgb(63 63 70 / 1);
+    text-decoration: none;
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .post-action-button,
+  .comment-pointer-cta {
+    padding: 0.55rem 0.78rem;
+  }
+
+  .post-series-link {
+    padding: 0.58rem 0.84rem;
+    white-space: nowrap;
+  }
+
+  .post-action-button:hover,
+  .comment-pointer-cta:hover,
+  .post-series-link:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 42%, rgb(214 207 193));
+    background: color-mix(in srgb, var(--accent-color) 6%, rgb(251 249 244));
+    color: var(--accent-color);
+  }
+
+  .dark .post-action-button,
+  .dark .comment-pointer-cta,
+  .dark .post-series-link {
+    border-color: rgb(63 63 70 / 0.96);
+    background: rgb(20 20 20 / 0.88);
+    color: rgb(212 212 216 / 1);
+  }
+
+  .dark .post-action-button:hover,
+  .dark .comment-pointer-cta:hover,
+  .dark .post-series-link:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 42%, rgb(63 63 70));
+    background: color-mix(in srgb, var(--accent-color) 7%, rgb(20 20 20));
+    color: color-mix(in srgb, var(--accent-color) 78%, white);
+  }
+
+  .reaction-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.16rem;
+    border: 1px solid rgb(214 207 193 / 0.96);
+    background: rgb(251 249 244 / 0.88);
+    color: rgb(63 63 70 / 1);
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+  }
+
+  .reaction-button:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 42%, rgb(214 207 193));
+    background: color-mix(in srgb, var(--accent-color) 6%, rgb(251 249 244));
+    color: var(--accent-color);
+  }
+
+  .dark .reaction-button {
+    border-color: rgb(63 63 70 / 0.96);
+    background: rgb(20 20 20 / 0.88);
+    color: rgb(212 212 216 / 1);
+  }
+
+  .dark .reaction-button:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 42%, rgb(63 63 70));
+    background: color-mix(in srgb, var(--accent-color) 7%, rgb(20 20 20));
+    color: color-mix(in srgb, var(--accent-color) 78%, white);
+  }
+
+  .post-nav-link {
+    display: grid;
+    gap: 0.18rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid rgb(229 223 211 / 0.95);
+    text-decoration: none;
+  }
+
+  .post-nav-link:first-child {
+    border-top: 0;
+  }
+
+  .dark .post-nav-link {
+    border-top-color: rgb(39 39 42 / 0.9);
+  }
+
+  .post-nav-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgb(156 163 175 / 1);
+  }
+
+  .post-nav-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1.25;
+    color: rgb(17 24 39 / 1);
+  }
+
+  .dark .post-nav-title {
+    color: rgb(250 250 250 / 1);
+  }
+}
+
+/* Plain 1px post header rule */
+@layer components {
+  .post-divider,
+  .site-content hr.post-divider {
+    height: 0;
+    border: none;
+    border-top: 1px solid rgb(214 207 193 / 0.95);
+    margin: 0;
+  }
+
+  .dark .post-divider,
+  .dark .site-content hr.post-divider {
+    border-top-color: rgb(63 63 70 / 0.95);
+  }
+}
+
+/* TOC (Table of Contents) styles - generated by eleventy-plugin-toc */
+@layer components {
+  .toc {
+    font-size: 0.8rem;
+  }
+
+  .toc ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+  }
+
+  .toc ul ul {
+    padding-left: 0.875rem;
+    border-left: 1px solid rgb(229 231 235);
+    margin-top: 0.25rem;
+  }
+
+  .dark .toc ul ul {
+    border-color: rgb(55 65 81);
+  }
+
+  .toc li {
+    margin: 0;
+    padding: 0.15rem 0;
+  }
+
+  .toc a {
+    color: rgb(107 114 128);
+    text-decoration: none;
+    line-height: 1.35;
+    display: block;
+    transition: color 0.15s;
+  }
+
+  .toc a:hover {
+    color: var(--accent-color);
+  }
+
+  .dark .toc a {
+    color: rgb(156 163 175);
+  }
+
+
+  .dark .toc a:hover {
+    color: var(--accent-color);
+  }
+}

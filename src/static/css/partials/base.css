@@ -1,0 +1,273 @@
+/* Base resets, paper/grain surface, scrollbars, global media defaults, and print */
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+@layer base {
+  html {
+    font-size: 90%;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      font-size: 92.5%;
+    }
+  }
+}
+
+@layer base {
+  body {
+    font-size: 1rem;
+    line-height: 1.52;
+    position: relative;
+    z-index: 0;
+    color: rgb(17 24 39);
+    background-color: var(--zen-paper);
+    background-image: none;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    display: block;
+    z-index: -1;
+    /* Light paper needs a grayscale, higher-contrast grain: the same noise that reads
+       on #141414 is under 1% contrast on #fbfaf6. Dark mode keeps the original below. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.2' intercept='-0.6'/%3E%3CfeFuncG type='linear' slope='2.2' intercept='-0.6'/%3E%3CfeFuncB type='linear' slope='2.2' intercept='-0.6'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+    mix-blend-mode: multiply;
+    opacity: 0.2;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    display: block;
+    z-index: -1;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(120, 72, 24, 0.09) 100%);
+  }
+
+  .dark body {
+    color: rgb(228 228 231);
+    background-color: #141414;
+    background-image: none;
+  }
+
+  .dark body::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    mix-blend-mode: screen;
+    opacity: 0.1;
+  }
+
+  .dark body::after {
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.4) 100%);
+  }
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+/* Smooth page transitions */
+@layer base {
+  * {
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent-color) 35%, transparent);
+    color: inherit;
+  }
+}
+
+/* Refined scrollbar styling */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.4);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(156, 163, 175, 0.6);
+    background-clip: padding-box;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgba(75, 85, 99, 0.5);
+    background-clip: padding-box;
+  }
+
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(75, 85, 99, 0.7);
+    background-clip: padding-box;
+  }
+}
+
+.direct-link {
+  display: none;
+}
+
+pre[class*="language-"],
+code[class*="language-"] {
+  /* white-space: normal; */
+  /* overflow: auto;  */
+  /* word-break: break-word; */
+  font-size: 0.85rem !important;
+  font-family: var(--font-mono);
+}
+
+/* hide quotes for quote blocks */
+blockquote p::before {
+  display: none;
+}
+
+blockquote p:after {
+  display: none;
+}
+
+figure {
+  text-align: center;
+  display: table;
+  margin: 0.75rem auto;
+  max-width: min(100%, 44rem);
+}
+
+/* medium-zoom's overlay is dark, but .sketch-draw ink is black in light mode, so a
+   zoomed diagram vanished. Use a light overlay while a sketch is zoomed in light
+   mode; in dark mode the inverted (white) ink already reads on the dark overlay. */
+html:not(.dark) body:has(.sketch-draw.medium-zoom-image--opened) .medium-zoom-overlay {
+  background: rgb(251 250 246 / 0.97) !important;
+}
+
+picture {
+  display: block;
+  text-align: center;
+}
+
+/* Unlayered so it beats any @layer rule */
+.post-body figure > img,
+.post-body > img,
+.post-body picture > img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 44rem);
+  max-height: 20rem;
+  height: auto;
+  object-fit: contain;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 0.15rem;
+  border: none;
+  box-shadow: none;
+}
+
+/* Global picture img fallback */
+picture img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+}
+
+/* Title hover - MUST be unlayered to beat @layer utilities (Tailwind text-* classes).
+   Unlayered CSS always wins over any @layer regardless of specificity. */
+.title-hover {
+  transition: color 150ms ease;
+}
+
+.title-hover:hover,
+.site-content .title-hover:hover {
+  color: var(--accent-color) !important;
+}
+
+.pixelated {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.micro-button {
+  display: inline-block;
+  width: 88px;
+  height: 31px;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  vertical-align: middle;
+}
+
+.micro-button:hover {
+  transform: translateY(-1px);
+}
+
+@media print {
+  html {
+    font-size: 100%;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  body::before,
+  nav,
+  footer,
+  #toggleDarkMode,
+  .view-toggle,
+  .upvote-button,
+  .copy-code-btn,
+  script {
+    display: none !important;
+  }
+
+  main {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+
+  a,
+  a:visited {
+    color: #111 !important;
+    text-decoration: underline !important;
+  }
+
+  .not-prose .meta-text,
+  .meta-text {
+    color: #444 !important;
+  }
+}
