@@ -25,13 +25,13 @@ collectionArchetype: wall
 <div class="mx-auto" x-data="collectionView('projects-view', 'grid', ['grid', 'list'])" data-ai-filter-scope>
   <p class="editorial-support mb-4">I build local-first AI tools and benchmark everything. These are the tools currently taking up my evenings, newest and most-used first, mostly running on hardware I own. Each one is labelled by how the code was originally built: Human, AI Assisted or AI Generated. Later maintenance can differ.</p>
   <div class="mb-4 not-prose">{% include "components/authorship-filter.njk" %}</div>
-  <p class="editorial-support-compact mb-8">Status: <strong>Active</strong> = pushed recently · <strong>Alpha</strong> = usable but rough · <strong>Dormant</strong> = no recent push · <strong>Archived</strong> = repo archived · <strong>Learning</strong> = practice work · <strong>Coming soon</strong> / <strong>Playtesting</strong> = pre-release.</p>
+  <p class="editorial-support-compact mb-8">Status: <strong>Alpha</strong> = works for me, rough edges, may break · <strong>Beta</strong> = usable by others, still changing · <strong>Stable</strong> = does its job, finished or only maintained · <strong>Archived</strong> = not maintained, kept for the record.</p>
 
   {% if projects.current | enabled | length or projects.coming_soon | enabled | length %}
     <section class="mb-12" aria-labelledby="current-work-heading" data-ai-filter-section>
       <div class="mb-4">
         <h2 id="current-work-heading" class="editorial-kicker">Now shipping</h2>
-        <p class="editorial-support-compact mt-1">Projects in active development, playtesting, or getting ready for a public release. Everything here is Active unless a badge says otherwise.</p>
+        <p class="editorial-support-compact mt-1">Projects in active development or getting ready for a public release.</p>
       </div>
 
       <div class="projects-collection-grid projects-current-grid">
@@ -56,7 +56,7 @@ collectionArchetype: wall
                 {% else %}
                   <h3 class="editorial-title-compact m-0">{{ project.title }}</h3>
                 {% endif %}
-                {{ statusBadge(project.status, true) }}
+                {{ statusBadge(project.status) }}
               </div>
               <p class="mt-1 editorial-support-compact">{{ project.description }}</p>
               <div class="project-tile-footer">
@@ -163,7 +163,6 @@ collectionArchetype: wall
           <div>
             <a href="{% if project.url %}{{ project.url }}{% else %}{{ project.github }}{% endif %}" class="feed-list-title title-hover">{{ project.title }}</a>
             {% if project.year %}<span class="meta-text text-[0.78rem]">{{ project.year }}</span>{% endif %}
-            {{ statusBadge(project.status) }}
             {{ authorshipBadge(project.authored_by, false, "project") }}
             <p class="feed-list-desc">{{ project.description }}</p>
           </div>

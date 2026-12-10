@@ -1,21 +1,13 @@
-{% macro statusBadge(status, hideActive=false) %}
-  {% if status and not (hideActive and status == 'Active') %}
-    {% if status == 'Active' %}
-      {% set title = "Active - pushed in the last couple of months" %}
-    {% elif status == 'Alpha' %}
-      {% set title = "Alpha - usable but rough" %}
-    {% elif status == 'Dormant' %}
-      {% set title = "Dormant - no recent push" %}
+{% macro statusBadge(status) %}
+  {% if status %}
+    {% if status == 'Alpha' %}
+      {% set title = "Alpha - works for me, rough edges, may break" %}
+    {% elif status == 'Beta' %}
+      {% set title = "Beta - usable by others, still changing" %}
+    {% elif status == 'Stable' %}
+      {% set title = "Stable - does its job, finished or only maintained" %}
     {% elif status == 'Archived' %}
-      {% set title = "Archived - repo archived" %}
-    {% elif status == 'Learning' %}
-      {% set title = "Learning - practice work, not a product" %}
-    {% elif status == 'Coming soon' %}
-      {% set title = "Coming soon - pre-release" %}
-    {% elif status == 'Preview' %}
-      {% set title = "Preview - running for me, not public yet" %}
-    {% elif status == 'Playtesting' %}
-      {% set title = "Playtesting - pre-release" %}
+      {% set title = "Archived - not maintained, kept for the record" %}
     {% else %}
       {% set title = status %}
     {% endif %}

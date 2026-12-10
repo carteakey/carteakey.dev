@@ -6,6 +6,8 @@ import { load } from "js-yaml";
 // Run with `npm run check:content`. Exits non-zero when a rule is violated.
 
 const ARCHETYPES = ["index", "wall", "shelf", "ledger"];
+const PROJECT_STATUSES = ["Alpha", "Beta", "Stable", "Archived"];
+const PROJECT_STATUS_SECTIONS = ["current", "coming_soon", "projects"];
 
 // Collection pages must declare which archetype they follow. The expected
 // archetype per page lives in src/_data/collectionViews.yaml (see
@@ -170,9 +172,37 @@ async function checkCollectionPages() {
   }
 }
 
+async function checkProjects() {
+  const rel = "src/_data/projects.yaml";
+  let data;
+  try {
+    data = load(await readFile(rel, "utf8")) || {};
+  } catch (error) {
+    problems.push(`${rel}: could not read or parse YAML: ${error.message}`);
+    return;
+  }
+
+  for (const section of PROJECT_STATUS_SECTIONS) {
+    const items = Array.isArray(data[section]) ? data[section] : [];
+    for (const item of items) {
+      const title = item?.title || "(untitled)";
+      if (!item?.status) {
+        problems.push(
+          `${rel}: ${section} "${title}" is missing \`status\` (use ${PROJECT_STATUSES.join(", ")})`,
+        );
+      } else if (!PROJECT_STATUSES.includes(item.status)) {
+        problems.push(
+          `${rel}: ${section} "${title}" has unknown status "${item.status}" (use ${PROJECT_STATUSES.join(", ")})`,
+        );
+      }
+    }
+  }
+}
+
 async function main() {
   await checkContentFiles();
   await checkCollectionPages();
+  await checkProjects();
 
   if (problems.length > 0) {
     console.error(`\nContent checks failed (${problems.length}):`);
@@ -182,7 +212,7 @@ async function main() {
   }
 
   console.log(
-    "Content checks passed: tags, dates, and collection archetypes are within policy.",
+    "Content checks passed: tags, dates, project statuses, and collection archetypes are within policy.",
   );
 }
 
