@@ -4,11 +4,11 @@ The published site uses five families:
 
 - **Iosevka Aile** (self-hosted) for body, card and list titles, and editorial text. It is the quasi-proportional cut of Iosevka, so it shares letterforms with the mono labels.
 - **Ioskeley Mono** (self-hosted) for code, labels, dates, and other metadata.
-- **Fraunces** (Google Fonts) for page titles, post titles, and post `h2`/`h3` headings.
-- **Press Start 2P** (Google Fonts) for the pixel name on the homepage.
+- **Fraunces** (self-hosted) for page titles, post titles, and post `h2`/`h3` headings.
+- **Press Start 2P** (self-hosted) for the pixel name on the homepage.
 - **Caveat** (self-hosted) for handwritten editorial annotations.
 
-The Iosevka Aile 400 file is preloaded because it is used above the fold on every page. Other weights, italics, monospace, and Caveat stay demand-loaded through `@font-face`.
+The Iosevka Aile 400, Ioskeley Mono Regular, and Press Start 2P files are preloaded because they are used above the fold. Other weights, italics, Fraunces, and Caveat stay demand-loaded through `@font-face` with `font-display: swap`.
 
 ### Iosevka Aile subsetting
 
@@ -22,6 +22,19 @@ pyftsubset iosevka-aile-latin-400-normal.woff2 \
 ```
 
 Characters outside these ranges (CJK, emoji, box drawing in prose) fall back to the system stack. Re-run this when adding a weight, or widen the ranges if a post needs them.
+
+### Ioskeley Mono subsetting
+
+The files in `src/static/fonts/ioskeley-mono/` (SIL OFL 1.1) are subset from ~96–107 KB each down to ~35–40 KB each using `utils/subset-fonts.mjs`, which scans built `_site/` output for non-ASCII glyphs actually used in content and combines them with the Latin, arrow, math, box-drawing, block-element, and geometric-shape ranges:
+
+```sh
+npm run build:11ty
+node utils/subset-fonts.mjs
+```
+
+### Fraunces self-hosting
+
+`src/static/fonts/fraunces/` holds the variable Latin upright (`Fraunces-latin.woff2`, ~66 KB) and italic (`Fraunces-Italic-latin.woff2`, ~77 KB) cuts alongside `LICENSE` (SIL OFL 1.1), generated from upstream `google/fonts/ofl/fraunces` (`Fraunces[SOFT,WONK,opsz,wght].ttf` and `Fraunces-Italic[SOFT,WONK,opsz,wght].ttf`) by pinning `SOFT=0`, `WONK=1`, `wght=(300, 900)` via `fontTools.varLib.instancer` (keeping `opsz` `9..144`) and subsetting with `pyftsubset` to the Latin `unicode-range`.
 
 ## Trimmed font history
 
