@@ -304,6 +304,15 @@ hasEthicalAds: false
         </button>
         <span id="upvoteMessage" class="ml-2 text-sm text-gray-500 dark:text-gray-400 hidden">Thanks for your upvote!</span>
       </div>
+      <a
+        href="/ask/?q={{ ('Tell me about \"' ~ title ~ '\" (' ~ page.url ~ ')') | urlencode }}"
+        class="post-action-button no-underline"
+        title="Ask agentcart about this post"
+        data-ask-post-link
+      >
+        {% feather "message-square", class="w-4 h-4 text-gray-500 dark:text-gray-400" %}
+        <span class="text-[0.78rem] font-medium text-gray-600 dark:text-gray-300">Ask agentcart</span>
+      </a>
     </div>
     <p id="learningLiveStatus" class="sr-only" aria-live="polite"></p>
     <script defer src="/static/js/learning-progress.js?v={{ versions.version }}"></script>
@@ -617,25 +626,57 @@ hasEthicalAds: false
       {%- set sortedRelated = relatedPosts | sort(attribute='score') | reverse %}
 
       {%- set currentFolder = null %}
+      {%- set seriesPrev = null %}
+      {%- set seriesNext = null %}
+      {%- set seriesPart = null %}
       {%- for folder in collections.postFolders %}
         {%- for p in folder.posts %}
           {%- if p.url == page.url %}
             {%- set currentFolder = folder %}
+            {%- set seriesPart = folder.posts.length - loop.index0 %}
+            {%- if not loop.last %}
+              {%- set seriesPrev = folder.posts[loop.index0 + 1] %}
+            {%- endif %}
+            {%- if not loop.first %}
+              {%- set seriesNext = folder.posts[loop.index0 - 1] %}
+            {%- endif %}
           {%- endif %}
         {%- endfor %}
       {%- endfor %}
 
       {%- if currentFolder %}
         <hr class="my-8" />
-        <section class="series-callout">
-          <div class="not-prose surface surface-padding text-sm text-gray-800 dark:text-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              {% feather "folder", class="w-5 h-5 shrink-0 opacity-70 text-gray-500" %}
-              <span>This post is part of the <strong>{{ currentFolder.name }}</strong> series.</span>
+        <section class="series-callout" aria-label="Series navigation">
+          <div class="not-prose surface surface-padding text-sm text-gray-800 dark:text-gray-300 flex flex-col gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                {% feather "folder", class="w-5 h-5 shrink-0 opacity-70 text-gray-500" %}
+                <span>This post is part {{ seriesPart }} of {{ currentFolder.posts.length }} in the <strong>{{ currentFolder.name }}</strong> series.</span>
+              </div>
+              <a href="{{ currentFolder.url | url }}" class="post-series-link shrink-0">
+                View all {{ currentFolder.posts.length }} posts {% feather "arrow-right", class="w-3.5 h-3.5" %}
+              </a>
             </div>
-            <a href="{{ currentFolder.url | url }}" class="post-series-link">
-              View all {{ currentFolder.posts.length }} posts {% feather "arrow-right", class="w-3.5 h-3.5" %}
-            </a>
+            {%- if seriesPrev or seriesNext %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-xs">
+              <div>
+                {%- if seriesPrev %}
+                  <a href="{{ seriesPrev.url | url }}" class="post-nav-link title-hover block">
+                    <span class="post-nav-kicker">← Previous in Series</span>
+                    <span class="post-nav-title">{{ seriesPrev.data.title }}</span>
+                  </a>
+                {%- endif %}
+              </div>
+              <div class="sm:text-right">
+                {%- if seriesNext %}
+                  <a href="{{ seriesNext.url | url }}" class="post-nav-link title-hover block">
+                    <span class="post-nav-kicker">Next in Series →</span>
+                    <span class="post-nav-title">{{ seriesNext.data.title }}</span>
+                  </a>
+                {%- endif %}
+              </div>
+            </div>
+            {%- endif %}
           </div>
         </section>
       {%- endif %}

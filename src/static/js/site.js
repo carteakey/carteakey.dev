@@ -178,4 +178,204 @@
       }
     });
   });
+
+  // Cmd/Ctrl+K quick-search & jump palette
+  onReady(() => {
+    const backdrop = document.getElementById("cmdPalette");
+    const input = document.getElementById("cmdPaletteInput");
+    const list = document.getElementById("cmdPaletteList");
+    const status = document.getElementById("cmdPaletteStatus");
+    if (!backdrop || !input || !list) return;
+
+    const SLASHPAGES = [
+      { title: "Home", url: "/", type: "page" },
+      { title: "Writing / Blog", url: "/blog/", type: "page" },
+      { title: "Feed", url: "/feed/", type: "page" },
+      { title: "Notes", url: "/notes/", type: "page" },
+      { title: "Snippets", url: "/snippets/", type: "page" },
+      { title: "Projects", url: "/projects/", type: "page" },
+      { title: "Ask agentcart", url: "/ask/", type: "page" },
+      { title: "Now", url: "/now/", type: "page" },
+      { title: "Data", url: "/data/", type: "page" },
+      { title: "Uses", url: "/uses/", type: "page" },
+      { title: "Reading", url: "/reading/", type: "page" },
+      { title: "Watching", url: "/watching/", type: "page" },
+      { title: "Search", url: "/search/", type: "page" },
+      { title: "More", url: "/more/", type: "page" },
+    ];
+
+    let indexItems = null;
+    let indexLoaded = false;
+    let activeIdx = 0;
+    let lastFocused = null;
+    let currentResults = [];
+
+    const assetVersion =
+      document.querySelector("script[data-asset-version]")?.dataset
+        .assetVersion || "";
+
+    const loadIndex = async () => {
+      if (indexLoaded) return;
+      indexLoaded = true;
+      if (status) status.textContent = "Loading index...";
+      try {
+        const qs = assetVersion
+          ? `?v=${encodeURIComponent(assetVersion)}`
+          : "";
+        const res = await fetch(`/search-index.json${qs}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            indexItems = data;
+          } else if (data && Array.isArray(data.items)) {
+            indexItems = data.items;
+          }
+          if (status) {
+            status.textContent = indexItems
+              ? `${indexItems.length} indexed`
+              : "";
+          }
+          render();
+          return;
+        }
+      } catch (_) {
+        // graceful fallback when /search-index.json is unavailable
+      }
+      if (status) status.textContent = "Quick jump";
+    };
+
+    const render = () => {
+      const q = input.value.trim();
+      const needle = q.toLowerCase();
+      const items = [];
+
+      if (!needle) {
+        items.push(...SLASHPAGES.slice(0, 8));
+      } else {
+        for (const page of SLASHPAGES) {
+          if (
+            page.title.toLowerCase().includes(needle) ||
+            page.url.toLowerCase().includes(needle)
+          ) {
+            items.push(page);
+          }
+        }
+        if (Array.isArray(indexItems)) {
+          for (const entry of indexItems) {
+            if (items.length >= 10) break;
+            const hay = [
+              entry.title,
+              entry.description,
+              entry.summary,
+              entry.url,
+              ...(Array.isArray(entry.tags) ? entry.tags : []),
+            ]
+              .filter(Boolean)
+              .join(" ")
+              .toLowerCase();
+            if (hay.includes(needle)) {
+              items.push({
+                title: entry.title || entry.url,
+                url: entry.url,
+                type: entry.type || "post",
+              });
+            }
+          }
+        }
+        items.push({
+          title: `Search site for "${q}"`,
+          url: `/search/?q=${encodeURIComponent(q)}`,
+          type: "search",
+        });
+        items.push({
+          title: `Ask agentcart: "${q}"`,
+          url: `/ask/?q=${encodeURIComponent(q)}`,
+          type: "ask",
+        });
+      }
+
+      currentResults = items.slice(0, 12);
+      if (activeIdx >= currentResults.length) activeIdx = 0;
+
+      list.innerHTML = "";
+      currentResults.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(idx === activeIdx));
+        li.className = "cmd-palette-item";
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "cmd-palette-item-title";
+        titleSpan.textContent = item.title;
+
+        const metaSpan = document.createElement("span");
+        metaSpan.className = "cmd-palette-item-meta";
+        metaSpan.textContent = item.type || "link";
+
+        li.appendChild(titleSpan);
+        li.appendChild(metaSpan);
+        li.addEventListener("click", () => {
+          window.location.href = item.url;
+        });
+        list.appendChild(li);
+      });
+    };
+
+    const openPalette = () => {
+      lastFocused = document.activeElement;
+      backdrop.hidden = false;
+      activeIdx = 0;
+      render();
+      loadIndex();
+      input.focus();
+      input.select();
+    };
+
+    const closePalette = () => {
+      backdrop.hidden = true;
+      if (lastFocused && typeof lastFocused.focus === "function") {
+        lastFocused.focus();
+      }
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (backdrop.hidden) openPalette();
+        else closePalette();
+        return;
+      }
+      if (backdrop.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (currentResults.length) {
+          activeIdx = (activeIdx + 1) % currentResults.length;
+          render();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (currentResults.length) {
+          activeIdx =
+            (activeIdx - 1 + currentResults.length) % currentResults.length;
+          render();
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const selected = currentResults[activeIdx];
+        if (selected) window.location.href = selected.url;
+      }
+    });
+
+    input.addEventListener("input", () => {
+      activeIdx = 0;
+      render();
+    });
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closePalette();
+    });
+  });
 })();

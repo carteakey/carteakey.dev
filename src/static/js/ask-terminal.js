@@ -1154,7 +1154,8 @@
 
   // ?preview=limit|queue|down shows those screens without a backend, since
   // locally there is no Upstash and so no limit or queue to hit.
-  const preview = new URLSearchParams(location.search).get("preview");
+  const params = new URLSearchParams(location.search);
+  const preview = params.get("preview");
   if (preview === "limit") showLimit();
   else if (preview === "down") showDown();
   else if (preview === "queue") {
@@ -1170,6 +1171,12 @@
     }, 5400);
   } else {
     restoreSession();
+    const initialQuery = params.get("q");
+    if (initialQuery && initialQuery.trim()) {
+      input.value = initialQuery.trim();
+      autosize();
+      notice("Pre-filled from link — press Enter to send.");
+    }
   }
 
   input.focus({ preventScroll: true });

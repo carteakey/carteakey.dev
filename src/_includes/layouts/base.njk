@@ -387,6 +387,20 @@
     </div>
   </div>
 
+  <div id="cmdPalette" class="cmd-palette-backdrop" hidden role="dialog" aria-modal="true" aria-label="Quick search and jump palette">
+    <div class="cmd-palette-panel">
+      <div class="cmd-palette-head">
+        <input id="cmdPaletteInput" type="search" class="cmd-palette-input" placeholder="Jump to page, search site, or ask agentcart..." autocomplete="off" spellcheck="false" aria-label="Quick search" />
+        <kbd class="cmd-palette-kbd">ESC</kbd>
+      </div>
+      <ul id="cmdPaletteList" class="cmd-palette-list" role="listbox"></ul>
+      <div class="cmd-palette-foot">
+        <span>↑↓ navigate · ↵ open · ⌘K toggle</span>
+        <span id="cmdPaletteStatus"></span>
+      </div>
+    </div>
+  </div>
+
   {# Medium Zoom: only loaded on pages that contain zoomable images. #}
   {% if content and 'data-zoomable' in content %}
   <script defer src="/static/js/vendor/medium-zoom.min.js?v={{ versions.version }}"></script>
