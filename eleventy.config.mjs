@@ -25,6 +25,18 @@ import {
   clearSocialImageCache,
   resolveSocialImage,
 } from "./src/_utils/socialImage.js";
+import {
+  shouldHideContent as publishingShouldHideContent,
+  isVisibleContent as publishingIsVisibleContent,
+  archiveDateTime,
+  archiveDateSegment,
+  dateTimeFromInput,
+  stripHtmlToText,
+  filterTagList,
+  collectTagList,
+  sortPosts,
+  selectFeaturedPost,
+} from "./utils/publishing.mjs";
 
 // Keep expensive transforms outside the clean publish directory. Eleventy Image
 // keys its output by source contents and encoding options; publish only the
@@ -50,79 +62,11 @@ const IS_PRODUCTION_BUILD =
 const SHOW_HIDDEN_CONTENT =
   process.env.SHOW_HIDDEN === "true" || !IS_PRODUCTION_BUILD;
 
-function shouldHideContent(item) {
-  return item?.data?.hidden === true && !SHOW_HIDDEN_CONTENT;
-}
+const shouldHideContent = (item) =>
+  publishingShouldHideContent(item, { showHidden: SHOW_HIDDEN_CONTENT });
 
-function isVisibleContent(item, now = new Date()) {
-  return !shouldHideContent(item) && (!item?.date || !(item.date > now));
-}
-
-function archiveDateTime(dateInput) {
-  if (typeof dateInput === "string") {
-    return DateTime.fromISO(dateInput);
-  }
-  if (dateInput instanceof Date) {
-    return DateTime.fromJSDate(dateInput);
-  }
-  return DateTime.fromISO(dateInput.toString());
-}
-
-function archiveDateSegment(dateInput) {
-  if (typeof dateInput === "string") {
-    return dateInput;
-  }
-  if (dateInput instanceof Date) {
-    return DateTime.fromJSDate(dateInput).toFormat("yyyy-MM-dd");
-  }
-  return dateInput.toString();
-}
-
-function dateTimeFromInput(dateInput, options = {}) {
-  if (dateInput instanceof DateTime) {
-    return dateInput;
-  }
-  if (dateInput instanceof Date) {
-    const isUtcDateOnly =
-      !options.zone &&
-      dateInput.getUTCHours() === 0 &&
-      dateInput.getUTCMinutes() === 0 &&
-      dateInput.getUTCSeconds() === 0 &&
-      dateInput.getUTCMilliseconds() === 0;
-    if (isUtcDateOnly) {
-      return DateTime.fromJSDate(dateInput, { zone: "utc" });
-    }
-    return DateTime.fromJSDate(dateInput, options);
-  }
-  if (typeof dateInput === "string") {
-    const parsed = DateTime.fromISO(dateInput, options);
-    if (parsed.isValid) {
-      return parsed;
-    }
-
-    return DateTime.fromJSDate(new Date(dateInput), options);
-  }
-  if (typeof dateInput === "number") {
-    return DateTime.fromMillis(dateInput, options);
-  }
-
-  return DateTime.invalid("invalid input");
-}
-
-function stripHtmlToText(content = "") {
-  return String(content)
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+const isVisibleContent = (item, now = new Date()) =>
+  publishingIsVisibleContent(item, now, { showHidden: SHOW_HIDDEN_CONTENT });
 
 function markdownItFootnotes(md) {
   const normalizeLabel = (label) =>
@@ -947,23 +891,6 @@ export default function (eleventyConfig) {
     return array.slice(0, n);
   });
 
-  function filterTagList(tags) {
-    return (tags || []).filter(
-      (tag) =>
-        [
-          "all",
-          "nav",
-          "post",
-          "posts",
-          "snippets",
-          "agent-skills",
-          "prompts",
-          "quotations",
-          "now",
-        ].indexOf(tag) === -1,
-    );
-  }
-
   eleventyConfig.addFilter("filterTagList", filterTagList);
 
   // Sort tags by post count (descending)
@@ -1386,31 +1313,18 @@ export default function (eleventyConfig) {
 
   // Create an array of all tags (excluding snippet tags)
   eleventyConfig.addCollection("tagList", function (collection) {
-    let tagSet = new Set();
-    collection
-      .getAll()
-      .filter((item) => !item.data.tags?.includes("snippets")) // Only include non-snippet content
-      .filter((item) => !shouldHideContent(item))
-      .forEach((item) => {
-        (item.data.tags || []).forEach((tag) => tagSet.add(tag));
-      });
-
-    return filterTagList([...tagSet]);
+    // Only include non-snippet content
+    return collectTagList(collection.getAll(), { showHidden: SHOW_HIDDEN_CONTENT });
   });
 
   // Custom posts collection: hide hidden posts in production, show them in dev.
   eleventyConfig.addCollection("posts", function (collectionApi) {
     const now = new Date();
-    return collectionApi
-      .getFilteredByGlob("./src/posts/**/*.md")
-      .filter((post) => isVisibleContent(post, now))
-      .sort((a, b) => {
-        // Pinned posts first, then by date (newest first)
-        const aPinned = a.data.pinned ? 1 : 0;
-        const bPinned = b.data.pinned ? 1 : 0;
-        if (aPinned !== bPinned) return bPinned - aPinned;
-        return b.date - a.date;
-      });
+    return sortPosts(
+      collectionApi
+        .getFilteredByGlob("./src/posts/**/*.md")
+        .filter((post) => isVisibleContent(post, now)),
+    );
   });
 
   eleventyConfig.addCollection("pinnedPosts", function (collectionApi) {
@@ -1445,30 +1359,9 @@ export default function (eleventyConfig) {
     const now = new Date();
     const posts = collectionApi
       .getFilteredByGlob("./src/posts/**/*.md")
-      .filter(
-        (post) =>
-          isVisibleContent(post, now) &&
-          post.data.draft !== true &&
-          post.data.featured,
-      );
+      .filter((post) => isVisibleContent(post, now));
 
-    // Sort by weight (lower first), then by updated/date (newest first)
-    posts.sort((a, b) => {
-      const wA =
-        (typeof a.data.featured === "object"
-          ? a.data.featured.weight
-          : undefined) ?? Infinity;
-      const wB =
-        (typeof b.data.featured === "object"
-          ? b.data.featured.weight
-          : undefined) ?? Infinity;
-      if (wA !== wB) return wA - wB;
-      const dateA = new Date(a.data.updated || a.date).getTime() || 0;
-      const dateB = new Date(b.data.updated || b.date).getTime() || 0;
-      return dateB - dateA;
-    });
-
-    return posts[0] || null;
+    return selectFeaturedPost(posts);
   });
 
   // Group posts by folder for /blog/{folder}/ listings
