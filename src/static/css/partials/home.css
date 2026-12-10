@@ -1,0 +1,451 @@
+/* Homepage hero, typewriter, shipping cards, feed panel, quote, newsletter */
+@layer utilities {
+  .home-index-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.45rem;
+  }
+
+  .home-intro-grid {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .dark .home-intro-grid {
+    border-bottom-color: rgb(63 63 70 / 0.95);
+  }
+
+  .home-intro-main {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
+    align-items: start;
+  }
+
+  /* Fixed light backing regardless of site theme - not "background:
+     transparent in light mode, near-black in dark mode" like most
+     surfaces. The halftone SVG's gaps (the photo's light-toned areas,
+     e.g. background/highlights) are transparent; if the page's own dark-
+     mode background shows through them, light-toned regions of the photo
+     render as the darkest thing on screen and the tonal relationship
+     flips - the photo starts reading as a negative. */
+  .home-avatar-shell {
+    position: relative;
+    width: 9.5rem;
+    height: 9.5rem;
+    overflow: hidden;
+    background: #f4f3ee;
+  }
+
+  @media (min-width: 768px) {
+    .home-avatar-shell {
+      width: 13rem;
+      height: 13rem;
+    }
+  }
+
+  .home-avatar-shell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .home-eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-color);
+  }
+
+  .home-title {
+    margin: 0;
+    font-family: var(--font-monument);
+    font-optical-sizing: auto;
+    line-height: 0.94;
+    letter-spacing: -0.01em;
+    font-weight: 900;
+    font-style: normal;
+    color: rgb(17 24 39 / 1);
+  }
+
+  .dark .home-title {
+    color: rgb(250 250 250 / 1);
+  }
+
+  /* "Hi, I'm" and "Kartikey." are sized independently now (not one em-
+     relative to the other) - they read as two different type treatments
+     (serif vs. pixel-accent) at two different scales on purpose, not a
+     single proportional headline. Direct feedback: at equal relative
+     scale the serif lead read "too flashy"/oversized next to the pixel
+     word once both got big; turning down just the lead fixed it without
+     needing to touch the accent word at all. */
+  /* Full consistency pass: the lead text now shares the accent word's
+     font family too, not just its own separate serif. Press Start 2P
+     reads much bulkier per-character than Fraunces at the same size, so
+     this needed a real size cut when switching, not just a family swap -
+     kept at roughly the same scale as .home-title-accent since they're
+     now the same typeface and should read as one consistent voice. */
+  .home-title-lead {
+    font-family: "Press Start 2P", var(--font-monument);
+    font-size: 1.5rem;
+    letter-spacing: 0;
+    margin-right: 0.4rem;
+  }
+
+  @media (min-width: 768px) {
+    .home-title-lead {
+      font-size: 2.3rem;
+      margin-right: 0.65rem;
+    }
+  }
+
+  /* Press Start 2P's comma glyph carries a lot of built-in trailing
+     advance width (a pixel-grid font quirk, not extra whitespace in the
+     markup - confirmed by inspecting the raw HTML). Pull the following
+     text back in to compensate; letter-spacing on the whole span isn't
+     enough since it's this one glyph specifically, not general spacing. */
+  .home-title-comma {
+    display: inline-block;
+    margin-right: -0.85em;
+  }
+
+  .home-title-accent {
+    display: inline-block;
+    color: var(--accent-color);
+    font-family: "Press Start 2P", var(--font-monument);
+    font-size: 1.45rem;
+    letter-spacing: 0;
+    vertical-align: -0.05em;
+    animation: kartikey-glitch-loop 3s steps(7, jump-end) infinite;
+  }
+
+  @media (min-width: 768px) {
+    .home-title-accent {
+      font-size: 2.2rem;
+    }
+  }
+
+  /* Recurring neon-sign-style flicker: a brief RGB-split glitch near the
+     start of each 3s loop, then a quiet hold at rest. Deliberately rare
+     rather than a constant glitch - constant motion on a name in the H1
+     would hurt readability, but an occasional flicker reads as a
+     tasteful "this sign is still on" detail. */
+  @keyframes kartikey-glitch-loop {
+    0%, 100% {
+      opacity: 1;
+      text-shadow: none;
+      transform: translateX(0);
+    }
+    2.93% {
+      opacity: 1;
+      text-shadow: -2px 0 #ff2d55, 2px 0 #00eaff;
+      transform: translateX(2px);
+    }
+    4.4% {
+      opacity: 0.15;
+      text-shadow: none;
+      transform: translateX(0);
+    }
+    6.6% {
+      opacity: 1;
+      text-shadow: 2px 0 #ff2d55, -2px 0 #00eaff;
+    }
+    8.8% {
+      opacity: 0.4;
+      text-shadow: none;
+    }
+    11% {
+      opacity: 1;
+      text-shadow: -1px 0 #ff2d55, 1px 0 #00eaff;
+    }
+    13.93% {
+      opacity: 1;
+      text-shadow: none;
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-title-accent {
+      animation: none;
+    }
+  }
+
+  .home-typing-line {
+    margin: 0.95rem 0 0;
+    max-width: 44rem;
+    min-height: 2.75rem;
+    font-family: "Press Start 2P", var(--font-monument);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    letter-spacing: 0;
+    font-weight: normal;
+    color: rgb(39 39 42 / 1);
+  }
+
+  @media (min-width: 640px) {
+    .home-typing-line {
+      min-height: 1.4rem;
+    }
+  }
+
+  .home-typed-topic {
+    display: inline-block;
+    color: var(--accent-color);
+    font-family: "Press Start 2P", var(--font-monument);
+    font-size: 1em;
+    letter-spacing: 0;
+  }
+
+  .dark .home-typing-line {
+    color: rgb(244 244 245 / 1);
+  }
+
+  .home-dek {
+    margin: 0.55rem 0 0;
+    max-width: 44rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.42;
+    color: rgb(39 39 42 / 1);
+  }
+
+  .dark .home-dek {
+    color: rgb(228 228 231 / 1);
+  }
+
+  .home-dek-muted {
+    margin-top: 0.28rem;
+    font-size: 0.92rem;
+    font-style: normal;
+    color: rgb(107 114 128 / 1);
+  }
+
+  .dark .home-dek-muted {
+    color: rgb(161 161 170 / 1);
+  }
+
+  .home-link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.8rem;
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .home-link-row a {
+    color: rgb(63 63 70 / 1);
+    text-decoration: none;
+  }
+
+  .home-link-row a:hover {
+    color: var(--accent-color);
+  }
+
+  .dark .home-link-row a {
+    color: rgb(212 212 216 / 1);
+  }
+
+  .home-recent-panel {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  /* Give the homepage feed full visual weight. */
+  .home-recent-panel-primary .editorial-title-compact {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  /* Prevent the implicit mobile grid track from expanding to a card's content. */
+  @media (max-width: 47.999rem) {
+    .home-feed-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .home-feed-grid > .feed-card {
+    min-width: 0;
+  }
+
+  .home-quote-panel {
+    width: 100%;
+  }
+
+
+  .home-newsletter-panel {
+    display: grid;
+    gap: 0.9rem;
+    align-items: end;
+    padding: 0.9rem 0;
+    border-block: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .dark .home-newsletter-panel {
+    border-color: rgb(63 63 70 / 0.95);
+  }
+
+  @media (min-width: 768px) {
+    .home-newsletter-panel {
+      grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.8fr);
+    }
+  }
+
+  .home-newsletter-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem;
+  }
+
+  .home-newsletter-input {
+    min-width: 0;
+    border: 1px solid rgb(209 213 219 / 1);
+    border-radius: 0.16rem;
+    background: transparent;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .dark .home-newsletter-input {
+    border-color: rgb(82 82 91 / 1);
+    color: rgb(244 244 245 / 1);
+  }
+
+  .home-newsletter-button {
+    border-radius: 0.16rem;
+    padding: 0.55rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .home-newsletter-error {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: rgb(185 28 28 / 1);
+    font-size: 0.78rem;
+  }
+
+  .dark .home-newsletter-error {
+    color: rgb(252 165 165 / 1);
+  }
+
+  .home-recent-panel .feed-list {
+    border-top: 0;
+  }
+
+  .home-quote-panel .home-quote {
+    border-top: 0;
+    padding-top: 0.55rem;
+  }
+
+  .home-panel-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .dark .home-panel-head {
+    border-bottom-color: rgb(63 63 70 / 0.95);
+  }
+
+  /* "Now shipping": feed-card shells (surface + grid come from utilities in
+     index.njk) with an accent icon tile leading each card. */
+  .home-shipping-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-shipping-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .home-shipping-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-top: 0.1rem;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 35%, transparent);
+    border-radius: 0.125rem;
+    background: color-mix(in srgb, var(--accent-color) 7%, transparent);
+    color: var(--accent-color);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .home-shipping-item:hover .home-shipping-icon {
+    background: var(--accent-color);
+    color: #fff;
+  }
+
+  /* Whole row is the click target, like a feed card. */
+  .home-shipping-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .home-panel-kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgb(82 82 91 / 1);
+  }
+
+  .dark .home-panel-kicker {
+    color: rgb(161 161 170 / 1);
+  }
+
+  .home-panel-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-color);
+  }
+
+  .home-quote {
+    margin: 0;
+    padding: 0.72rem 0 0;
+    border-top: 1px solid rgb(229 223 211 / 0.95);
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    line-height: 1.44;
+    color: rgb(39 39 42 / 1);
+  }
+
+  .dark .home-quote {
+    border-top-color: rgb(39 39 42 / 0.9);
+    color: rgb(228 228 231 / 1);
+  }
+
+  /* Secondary home panels fade in without translateY to eliminate layout shift (CLS). */
+  .home-recent-panel.animate-enter {
+    animation-name: enterFade;
+  }
+}

@@ -1,0 +1,702 @@
+/* Shared design-system primitives: accents, surfaces, badges, toggles, filters, animations */
+@layer components {
+  .accent-link {
+    color: var(--accent-color);
+    text-decoration-color: color-mix(in srgb, var(--accent-color) 60%, white);
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+  }
+
+  .accent-link:hover {
+    color: color-mix(in srgb, var(--accent-color) 85%, black);
+    text-decoration-color: color-mix(in srgb, var(--accent-color) 85%, black);
+  }
+
+  .dark .accent-link {
+    color: color-mix(in srgb, var(--accent-color) 70%, white);
+    text-decoration-color: color-mix(in srgb, var(--accent-color) 65%, white);
+  }
+
+  .dark .accent-link:hover {
+    color: color-mix(in srgb, var(--accent-color) 88%, white);
+    text-decoration-color: color-mix(in srgb, var(--accent-color) 78%, white);
+  }
+
+  .accent-button,
+  .accent-button-outline {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .accent-button {
+    background-color: var(--accent-color);
+    color: #ffffff;
+  }
+
+  .accent-button:hover {
+    background-color: color-mix(in srgb, var(--accent-color) 85%, black);
+  }
+
+
+  .support-method-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 11%, transparent);
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+  }
+
+  .support-method {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 30%, transparent);
+    border-radius: 0.2rem;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .support-method:hover {
+    border-color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 5%, transparent);
+  }
+
+  .dark .accent-button:hover {
+    background-color: color-mix(in srgb, var(--accent-color) 75%, white);
+  }
+
+  .accent-field {
+    border-color: color-mix(in srgb, var(--accent-color) 55%, white);
+    background-color: color-mix(in srgb, var(--accent-color) 8%, #f8fafc 92%);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .accent-field:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 25%, transparent);
+  }
+
+  .dark .accent-field {
+    border-color: color-mix(in srgb, var(--accent-color) 60%, #0f172a);
+    background-color: color-mix(in srgb, var(--accent-color) 12%, #0f172a 88%);
+  }
+
+  .dark .accent-field:focus {
+    border-color: color-mix(in srgb, var(--accent-color) 80%, white);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 30%, rgba(0, 0, 0, 0.6));
+  }
+
+  .accent-button-outline {
+    border: 1px solid var(--accent-color);
+    color: var(--accent-color);
+    background-color: transparent;
+  }
+
+  .accent-button-outline:hover {
+    background-color: color-mix(in srgb, var(--accent-color) 12%, white);
+  }
+
+  .dark .accent-button-outline {
+    color: color-mix(in srgb, var(--accent-color) 70%, white);
+    border-color: color-mix(in srgb, var(--accent-color) 65%, white);
+  }
+
+  .dark .accent-button-outline:hover {
+    background-color: color-mix(in srgb, var(--accent-color) 14%, rgb(24 24 27));
+  }
+
+  .accent-focus:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent-color) 65%, white);
+    outline-offset: 3px;
+  }
+
+  .dark .accent-focus:focus-visible {
+    outline-color: color-mix(in srgb, var(--accent-color) 55%, white);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     🎨 Unified Design System Components
+     ═══════════════════════════════════════════════════════════════════════════ */
+
+  /* Shared surfaces */
+  .surface,
+  .card {
+    border-radius: 0.12rem;
+    border: 1px solid rgb(210 205 195 / 0.9);
+    background: rgb(251 250 246 / 0.72);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .dark .surface,
+  .dark .card {
+    border-color: rgb(63 63 70 / 0.95);
+    background: rgb(20 20 20 / 0.82);
+    box-shadow: none;
+  }
+
+  .surface-hover {
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+  }
+
+  .surface-hover:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 36%, rgb(210 205 195));
+    background: color-mix(in srgb, var(--accent-color) 3%, rgb(251 250 246));
+  }
+
+  .dark .surface-hover:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 40%, rgb(63 63 70));
+    background: color-mix(in srgb, var(--accent-color) 6%, rgb(20 20 20));
+  }
+
+  .surface-padding {
+    padding: 0.82rem;
+  }
+
+  @media (min-width: 640px) {
+    .surface-padding {
+      padding: 0.95rem 1.05rem;
+    }
+  }
+
+  .surface-compact {
+    padding: 0.62rem 0.72rem;
+  }
+
+  @media (min-width: 640px) {
+    .surface-compact {
+      padding: 0.68rem 0.78rem;
+    }
+  }
+
+  .media-thumb {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 0.12rem;
+    border: 1px solid rgb(210 205 195 / 0.95);
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 10%, transparent), transparent 58%),
+      rgb(245 241 232 / 0.9);
+  }
+
+  .dark .media-thumb {
+    border-color: rgb(63 63 70 / 0.95);
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 18%, transparent), transparent 58%),
+      rgb(24 24 27 / 0.9);
+  }
+
+  .media-thumb-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media-thumb-poster {
+    width: 3.1rem;
+    aspect-ratio: 2 / 3;
+  }
+
+  .media-thumb-book {
+    width: 3rem;
+    aspect-ratio: 2 / 3;
+  }
+
+  .media-thumb-mini {
+    width: 2.25rem;
+  }
+
+  .media-thumb-placeholder {
+    display: grid;
+    place-items: center;
+    color: color-mix(in srgb, var(--accent-color) 72%, rgb(63 63 70));
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .media-thumb-mini.media-thumb-placeholder {
+    font-size: 0.9rem;
+  }
+
+  /* Shared badges */
+  .badge,
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 0.16rem;
+    border: 1px solid rgb(214 207 193 / 0.96);
+    background: rgb(251 250 246 / 0.9);
+    padding: 0.2rem 0.48rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(82 82 91 / 1);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .dark .badge,
+  .dark .tag {
+    border-color: rgb(63 63 70 / 0.95);
+    background: rgb(28 28 28 / 0.9);
+    color: rgb(212 212 216 / 1);
+  }
+
+  .badge-compact {
+    padding: 0.14rem 0.38rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+  }
+
+  .badge-tag,
+  .tag {
+    background-color: rgb(251 250 246 / 0.9);
+    color: rgb(82 82 91 / 1);
+  }
+
+  .dark .badge-tag,
+  .dark .tag {
+    background-color: rgb(30 30 30 / 0.92);
+    color: rgb(212 212 216 / 1);
+  }
+
+  .badge-type {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-color: rgb(214 207 193 / 0.95);
+    background-color: transparent;
+    color: rgb(82 82 91 / 1);
+  }
+
+  .dark .badge-type {
+    border-color: rgb(63 63 70 / 0.95);
+    color: rgb(161 161 170 / 1);
+  }
+
+  .badge-accent {
+    border-color: color-mix(in srgb, var(--accent-color) 28%, transparent);
+    background: color-mix(in srgb, var(--accent-color) 12%, white);
+    color: color-mix(in srgb, var(--accent-color) 82%, black);
+  }
+
+  .dark .badge-accent {
+    border-color: color-mix(in srgb, var(--accent-color) 28%, transparent);
+    background: color-mix(in srgb, var(--accent-color) 16%, rgb(17 24 39));
+    color: color-mix(in srgb, var(--accent-color) 84%, white);
+  }
+
+  .badge-status {
+    border-color: color-mix(in srgb, var(--badge-accent, var(--accent-color)) 26%, transparent);
+    background: color-mix(in srgb, var(--badge-accent, var(--accent-color)) 12%, transparent);
+    color: var(--badge-accent, var(--accent-color));
+  }
+
+  .dark .badge-status {
+    border-color: color-mix(in srgb, var(--badge-accent, var(--accent-color)) 24%, transparent);
+    background: color-mix(in srgb, var(--badge-accent, var(--accent-color)) 16%, rgb(17 24 39));
+    color: color-mix(in srgb, var(--badge-accent, var(--accent-color)) 82%, white);
+  }
+
+  .badge-featured {
+    border-color: color-mix(in srgb, var(--accent-color) 28%, transparent);
+    background: color-mix(in srgb, var(--accent-color) 12%, white);
+    color: color-mix(in srgb, var(--accent-color) 82%, black);
+  }
+
+  .dark .badge-featured {
+    border-color: color-mix(in srgb, var(--accent-color) 28%, transparent);
+    background: color-mix(in srgb, var(--accent-color) 16%, rgb(17 24 39));
+    color: color-mix(in srgb, var(--accent-color) 84%, white);
+  }
+
+  .badge-interactive,
+  .tag-interactive {
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .badge-interactive:hover,
+  .tag-interactive:hover {
+    border-color: color-mix(in srgb, var(--accent-color) 24%, transparent);
+    background-color: color-mix(in srgb, var(--accent-color) 12%, white);
+    color: color-mix(in srgb, var(--accent-color) 85%, black);
+  }
+
+  .dark .badge-interactive:hover,
+  .dark .tag-interactive:hover {
+    background-color: color-mix(in srgb, var(--accent-color) 18%, rgb(17 24 39));
+    color: color-mix(in srgb, var(--accent-color) 85%, white);
+  }
+
+  .badge-filter {
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .badge-filter:hover,
+  .badge-filter.active {
+    border-color: color-mix(in srgb, var(--accent-color) 28%, transparent);
+    background-color: color-mix(in srgb, var(--accent-color) 12%, white);
+    color: color-mix(in srgb, var(--accent-color) 85%, black);
+  }
+
+  .dark .badge-filter:hover,
+  .dark .badge-filter.active {
+    background-color: color-mix(in srgb, var(--accent-color) 18%, rgb(17 24 39));
+    color: color-mix(in srgb, var(--accent-color) 85%, white);
+  }
+
+  /* Page header count badge */
+  .badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.8rem;
+    border-radius: 0.16rem;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 32%, rgb(214 207 193));
+    background-color: color-mix(in srgb, var(--accent-color) 6%, rgb(251 250 246));
+    padding: 0.18rem 0.48rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--accent-color) 85%, black);
+  }
+
+  .dark .badge-count {
+    border-color: color-mix(in srgb, var(--accent-color) 30%, transparent);
+    background-color: color-mix(in srgb, var(--accent-color) 15%, transparent);
+    color: color-mix(in srgb, var(--accent-color) 85%, white);
+  }
+
+  /* Link with accent hover */
+  .link-accent {
+    transition: color 0.15s ease;
+  }
+
+  .link-accent:hover {
+    color: var(--accent-color);
+  }
+
+  .dark .link-accent:hover {
+    color: color-mix(in srgb, var(--accent-color) 80%, white);
+  }
+
+  /* View toggle button styles */
+  .view-toggle {
+    display: inline-flex;
+    border-radius: 0.16rem;
+    overflow: hidden;
+    border: 1px solid rgb(214 207 193 / 1);
+    background: rgb(251 250 246 / 0.92);
+  }
+
+  .dark .view-toggle {
+    border-color: rgb(63 63 70 / 1);
+    background: rgb(26 26 26 / 0.92);
+  }
+
+  .view-toggle button {
+    padding: 0.38rem 0.58rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: rgb(107 114 128 / 1);
+    transition: all 0.15s ease;
+  }
+
+  .view-toggle button:hover {
+    background: rgb(243 244 246 / 1);
+  }
+
+  .dark .view-toggle button:hover {
+    background: rgb(55 65 81 / 1);
+  }
+
+  .view-toggle button.active {
+    background: var(--accent-color);
+    color: white;
+  }
+}
+
+/* Upvote button styles */
+.upvote-button.upvoted {
+  transform: scale(1.1);
+  transition: transform 0.2s ease;
+}
+
+.upvote-button:focus {
+  outline: none;
+}
+
+/* Monospace metadata text for dates, tags, counters */
+@layer components {
+  .meta-text {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* ── Authorship badge tooltip (replaces native browser title tooltip) ── */
+@layer components {
+  .authorship-badge-compact {
+    position: relative;
+  }
+
+  /* Right-aligned: compact badges sit at row ends, and a centred tooltip there
+     widened the page (horizontal scroll on /stats/). */
+  .authorship-badge-compact::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 5px);
+    right: 0;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.16rem;
+    background: rgb(24 24 27 / 0.96);
+    color: rgb(228 228 231);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 50;
+  }
+
+  .dark .authorship-badge-compact::after {
+    background: rgb(39 39 42 / 0.95);
+    color: rgb(212 212 216);
+    border: 1px solid rgb(63 63 70 / 0.6);
+  }
+
+  .authorship-badge-compact:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Refined link hover with accent glow */
+@layer components {
+  .link-glow {
+    position: relative;
+    transition: all 0.2s ease;
+  }
+
+  .link-glow::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: var(--accent-color);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 2px;
+  }
+
+  .link-glow:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* Staggered entrance animations */
+@layer utilities {
+  .animate-enter {
+    animation: enterUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+
+  @keyframes enterFade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-enter {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes enterUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .stagger-1 {
+    animation-delay: 0.1s;
+  }
+
+  .stagger-3 {
+    animation-delay: 0.3s;
+  }
+
+  .stagger-4 {
+    animation-delay: 0.4s;
+  }
+}
+
+/* Better focus states */
+@layer components {
+  .focus-ring {
+    outline: none;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .focus-ring:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--accent-color),
+      0 0 0 4px color-mix(in srgb, var(--accent-color) 30%, transparent);
+  }
+}
+
+/* ── Code block copy button ── */
+@layer components {
+  .copy-code-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid rgb(75 85 99 / 0.5);
+    background: rgb(31 41 55 / 0.8);
+    color: rgb(209 213 219);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  pre:hover .copy-code-btn,
+  .copy-code-btn:focus {
+    opacity: 1;
+  }
+
+  .copy-code-btn:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+  }
+}
+
+/* ── Authorship filter (reader-controlled AI content toggle) ── */
+@layer components {
+  /* Hide items excluded by the active mode, only where the filter control lives */
+  html[data-ai-filter="no-generated"] [data-ai-filter-scope] [data-authored-by="ai-generated"],
+  html[data-ai-filter="human-only"] [data-ai-filter-scope] [data-authored-by="ai-assisted"],
+  html[data-ai-filter="human-only"] [data-ai-filter-scope] [data-authored-by="ai-generated"] {
+    display: none !important;
+  }
+
+  .authorship-filter {
+    display: inline-flex;
+    border: 1px solid rgb(214 207 193 / 1);
+    background: rgb(251 250 246 / 0.92);
+  }
+
+  .dark .authorship-filter {
+    border-color: rgb(63 63 70 / 1);
+    background: rgb(26 26 26 / 0.92);
+  }
+
+  .authorship-filter button {
+    padding: 0.38rem 0.58rem;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(107 114 128 / 1);
+    cursor: pointer;
+  }
+
+  .authorship-filter button + button {
+    border-left: 1px solid rgb(214 207 193 / 1);
+  }
+
+  .dark .authorship-filter button + button {
+    border-left-color: rgb(63 63 70 / 1);
+  }
+
+  .authorship-filter button:hover {
+    color: var(--accent-color);
+  }
+
+  .authorship-filter button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+  }
+
+  html:not([data-ai-filter]) .authorship-filter [data-ai-filter-option="all"],
+  html[data-ai-filter="all"] .authorship-filter [data-ai-filter-option="all"],
+  html[data-ai-filter="no-generated"] .authorship-filter [data-ai-filter-option="no-generated"],
+  html[data-ai-filter="human-only"] .authorship-filter [data-ai-filter-option="human-only"] {
+    background: var(--accent-color);
+    color: white;
+  }
+
+  /* Small fixed notice counting items hidden by the filter */
+  .ai-filter-notice {
+    position: fixed;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    z-index: 40;
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.16rem;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 30%, transparent);
+    background: rgb(24 24 27 / 0.92);
+    color: rgb(228 228 231);
+    pointer-events: none;
+  }
+
+  .dark .ai-filter-notice {
+    background: rgb(39 39 42 / 0.92);
+    color: rgb(212 212 216);
+  }
+}
+
+/* Reserve EthicalAds slot height so the async client script does not cause layout shift. */
+.ethical-ad-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  contain: layout style;
+}
+
+.ethical-ad-slot[data-ea-type="text"] {
+  min-height: 110px;
+}

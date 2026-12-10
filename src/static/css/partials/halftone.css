@@ -1,0 +1,227 @@
+/* Halftone scenes, live canvases, and scroll-triggered ink effects */
+@layer utilities {
+  /*
+    Sketch illustrations (post header/OG stamps, feed-card thumbnails) stay
+    plain grayscale - no accent tint. Earlier this session they were
+    recolored to match --accent-color, but different sketches have
+    different natural ink density/tone, so the identical filter produced
+    visibly different-looking colors across images ("messy" - direct
+    feedback). Simplest fix: don't recolor them. dark:invert flips the
+    dark ink to light so it's still visible on a dark background.
+  */
+  .dark .stamp-cobalt {
+    filter: invert(1) brightness(1.1);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Ink: drawn-by-hand touches (see src/static/js/ink.js)
+   JS adds the *-armed class only to elements below the fold and the *-drawn
+   class when they scroll into view. Without JS, or with reduced motion, none
+   of the armed styles ever apply and the plain element shows.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* {% annotate %}: highlighter sweeps across, then the comment is written in. */
+  .note-armed .note-target {
+    background: linear-gradient(
+        color-mix(in srgb, var(--accent-color) 24%, transparent),
+        color-mix(in srgb, var(--accent-color) 24%, transparent)
+      )
+      no-repeat 0 0 / 0% 100%;
+  }
+  .note-armed.note-drawn .note-target {
+    background-size: 100% 100%;
+    transition: background-size 520ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .note-armed .note-comment {
+    clip-path: inset(-0.3em 100% -0.3em -0.3em);
+  }
+  .note-armed.note-drawn .note-comment {
+    clip-path: inset(-0.3em -0.3em -0.3em -0.3em);
+    transition: clip-path 900ms steps(22, end) 480ms;
+  }
+
+  /* .sketch-draw: diagrams. One class gives the dark-mode treatment (so blue ink
+     stays blue) and the left-to-right ink wipe. Use this instead of
+     dark:invert dark:hue-rotate-180. */
+  .dark .sketch-draw {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  .sketch-armed {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--ink) - 14%), transparent var(--ink));
+    mask-image: linear-gradient(90deg, #000 calc(var(--ink) - 14%), transparent var(--ink));
+  }
+  .sketch-armed.sketch-drawn {
+    --ink: 114%;
+    transition: --ink 1500ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Breathing halftone avatar: canvas sits over the static <img> fallback. */
+  .home-avatar-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .home-avatar-shell.is-breathing img {
+    opacity: 0;
+  }
+  .home-avatar-shell.is-breathing {
+    cursor: crosshair;
+  }
+}
+
+/* Halftone scenes: the hero portrait's screen, live. Unlayered so global
+   figure/img rules cannot change their geometry. See docs/HALFTONE_SCENES.md. */
+.site-content .footer-scene {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 1.5rem 0 0;
+  text-align: left;
+}
+
+.halftone {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #f4f3ee;
+  color: var(--accent-color);
+}
+
+.dark .halftone {
+  background: #101010;
+}
+
+.halftone-coast {
+  aspect-ratio: 4 / 1;
+}
+
+.halftone-wide {
+  aspect-ratio: 5 / 2;
+}
+
+.halftone-square {
+  aspect-ratio: 1 / 1;
+}
+
+@media (max-width: 639px) {
+  .halftone-coast {
+    aspect-ratio: 5 / 2;
+  }
+
+  .halftone-wide {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.site-content .halftone .halftone-still {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.site-content .halftone .halftone-still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.site-content .halftone .halftone-still-night,
+.dark .site-content .halftone .halftone-still-day {
+  display: none;
+}
+
+.dark .site-content .halftone .halftone-still-night {
+  display: block;
+}
+
+/* The canvas fades in over the matching still, then the still steps aside. */
+.halftone-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.halftone.is-live {
+  cursor: crosshair;
+}
+
+.halftone.is-live .halftone-canvas {
+  opacity: 1;
+}
+
+.halftone.is-live .halftone-still {
+  visibility: hidden;
+  transition: visibility 0s linear 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halftone-canvas,
+  .halftone.is-live .halftone-still {
+    transition: none;
+  }
+}
+
+/* @halftone-scenes: bottle, moon, projector page placements (agents B, C) */
+
+/* Small pieces set beside text: bonfire, coffee, vinyl. */
+.halftone-piece {
+  width: 8.5rem;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .halftone-piece {
+    width: 10rem;
+  }
+}
+
+/* /now/ sky card: hug the moon and caption instead of spanning the page. */
+.now-sky {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.now-sky .halftone-piece {
+  width: 6.5rem;
+}
+
+.halftone-feature {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+@media (max-width: 479px) {
+  .halftone-feature {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.footer-scene-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0.65rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-style: normal;
+  color: inherit;
+}
+
+.footer-scene-caption a {
+  color: var(--accent-color);
+}

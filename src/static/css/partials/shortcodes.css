@@ -1,0 +1,547 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   📰 Editorial Mode - minimal opt-in layer
+   `theme: editorial` frontmatter gives a post:
+     • drop cap on the first paragraph
+     • optional free-form sidebar (via `sidebar:` frontmatter)
+   Companion shortcodes (work anywhere):
+     {% wide %}      full-bleed scrollable wrapper for wide tables
+     {% callout %}   compact semantic note/warning/example/todo blocks
+     {% update %}    dated inline update blocks
+     {% define %}    inline term definition popovers
+     {% sidenote %}  editorial sidenotes, separate from handwritten annotate
+     {% annotate %}  handwritten-note callout with squiggly arrow
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ── Editorial wrapper: drop cap only, inherits everything else ── */
+  .ed-prose > p:first-of-type::first-letter {
+    font-family: var(--font-serif);
+    font-size: 3.1rem;
+    float: left;
+    line-height: 0.85;
+    font-weight: 700;
+    padding: 0.3rem 0.55rem 0 0;
+    color: var(--accent-color);
+  }
+
+  /* ── Editorial callouts ── */
+  .editorial-callout,
+  .editorial-update {
+    margin: 1.15em 0;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgb(229 231 235);
+    border-left-width: 3px;
+    border-radius: 3px;
+    background: rgb(249 250 251 / 0.72);
+    color: rgb(31 41 55);
+  }
+
+  .dark .editorial-callout,
+  .dark .editorial-update {
+    border-color: rgb(55 65 81);
+    background: rgb(17 24 39 / 0.42);
+    color: rgb(209 213 219);
+  }
+
+  .editorial-callout[data-kind="note"],
+  .editorial-callout[data-kind="aside"] {
+    border-left-color: var(--accent-color);
+  }
+
+  .editorial-callout[data-kind="warning"] {
+    border-left-color: #d97706;
+  }
+
+  .editorial-callout[data-kind="example"] {
+    border-left-color: #059669;
+  }
+
+  .editorial-callout[data-kind="todo"] {
+    border-left-color: #7c3aed;
+  }
+
+  .editorial-callout-label,
+  .editorial-update-label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin: 0 0 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    line-height: 1.3;
+    font-weight: 700;
+    color: rgb(17 24 39);
+  }
+
+  .editorial-update-label > span:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .dark .editorial-callout-label,
+  .dark .editorial-update-label {
+    color: rgb(250 250 250);
+  }
+
+  .editorial-callout-body,
+  .editorial-update-body {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.52;
+  }
+
+  .editorial-callout-body p,
+  .editorial-update-body p {
+    margin: 0 0 0.65em;
+  }
+
+  .editorial-callout-body p:last-child,
+  .editorial-update-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .editorial-callout-body ul,
+  .editorial-callout-body ol,
+  .editorial-update-body ul,
+  .editorial-update-body ol {
+    margin-bottom: 0;
+  }
+
+  .editorial-update {
+    border-left-color: rgb(75 85 99);
+    background: linear-gradient(90deg, rgb(249 250 251 / 0.95), rgb(249 250 251 / 0.45));
+  }
+
+  .dark .editorial-update {
+    border-left-color: rgb(156 163 175);
+    background: linear-gradient(90deg, rgb(24 24 27 / 0.74), rgb(24 24 27 / 0.34));
+  }
+
+  .editorial-update-label time {
+    flex: none;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: rgb(107 114 128);
+  }
+
+  .dark .editorial-update-label time {
+    color: rgb(156 163 175);
+  }
+
+  /* ── Definition popovers ── */
+  .definition-popover {
+    position: relative;
+    display: inline;
+    outline: none;
+  }
+
+  .definition-term {
+    cursor: help;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.16em;
+    text-decoration-color: rgb(107 114 128);
+  }
+
+  .definition-popover:hover .definition-term,
+  .definition-popover:focus .definition-term,
+  .definition-popover:focus-within .definition-term {
+    color: var(--accent-color);
+    text-decoration-color: var(--accent-color);
+  }
+
+  .definition-body {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.45rem);
+    width: min(18rem, calc(100vw - 2rem));
+    padding: 0.55rem 0.65rem;
+    border: 1px solid rgb(209 213 219);
+    border-radius: 3px;
+    background: rgb(255 255 255);
+    color: rgb(31 41 55);
+    box-shadow: 0 12px 24px rgb(15 23 42 / 0.12);
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 0.25rem);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 20;
+  }
+
+  .dark .definition-body {
+    border-color: rgb(63 63 70);
+    background: rgb(24 24 27);
+    color: rgb(229 231 235);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.34);
+  }
+
+  .definition-popover:hover .definition-body,
+  .definition-popover:focus .definition-body,
+  .definition-popover:focus-within .definition-body {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ── True sidenotes ── */
+  .sidenote {
+    position: relative;
+    display: inline;
+  }
+
+  .sidenote-anchor {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.16em;
+    text-decoration-color: color-mix(in srgb, var(--accent-color) 58%, rgb(156 163 175));
+  }
+
+  .sidenote-body {
+    display: block;
+    margin: 0.45rem 0 0.85rem;
+    padding: 0.5rem 0.65rem;
+    border-left: 2px solid var(--accent-color);
+    background: rgb(249 250 251 / 0.68);
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    line-height: 1.48;
+    color: rgb(75 85 99);
+  }
+
+  .dark .sidenote-body {
+    background: rgb(24 24 27 / 0.52);
+    color: rgb(156 163 175);
+  }
+
+  @media (min-width: 1280px) {
+    .tmpl-post .sidenote-body {
+      position: absolute;
+      top: 0.15rem;
+      width: 11.5rem;
+      margin: 0;
+      padding: 0;
+      border-left: none;
+      background: transparent;
+      font-size: 0.78rem;
+      line-height: 1.42;
+      color: rgb(107 114 128);
+      z-index: 2;
+    }
+
+    .dark .tmpl-post .sidenote-body {
+      background: transparent;
+      color: rgb(156 163 175);
+    }
+
+    .tmpl-post .sidenote-right .sidenote-body {
+      left: calc(100% + 2.25rem);
+      padding-left: 0.75rem;
+      border-left: 1px solid rgb(209 213 219);
+    }
+
+    .tmpl-post .sidenote-left .sidenote-body {
+      right: calc(100% + 2.25rem);
+      padding-right: 0.75rem;
+      border-right: 1px solid rgb(209 213 219);
+      text-align: right;
+    }
+
+    .dark .tmpl-post .sidenote-right .sidenote-body {
+      border-left-color: rgb(63 63 70);
+    }
+
+    .dark .tmpl-post .sidenote-left .sidenote-body {
+      border-right-color: rgb(63 63 70);
+    }
+  }
+
+
+
+  /* ── Wide table wrapper - breaks out of article container, sizes to content ── */
+  .wide-wrap {
+    position: relative;
+    z-index: 20;
+    /* 100vw includes a classic scrollbar; --scrollbar-w (site.js) takes it back out so the breakout doesn't scroll the page sideways. */
+    width: calc(100vw - var(--scrollbar-w, 0px));
+    max-width: calc(100vw - var(--scrollbar-w, 0px));
+    margin: 1.1em calc(50% - 50vw + var(--scrollbar-w, 0px) / 2);
+    padding: 0 clamp(1rem, 4vw, 3.5rem);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    box-sizing: border-box;
+    background: transparent;
+  }
+
+  /* Table sizes to its content inside the scrollable wrapper */
+  .wide-wrap table {
+    margin: 0 auto;
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    border: 1px solid rgb(229 223 211 / 0.95);
+    background: rgb(251 250 246 / 0.62);
+  }
+
+  .dark .wide-wrap table {
+    border-color: rgb(63 63 70 / 0.95);
+    background: rgb(20 20 20 / 0.82);
+  }
+
+  .wide-wrap table th,
+  .wide-wrap table td {
+    padding: 0.58em 0.85em;
+    vertical-align: top;
+    max-width: 22rem;           /* cap any single cell so long prose wraps */
+    overflow-wrap: normal;
+  }
+
+  .wide-wrap table th {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid rgb(214 207 193 / 0.95);
+    color: rgb(82 82 91);
+    background: rgb(251 250 246 / 0.94);
+    max-width: none;
+    white-space: nowrap;        /* headers stay on one line */
+  }
+
+  .dark .wide-wrap table th {
+    border-bottom-color: rgb(63 63 70);
+    color: rgb(156 163 175);
+    background: rgb(24 24 27 / 0.95);
+  }
+
+  .wide-wrap table tbody td:first-child {
+    font-weight: 700;
+    color: rgb(17 24 39);
+    width: 1%;
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .dark .wide-wrap table tbody td:first-child {
+    color: rgb(250 250 250);
+  }
+
+  .wide-wrap table td {
+    border-bottom: 1px solid rgb(235 230 219 / 0.95);
+    color: rgb(39 39 42);
+  }
+  .dark .wide-wrap table td { border-bottom-color: rgb(39 39 42); }
+
+  .wide-wrap table tbody tr:nth-child(even) { background: rgb(255 255 255 / 0.45); }
+  .dark .wide-wrap table tbody tr:nth-child(even) { background: rgb(255 255 255 / 0.025); }
+
+  @media (max-width: 767px) {
+    .wide-wrap {
+      width: 100%;
+      max-width: 100%;
+      margin: 1.1em 0;
+      padding: 0;
+      background:
+        linear-gradient(90deg, rgb(251 250 246) 30%, rgb(251 250 246 / 0)) left center / 1.2rem 100% no-repeat,
+        linear-gradient(270deg, rgb(251 250 246) 30%, rgb(251 250 246 / 0)) right center / 1.2rem 100% no-repeat;
+    }
+
+    .dark .wide-wrap {
+      background:
+        linear-gradient(90deg, rgb(20 20 20) 30%, rgb(20 20 20 / 0)) left center / 1.2rem 100% no-repeat,
+        linear-gradient(270deg, rgb(20 20 20) 30%, rgb(20 20 20 / 0)) right center / 1.2rem 100% no-repeat;
+    }
+
+    .wide-wrap table {
+      margin: 0;
+      max-width: none;
+      min-width: 100%;
+      width: max-content;
+      font-size: 0.78rem;
+    }
+
+    .wide-wrap table th,
+    .wide-wrap table td {
+      max-width: 20rem;
+      padding: 0.45em 0.65em;
+    }
+
+    .wide-wrap table th,
+    .wide-wrap table tbody td:first-child {
+      max-width: none;
+    }
+  }
+
+  /* Phones: let cells, headers, row labels and inline code wrap, and tighten
+     padding, so a 4-column table stays near two screens wide instead of four. */
+  @media (max-width: 767px) {
+    .wide-wrap table th,
+    .wide-wrap table td,
+    .site-content .table-scroll > table th,
+    .site-content .table-scroll > table td {
+      max-width: 11rem;
+      padding: 0.4em 0.5em;
+      white-space: normal;
+    }
+    .wide-wrap table tbody td:first-child,
+    .site-content .table-scroll > table tbody td:first-child {
+      max-width: 8.5rem;
+      white-space: normal;
+    }
+    .wide-wrap table td code,
+    .site-content td code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* At xl+ the sidebar rails appear (.post-rail-left/-right in the
+     .post-wrap grid, ~L2791) and the article column is no longer centered
+     on the viewport, so the 100vw breakout above would paint straight
+     over them. Bleed only as far as the rail's actual edge - measured in
+     JS (post.njk) into --wide-bleed-left/-right on .post-wrap - falling
+     back to a fixed 1.5rem gutter (always empty, always safe) until that
+     measurement lands. */
+  @media (min-width: 1280px) {
+    .wide-wrap {
+      width: auto;
+      max-width: none;
+      padding: 0;
+      margin-left: calc(-1 * var(--wide-bleed-left, 1.5rem));
+      margin-right: calc(-1 * var(--wide-bleed-right, 1.5rem));
+    }
+  }
+
+  /* ── {% annotate %} - highlighted phrase + handwritten comment + squiggly arrow ── */
+  /* Default (all viewports, any post): comment flows inline right after the highlight. */
+  .note {
+    position: relative;
+    display: inline;
+  }
+
+  .note-target {
+    background: color-mix(in srgb, var(--accent-color) 24%, transparent);
+    padding: 0 0.18em;
+    border-radius: 0.22em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .note-comment {
+    display: inline-block;
+    margin-left: 0.7em;
+    padding-left: 1.4em;
+    font-family: "Caveat", "Comic Sans MS", cursive;
+    font-size: 1.16rem;
+    font-weight: 600;
+    line-height: 1.05;
+    color: color-mix(in srgb, var(--accent-color) 88%, black 12%);
+    transform: translateY(0.04em) rotate(-2deg);
+    vertical-align: baseline;
+    max-width: min(12rem, calc(100vw - 2rem));
+    white-space: normal;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 20' fill='none'%3E%3Cpath d='M2 14 C 8 6, 15 18, 22 10 C 28 4, 35 16, 42 9' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size: 0.85em auto;
+    background-repeat: no-repeat;
+    background-position: left 55%;
+  }
+
+  @media (max-width: 48rem) {
+    .note-comment {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    /* Keep annotations in the paragraph's flow so they cannot cover later text. */
+    .tmpl-post .note {
+      display: inline-flex;
+      align-items: baseline;
+      max-width: 100%;
+      vertical-align: baseline;
+    }
+
+    .tmpl-post .note-comment {
+      flex: 0 1 10rem;
+      width: 10rem;
+      margin-left: 0;
+      max-width: 10rem;
+    }
+
+    .tmpl-post .note-left {
+      flex-direction: row-reverse;
+    }
+
+    .tmpl-post .note-left .note-comment {
+      padding: 0 1.55rem 0 0;
+      text-align: right;
+      transform: rotate(-2deg);
+      background-position: right 55%;
+    }
+
+    .tmpl-post .note-right .note-comment {
+      padding: 0 0 0 1.55rem;
+      text-align: left;
+      transform: rotate(2deg);
+      background-position: left 55%;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   {% gallery %}: dense, uncropped masonry of post images (wall archetype).
+   Unlayered on purpose so it beats the global `.prose figure > img` caps.
+   CSS columns, no JS: source order reads top-to-bottom per column.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.post-gallery {
+  column-width: 12rem;
+  column-gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+@media (max-width: 40rem) {
+  .post-gallery { column-width: 8rem; }
+}
+.post-gallery figure {
+  display: block;
+  max-width: none;
+  margin: 0 0 0.75rem;
+  text-align: left;
+  break-inside: avoid;
+}
+.post-gallery picture,
+.post-gallery figure > img,
+.post-gallery picture > img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  margin: 0;
+  border: 1px solid rgb(210 205 195 / 0.9);
+  border-radius: 0.12rem;
+  box-shadow: none;
+}
+.dark .post-gallery picture > img,
+.dark .post-gallery figure > img {
+  border-color: rgb(63 63 70 / 0.95);
+}
+.post-gallery figure figcaption {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-style: normal;
+  line-height: 1.35;
+  text-align: left;
+  color: rgb(107 114 128);
+}
