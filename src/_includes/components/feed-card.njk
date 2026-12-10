@@ -161,7 +161,7 @@
               </span>
               {% endif %}
               {% if item.original.data.source %}
-              <span class="text-xs text-gray-500 mt-0.5">
+              <span class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                 {% if item.original.data.sourceUrl %}
                   <a href="{{ item.original.data.sourceUrl }}" target="_blank" rel="noopener" class="hover:text-[color:var(--accent-color)] transition-colors">{{ item.original.data.source }}</a>
                 {% else %}
@@ -182,7 +182,7 @@
                   - {% if item.original.data.authorUrl %}<a href="{{ item.original.data.authorUrl }}" target="_blank" rel="noopener" class="hover:underline">{{ item.original.data.author }}</a>{% else %}{{ item.original.data.author }}{% endif %}
                 </span>
                 {% if item.original.data.source %}
-                  <span class="text-xs text-gray-500 mt-0.5">
+                  <span class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                     {% if item.original.data.sourceUrl %}
                       <a href="{{ item.original.data.sourceUrl }}" target="_blank" rel="noopener" class="hover:underline">{{ item.original.data.source }}</a>
                     {% else %}
@@ -349,7 +349,7 @@
               {% endif %}
             </div>
             {% if item.original.data.source %}
-              <span class="text-xs text-gray-500 mt-0.5 leading-snug">
+              <span class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">
                 {% if item.original.data.sourceUrl %}
                   <a href="{{ item.original.data.sourceUrl }}" target="_blank" rel="noopener" class="hover:underline" style="color: inherit; text-decoration: none;">{{ item.original.data.source }}</a>
                 {% else %}
@@ -371,7 +371,7 @@
             </span>
             {% endif %}
             {% if item.original.data.source %}
-            <span class="text-xs text-gray-500 mt-0.5 leading-snug">
+            <span class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">
               {% if item.original.data.sourceUrl %}
                 <a href="{{ item.original.data.sourceUrl }}" target="_blank" rel="noopener" class="hover:text-[color:var(--accent-color)] transition-colors" style="text-decoration: none;">{{ item.original.data.source }}</a>
               {% else %}
