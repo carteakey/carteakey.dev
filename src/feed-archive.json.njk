@@ -1,0 +1,28 @@
+---
+permalink: /feed-archive.json
+eleventyExcludeFromCollections: true
+---
+{%- from "components/feed-card.njk" import feedCard -%}
+{%- set cv = collectionViews.feed -%}
+{%- set cvRow = cv.row or {} -%}
+{%- set cvFilters = cv.filters or [] -%}
+{%- set cvAllItems = collections.feed | collectionItems(cv) -%}
+{%- set offset = cv.limit or 0 -%}
+[
+  {%- set emitted = 0 -%}
+  {%- for item in cvAllItems -%}
+    {%- if loop.index0 >= offset -%}
+      {%- set attrs = 'data-collection-item data-type="' ~ item.type ~ '" data-url="' ~ item.url ~ '" data-search="' ~ (item | collectionSearchText) ~ '"' -%}
+      {%- set streamHtml -%}{{ feedCard(item, { variant: 'stream', showType: cvRow.showType, date: item | collectionDate(cv), outerAttrs: attrs }) }}{%- endset -%}
+      {%- set listHtml -%}{{ feedCard(item, { variant: 'list', rich: cvRow.rich, showType: cvRow.showType, showSummary: cvRow.showSummary, showTags: cvRow.showTags, showAuthorship: cvRow.showAuthorship, date: item | collectionDate(cv), dateFormat: cvRow.dateFormat, saveable: 'saved' in cvFilters, outerAttrs: attrs }) }}{%- endset -%}
+      {%- set gridHtml -%}{{ feedCard(item, { extraClasses: 'feed-card', showType: cvRow.showType, date: item | collectionDate(cv), outerAttrs: attrs }) }}{%- endset -%}
+      {%- if emitted > 0 -%},{%- endif %}
+  {
+    "stream": {{ streamHtml | dump | safe }},
+    "list": {{ listHtml | dump | safe }},
+    "grid": {{ gridHtml | dump | safe }}
+  }
+      {%- set emitted = emitted + 1 -%}
+    {%- endif -%}
+  {%- endfor %}
+]
