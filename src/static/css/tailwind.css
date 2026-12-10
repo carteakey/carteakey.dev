@@ -1246,11 +1246,34 @@ picture img {
     transition: transform 180ms ease;
   }
 
-  .project-status-image {
-    display: block;
-    width: 100%;
-    height: 9.5rem !important;
-    object-fit: cover;
+  /* /projects/ "Now shipping": the wall's tile, but equal-height rows (not
+     masonry) with the footer pinned to the bottom so badges line up. */
+  .projects-current-grid {
+    align-items: stretch;
+  }
+
+  .project-tile-current {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-tile-current .project-tile-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .project-tile-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.65rem;
+  }
+
+  .project-tile-footer .project-tile-code {
+    margin-top: 0;
   }
 
   .project-tile:hover .project-tile-image {

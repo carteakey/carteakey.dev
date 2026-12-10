@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.22.1] - 2026-12-09
 ### Changed
 - Homepage "Now shipping" uses the workbench feed's card shell and 1/2/3-column rhythm instead of a cramped 5-column grid, with an accent Feather icon tile per project (new `icon` field in `projects.yaml`) and the whole card as the click target.
+- `/projects/` Now shipping uses the Selected projects tile (full-bleed image, compact body) in equal-height rows instead of padded boxes with inset images and ragged gaps; the title row keeps only the status badge, with authorship and the code link in a footer pinned to the bottom.
 
 ## [2.22.0] - 2026-12-06
 ### Added

@@ -34,25 +34,40 @@ collectionArchetype: wall
         <p class="editorial-support-compact mt-1">Projects in active development, playtesting, or getting ready for a public release. Everything here is Active unless a badge says otherwise.</p>
       </div>
 
-      <div class="projects-collection-grid">
-        {% for project in projects.current | enabled %}
-          <article class="surface surface-hover surface-padding rounded-sm"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
+      <div class="projects-collection-grid projects-current-grid">
+        {#- The wall's tile shell in equal-height rows; authorship and the code
+            link sit in a footer pinned to the bottom so badges line up. Kept
+            inline: the async image shortcode misreads `project` from an include. -#}
+        {% for project in (projects.current | enabled).concat(projects.coming_soon | enabled) %}
+          {% set projectHref = project.url or project.github %}
+          <article class="project-tile project-tile-current surface surface-hover rounded-sm group"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
             {% if project.image_path %}
-              <div class="mb-3 overflow-hidden rounded-sm border border-gray-200 dark:border-gray-800">
-                {% image project.image_path, project.title, "project-status-image h-32 w-full object-cover" %}
+              <div class="project-tile-media">
+                {% image project.image_path, project.title, "project-tile-image w-full object-cover" %}
               </div>
             {% endif %}
-            {% include "components/project-status-card.njk" %}
-          </article>
-        {% endfor %}
-        {% for project in projects.coming_soon | enabled %}
-          <article class="surface surface-hover surface-padding rounded-sm"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
-            {% if project.image_path %}
-              <div class="mb-3 overflow-hidden rounded-sm border border-gray-200 dark:border-gray-800">
-                {% image project.image_path, project.title, "project-status-image h-32 w-full object-cover" %}
+            <div class="project-tile-body">
+              <div class="flex flex-wrap items-center gap-2">
+                {% if projectHref %}
+                  <a href="{{ projectHref }}" title="View Project" class="editorial-title-link-compact title-hover inline-flex items-center gap-1">
+                    {{ project.title }}
+                    {% feather "arrow-up-right", class="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" %}
+                  </a>
+                {% else %}
+                  <h3 class="editorial-title-compact m-0">{{ project.title }}</h3>
+                {% endif %}
+                {{ statusBadge(project.status, true) }}
               </div>
-            {% endif %}
-            {% include "components/project-status-card.njk" %}
+              <p class="mt-1 editorial-support-compact">{{ project.description }}</p>
+              <div class="project-tile-footer">
+                {{ authorshipBadge(project.authored_by, false, "project") }}
+                {% if project.github %}
+                  <a class="project-tile-code editorial-meta-link ml-auto" title="View code for {{ project.title }}" href="{{ project.github }}">
+                    {% feather "github", class="w-3.5 h-3.5" %}<span>Code</span>
+                  </a>
+                {% endif %}
+              </div>
+            </div>
           </article>
         {% endfor %}
       </div>
