@@ -150,6 +150,8 @@
   <link rel="stylesheet" href="{{ '/css/tailwind.css' | url }}?v={{ versions.version }}" />
 
   <link rel="alternate" type="application/atom+xml" title="{{ metadata.title }} - Atom Feed" href="{{ '/feed.xml' | url }}">
+  <link rel="alternate" type="application/feed+json" title="{{ metadata.title }} - JSON Feed" href="{{ '/feed.json' | url }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ metadata.title }} - Notes Atom Feed" href="{{ '/notes/feed.xml' | url }}">
   
   {# JSON-LD Structured Data for Website #}
   {% if page.url == "/" %}

@@ -1,0 +1,74 @@
+---
+permalink: /llms-full.txt
+eleventyExcludeFromCollections: true
+---
+# {{ metadata.title }} — Full LLM Digest
+
+> Personal workbench of {{ metadata.author.name }}, a data analyst in Toronto building local-first AI tools (Tokemon, Orcherd, Sortling, Lytte, Aidar) and benchmarking everything on owned hardware.
+
+Canonical URL: {{ metadata.url }}
+Index: {{ '/llms.txt' | absoluteUrl(metadata.url) }}
+Feeds: {{ '/feed.xml' | absoluteUrl(metadata.url) }} | {{ '/feed.json' | absoluteUrl(metadata.url) }} | {{ '/notes/feed.xml' | absoluteUrl(metadata.url) }}
+
+## CARTEAKEY.md — Operating Heuristics
+
+{{ heuristics.intro | safe }}
+
+{% for rule in heuristics.rules -%}
+- {{ rule | safe }}
+{% endfor %}
+
+## Projects
+{% for project in projects.current | enabled -%}
+{%- set projectUrl = (project.url | absoluteUrl(metadata.url)) if project.url else (project.github or ('/projects/' | absoluteUrl(metadata.url))) %}
+- **{{ project.title }}** [{{ project.status }}] ({{ projectUrl }}): {{ project.description }}
+{% endfor -%}
+{% for project in projects.coming_soon | enabled -%}
+{%- set projectUrl = (project.url | absoluteUrl(metadata.url)) if project.url else (project.github or ('/projects/' | absoluteUrl(metadata.url))) %}
+- **{{ project.title }}** [{{ project.status }}] ({{ projectUrl }}): {{ project.description }}
+{% endfor -%}
+{% for project in projects.projects | enabled -%}
+{%- set projectUrl = (project.url | absoluteUrl(metadata.url)) if project.url else (project.github or ('/projects/' | absoluteUrl(metadata.url))) %}
+- **{{ project.title }}** [{{ project.status }}] ({{ projectUrl }}): {{ project.description }}
+{% endfor %}
+
+## Latest 30 Posts
+{% set postCount = 0 -%}
+{%- for post in collections.posts | sortByDate -%}
+  {%- if postCount < 30 and post.url and post.url != false and post.data.hidden != true and post.data.draft != true %}
+### {{ post.data.title }}
+
+- URL: {{ post.url | absoluteUrl(metadata.url) }}
+- Raw: {{ (post.url + 'raw.txt') | absoluteUrl(metadata.url) }}
+- Date: {{ post.date | htmlDateString }}
+{% if post.data.updated %}- Updated: {{ post.data.updated | htmlDateString }}
+{% endif -%}
+{% set cleanTags = (post.data.tags or []) | filterTagList -%}
+{% if cleanTags.length %}- Tags: {{ cleanTags | join(', ') }}
+{% endif -%}
+{% if post.data.description %}- Summary: {{ post.data.description }}
+{% endif %}
+{{ post | safeContent | plainText | truncate(1200) }}
+
+    {%- set postCount = postCount + 1 -%}
+  {%- endif -%}
+{%- endfor %}
+
+## Latest 20 Notes
+{% set noteCount = 0 -%}
+{%- for note in collections.notes | sortByDate -%}
+  {%- if noteCount < 20 and note.url and note.url != false and note.data.hidden != true and note.data.draft != true %}
+### {{ note.data.title or note.fileSlug }}
+
+- URL: {{ note.url | absoluteUrl(metadata.url) }}
+- Raw: {{ (note.url + 'raw.txt') | absoluteUrl(metadata.url) }}
+- Date: {{ note.date | htmlDateString }}
+{% if note.data.tweet_url %}- X: {{ note.data.tweet_url }}
+{% endif -%}
+{% if note.data.description %}- Summary: {{ note.data.description }}
+{% endif %}
+{{ note | safeContent | plainText | truncate(600) }}
+
+    {%- set noteCount = noteCount + 1 -%}
+  {%- endif -%}
+{%- endfor %}

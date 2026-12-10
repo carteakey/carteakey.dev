@@ -1,0 +1,84 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+# {{ metadata.title }}
+
+> Personal workbench of {{ metadata.author.name }}, a data analyst in Toronto building local-first AI tools (Tokemon, Orcherd, Sortling, Lytte, Aidar) and benchmarking everything on owned hardware.
+
+## Start Here
+
+- [CARTEAKEY.md]({{ '/CARTEAKEY.md' | absoluteUrl(metadata.url) }}): Personal operating heuristics
+- [About]({{ '/about/' | absoluteUrl(metadata.url) }}): Background, interests, and operating heuristics
+- [Ask / agentcart]({{ '/ask/' | absoluteUrl(metadata.url) }}): Terminal Q&A over the site corpus
+- [Projects]({{ '/projects/' | absoluteUrl(metadata.url) }}): Local-first AI tools, experiments, and archived builds
+- [Now]({{ '/now/' | absoluteUrl(metadata.url) }}): Current focus, life updates, and active work
+- [Uses]({{ '/uses/' | absoluteUrl(metadata.url) }}): Hardware, local inference rig, and daily software
+- [Colophon]({{ '/colophon/' | absoluteUrl(metadata.url) }}): Site architecture, design tokens, and stack
+- [Full LLM Digest]({{ '/llms-full.txt' | absoluteUrl(metadata.url) }}): Plain-text digest of heuristics, projects, latest 30 posts, and latest 20 notes
+
+## Feeds
+
+- [Atom Feed (Posts)]({{ '/feed.xml' | absoluteUrl(metadata.url) }}): Atom 1.0 feed for all public blog posts
+- [JSON Feed (Posts)]({{ '/feed.json' | absoluteUrl(metadata.url) }}): JSON Feed 1.1 for the latest 30 public blog posts
+- [Atom Feed (Notes)]({{ '/notes/feed.xml' | absoluteUrl(metadata.url) }}): Atom 1.0 feed for the latest 30 public notes
+
+## Projects
+{% for project in projects.current | enabled -%}
+{%- set projectUrl = (project.url | absoluteUrl(metadata.url)) if project.url else (project.github or ('/projects/' | absoluteUrl(metadata.url))) %}
+- [{{ project.title }}]({{ projectUrl }}): [{{ project.status }}] {{ project.description }}
+{% endfor -%}
+{% for project in projects.coming_soon | enabled -%}
+{%- set projectUrl = (project.url | absoluteUrl(metadata.url)) if project.url else (project.github or ('/projects/' | absoluteUrl(metadata.url))) %}
+- [{{ project.title }}]({{ projectUrl }}): [{{ project.status }}] {{ project.description }}
+{% endfor -%}
+{% for project in projects.projects | enabled -%}
+{%- set projectUrl = (project.url | absoluteUrl(metadata.url)) if project.url else (project.github or ('/projects/' | absoluteUrl(metadata.url))) %}
+- [{{ project.title }}]({{ projectUrl }}): [{{ project.status }}] {{ project.description }}
+{% endfor %}
+## Featured & Recent Posts
+{% if collections.featuredPost and collections.featuredPost.url and collections.featuredPost.data.hidden != true and collections.featuredPost.data.draft != true -%}
+{%- set fp = collections.featuredPost %}
+- [{{ fp.data.title }}]({{ fp.url | absoluteUrl(metadata.url) }}) ([raw]({{ (fp.url + 'raw.txt') | absoluteUrl(metadata.url) }})): [Featured] {{ fp.data.description }}
+{% endif -%}
+{%- set postCount = 0 -%}
+{%- for post in collections.posts -%}
+  {%- if postCount < 30 and post.url and post.url != false and post.data.hidden != true and post.data.draft != true %}
+- [{{ post.data.title }}]({{ post.url | absoluteUrl(metadata.url) }}) ([raw]({{ (post.url + 'raw.txt') | absoluteUrl(metadata.url) }})): {{ post.data.description }}
+    {%- set postCount = postCount + 1 -%}
+  {%- endif -%}
+{%- endfor %}
+
+## Notes
+{% set noteCount = 0 -%}
+{%- for note in collections.notes -%}
+  {%- if noteCount < 20 and note.url and note.url != false and note.data.hidden != true and note.data.draft != true %}
+- [{{ note.data.title or note.fileSlug }}]({{ note.url | absoluteUrl(metadata.url) }}) ([raw]({{ (note.url + 'raw.txt') | absoluteUrl(metadata.url) }})): {{ note.data.description or (note | safeContent | plainText | truncate(120)) }}
+    {%- set noteCount = noteCount + 1 -%}
+  {%- endif -%}
+{%- endfor %}
+
+## Snippets
+{% set snippetCount = 0 -%}
+{%- for snippet in collections.snippets -%}
+  {%- if snippetCount < 15 and snippet.url and snippet.url != false and snippet.data.hidden != true and snippet.data.draft != true %}
+- [{{ snippet.data.title or snippet.fileSlug }}]({{ snippet.url | absoluteUrl(metadata.url) }}) ([raw]({{ (snippet.url + 'raw.txt') | absoluteUrl(metadata.url) }})): {{ snippet.data.description or (snippet | safeContent | plainText | truncate(120)) }}
+    {%- set snippetCount = snippetCount + 1 -%}
+  {%- endif -%}
+{%- endfor %}
+
+## TIL
+{% set tilCount = 0 -%}
+{%- for entry in collections.til -%}
+  {%- if tilCount < 15 and entry.url and entry.url != false and entry.data.hidden != true and entry.data.draft != true %}
+- [{{ entry.data.title or entry.fileSlug }}]({{ entry.url | absoluteUrl(metadata.url) }}) ([raw]({{ (entry.url + 'raw.txt') | absoluteUrl(metadata.url) }})): {{ entry.data.description or (entry | safeContent | plainText | truncate(120)) }}
+    {%- set tilCount = tilCount + 1 -%}
+  {%- endif -%}
+{%- endfor %}
+
+## Reviews
+{% for review in collections.reviews -%}
+  {%- if review.url and review.url != false and review.data.hidden != true and review.data.draft != true %}
+- [{{ review.data.title or review.fileSlug }}]({{ review.url | absoluteUrl(metadata.url) }}) ([raw]({{ (review.url + 'raw.txt') | absoluteUrl(metadata.url) }})): {{ review.data.description or (review | safeContent | plainText | truncate(120)) }}
+  {%- endif -%}
+{%- endfor %}

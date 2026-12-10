@@ -1,0 +1,47 @@
+---
+permalink: /notes/feed.xml
+eleventyExcludeFromCollections: true
+---
+{%- set publicNotes = [] -%}
+{%- for note in collections.notes | sortByDate -%}
+  {%- if publicNotes.length < 30 and note.url and note.url != false and note.data.hidden != true and note.data.draft != true -%}
+    {%- set publicNotes = (publicNotes.push(note), publicNotes) -%}
+  {%- endif -%}
+{%- endfor -%}
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="/feed.xsl"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ metadata.language }}">
+  <title>{{ metadata.title | escape }} — Notes</title>
+  <subtitle>Short-form notes and dispatches from {{ metadata.author.name | escape }}</subtitle>
+  <link href="{{ '/notes/feed.xml' | absoluteUrl(metadata.url) }}" rel="self" type="application/atom+xml" />
+  <link href="{{ '/notes/' | absoluteUrl(metadata.url) }}" rel="alternate" type="text/html" />
+  <id>{{ '/notes/' | absoluteUrl(metadata.url) }}</id>
+  {%- if publicNotes.length %}
+  <updated>{{ (publicNotes[0].data.updated or publicNotes[0].date) | dateToRfc3339 }}</updated>
+  {%- endif %}
+  <author>
+    <name>{{ metadata.author.name | escape }}</name>
+    <email>{{ metadata.author.email | escape }}</email>
+  </author>
+  {%- for note in publicNotes %}
+  {%- set absoluteNoteUrl = note.url | absoluteUrl(metadata.url) %}
+  {%- set noteHtml = note | safeContent %}
+  {%- if note.data.tweet_url %}
+    {%- set noteHtml = noteHtml + '<p><a href="' + note.data.tweet_url + '">Syndicated on X</a></p>' %}
+  {%- endif %}
+  <entry>
+    <title>{{ (note.data.title or note.fileSlug) | escape }}</title>
+    <link href="{{ absoluteNoteUrl }}" rel="alternate" type="text/html" />
+    {%- if note.data.tweet_url %}
+    <link href="{{ note.data.tweet_url | escape }}" rel="related" type="text/html" title="Syndicated on X" />
+    {%- endif %}
+    <id>{{ absoluteNoteUrl }}</id>
+    <published>{{ note.date | dateToRfc3339 }}</published>
+    <updated>{{ (note.data.updated or note.date) | dateToRfc3339 }}</updated>
+    {%- if note.data.description %}
+    <summary>{{ note.data.description | escape }}</summary>
+    {%- endif %}
+    <content type="html">{{ noteHtml | htmlToAbsoluteUrls(absoluteNoteUrl) | escape }}</content>
+  </entry>
+  {%- endfor %}
+</feed>
