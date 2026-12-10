@@ -3,9 +3,9 @@
 
 {% macro stat_tile(label, value, sublabel="", spark="") %}
 <div class="surface surface-compact">
-  <div class="text-[0.78rem] uppercase tracking-widest text-gray-400 dark:text-gray-500">{{ label }}</div>
+  <div class="editorial-kicker">{{ label }}</div>
   <div class="text-2xl font-semibold mt-1 text-gray-900 dark:text-gray-100 leading-tight">{{ value }}</div>
-  {% if sublabel %}<div class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{{ sublabel }}</div>{% endif %}
+  {% if sublabel %}<div class="meta-text mt-0.5">{{ sublabel }}</div>{% endif %}
   {% if spark %}{{ spark | safe }}{% endif %}
 </div>
 {% endmacro %}
@@ -16,7 +16,7 @@
     {% if icon %}<span class="text-gray-400 dark:text-gray-500">{% feather icon, class="w-4 h-4" %}</span>{% endif %}
     <h2 class="editorial-title m-0">{{ title }}</h2>
   </div>
-  {% if sub %}<span class="text-xs text-gray-400 dark:text-gray-500">{{ sub }}</span>{% endif %}
+  {% if sub %}<span class="meta-text">{{ sub }}</span>{% endif %}
 </div>
 {% endmacro %}
 
@@ -25,7 +25,7 @@
   <div class="relative {% if image %}grid md:grid-cols-[1fr_auto] gap-6 items-center{% endif %}">
     <div>
       <div class="text-[0.78rem] uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 mb-3">{{ label }}</div>
-      <div class="{% if size == 'large' %}text-4xl md:text-6xl{% else %}text-2xl md:text-4xl{% endif %} font-bold tracking-tight leading-[0.95] mb-3 break-words" style="color: var(--accent-color);">{{ title }}</div>
+      <div class="{% if size == 'large' %}text-4xl md:text-6xl{% else %}text-2xl md:text-4xl{% endif %} font-bold tracking-tight leading-[0.95] mb-3 break-words accent-text">{{ title }}</div>
       {% if subtitle %}<div class="editorial-support-compact mb-4">{{ subtitle }}</div>{% endif %}
       {% if stats | length > 0 %}
       <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-gray-200 dark:border-zinc-800">
@@ -55,12 +55,12 @@
     <img src="{{ track.albumImageUrl }}" alt="" class="w-10 h-10 rounded-sm flex-shrink-0" width="40" height="40" loading="lazy">
   {% endif %}
   <div class="min-w-0 flex-1">
-    <div class="text-[0.78rem] uppercase tracking-widest" style="color: var(--accent-color);">Now playing</div>
-    <div class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{{ track.title }}</div>
-    <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ track.artist }}</div>
+    <div class="editorial-kicker accent-text">Now playing</div>
+    <div class="editorial-title-compact truncate">{{ track.title }}</div>
+    <div class="meta-text truncate">{{ track.artist }}</div>
   </div>
   {% if track.songUrl %}
-    <a href="{{ track.songUrl }}" target="_blank" rel="noopener" class="editorial-meta-link flex-shrink-0" style="text-decoration:none;">Open →</a>
+    <a href="{{ track.songUrl }}" target="_blank" rel="noopener" class="editorial-meta-link no-underline flex-shrink-0">Open →</a>
   {% endif %}
 </div>
 {% endif %}
@@ -78,13 +78,13 @@
     <div><span class="text-gray-500 dark:text-gray-400">New artists</span> <div class="font-medium text-sm">{{ new_artists }}</div></div>
   </div>
   {% if top_artist %}
-    <div class="text-xs text-gray-500 dark:text-gray-400 mt-2">Top artist</div>
-    <div class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{{ top_artist.artist }}</div>
+    <div class="meta-text mt-2">Top artist</div>
+    <div class="editorial-title-compact truncate">{{ top_artist.artist }}</div>
     <div class="text-[0.78rem] text-gray-500 dark:text-gray-400">{{ top_artist.plays }} plays</div>
   {% endif %}
   {% if top_track %}
-    <div class="text-xs text-gray-500 dark:text-gray-400 mt-2">Top track</div>
-    <div class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{{ top_track.track }}</div>
+    <div class="meta-text mt-2">Top track</div>
+    <div class="editorial-title-compact truncate">{{ top_track.track }}</div>
     <div class="text-[0.78rem] text-gray-500 dark:text-gray-400 truncate">{{ top_track.artist }} · {{ top_track.plays }} plays</div>
   {% endif %}
 </div>

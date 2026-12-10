@@ -20,16 +20,16 @@ eleventyNavigation:
 
 {# Contact Strip #}
 <div class="surface surface-compact rounded-sm not-prose mb-6 flex flex-wrap gap-x-5 gap-y-2">
-  <a href="https://carteakey.dev" class="editorial-meta-link inline-flex items-center gap-1.5" style="text-decoration:none;">
+  <a href="https://carteakey.dev" class="editorial-meta-link no-underline inline-flex items-center gap-1.5">
     {% feather "globe", class="w-3.5 h-3.5 shrink-0 opacity-60" %} carteakey.dev
   </a>
-  <a href="mailto:carteakey.dev@gmail.com" class="editorial-meta-link inline-flex items-center gap-1.5" style="text-decoration:none;">
+  <a href="mailto:carteakey.dev@gmail.com" class="editorial-meta-link no-underline inline-flex items-center gap-1.5">
     {% feather "mail", class="w-3.5 h-3.5 shrink-0 opacity-60" %} carteakey.dev@gmail.com
   </a>
-  <a href="https://github.com/carteakey" class="editorial-meta-link inline-flex items-center gap-1.5" style="text-decoration:none;" target="_blank" rel="noopener">
+  <a href="https://github.com/carteakey" class="editorial-meta-link no-underline inline-flex items-center gap-1.5" target="_blank" rel="noopener">
     {% feather "github", class="w-3.5 h-3.5 shrink-0 opacity-60" %} github/carteakey
   </a>
-  <a href="https://www.linkedin.com/in/kartikeychauhan/" class="editorial-meta-link inline-flex items-center gap-1.5" style="text-decoration:none;" target="_blank" rel="noopener">
+  <a href="https://www.linkedin.com/in/kartikeychauhan/" class="editorial-meta-link no-underline inline-flex items-center gap-1.5" target="_blank" rel="noopener">
     {% feather "linkedin", class="w-3.5 h-3.5 shrink-0 opacity-60" %} linkedin/kartikeychauhan
   </a>
 </div>
@@ -97,8 +97,8 @@ eleventyNavigation:
         <span class="badge badge-tag badge-compact">SQL</span>
         <span class="badge badge-tag badge-compact">Power BI</span>
         <span class="badge badge-tag badge-compact">Tableau</span>
-        <span class="badge badge-compact" style="background: color-mix(in srgb, #3b82f6 12%, transparent); color: #3b82f6; border: 1px solid color-mix(in srgb, #3b82f6 30%, transparent);">Product Analytics</span>
-        <span class="badge badge-compact" style="background: color-mix(in srgb, #3b82f6 12%, transparent); color: #3b82f6; border: 1px solid color-mix(in srgb, #3b82f6 30%, transparent);">Retention</span>
+        <span class="badge badge-accent badge-compact">Product Analytics</span>
+        <span class="badge badge-accent badge-compact">Retention</span>
       </div>
     </div>
 
@@ -120,8 +120,8 @@ eleventyNavigation:
         <span class="badge badge-tag badge-compact">Polars</span>
         <span class="badge badge-tag badge-compact">Pandas</span>
         <span class="badge badge-tag badge-compact">SQL</span>
-        <span class="badge badge-compact" style="background: color-mix(in srgb, #7c3aed 12%, transparent); color: #7c3aed; border: 1px solid color-mix(in srgb, #7c3aed 30%, transparent);">Enterprise Risk</span>
-        <span class="badge badge-compact" style="background: color-mix(in srgb, #7c3aed 12%, transparent); color: #7c3aed; border: 1px solid color-mix(in srgb, #7c3aed 30%, transparent);">Basel III</span>
+        <span class="badge badge-accent badge-compact">Enterprise Risk</span>
+        <span class="badge badge-accent badge-compact">Basel III</span>
       </div>
     </div>
 
@@ -142,8 +142,8 @@ eleventyNavigation:
         <span class="badge badge-tag badge-compact">Oracle DB</span>
         <span class="badge badge-tag badge-compact">Python</span>
         <span class="badge badge-tag badge-compact">Java</span>
-        <span class="badge badge-compact" style="background: color-mix(in srgb, #10b981 12%, transparent); color: #10b981; border: 1px solid color-mix(in srgb, #10b981 30%, transparent);">Supply Chain</span>
-        <span class="badge badge-compact" style="background: color-mix(in srgb, #10b981 12%, transparent); color: #10b981; border: 1px solid color-mix(in srgb, #10b981 30%, transparent);">ERP</span>
+        <span class="badge badge-accent badge-compact">Supply Chain</span>
+        <span class="badge badge-accent badge-compact">ERP</span>
       </div>
     </div>
 
@@ -191,7 +191,7 @@ eleventyNavigation:
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     {% for badge in badges.badges %}
       <a href="https://www.credly.com/badges/{{ badge.badge_id }}/public_url" target="_blank" rel="noopener"
-         class="surface surface-compact surface-hover rounded-sm flex items-center gap-3 group" style="text-decoration: none;">
+         class="surface surface-compact surface-hover rounded-sm flex items-center gap-3 group no-underline">
         <div class="w-10 h-10 shrink-0 flex items-center justify-center">
           {% image badge.image_path, badge.title, "w-10 h-10 object-contain" %}
         </div>
