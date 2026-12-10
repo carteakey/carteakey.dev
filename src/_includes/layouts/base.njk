@@ -23,7 +23,8 @@
      such an element rendered. Checking for <pre missed inline code, which
      markdown-it also emits as <code class="language-">. #}
   {% if content and 'class="language-' in content %}
-  <link id="prism-theme" href="/static/css/prism/prism-light.css?v={{ versions.version }}" rel="stylesheet"/>
+  <link id="prism-theme" href="/static/css/prism/prism-light.css?v={{ versions.version }}" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="/static/css/prism/prism-light.css?v={{ versions.version }}" rel="stylesheet" /></noscript>
   {% endif %}
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-DKK1XXJY42"></script>
   <script>
@@ -36,7 +37,13 @@
     gtag("config", "G-DKK1XXJY42");
   </script>
 
-  <script src="/static/js/theme.js?v={{ versions.version }}" data-asset-version="{{ versions.version }}"></script>
+  <script>
+    try {
+      const dark = localStorage.theme === "dark" || (!("theme" in localStorage) && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+    } catch (e) {}
+  </script>
+  <script defer src="/static/js/theme.js?v={{ versions.version }}" data-asset-version="{{ versions.version }}"></script>
   {# Apply the saved authorship filter before first paint so filtered items never flash in;
      the rest of the filter lives in the deferred ai-filter.js. #}
   <script>
@@ -399,6 +406,7 @@
   <script defer src="/static/js/newsletter.js?v={{ versions.version }}"></script>
   {% if monitoring.webVitalsEnabled %}
     <script
+      defer
       src="/static/js/web-vitals.js?v={{ versions.version }}"
       data-endpoint="/.netlify/functions/web-vitals"
       data-sample-rate="{{ monitoring.webVitalsSampleRate }}"

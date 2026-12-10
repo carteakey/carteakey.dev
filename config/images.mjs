@@ -187,18 +187,22 @@ async function postThumbnailShortcode(src, alt, css, displayWidth = 96) {
 // The hero sketch at the top of a post is the LCP candidate on every article
 // page, and the source PNGs average ~400 KB. Serve AVIF/WebP at the size the
 // layout actually paints (max-height 18rem) and fetch it at high priority.
+const POST_HERO_IMAGE_OPTIONS = {
+  widths: [288, 400, 576],
+  // No PNG fallback: at 576px it was 594 KB, almost the weight of the source
+  // it replaces. Every browser that runs this site's JS-free baseline reads
+  // WebP, and AVIF covers the rest of the modern set.
+  formats: ["avif", "webp"],
+  outputDir: `${IMAGE_CACHE_DIR}/heroes/posts/`,
+  urlPath: "/img/heroes/posts/",
+  sharpAvifOptions: { quality: 38 },
+  sharpWebpOptions: { quality: 68 },
+};
+
 async function postHeroShortcode(src, alt, css) {
   const sourcePath = src.startsWith("/img/") ? `./src/static${src}` : src;
 
-  const metadata = await cachedImage(sourcePath, {
-    widths: [288, 576],
-    // No PNG fallback: at 576px it was 594 KB, almost the weight of the source
-    // it replaces. Every browser that runs this site's JS-free baseline reads
-    // WebP, and AVIF covers the rest of the modern set.
-    formats: ["avif", "webp"],
-    outputDir: `${IMAGE_CACHE_DIR}/heroes/posts/`,
-    urlPath: "/img/heroes/posts/",
-  });
+  const metadata = await cachedImage(sourcePath, POST_HERO_IMAGE_OPTIONS);
 
   return generateHTML(
     metadata,
@@ -219,12 +223,7 @@ async function postHeroPreloadShortcode(src) {
   const sourcePath = src.startsWith("/img/") ? `./src/static${src}` : src;
 
   try {
-    const metadata = await cachedImage(sourcePath, {
-      widths: [288, 576],
-      formats: ["avif", "webp"],
-      outputDir: `${IMAGE_CACHE_DIR}/heroes/posts/`,
-      urlPath: "/img/heroes/posts/",
-    });
+    const metadata = await cachedImage(sourcePath, POST_HERO_IMAGE_OPTIONS);
 
     const format = metadata.avif || metadata.webp;
     if (format && format.length) {
