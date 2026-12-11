@@ -1,0 +1,100 @@
+# Local inference benchmark datasets for {% benchmark_table "<id>" %}
+# Every number below comes from measured runs on yeti-cachy (RTX 4070 12 GB + i5-12600K + 64 GB DDR5).
+
+rtx-4070-12gb-local-inference:
+  id: rtx-4070-12gb-local-inference
+  title: "RTX 4070 12 GB Local Inference Benchmarks"
+  subtitle: "Measured decode (TG), prefill (PP), and VRAM usage on yeti-cachy (i5-12600K, 64 GB DDR5, RTX 4070 12 GB)."
+  hardware: "RTX 4070 12 GB · i5-12600K · 64 GB DDR5"
+  rows:
+    - model: "Qwen4-35B-A3B"
+      engine: "Strata 0.1.74"
+      quant: "UD-Q4_K_XL + Q8_0 PLE"
+      vram_gb: null
+      pp_tps: 3024
+      tg_tps: 118.9
+      context: "256k"
+      command: ""
+      notes: "MTP --spec 3; 2,531 GPU expert slots; 110.5 tok/s sampled prose"
+
+    - model: "Qwen4-35B-A3B"
+      engine: "llama.cpp b12999"
+      quant: "UD-Q4_K_XL + Q8_0 PLE"
+      vram_gb: null
+      pp_tps: 534
+      tg_tps: 37.0
+      context: "256k"
+      command: ""
+      notes: "36.95 tok/s steady decode, no MTP"
+
+    - model: "Inkling 2 Mini"
+      engine: "PolyStrata poly.6 + PR #358"
+      quant: "GSQ-RCO IQ3_S + DFlash 2"
+      vram_gb: null
+      pp_tps: 2431
+      tg_tps: 109.6
+      context: "256k"
+      command: >-
+        STRATA_PREFILL_NVFP4=w4a8 STRATA_PREFILL_IQ1S=int8 STRATA_INK_FAST_CTRL=1 STRATA_INK_PRESTAGE=0 STRATA_FORCE_BLOCK_DRAFT=1 taskset -c 0-11 vendor/polystrata-lean/build/strata-poly --model /mnt/dev/models/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf --draft-model /mnt/dev/models/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF/dflash2-Inkling-2-Mini-Q8_0.gguf --max-context 262144 --kv fp8 --vram-pool --loop-bf16 --prompt-batch 2048 --lock-experts --threads 12 --window 4 --lookup 3 --conversation-cache-mib 3072 --conversation-cache-slots 4
+      notes: "2,567 GPU experts; 112.5 tok/s edit decode; 100.2 tok/s post-20k"
+
+    - model: "Inkling 2 Mini"
+      engine: "PolyStrata poly.6"
+      quant: "GSQ-RCO IQ3_S"
+      vram_gb: null
+      pp_tps: 2442
+      tg_tps: 96.9
+      context: "256k"
+      command: ""
+      notes: "--lookup 3; 2,899 GPU experts; 102.1 tok/s post-20k"
+
+    - model: "Inkling 2 Mini"
+      engine: "Strata 0.1.71"
+      quant: "GSQ-RCO IQ3_S + DFlash 2"
+      vram_gb: null
+      pp_tps: 1100
+      tg_tps: 109.1
+      context: "128k"
+      command: ""
+      notes: "2,588 GPU experts; 60.8 tok/s post-20k"
+
+    - model: "Inkling 2 Mini"
+      engine: "PolyStrata poly.6"
+      quant: "UD-Q4_K_XL"
+      vram_gb: 11.4
+      pp_tps: 2285
+      tg_tps: 78.6
+      context: "256k"
+      command: ""
+      notes: "11,622 MiB peak VRAM; w4a8 + FAST_CTRL; 95.8 tok/s post-20k"
+
+    - model: "Inkling 2 Mini"
+      engine: "Project Maya PR #1208"
+      quant: "UD-Q4_K_XL"
+      vram_gb: 10.7
+      pp_tps: 874
+      tg_tps: 63.8
+      context: "256k"
+      command: ""
+      notes: "10,942 MiB peak VRAM; INT8 stream + Quest, plain"
+
+    - model: "Inkling 2 Mini"
+      engine: "llama.cpp (elastic + DSpark)"
+      quant: "UD-Q4_K_XL"
+      vram_gb: 11.4
+      pp_tps: 820
+      tg_tps: 68.7
+      context: "32k"
+      command: ""
+      notes: "11,650 MiB peak VRAM; 727 tok/s 8k prefill"
+
+    - model: "Qwen3.8-Flash-Next"
+      engine: "llama.cpp"
+      quant: "AD-4.27bpw-Q4_K_M"
+      vram_gb: 11.5
+      pp_tps: 350
+      tg_tps: 20.7
+      context: "64k"
+      command: >-
+        llama-server -m ~/models/qwen38-flash-next/AD-4.27bpw-Q4_K_M-M64/Qwen3.8-Flash-Next-AD-4.27bpw-Q4_K_M-M64-00001-of-00033.gguf --host 127.0.0.1 --port 8014 --fit on --fit-target 512 -c 65536 -b 4096 -ub 2048 -fa on --jinja -ctk q8_0 -ctv q8_0 -t 10 --threads-batch 12 --prio 2 --lazy-mode on --spec-type ngram-mod --spec-ngram-mod-n-match 60 --spec-ngram-mod-n-min 12 --spec-ngram-mod-n-max 24 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --no-warmup
+      notes: "Baseline llama-server with ngram-mod + q8_0 KV"

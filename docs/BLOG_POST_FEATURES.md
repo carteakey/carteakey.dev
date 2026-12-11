@@ -193,6 +193,36 @@ Use for a set of related images that should read as one block (screenshots of se
 
 Keep captions to a few words (the name plus one clause); long commentary belongs in the prose. Use `{% image_cc %}` instead for a single image, a diagram, or a sketch.
 
+### Benchmark Tables
+
+Use for structured local-inference benchmark comparisons backed by `src/_data/benchmarks.yaml`. Renders a semantic `.benchmark-table-wrap` workbench table that works with zero JavaScript, and progressively enhances with `src/static/js/benchmark-table.js` for engine/quant/VRAM filtering, numeric column sorting, and 1-click command copying.
+
+```md
+{% benchmark_table "rtx-4070-12gb-local-inference" %}
+```
+
+Dataset schema in `src/_data/benchmarks.yaml`:
+
+```yaml
+dataset-id:
+  id: dataset-id
+  title: "Table title"
+  subtitle: "Short description of hardware and test setup."
+  hardware: "RTX 4070 12 GB · i5-12600K · 64 GB DDR5"
+  rows:
+    - model: "Model name"
+      engine: "Engine + version"
+      quant: "Quantization"
+      vram_gb: 11.4        # optional number (null or omit if not measured)
+      pp_tps: 2431         # prefill tok/s (number or null)
+      tg_tps: 109.6        # decode tok/s (number or null)
+      context: "256k"
+      command: "exact launch command"   # optional; renders Copy cmd button
+      notes: "Short measured aside"     # optional
+```
+
+Only record measured numbers and exact commands; never invent tier branding or synthetic figures.
+
 ### Diagram Sketches
 
 Use for spatial structure that would otherwise be ASCII box art. Made with the `sketches` skill (Part B), placed with `{% image_cc %}` and the class `sketch-draw` (dark-mode treatment plus a left-to-right ink wipe when scrolled into view). Not for file trees, logs, or tables.

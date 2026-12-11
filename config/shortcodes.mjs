@@ -1,4 +1,6 @@
 // Editorial shortcodes and the build-time chart shortcodes.
+import { readFileSync } from "node:fs";
+import { load } from "js-yaml";
 import { chart } from "../utils/charts.mjs";
 import { escapeHtml } from "./text.mjs";
 
@@ -109,4 +111,158 @@ export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
   eleventyConfig.addShortcode("progression_chart", (opts = {}) =>
     chart({ ...opts, type: "steps" }),
   );
+
+  // {% benchmark_table "dataset-id" %}
+  // Renders a data-backed local inference benchmark table from src/_data/benchmarks.yaml.
+  let cachedBenchmarks = null;
+  const getBenchmarksData = (ctx) => {
+    if (ctx && ctx.benchmarks && typeof ctx.benchmarks === "object") {
+      return ctx.benchmarks;
+    }
+    if (!cachedBenchmarks) {
+      try {
+        cachedBenchmarks =
+          load(readFileSync("src/_data/benchmarks.yaml", "utf-8")) || {};
+      } catch {
+        cachedBenchmarks = {};
+      }
+    }
+    return cachedBenchmarks;
+  };
+
+  eleventyConfig.addShortcode("benchmark_table", function (datasetId = "") {
+    const id = String(datasetId || "").trim();
+    const allDatasets = getBenchmarksData(this?.ctx);
+    const dataset = allDatasets?.[id];
+    if (!dataset || !Array.isArray(dataset.rows)) {
+      return `<aside class="editorial-callout" data-kind="warning"><p class="editorial-callout-label">Benchmark dataset missing</p><div class="editorial-callout-body"><p>Unknown dataset: <code>${escapeHtml(id)}</code></p></div></aside>`;
+    }
+
+    const rows = dataset.rows;
+    const engines = [...new Set(rows.map((r) => r.engine).filter(Boolean))].sort();
+    const quants = [...new Set(rows.map((r) => r.quant).filter(Boolean))].sort();
+    const hasVram = rows.some(
+      (r) => typeof r.vram_gb === "number" && Number.isFinite(r.vram_gb),
+    );
+
+    const formatNum = (val, decimals = 0) => {
+      if (typeof val !== "number" || !Number.isFinite(val)) return "—";
+      return decimals > 0
+        ? val.toFixed(decimals)
+        : Math.round(val).toLocaleString("en-US");
+    };
+
+    const engineOptions = engines
+      .map((e) => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`)
+      .join("");
+    const quantOptions = quants
+      .map((q) => `<option value="${escapeHtml(q)}">${escapeHtml(q)}</option>`)
+      .join("");
+
+    const vramFilterHtml = hasVram
+      ? `<label class="benchmark-filter-field">
+          <span class="benchmark-filter-label">VRAM</span>
+          <select class="benchmark-select" data-benchmark-filter="vram" aria-label="Filter by max VRAM">
+            <option value="">Any</option>
+            <option value="10">&le; 10 GB</option>
+            <option value="12">&le; 12 GB</option>
+          </select>
+        </label>`
+      : "";
+
+    const rowsHtml = rows
+      .map((row) => {
+        const vramVal =
+          typeof row.vram_gb === "number" && Number.isFinite(row.vram_gb)
+            ? row.vram_gb
+            : "";
+        const ppVal =
+          typeof row.pp_tps === "number" && Number.isFinite(row.pp_tps)
+            ? row.pp_tps
+            : "";
+        const tgVal =
+          typeof row.tg_tps === "number" && Number.isFinite(row.tg_tps)
+            ? row.tg_tps
+            : "";
+        const cmd = row.command ? String(row.command).trim() : "";
+        const cmdHtml = cmd
+          ? `<button type="button" class="benchmark-copy-btn" data-copy-cmd="${escapeHtml(cmd)}" title="${escapeHtml(cmd)}" aria-label="Copy launch command for ${escapeHtml(row.model || "model")}">Copy cmd</button>`
+          : `<span class="benchmark-dash">—</span>`;
+        const notesHtml = row.notes
+          ? `<span class="benchmark-note">${escapeHtml(row.notes)}</span>`
+          : "";
+
+        return `<tr data-benchmark-row data-engine="${escapeHtml(row.engine || "")}" data-quant="${escapeHtml(row.quant || "")}" data-vram="${escapeHtml(String(vramVal))}" data-pp="${escapeHtml(String(ppVal))}" data-tg="${escapeHtml(String(tgVal))}">
+          <td class="benchmark-cell-model">
+            <span class="benchmark-model-name">${escapeHtml(row.model || "")}</span>
+            ${notesHtml}
+          </td>
+          <td>${escapeHtml(row.engine || "—")}</td>
+          <td><code class="benchmark-quant">${escapeHtml(row.quant || "—")}</code></td>
+          <td class="benchmark-num">${vramVal !== "" ? `${formatNum(vramVal, 1)} GB` : "—"}</td>
+          <td class="benchmark-num">${ppVal !== "" ? formatNum(ppVal, 0) : "—"}</td>
+          <td class="benchmark-num benchmark-num-strong">${tgVal !== "" ? formatNum(tgVal, 1) : "—"}</td>
+          <td class="benchmark-num">${escapeHtml(row.context || "—")}</td>
+          <td class="benchmark-cell-cmd">${cmdHtml}</td>
+        </tr>`;
+      })
+      .join("\n");
+
+    const kicker = dataset.hardware
+      ? escapeHtml(dataset.hardware)
+      : "Local Inference · Benchmarks";
+    const titleHtml = dataset.title
+      ? `<h3 class="benchmark-title">${escapeHtml(dataset.title)}</h3>`
+      : "";
+    const subtitleHtml = dataset.subtitle
+      ? `<p class="benchmark-subtitle">${escapeHtml(dataset.subtitle)}</p>`
+      : "";
+
+    return `<section class="benchmark-table-wrap not-prose" data-benchmark-table="${escapeHtml(id)}">
+  <header class="benchmark-header">
+    <p class="benchmark-kicker">${kicker}</p>
+    ${titleHtml}
+    ${subtitleHtml}
+  </header>
+  <div class="benchmark-filters">
+    <label class="benchmark-filter-field">
+      <span class="benchmark-filter-label">Engine</span>
+      <select class="benchmark-select" data-benchmark-filter="engine" aria-label="Filter by engine">
+        <option value="">All engines</option>
+        ${engineOptions}
+      </select>
+    </label>
+    <label class="benchmark-filter-field">
+      <span class="benchmark-filter-label">Quant</span>
+      <select class="benchmark-select" data-benchmark-filter="quant" aria-label="Filter by quant">
+        <option value="">All quants</option>
+        ${quantOptions}
+      </select>
+    </label>
+    ${vramFilterHtml}
+    <span class="benchmark-count" data-benchmark-count>${rows.length} ${rows.length === 1 ? "run" : "runs"}</span>
+  </div>
+  <div class="benchmark-scroll">
+    <table class="benchmark-table">
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col">Engine</th>
+          <th scope="col">Quant</th>
+          <th scope="col" class="benchmark-num"><button type="button" class="benchmark-sort-btn" data-benchmark-sort="vram" aria-sort="none">VRAM</button></th>
+          <th scope="col" class="benchmark-num"><button type="button" class="benchmark-sort-btn" data-benchmark-sort="pp" aria-sort="none">PP tok/s</button></th>
+          <th scope="col" class="benchmark-num"><button type="button" class="benchmark-sort-btn" data-benchmark-sort="tg" aria-sort="none">TG tok/s</button></th>
+          <th scope="col" class="benchmark-num">Context</th>
+          <th scope="col">Command</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+    </table>
+  </div>
+  <p class="benchmark-empty hidden" data-benchmark-empty>No benchmark runs match the current filters.</p>
+</section>
+<script defer src="/static/js/benchmark-table.js"></script>`;
+  });
 }
