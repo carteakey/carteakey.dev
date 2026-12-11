@@ -1,0 +1,43 @@
+---
+permalink: /feed.json
+eleventyExcludeFromCollections: true
+---
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": {{ metadata.title | dump | safe }},
+  "home_page_url": {{ metadata.url | dump | safe }},
+  "feed_url": {{ '/feed.json' | absoluteUrl(metadata.url) | dump | safe }},
+  "description": {{ metadata.description | dump | safe }},
+  "language": {{ metadata.language | dump | safe }},
+  "authors": [
+    {
+      "name": {{ metadata.author.name | dump | safe }},
+      "url": {{ metadata.author.url | dump | safe }}
+    }
+  ],
+  "items": [
+    {%- set itemCount = 0 -%}
+    {%- for post in collections.posts | sortByDate -%}
+      {%- if itemCount < 30 and post.url and post.url != false and post.data.hidden != true and post.data.draft != true -%}
+        {%- set postUrl = post.url | absoluteUrl(metadata.url) -%}
+        {%- set cleanTags = (post.data.tags or []) | filterTagList -%}
+        {%- if itemCount > 0 -%},{%- endif %}
+    {
+      "id": {{ postUrl | dump | safe }},
+      "url": {{ postUrl | dump | safe }},
+      "title": {{ (post.data.title or post.fileSlug) | dump | safe }},
+      "summary": {{ (post.data.description or "") | dump | safe }},
+      "content_text": {{ post | safeContent | plainText | truncate(4000) | dump | safe }},
+      "date_published": {{ post.date | dateToRfc3339 | dump | safe }}
+      {%- if post.data.updated %},
+      "date_modified": {{ post.data.updated | dateToRfc3339 | dump | safe }}
+      {%- endif %}
+      {%- if cleanTags.length %},
+      "tags": {{ cleanTags | dump | safe }}
+      {%- endif %}
+    }
+        {%- set itemCount = itemCount + 1 -%}
+      {%- endif -%}
+    {%- endfor %}
+  ]
+}

@@ -1,0 +1,181 @@
+---
+permalink: /feed.xsl
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<xsl:stylesheet version="1.0"
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:atom="http://www.w3.org/2005/Atom">
+  <xsl:output method="html" version="1.0" encoding="UTF-8" indent="yes"/>
+
+  <xsl:template match="/atom:feed">
+    <html lang="en">
+      <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title><xsl:value-of select="atom:title"/> — Web Feed</title>
+        <style>
+          :root {
+            --paper: #f4f3ee;
+            --surface: #faf9f5;
+            --ink: #1c1917;
+            --muted: #57534e;
+            --border: #d6d3cd;
+            --accent: #2323e6;
+          }
+          @media (prefers-color-scheme: dark) {
+            :root {
+              --paper: #111110;
+              --surface: #181816;
+              --ink: #e7e5e4;
+              --muted: #a8a29e;
+              --border: #2e2d2a;
+              --accent: #6e6eff;
+            }
+          }
+          * { box-sizing: border-box; }
+          body {
+            margin: 0;
+            padding: 2rem 1rem 4rem;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+          }
+          .wrap {
+            max-width: 46rem;
+            margin: 0 auto;
+          }
+          .banner {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            padding: 0.875rem 1rem;
+            margin-bottom: 1.75rem;
+            font-size: 0.875rem;
+          }
+          .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--muted);
+          }
+          .feed-url {
+            display: inline-block;
+            margin-top: 0.35rem;
+            padding: 0.2rem 0.45rem;
+            border: 1px solid var(--border);
+            background: var(--paper);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            word-break: break-all;
+          }
+          header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
+          }
+          h1 {
+            margin: 0.25rem 0 0.35rem;
+            font-size: 1.75rem;
+            line-height: 1.2;
+          }
+          .subtitle {
+            margin: 0 0 0.75rem;
+            color: var(--muted);
+          }
+          a {
+            color: var(--accent);
+            text-decoration: none;
+          }
+          a:hover {
+            text-decoration: underline;
+          }
+          .entries {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            border-top: 1px solid var(--border);
+          }
+          .entry {
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+          }
+          .entry-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 0.25rem;
+          }
+          .entry-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+          }
+          .entry-summary {
+            margin: 0.35rem 0 0;
+            color: var(--muted);
+            font-size: 0.925rem;
+          }
+          footer {
+            margin-top: 2rem;
+            color: var(--muted);
+            font-size: 0.825rem;
+          }
+        </style>
+      </head>
+      <body>
+        <main class="wrap">
+          <div class="banner">
+            <div class="mono">Atom Web Feed</div>
+            <div>This is a web feed — paste the URL into your RSS reader to subscribe.</div>
+            <xsl:if test="atom:link[@rel='self']/@href">
+              <code class="feed-url"><xsl:value-of select="atom:link[@rel='self']/@href"/></code>
+            </xsl:if>
+          </div>
+
+          <header>
+            <div class="mono">carteakey.dev · syndication</div>
+            <h1><xsl:value-of select="atom:title"/></h1>
+            <xsl:if test="atom:subtitle">
+              <p class="subtitle"><xsl:value-of select="atom:subtitle"/></p>
+            </xsl:if>
+            <div class="mono">
+              <a href="{atom:link[@rel='alternate']/@href}">Visit site →</a>
+              <xsl:if test="atom:updated">
+                · Updated <xsl:value-of select="substring(atom:updated, 1, 10)"/>
+              </xsl:if>
+              · <xsl:value-of select="count(atom:entry)"/> entries
+            </div>
+          </header>
+
+          <ul class="entries">
+            <xsl:for-each select="atom:entry">
+              <li class="entry">
+                <div class="entry-meta">
+                  <span class="mono"><xsl:value-of select="substring(atom:published | atom:updated, 1, 10)"/></span>
+                  <xsl:if test="atom:link[@rel='related']/@href">
+                    <a class="mono" href="{atom:link[@rel='related']/@href}">X ↗</a>
+                  </xsl:if>
+                </div>
+                <h2 class="entry-title">
+                  <a href="{atom:link[@rel='alternate']/@href}">
+                    <xsl:value-of select="atom:title"/>
+                  </a>
+                </h2>
+                <xsl:if test="atom:summary">
+                  <p class="entry-summary"><xsl:value-of select="atom:summary"/></p>
+                </xsl:if>
+              </li>
+            </xsl:for-each>
+          </ul>
+
+          <footer>
+            <a href="https://aboutfeeds.com/">What is a web feed?</a>
+          </footer>
+        </main>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>
