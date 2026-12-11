@@ -103,14 +103,16 @@ export default function (eleventyConfig) {
   eleventyConfig.addPlugin(feedPlugin, {
     type: "atom", // Specify Atom feed
     outputPath: "/feed.xml", // Desired output path
+    stylesheet: "/feed.xsl",
     collection: {
       name: "posts", // Use the 'posts' collection
-      limit: 0, // Include all posts (0 = no limit)
+      limit: 30, // Latest 30 posts
     },
     metadata: {
       language: "en", // From site metadata
       title: "carteakey.dev", // From site metadata
-      subtitle: "Data Science, Python, SQL, Linux", // From site metadata
+      subtitle:
+        "Local-first AI tools, benchmarks, homelabs, and notes by Kartikey Chauhan", // From site metadata
       base: "https://carteakey.dev/", // From site metadata (metadata.url)
       author: {
         name: "Kartikey Chauhan", // From site metadata

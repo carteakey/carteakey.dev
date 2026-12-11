@@ -67,6 +67,7 @@ feed:
       tool,
     ]
   views: [stream, list, grid]
+  limit: 45
   search: true
   filters: [authorship, type]
   row: { rich: true }

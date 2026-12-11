@@ -16,7 +16,9 @@
 {% set cvViews = cv.views %}
 {% set cvRow = cv.row or {} %}
 {% set cvFilters = cv.filters or [] %}
-{% set cvItems = collections.feed | collectionItems(cv) %}
+{% set cvAllItems = collections.feed | collectionItems(cv) %}
+{% set cvItems = (cvAllItems | head(cv.limit)) if (cv.limit and cvAllItems.length > cv.limit) else cvAllItems %}
+{% set cvHasMore = cv.limit and cvAllItems.length > cv.limit %}
 {% set cvGroups = cvItems | collectionGroups(cv) %}
 
 <div
@@ -64,9 +66,9 @@
 
   {% if 'type' in cvFilters %}
     <div class="collection-facets" role="group" aria-label="Filter by type">
-      <button type="button" class="badge badge-filter badge-compact active" data-collection-facet="" aria-pressed="true">All ({{ cvItems.length }})</button>
+      <button type="button" class="badge badge-filter badge-compact active" data-collection-facet="" aria-pressed="true">All ({{ cvAllItems.length }})</button>
       {% for type in cv.types %}
-        {% set typeCount = cvItems | selectattr("type", "equalto", type) | length %}
+        {% set typeCount = cvAllItems | selectattr("type", "equalto", type) | length %}
         {% if typeCount %}
           <button type="button" class="badge badge-filter badge-compact" data-collection-facet="{{ type }}" aria-pressed="false">{{ type | collectionTypeLabel }}</button>
         {% endif %}
@@ -143,6 +145,13 @@
   {% endfor %}
 
   <p class="collection-empty editorial-support-compact" data-collection-empty hidden>Nothing matches.</p>
+  {% if cvHasMore %}
+    <div class="mt-6 flex justify-center" data-collection-load-more data-archive-url="/{{ collectionKey }}-archive.json" data-total="{{ cvAllItems.length }}" data-loaded="{{ cvItems.length }}">
+      <button type="button" class="badge badge-filter badge-compact accent-focus" data-load-more-btn>
+        Load older items (<span data-remaining-count>{{ cvAllItems.length - cvItems.length }}</span> remaining)
+      </button>
+    </div>
+  {% endif %}
 </div>
 
 {% if 'grid' in cvViews %}{% include "components/feed-masonry-script.njk" %}{% endif %}
