@@ -694,45 +694,69 @@ hasEthicalAds: false
 
     <div class="comments" id="post-comments">
       <script>
-        // load giscus with proper theme
-        const getTheme = window.localStorage && window.localStorage.getItem("theme");
-        const theme = getTheme === "dark" ? "dark" : "light";
-        
-        const script = document.createElement('script');
-        script.src = "https://giscus.app/client.js";
-        script.setAttribute("data-repo", "carteakey/carteakey.dev");
-        script.setAttribute("data-repo-id", "R_kgDOIHTsrg");
-        script.setAttribute("data-category", "Announcements");
-        script.setAttribute("data-category-id", "DIC_kwDOIHTsrs4CnZpB");
-        script.setAttribute("data-mapping", "specific");
-        script.setAttribute("data-term", {{ (giscusTerm or page.url) | dump | safe }});
-        script.setAttribute("data-strict", "0");
-        script.setAttribute("data-reactions-enabled", "0");
-        script.setAttribute("data-emit-metadata", "0");
-        script.setAttribute("data-input-position", "bottom");
-        script.setAttribute("data-theme", theme);
-        script.setAttribute("data-lang", "en");
-        script.crossOrigin = "anonymous";
-        script.async = true;
-        
-        document.querySelector("div.comments").appendChild(script);
+        (() => {
+          const container = document.getElementById("post-comments");
+          if (!container) return;
 
-        // Handle theme changes
-        const mutationObserver = new MutationObserver((mutationsList) => {
-          mutationsList.forEach((mutation) => {
-            if (mutation.attributeName === "class") {
-              const iframe = document.querySelector('.giscus-frame');
-              if (iframe) {
-                const theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
-                iframe.contentWindow.postMessage(
-                  { giscus: { setConfig: { theme } } },
-                  'https://giscus.app'
-                );
+          const loadGiscus = () => {
+            if (container.dataset.loaded) return;
+            container.dataset.loaded = "true";
+
+            const getTheme = window.localStorage && window.localStorage.getItem("theme");
+            const theme = getTheme === "dark" ? "dark" : "light";
+
+            const script = document.createElement("script");
+            script.src = "https://giscus.app/client.js";
+            script.setAttribute("data-repo", "carteakey/carteakey.dev");
+            script.setAttribute("data-repo-id", "R_kgDOIHTsrg");
+            script.setAttribute("data-category", "Announcements");
+            script.setAttribute("data-category-id", "DIC_kwDOIHTsrs4CnZpB");
+            script.setAttribute("data-mapping", "specific");
+            script.setAttribute("data-term", {{ (giscusTerm or page.url) | dump | safe }});
+            script.setAttribute("data-strict", "0");
+            script.setAttribute("data-reactions-enabled", "0");
+            script.setAttribute("data-emit-metadata", "0");
+            script.setAttribute("data-input-position", "bottom");
+            script.setAttribute("data-theme", theme);
+            script.setAttribute("data-lang", "en");
+            script.crossOrigin = "anonymous";
+            script.async = true;
+
+            container.appendChild(script);
+          };
+
+          if (location.hash === "#post-comments" || !("IntersectionObserver" in window)) {
+            loadGiscus();
+          } else {
+            const observer = new IntersectionObserver(
+              (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                  observer.disconnect();
+                  loadGiscus();
+                }
+              },
+              { rootMargin: "400px 0px" }
+            );
+            observer.observe(container);
+          }
+
+          // Handle theme changes
+          const mutationObserver = new MutationObserver((mutationsList) => {
+            mutationsList.forEach((mutation) => {
+              if (mutation.attributeName === "class") {
+                const iframe = document.querySelector(".giscus-frame");
+                if (iframe) {
+                  const theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+                  iframe.contentWindow.postMessage(
+                    { giscus: { setConfig: { theme } } },
+                    "https://giscus.app"
+                  );
+                }
               }
-            }
+            });
           });
-        });
-        mutationObserver.observe(document.documentElement, { attributes: true });
+          mutationObserver.observe(document.documentElement, { attributes: true });
+        })();
       </script>
     </div>
     {% include "components/backlinks.njk" %}
