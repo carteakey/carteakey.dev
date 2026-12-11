@@ -1,6 +1,6 @@
 ---
-title: "Running Qwen4-35B-A3B on an RTX 4070: ~119 tok/s With Full Q8_0 PLE"
-description: "Qwen4-35B-A3B at ~119 tok/s on 12 GB VRAM with Q8_0 PLE, compared to Inkling 2 Mini and Qwen3.8-Flash-Next."
+title: "Running Qwen4-35B-A3B on an RTX 4070: 218 tok/s With Full Q8_0 PLE"
+description: "Qwen4-35B-A3B at 218 tok/s sampled (240 greedy) on 12 GB VRAM with full Q8_0 PLE, vs Inkling 2 Mini and Flash-Next."
 image: /img/blog-sketches/unique/running-qwen4-35b-a3b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU beside an NVMe SSD and an analog speedometer"
 date: 2026-12-04
@@ -20,18 +20,19 @@ Alibaba shipped **Qwen4-35B-A3B** today, and it's essentially Qwen3.8-Flash-Next
 
 I wanted it running on {% device "yeti-cachy" %} (12 GB RTX 4070 and 64 GB DDR5) without giving up quality on aggressive low-bit packs. So I grabbed Unsloth's **UD-Q4_K_XL** weights and paired them with the **Q8_0 PLE** table on NVMe, plus the Q8_0 MTP drafter and BF16 vision projector.
 
-On a fresh `llama.cpp` build, it ran at **37 tok/s** decode. Switching to Strata `0.1.74` (the `v0.2.26` tree) with MTP and elastic K8V4 cache jumped straight to **~119 tok/s** steady decode (peaking around 128 tok/s) and **3,024 tok/s** prefill, all inside 12 GB of VRAM.
+On a fresh `llama.cpp` build, it ran at **37 tok/s** decode. Switching to Strata `0.1.74` (the `v0.2.26` tree) with MTP and elastic K8V4 cache jumped straight to **~119 tok/s** steady decode (peaking around 128 tok/s) and **3,024 tok/s** prefill, all inside 12 GB of VRAM. Moving to ISTA-DASLab's GSQ-RCO IQ3_XXS quant with DFlash 2 on Strata 0.1.77 later pushed the same card to **218.2 tok/s sampled** (**240.0 tok/s greedy**) and **3,443 to 3,527 tok/s** prefill.
 
 {% progression_chart {
-  kicker: "Decode · Qwen4-35B-A3B (UD-Q4_K_XL + Q8_0 PLE) · RTX 4070 12 GB",
-  title: "From 37 tok/s on llama.cpp to ~119 tok/s on Strata 0.1.74",
+  kicker: "Decode · Qwen4-35B-A3B (Q8_0 PLE) · RTX 4070 12 GB",
+  title: "From 37 tok/s on llama.cpp to 118.9 on Q4 and 240.0 tok/s greedy (218.2 sampled) with IQ3_XXS + DFlash 2",
   unit: "t/s",
   points: [
-    { val: 36.95, lbl: "llama.cpp b12999", sub: "534 t/s pp2k, no MTP" },
-    { val: 116.5, lbl: "Strata defaults", sub: "--spec 4, 4 runs 115.7–117.1" },
-    { val: 118.9, lbl: "--spec 3", sub: "2 runs, 110 t/s sampled", highlight: true }
+    { val: 36.95, lbl: "llama.cpp", sub: "534 t/s pp2k, no MTP" },
+    { val: 116.5, lbl: "Strata Q4", sub: "--spec 4, 115.7-117.1" },
+    { val: 118.9, lbl: "Q4 --spec 3", sub: "110.5 t/s sampled" },
+    { val: 240.0, lbl: "IQ3_XXS+DF2", sub: "218.2 t/s sampled", highlight: true }
   ],
-  caption: "Steady-state greedy decode on RTX 4070 12 GB + i5-12600K (performance governor), all on Unsloth UD-Q4_K_XL + Q8_0 PLE. The last step is small but repeated in an interleaved rerun."
+  caption: "Steady-state greedy decode on RTX 4070 12 GB + i5-12600K, all keeping the full Q8_0 PLE table on NVMe. First three points use Unsloth UD-Q4_K_XL (performance governor); final point uses ISTA-DASLab GSQ-RCO IQ3_XXS + Q4_0 DFlash 2 on Strata 0.1.77 at 256k k8v4 (16-prompt A/B mean, 218.2 tok/s sampled)."
 } %}
 
 ## Fitting 43 GB on a 12 GB card
@@ -215,5 +216,5 @@ My pinned (`ttl: 0`) `qwen4-35b-a3b` entry in `llama-swap` now runs `GSQ-RCO-IQ3
 
 | Date | Note |
 | --- | --- |
-| 2026-12-11 | Added GSQ-RCO IQ3_XXS + DFlash 2 A/B results (`218.2` tok/s sampled, `240.0` greedy on Strata 0.1.77 `k8v4` vs `260.6` / `271.3` on `qwen4_fast`), teacher-forced quality check, and promoted `qwen4-35b-a3b` with `qwen4-35b-a3b-q4` fallback |
+| 2026-12-11 | Updated top progression chart and `benchmarks.yaml`, added GSQ-RCO IQ3_XXS + DFlash 2 A/B results (`218.2` tok/s sampled, `240.0` greedy on Strata 0.1.77 `k8v4` vs `260.6` / `271.3` on `qwen4_fast`), teacher-forced quality check, and promoted `qwen4-35b-a3b` with `qwen4-35b-a3b-q4` fallback |
 | 2026-12-04 | Initial post covering Strata 0.1.74 `UD-Q4_K_XL` + Q8_0 PLE + MTP, 3-round eval against Inkling 2 Mini and Qwen3.8-Flash-Next, and Loop adapter numbers |
