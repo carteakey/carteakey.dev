@@ -139,8 +139,12 @@ export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
     }
 
     const rows = dataset.rows;
-    const engines = [...new Set(rows.map((r) => r.engine).filter(Boolean))].sort();
-    const quants = [...new Set(rows.map((r) => r.quant).filter(Boolean))].sort();
+    const engines = [
+      ...new Set(rows.map((r) => r.engine).filter(Boolean)),
+    ].sort();
+    const quants = [
+      ...new Set(rows.map((r) => r.quant).filter(Boolean)),
+    ].sort();
     const hasVram = rows.some(
       (r) => typeof r.vram_gb === "number" && Number.isFinite(r.vram_gb),
     );

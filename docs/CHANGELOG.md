@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.23.0] - 2026-12-10
+### Added
+- Machine-readable endpoints and syndication feeds (#181): `/llms.txt`, `/llms-full.txt`, `/feed.json` (JSON Feed 1.1, latest 30 posts), `/notes/feed.xml` (Atom 1.0), and `/feed.xsl` workbench browser stylesheet with `<link rel="alternate">` discovery tags.
+- Full-site `/search-index.json` covering posts, notes, TILs, snippets, reviews, quotations, and enabled projects, with `/search/` refactored to lazy-load it (#180).
+- Reader UX upgrades (#185): build-time `Part X of Y` and `Previous / Next in Series` links on series posts, a contextual `Ask agentcart` link in post footers (`?q=` auto-fill in `ask-terminal.js`), and a `Cmd/Ctrl+K` quick-search and slashpage palette.
+- Reusable YAML-driven `{% benchmark_table %}` shortcode (`src/_data/benchmarks.yaml`, live engine/quant/VRAM filters, sortable columns, 1-click command copy, documented in `docs/BLOG_POST_FEATURES.md`) (#186).
+
+### Changed
+- `/feed.xml` capped at 30 posts (`2.08 MB -> 496 KB`), updated subtitle, and wired to `/feed.xsl`; `/feed/` renders the latest 45 items up front and loads the rest from `/feed-archive.json` (`1.49 MB -> 519 KB`) (#182).
+- Unblocked `<head>` scripts/styles (`theme.js` inline `.dark` pre-paint guard + `defer`, non-blocking Prism CSS, deferred `web-vitals.js`), lazy-loaded Giscus comments via `IntersectionObserver`, and tuned post hero `srcset` widths/quality (`#149`, #184).
+- Burned down `utils/design-baseline.json` from 609 to 471 violations across `feed-card.njk`, `folio/index.njk`, `newsletter.njk`, `post.njk`, `cv.njk`, `cartebase-charts.njk`, `site-status.njk`, and `search.njk` (#183, #180).
+- Added `config/**/*.{js,mjs,cjs}` to Prettier `lint` and `format` scripts (#179).
+
 ## [2.22.1] - 2026-12-09
 ### Changed
 - Homepage "Now shipping" uses the workbench feed's card shell and 1/2/3-column rhythm instead of a cramped 5-column grid, with an accent Feather icon tile per project (new `icon` field in `projects.yaml`) and the whole card as the click target.

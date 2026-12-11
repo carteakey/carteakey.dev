@@ -148,9 +148,8 @@
     },
     "src/search.njk": {
       "pill-or-circle": 1,
-      "off-palette-colour": 4,
-      "utility-text-stack": 6,
-      "inline-style": 4
+      "utility-text-stack": 4,
+      "inline-style": 1
     },
     "src/skill-library.njk": {
       "utility-text-stack": 1
