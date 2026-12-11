@@ -187,6 +187,8 @@ After seeing other 12 GB setups clear 250 tok/s with DFlash 2 block drafting whi
 
 Three things compound to give that jump. Swapping the 1,956 MiB Q8_0 MTP layer for Q4_0 DFlash 2 (399 MiB plus a 170 MiB draft head) expanded the GPU expert cache from 4.20 GiB to 6.13 GiB. Fitting smaller 3.25-bit experts into that space raised resident GPU slots from 2,161 to 5,571 out of 10,240. Decode cache hits jumped from 86.0% to 95.6%, and PCIe expert fetches dropped from 13.4% to 1.8%. On top of that, DFlash 2 drafts up to an 8-token block in parallel instead of MTP's 5-token cap.
 
+The counterintuitive part is that DFlash 2 actually had *lower* draft acceptance than the old Q8_0 MTP (67.9% vs 78.1%) and still nearly doubled speed. On a 12 GB MoE card, every gigabyte a drafter uses comes straight out of the expert cache, and throughput is accepted tokens per pass times passes per second. Handing ~1.55 GiB back to the cache pushed Qwen4 up the steep part of the Zipf curve (21% to 54% of experts resident), so cutting PCIe stalls sped up every single pass. The reverse happens on Qwen3.8-Flash-Next (180B): it only caches about 11% of its experts in 12 GB either way, so a smaller drafter doesn't climb the hit-rate cliff and the higher-acceptance Q2_0 MTP still beats DFlash 2 (76.3 vs 72.4 tok/s).
+
 Two caveats from the run: all four arms ran under `powersave` on `yeti-cachy`, and Strata's cold-start PCIe probe twice caught the card in Gen1 ASPM (`8.0` to `8.2 GB/s`). That clamped `pcie_frac` to `0.20` and pulled the `int8` arm down to 198 tok/s sampled until I pinned `--pcie-frac 0.55`.
 
 ### Quality check before promoting
