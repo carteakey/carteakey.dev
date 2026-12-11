@@ -31,15 +31,15 @@
 {% if status.env.upstash %}{% set upstashState = "ok" %}{% endif %}
 {% macro statusBadge(state) %}
   {% if state == "ok" %}
-    <span class="meta-text text-green-700 dark:text-green-300">OK</span>
+    <span class="meta-text status-tone-ok">OK</span>
   {% elif state == "warn" %}
-    <span class="meta-text text-amber-700 dark:text-amber-300">Fallback</span>
+    <span class="meta-text status-tone-warn">Fallback</span>
   {% elif state == "missing" %}
-    <span class="meta-text text-amber-700 dark:text-amber-300">Unavailable</span>
+    <span class="meta-text status-tone-warn">Unavailable</span>
   {% elif state == "error" %}
-    <span class="meta-text text-red-700 dark:text-red-300">Error</span>
+    <span class="meta-text status-tone-error">Error</span>
   {% else %}
-    <span class="meta-text text-red-700 dark:text-red-300">Needs config</span>
+    <span class="meta-text status-tone-error">Needs config</span>
   {% endif %}
 {% endmacro %}
 

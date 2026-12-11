@@ -80,31 +80,31 @@ eleventyNavigation:
         >
           <span id="submitText" data-submit-label>Subscribe</span>
           <span id="submitLoading" class="hidden" data-submit-loading>
-            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+            <div class="loading-spinner border-white"></div>
           </span>
         </button>
       </div>
     </form>
   </div>
 
-  <div id="successMessage" class="hidden mt-8 rounded-sm border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 p-6">
+  <div id="successMessage" class="hidden mt-8 rounded-sm notice-success p-6">
     <div class="flex items-start gap-3">
-      {% feather "check-circle", class="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" %}
+      {% feather "check-circle", class="w-6 h-6 notice-icon flex-shrink-0 mt-0.5" %}
       <div>
-        <h2 class="editorial-title-compact text-green-900 dark:text-green-100 mb-1">Thanks for subscribing!</h2>
-        <p class="text-green-800 dark:text-green-200">
+        <h2 class="editorial-title-compact notice-title mb-1">Thanks for subscribing!</h2>
+        <p>
           You'll receive at most one digest a week, and only when there is new writing.
         </p>
       </div>
     </div>
   </div>
 
-  <div id="errorMessage" class="hidden mt-8 rounded-sm border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-6" data-newsletter-error role="alert">
+  <div id="errorMessage" class="hidden mt-8 rounded-sm notice-error p-6" data-newsletter-error role="alert">
     <div class="flex items-start gap-3">
-      {% feather "alert-circle", class="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" %}
+      {% feather "alert-circle", class="w-6 h-6 notice-icon flex-shrink-0 mt-0.5" %}
       <div>
-        <h2 class="editorial-title-compact text-red-900 dark:text-red-100 mb-1">Something went wrong</h2>
-        <p class="text-red-800 dark:text-red-200">
+        <h2 class="editorial-title-compact notice-title mb-1">Something went wrong</h2>
+        <p>
           Please try again later or <a href="mailto:{{ metadata.author.email }}" class="accent-link">contact me directly</a>.
         </p>
       </div>

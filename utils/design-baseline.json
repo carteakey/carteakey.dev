@@ -1,9 +1,5 @@
 {
   "counts": {
-    "src/_includes/components/cartebase-charts.njk": {
-      "utility-text-stack": 8,
-      "inline-style": 3
-    },
     "src/_includes/components/copy-markdown.njk": {
       "off-palette-colour": 1,
       "inline-style": 1
@@ -29,16 +25,8 @@
     "src/_includes/components/ethical-ads.njk": {
       "utility-text-stack": 3
     },
-    "src/_includes/components/feed-card.njk": {
-      "off-palette-colour": 9,
-      "utility-text-stack": 8,
-      "inline-style": 19
-    },
     "src/_includes/components/github-contributions.njk": {
       "utility-text-stack": 1
-    },
-    "src/_includes/components/site-status.njk": {
-      "off-palette-colour": 10
     },
     "src/_includes/components/watching-snippet.njk": {
       "inline-style": 1
@@ -50,12 +38,6 @@
       "pill-or-circle": 1,
       "off-palette-colour": 1,
       "utility-text-stack": 3
-    },
-    "src/_includes/layouts/post.njk": {
-      "pill-or-circle": 1,
-      "off-palette-colour": 4,
-      "utility-text-stack": 8,
-      "inline-style": 4
     },
     "src/_includes/layouts/snippet.njk": {
       "utility-text-stack": 1
@@ -69,14 +51,6 @@
     "src/about.njk": {
       "utility-text-stack": 1
     },
-    "src/cv.njk": {
-      "inline-style": 11
-    },
-    "src/folio/index.njk": {
-      "off-palette-colour": 13,
-      "utility-text-stack": 7,
-      "inline-style": 3
-    },
     "src/gallery.njk": {
       "inline-style": 1
     },
@@ -87,10 +61,6 @@
     },
     "src/index.njk": {
       "inline-style": 1
-    },
-    "src/newsletter.njk": {
-      "pill-or-circle": 1,
-      "off-palette-colour": 20
     },
     "src/now-archive.njk": {
       "pill-or-circle": 1,

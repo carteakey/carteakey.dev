@@ -69,7 +69,7 @@ hasEthicalAds: false
   {# Right Sidebar - TOC & Comments #}
 
   {% if showSidebar %}
-  <aside class="hidden xl:block post-rail post-rail-right text-sm text-gray-600 dark:text-gray-300">
+  <aside class="hidden xl:block post-rail post-rail-right text-sm">
     <div class="post-rail-inner sticky top-24 space-y-4">
       {% if tocHtml | trim %}
       <section class="surface surface-padding">
@@ -120,12 +120,12 @@ hasEthicalAds: false
       {% endif %}
 
       {% if authored_by == 'ai-assisted' %}
-      <div class="not-prose surface surface-compact flex items-start gap-2 text-blue-800 dark:text-blue-300" style="border-color: #bfdbfe; background: color-mix(in srgb, #3b82f6 8%, transparent);">
+      <div class="not-prose surface surface-compact flex items-start gap-2 post-authorship-banner-assisted">
         {% feather "zap", class="w-4 h-4 shrink-0 mt-0.5 opacity-70" %}
         <span class="post-status-copy"><span class="post-status-label">AI Assisted</span> - Written with AI as a creative partner. AI helped with research, drafting, or wording; I edited the result. Credits for source ideas and adapted material are listed separately.</span>
       </div>
       {% elif authored_by == 'ai-generated' %}
-      <div class="not-prose surface surface-compact flex items-start gap-2 text-purple-800 dark:text-purple-300" style="border-color: #ddd6fe; background: color-mix(in srgb, #7c3aed 8%, transparent);">
+      <div class="not-prose surface surface-compact flex items-start gap-2 post-authorship-banner-generated">
         {% feather "cpu", class="w-4 h-4 shrink-0 mt-0.5 opacity-70" %}
         <span class="post-status-copy"><span class="post-status-label">AI Generated</span> - AI wrote most of the words here. I selected and edited the material. Credits for source ideas and adapted material are listed separately.</span>
       </div>
@@ -138,7 +138,7 @@ hasEthicalAds: false
         </p>
       {% endif %}
 
-      <div class="post-meta-row text-sm text-gray-600 dark:text-gray-400">
+      <div class="post-meta-row meta-text">
         <div class="post-meta-primary">
           <time datetime="{{ page.date | htmlDateString }}" class="post-meta-chip">
             {% feather "calendar", class="w-4 h-4 opacity-60" %}
@@ -235,7 +235,7 @@ hasEthicalAds: false
       </span>
       {% endif %}
       {% if source %}
-      <span class="text-xs text-gray-500 mt-0.5">
+      <span class="meta-text mt-0.5">
         {% if sourceUrl %}
           <a href="{{ sourceUrl }}" target="_blank" rel="noopener" class="hover:text-[color:var(--accent-color)] transition-colors">{{ source }}</a>
         {% else %}
@@ -247,7 +247,7 @@ hasEthicalAds: false
     {% endif %}
 
     {% if updated %}
-      <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+      <p class="editorial-kicker">
         Updated <time datetime="{{ updated | htmlDateString }}">{{ updated | readableDate }}</time>
       </p>
     {% endif %}
@@ -299,10 +299,10 @@ hasEthicalAds: false
             {{ upvotes.posts[page.fileSlug] | default(0) }}
           </span>
           <span id="upvoteLoading" class="hidden">
-            <div class="animate-spin rounded-full h-3.5 w-3.5 border-b-2" style="border-color: var(--accent-color);"></div>
+            <div class="loading-spinner loading-spinner-sm"></div>
           </span>
         </button>
-        <span id="upvoteMessage" class="ml-2 text-sm text-gray-500 dark:text-gray-400 hidden">Thanks for your upvote!</span>
+        <span id="upvoteMessage" class="ml-2 editorial-support-compact hidden">Thanks for your upvote!</span>
       </div>
     </div>
     <p id="learningLiveStatus" class="sr-only" aria-live="polite"></p>
@@ -332,11 +332,11 @@ hasEthicalAds: false
           >
             <span class="text-xl" aria-hidden="true">{{ reaction.emoji }}</span>
             <span class="sr-only">{{ reaction.label }}</span>
-            <span class="text-sm font-semibold text-gray-700 dark:text-gray-200" data-reaction-count="{{ reaction.id }}">0</span>
+            <span class="meta-text font-semibold" data-reaction-count="{{ reaction.id }}">0</span>
           </button>
         {% endfor %}
       </div>
-      <p id="reactionMessage" class="mt-2 text-sm text-gray-500 dark:text-gray-400 hidden"></p>
+      <p id="reactionMessage" class="mt-2 editorial-support-compact hidden"></p>
     </div>
 
     <script>
@@ -498,9 +498,9 @@ hasEthicalAds: false
             reactionMessage.textContent = text;
             reactionMessage.classList.remove('hidden');
             if (isError) {
-              reactionMessage.classList.add('text-red-500');
+              reactionMessage.classList.add('status-tone-error');
             } else {
-              reactionMessage.classList.remove('text-red-500');
+              reactionMessage.classList.remove('status-tone-error');
             }
             setTimeout(() => {
               reactionMessage.classList.add('hidden');
@@ -628,7 +628,7 @@ hasEthicalAds: false
       {%- if currentFolder %}
         <hr class="my-8" />
         <section class="series-callout">
-          <div class="not-prose surface surface-padding text-sm text-gray-800 dark:text-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="not-prose surface surface-padding editorial-support-compact flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
               {% feather "folder", class="w-5 h-5 shrink-0 opacity-70 text-gray-500" %}
               <span>This post is part of the <strong>{{ currentFolder.name }}</strong> series.</span>
@@ -652,7 +652,7 @@ hasEthicalAds: false
           <div class="space-y-2">
             {%- for item in sortedRelated | head(3) %}
               <div class="border-l-2 border-gray-300 dark:border-gray-600 pl-3 py-1">
-                <a href="{{ item.post.url | url }}" class="font-medium accent-link" style="text-decoration:none;">
+                <a href="{{ item.post.url | url }}" class="font-medium accent-link no-underline">
                   {{ item.post.data.title }}
                 </a>
                 <p class="text-gray-600 dark:text-gray-300 text-sm mt-0.5">{{ item.post.data.description }}</p>
