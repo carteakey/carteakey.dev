@@ -4,12 +4,17 @@ description: "Qwen4-35B-A3B at ~119 tok/s on 12 GB VRAM with Q8_0 PLE, compared 
 image: /img/blog-sketches/unique/running-qwen4-35b-a3b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU beside an NVMe SSD and an analog speedometer"
 date: 2026-12-04
+updated: 2026-12-11
 giscusTerm: "/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/"
 authored_by: ai-assisted
 tags:
   - AI
   - Self-Host
 ---
+
+{% update "2026-12-11", "December 11 update: 218 tok/s sampled (240 greedy) with GSQ-RCO IQ3_XXS and DFlash 2" %}
+A week later, I tested ISTA-DASLab's 3.25-bit GSQ-RCO IQ3_XXS quant with DFlash 2 block drafting on Strata 0.1.77 and `qwen4_fast`. Keeping the full Q8_0 PLE table and 256k elastic `k8v4` context, Strata jumped to **218.2 tok/s sampled** (**240.0 greedy**) on the 16-prompt A/B suite - nearly double my old 117.8 tok/s sampled baseline, with no measured drop in next-token accuracy. See the [IQ3_XXS and DFlash 2 update](#doubling-decode-speed-with-gsq-rco-iq3-xxs-and-dflash-2) below. I still keep the 4-bit UD-Q4_K_XL config alongside it as `qwen4-35b-a3b-q4`.
+{% endupdate %}
 
 Alibaba shipped **Qwen4-35B-A3B** today, and it's essentially Qwen3.8-Flash-Next shrunk down to 35B total parameters (~3.8B active per token) with native vision, MTP, and a 20 GB n-gram table.
 
@@ -148,6 +153,65 @@ Strata 0.2.26 ships an optional 147 MB Loop adapter for Qwen4 that runs the mode
 
 Keeping MTP on with Loop works and claws back about a quarter of the cost. I've added it as an unlisted `qwen4-loop` tier rather than the default, because a 30% decode hit needs a quality win I haven't measured yet. In my longer eval it also ran out of VRAM on every long-context request, which looks like my config rather than Loop itself, so it's parked until I retest it.
 
+## Doubling decode speed with GSQ-RCO IQ3_XXS and DFlash 2
+
+After seeing other 12 GB setups clear 250 tok/s with DFlash 2 block drafting while my Q4 + MTP setup topped out at 5 tokens per pass, I downloaded [ISTA-DASLab's GSQ-RCO IQ3_XXS](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) quant and tested it against my existing Q4 baseline on the 16-prompt A/B suite (prose, code, JSON, code edits, 8k, and 16k prompts). I tested Strata 0.1.77 with [RadixArk's DFlash 2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) drafter alongside [qwen4_fast](https://github.com/chenwainuo/qwen4_fast) compiled for Ada `sm_89`.
+
+{% image "./src/static/img/ludicrous-speed.gif", "Spaceballs ludicrous speed animation" %}
+
+{% chart {
+  type: "bars",
+  data: [
+    { arm: "Strata 0.1.74 (Q4 + MTP)", tps: 117.8 },
+    { arm: "Strata 0.1.77 (64k int8)", tps: 218.3 },
+    { arm: "Strata 0.1.77 (256k k8v4)", tps: 218.2 },
+    { arm: "qwen4_fast (64k int8)", tps: 260.6 }
+  ],
+  x: "arm",
+  y: "tps",
+  highlight: "Strata 0.1.77 (256k k8v4)",
+  unit: "t/s",
+  digits: 1,
+  kicker: "Sampled decode · Qwen4-35B-A3B · 16-prompt A/B suite (T=1.0, top_p=0.95, top_k=20)",
+  title: "GSQ-RCO IQ3_XXS + DFlash 2 nearly doubles daily-use sampled speed at 256k context",
+  source: "Local 16-prompt A/B run on yeti-cachy (RTX 4070 12 GB, powersave governor)",
+  n: 16
+} %}
+
+| Setup | Sampled | Greedy | Prose (S) | Code (S) | Edit (S) | Long 8k / 16k (S) | Context | VRAM |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Strata 0.1.74 (`UD-Q4_K_XL` + MTP) | 117.8 | 122.1 | 102.3 | 125.0 | 136.0 | 117.5 / 111.5 | 256k `k8v4` | 11,323 MiB |
+| Strata 0.1.77 (`GSQ-RCO-IQ3_XXS` + DF2) | 218.3 | 235.6 | 173.8 | 221.2 | 285.9 | 224.3 / 225.6 | 64k `int8` | 11,251 MiB |
+| Strata 0.1.77 (`GSQ-RCO-IQ3_XXS` + DF2) | **218.2** | **240.0** | 172.8 | 216.7 | 306.6 | 227.3 / 224.0 | **256k `k8v4`** | 11,251 MiB |
+| `qwen4_fast` (`iq3_xxs` hybrid, `sm_89`) | **260.6** | **271.3** | 196.7 | 267.1 | 381.3 | 279.3 / 251.7 | 64k `int8` | 11,683 MiB |
+
+Three things compound to give that jump. Swapping the 1,956 MiB Q8_0 MTP layer for Q4_0 DFlash 2 (399 MiB plus a 170 MiB draft head) expanded the GPU expert cache from 4.20 GiB to 6.13 GiB. Fitting smaller 3.25-bit experts into that space raised resident GPU slots from 2,161 to 5,571 out of 10,240. Decode cache hits jumped from 86.0% to 95.6%, and PCIe expert fetches dropped from 13.4% to 1.8%. On top of that, DFlash 2 drafts up to an 8-token block in parallel instead of MTP's 5-token cap.
+
+Two caveats from the run: all four arms ran under `powersave` on `yeti-cachy`, and Strata's cold-start PCIe probe twice caught the card in Gen1 ASPM (`8.0` to `8.2 GB/s`). That clamped `pcie_frac` to `0.20` and pulled the `int8` arm down to 198 tok/s sampled until I pinned `--pcie-frac 0.55`.
+
+### Quality check before promoting
+
+Before swapping my daily model, I ran teacher-forced scoring against `llama.cpp` f16 KV across 4,088 positions on a code-and-docs corpus. `GSQ-RCO-IQ3_XXS` matched `UD-Q4_K_XL` on next-token accuracy (68.05% vs 67.96%, within the 0.73 point standard error) with +1.3% perplexity (`4.102` vs `4.049`).
+
+| Arm (vs same-quant `llama.cpp` f16 KV) | Top-1 agree | Mean KLD | Perplexity | Next-token acc |
+| :--- | ---: | ---: | ---: | ---: |
+| `llama.cpp` f16 rerun (noise floor) | 100.00% | 0.0000 | 4.1018 | 68.05% |
+| Strata 0.1.77 `GSQ-RCO-IQ3_XXS` (`256k k8v4`) | **95.25%** | n/a | n/a | **67.59%** |
+| Strata 0.1.77 `GSQ-RCO-IQ3_XXS` (`64k int8`) | **95.77%** | n/a | n/a | **67.69%** |
+| `qwen4_fast` (`int8` KV, `IQ4_NL` PLE) | 95.30% | 0.0175 | 4.1060 | 67.61% |
+| `qwen4_fast` (`bf16` KV ablation) | 95.55% | 0.0161 | 4.0763 | 67.71% |
+
+Strata 0.1.77 agreed with llama.cpp on 95.25% of top-1 picks (`k8v4`), higher than the 94.25% my old Strata 0.1.74 Q4 config scored. `qwen4_fast` initially hung during `--dump-logits` because its dump helper didn't take the `PoolGuard` needed to wake CPU offload threads on a 12 GB card. After patching that, it matched llama.cpp on perplexity and next-token accuracy, with a 0.0161 to 0.0175 KLD offset mostly from its bundled IQ4_NL PLE table and packed dense kernels.
+
+`qwen4_fast` wins raw speed at 260.6 tok/s sampled (381.3 on edits), yet it caps at 64k context, switches to an IQ4_NL PLE table, leaves 0.35 GiB of VRAM free, and sits outside Strata's server stack. Strata 0.1.77 with `k8v4` gives me 218.2 tok/s sampled while keeping 256k context, the full Q8_0 PLE table, and the existing UI and APIs, so that's what I'm running.
+
 ## How it's wired now
 
-It's now my pinned (`ttl: 0`) daily driver in `llama-swap` and `pi` at 256k elastic context. Since Qwen4 supports `reasoning_effort` per request, I also added a `home-assistant` alias with `setParamsByID` that flips thinking off (`0.7 / 0.8 / 20`, presence penalty 1.5) for instant smart-home commands, while coding and `pi` sessions stay on `high` or `xhigh` with zero model reload.
+My pinned (`ttl: 0`) `qwen4-35b-a3b` entry in `llama-swap` now runs `GSQ-RCO-IQ3_XXS` with Q8_0 PLE and DFlash 2 on Strata 0.1.78/0.1.77 at 256k elastic `k8v4` context, while the old 4-bit `UD-Q4_K_XL` config stays available as `qwen4-35b-a3b-q4`. Since Qwen4 supports `reasoning_effort` per request, the `home-assistant` alias still flips thinking off (`0.7 / 0.8 / 20`, presence penalty 1.5) for instant smart-home commands, while coding and `pi` sessions stay on `high` or `xhigh` with zero model reload.
+
+## Changelog
+
+| Date | Note |
+| --- | --- |
+| 2026-12-11 | Added GSQ-RCO IQ3_XXS + DFlash 2 A/B results (`218.2` tok/s sampled, `240.0` greedy on Strata 0.1.77 `k8v4` vs `260.6` / `271.3` on `qwen4_fast`), teacher-forced quality check, and promoted `qwen4-35b-a3b` with `qwen4-35b-a3b-q4` fallback |
+| 2026-12-04 | Initial post covering Strata 0.1.74 `UD-Q4_K_XL` + Q8_0 PLE + MTP, 3-round eval against Inkling 2 Mini and Qwen3.8-Flash-Next, and Loop adapter numbers |
