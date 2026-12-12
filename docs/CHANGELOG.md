@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.23.1] - 2026-12-11
 ### Changed
-- `/projects/` and `/` Now shipping: condensed homepage `Now shipping` into a compact 1-row 3-card strip linking to `/now/#now-shipping` and `/projects/`, aligned home shipping cards with the feed card shell (`project-mark.njk`), moved the `Code` link into the top-right meta row, added `sketch: true` (`stamp-cobalt`) support for black-ink project sketches (`alvidaa`) in dark mode, added a `Coming soon` badge to distinguish `coming_soon` items (`Eighteen Dawns`) from released `Alpha` projects, and added `year: 2020` to `ml-experiments`.
+- `/projects/` and `/` Now shipping: condensed homepage `Now shipping` into a compact 1-row 6-card strip (all 6 `home: true` projects) linking to `/now/#now-shipping` and `/projects/`, aligned home shipping cards with the feed card shell (`project-mark.njk`), moved the `Code` link into the top-right meta row, added `sketch: true` (`stamp-cobalt`) support for black-ink project sketches (`alvidaa`) in dark mode, added a `Coming soon` badge to distinguish `coming_soon` items (`Eighteen Dawns`) from released `Alpha` projects, and added `year: 2020` to `ml-experiments`.
 - `/now/`: paired `The sky` with a live `At a glance` summary card (monthly GitHub contributions, reading, listening/watching, playing), added the expanded `Now shipping` grid, and replaced the static Excalidraw Shipping PNGs with live `{% chart %}` SVG visualizations (`githubHistory` 14-month trend and `commitActivity` top repos).
 
 ### Fixed
