@@ -5652,7 +5652,7 @@ picture img {
   }
 }
 
-/* /now/ sky card: hug the moon and caption instead of spanning the page. */
+/* /now/ top twin cards: The sky + Latest post in an equal 2-column row. */
 .now-top-grid {
   display: grid;
   gap: 1rem;
@@ -5661,60 +5661,31 @@ picture img {
 
 @media (min-width: 768px) {
   .now-top-grid {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.now-sky {
-  width: fit-content;
-  max-width: 100%;
+.now-sky,
+.now-latest {
+  min-width: 0;
 }
 
 .now-sky .halftone-piece {
   width: 6.5rem;
 }
 
-.now-glance {
-  min-width: 0;
+.now-latest-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  padding: 0.65rem;
+  background: color-mix(in srgb, var(--accent-color) 6%, transparent);
 }
 
-.now-glance-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin: 0.45rem 0 0;
-}
-
-.now-glance-row {
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0.75rem;
-}
-
-.now-glance-key {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(113 113 122);
-}
-
-.dark .now-glance-key {
-  color: rgb(161 161 170);
-}
-
-.now-glance-val {
-  margin: 0;
-  min-width: 0;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 500;
-  line-height: 1.35;
-  color: inherit;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.dark .now-latest-thumb {
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
 }
 
 .halftone-feature {

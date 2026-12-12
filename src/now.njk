@@ -25,58 +25,41 @@ collectionArchetype: ledger
 {% from "components/status-badge.njk" import statusBadge %}
 {% from "components/project-mark.njk" import projectMark %}
 
-{% set latestGh = githubHistory.monthly[githubHistory.monthly.length - 1] %}
+{% set latestPost = collections.posts | sortByDate | first %}
 <div class="now-top-grid not-prose mb-10">
   <section class="surface surface-padding now-sky flex items-center">
     <div class="halftone-feature">
       {{ halftone("moon", "square", class="halftone-piece") }}
-      <div>
+      <div class="min-w-0">
         <p class="page-eyebrow">The sky</p>
         <p class="editorial-title-compact mt-1" data-halftone-caption="moon">{{ moonTonight.caption }}</p>
       </div>
     </div>
   </section>
 
-  <section class="surface surface-padding now-glance flex flex-col justify-center" aria-label="At a glance">
-    <p class="page-eyebrow">At a glance</p>
-    <dl class="now-glance-list">
-      <div class="now-glance-row">
-        <dt class="now-glance-key">Shipping</dt>
-        <dd class="now-glance-val">
-          <a href="#shipping" class="title-hover text-inherit no-underline">{{ latestGh.count | localeNumber }} contributions</a>
-          <span class="meta-text">({{ githubHistory.latestMonthLabel }})</span>
-          · <a href="#now-shipping" class="title-hover text-inherit no-underline">{{ projects.current | enabled | length }} active</a>
-        </dd>
+  {% if latestPost %}
+  <section class="surface surface-padding now-latest flex items-center" aria-label="Latest post">
+    <a href="{{ latestPost.url }}" class="halftone-feature w-full text-inherit no-underline group">
+      {% if latestPost.data.image %}
+      <span class="now-latest-thumb shrink-0" aria-hidden="true">
+        <img
+          src="{{ latestPost.data.image | url }}"
+          alt=""
+          width="104"
+          height="104"
+          loading="eager"
+          decoding="async"
+          class="stamp-cobalt w-full h-full object-contain"
+        >
+      </span>
+      {% endif %}
+      <div class="min-w-0">
+        <p class="page-eyebrow">Latest post · {{ (latestPost.data.updated or latestPost.date) | readableDate }}</p>
+        <p class="editorial-title-compact title-hover mt-1">{{ latestPost.data.title }}</p>
       </div>
-      {% if reading.currently_reading and reading.currently_reading.length > 0 %}
-        {% set topBook = reading.currently_reading[0] %}
-        <div class="now-glance-row">
-          <dt class="now-glance-key">Reading</dt>
-          <dd class="now-glance-val" title="{{ topBook.title }}{% if topBook.author %} — {{ topBook.author }}{% endif %}">
-            {% if topBook.url %}<a href="{{ topBook.url }}" class="title-hover text-inherit no-underline">{{ topBook.title }}</a>{% else %}{{ topBook.title }}{% endif %}{% if topBook.progress !== undefined %} <span class="meta-text">({{ topBook.progress }}%)</span>{% endif %}
-          </dd>
-        </div>
-      {% endif %}
-      {% if watching.entries and watching.entries.length > 0 %}
-        {% set topFilm = watching.entries[0] %}
-        <div class="now-glance-row">
-          <dt class="now-glance-key">Watched</dt>
-          <dd class="now-glance-val" title="{{ topFilm.title }}{% if topFilm.year %} ({{ topFilm.year }}){% endif %}">
-            {% if topFilm.url %}<a href="{{ topFilm.url }}" class="title-hover text-inherit no-underline">{{ topFilm.title }}</a>{% else %}{{ topFilm.title }}{% endif %}{% if topFilm.year %} <span class="meta-text">({{ topFilm.year }})</span>{% endif %}{% if topFilm.rating %} <span class="meta-text">· {{ topFilm.rating }}/5</span>{% endif %}
-          </dd>
-        </div>
-      {% endif %}
-      {% if steam and steam.length > 0 %}
-        {% set topGame = steam[0] %}
-        <div class="now-glance-row">
-          <dt class="now-glance-key">Playing</dt>
-          <dd class="now-glance-val" title="{{ topGame.name }}">
-            {% if topGame.url %}<a href="{{ topGame.url }}" target="_blank" rel="noopener noreferrer" class="title-hover text-inherit no-underline">{{ topGame.name }}</a>{% else %}{{ topGame.name }}{% endif %}{% if topGame.playtime_2weeks > 0 %} <span class="meta-text">({{ topGame.playtime_2weeks }}h)</span>{% endif %}
-          </dd>
-        </div>
-      {% endif %}
-    </dl>
+    </a>
   </section>
+  {% endif %}
 </div>
 
 {% set nowLife = (nowPage.life or []) | enabled %}

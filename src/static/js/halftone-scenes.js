@@ -30,13 +30,16 @@ if (shells.length) {
     if (!spec) continue;
     load(spec.module)
       .then(({ default: makeScene, describe }) => {
-        // A scene that can describe itself refreshes its caption live.
+        // A scene that can describe itself refreshes its caption live
+        // (unless the Paleblood easter egg has claimed the moon caption).
         if (describe)
           document
             .querySelectorAll(
               `[data-halftone-caption="${shell.dataset.halftone}"]`,
             )
-            .forEach((el) => (el.textContent = describe(new Date())));
+            .forEach((el) => {
+              if (!el.dataset.paleblood) el.textContent = describe(new Date());
+            });
         mountHalftone(shell, makeScene, {
           cols: spec.cols,
           still: spec.still,

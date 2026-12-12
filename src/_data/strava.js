@@ -69,14 +69,22 @@ async function getAccessToken() {
   }
 }
 
+function isValidActivity(activity) {
+  const dist = parseFloat(activity?.distance ?? 0);
+  const time = Number(activity?.moving_time ?? 0);
+  return (Number.isFinite(dist) && dist > 0) || (Number.isFinite(time) && time > 0);
+}
+
 async function getCachedFallback(activityCache) {
   try {
     const cachedData = await activityCache.getCachedValue();
     if (Array.isArray(cachedData) && cachedData.length >= 0) {
-      return cachedData.map((activity) => ({
-        ...activity,
-        start_date: new Date(activity.start_date),
-      }));
+      return cachedData
+        .filter(isValidActivity)
+        .map((activity) => ({
+          ...activity,
+          start_date: new Date(activity.start_date),
+        }));
     }
   } catch (e) {
     console.warn("No cached Strava activities available");
@@ -98,10 +106,12 @@ export default async function () {
       const cachedData = await activityCache.getCachedValue();
       // Ensure cached data is an array and convert date strings back to Date objects
       if (Array.isArray(cachedData) && cachedData.length >= 0) {
-        return cachedData.map((activity) => ({
-          ...activity,
-          start_date: new Date(activity.start_date),
-        }));
+        return cachedData
+          .filter(isValidActivity)
+          .map((activity) => ({
+            ...activity,
+            start_date: new Date(activity.start_date),
+          }));
       }
       // If cached data is invalid, clear cache and continue
       console.warn("Invalid cached Strava activities, clearing cache");
@@ -147,7 +157,9 @@ export default async function () {
     }
 
     const activities = await response.json();
-    const filteredActivities = activities.map((a) => {
+    const filteredActivities = activities
+      .filter((a) => (Number(a.distance) || 0) > 0 || (Number(a.moving_time) || 0) > 0)
+      .map((a) => {
       const polyline = a.map?.summary_polyline;
       const mapImageUrl =
         polyline && mapboxApiKey

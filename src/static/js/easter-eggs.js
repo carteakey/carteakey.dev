@@ -173,16 +173,16 @@ function revealAmygdala() {
 
     el.innerHTML = `
       <div class="amygdala-layer amygdala-body">
-        <img src="/static/img/amygdala-day.png" alt="" class="dark:hidden w-full h-auto select-none" decoding="async">
-        <img src="/static/img/amygdala-night.png" alt="" class="hidden dark:block w-full h-auto select-none" decoding="async">
+        <img src="/img/amygdala-day.png" alt="" class="dark:hidden w-full h-auto select-none" decoding="async">
+        <img src="/img/amygdala-night.png" alt="" class="hidden dark:block w-full h-auto select-none" decoding="async">
       </div>
       <div class="amygdala-layer amygdala-arms-left">
-        <img src="/static/img/amygdala-day.png" alt="" class="dark:hidden w-full h-auto select-none" decoding="async">
-        <img src="/static/img/amygdala-night.png" alt="" class="hidden dark:block w-full h-auto select-none" decoding="async">
+        <img src="/img/amygdala-day.png" alt="" class="dark:hidden w-full h-auto select-none" decoding="async">
+        <img src="/img/amygdala-night.png" alt="" class="hidden dark:block w-full h-auto select-none" decoding="async">
       </div>
       <div class="amygdala-layer amygdala-arms-right">
-        <img src="/static/img/amygdala-day.png" alt="" class="dark:hidden w-full h-auto select-none" decoding="async">
-        <img src="/static/img/amygdala-night.png" alt="" class="hidden dark:block w-full h-auto select-none" decoding="async">
+        <img src="/img/amygdala-day.png" alt="" class="dark:hidden w-full h-auto select-none" decoding="async">
+        <img src="/img/amygdala-night.png" alt="" class="hidden dark:block w-full h-auto select-none" decoding="async">
       </div>
     `;
     document.body.appendChild(el);
