@@ -30,3 +30,7 @@ src/static/img/blog-sketches/site-stack.png
 # Local readability workbench snapshots
 utils/post-snapshots.json
 
+# Private/hidden posts (symlinked to Forge)
+src/posts/_hidden
+
+

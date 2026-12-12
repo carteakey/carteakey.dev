@@ -210,9 +210,23 @@ const SMALL_TALK = new Set(
     "nah bye cya gm gn morning evening sweet great awesome damn oh ah good bad fine"
   ).split(" "),
 );
+const QUESTION_WORDS = new Set([
+  "who",
+  "what",
+  "when",
+  "where",
+  "why",
+  "how",
+  "which",
+]);
 const isSmallTalk = (q) => {
   const words = q.toLowerCase().match(/[a-z]+/g) || [];
-  return words.every((w) => SMALL_TALK.has(w) || STOPWORDS.has(w));
+  if (!words.length) return true;
+  if (words.some((w) => QUESTION_WORDS.has(w))) return false;
+  return (
+    words.some((w) => SMALL_TALK.has(w)) &&
+    words.every((w) => SMALL_TALK.has(w) || STOPWORDS.has(w))
+  );
 };
 
 const ABOUT_PERSON =
@@ -325,7 +339,7 @@ async function openStream(hop, model, messages, outerSignal) {
       messages,
       stream: true,
       temperature: 0.3,
-      max_tokens: 900,
+      max_tokens: 8192,
       ...hop.body,
     }),
   }).catch((err) => {
@@ -548,13 +562,43 @@ export default async function handler(request, context) {
         }
 
         let opened = null;
+        let tokens = 0;
+        let thought = false;
+        let hasText = false;
         for (const { name, hop, model } of hops) {
           send({ t: "try", provider: name, model });
           try {
             opened = await openStream(hop, model, messages, request.signal);
             send({ t: "meta", provider: name, model });
+            tokens = 0;
+            thought = false;
+            hasText = false;
+            for await (const ev of opened.events()) {
+              if (ev.text) {
+                hasText = true;
+                tokens += 1;
+                send({ t: "delta", s: ev.text });
+              } else if (ev.think && !thought) {
+                thought = true;
+                send({ t: "think" });
+              } else if (ev.usage?.completion_tokens) {
+                tokens = ev.usage.completion_tokens;
+              }
+            }
+            if (!hasText) {
+              send({
+                t: "route",
+                provider: name,
+                model,
+                ok: false,
+                reason: "empty response",
+              });
+              opened = null;
+              continue;
+            }
             break;
           } catch (err) {
+            if (hasText) throw err;
             send({
               t: "route",
               provider: name,
@@ -562,25 +606,12 @@ export default async function handler(request, context) {
               ok: false,
               reason: err.message,
             });
+            opened = null;
           }
         }
         if (!opened) {
           send({ t: "down" });
           return;
-        }
-
-        let tokens = 0;
-        let thought = false;
-        for await (const ev of opened.events()) {
-          if (ev.text) {
-            tokens += 1;
-            send({ t: "delta", s: ev.text });
-          } else if (ev.think && !thought) {
-            thought = true;
-            send({ t: "think" });
-          } else if (ev.usage?.completion_tokens) {
-            tokens = ev.usage.completion_tokens;
-          }
         }
         send({
           t: "done",

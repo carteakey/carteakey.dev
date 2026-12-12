@@ -17,7 +17,7 @@ My 3 best local models for a 12 GB GPU (RTX 4070), tested and compared:
 - Inkling 2 Mini: close second, great for building things
 - Qwen3.8 Flash-Next: slower, but the most thorough
 
-{% remote_image_cc "https://img.carteakey.dev/carteakey/notes/12gb-model-cards-public.webp", "Three model cards side by side. Qwen4-35B-A3B: 121 t/s decode, 2,909 t/s prefill, AA Intelligence Index 25, best non-hallucination rate. Inkling 2 Mini: 110 t/s, 1,534 t/s, index 20. Qwen3.8 Flash-Next: 76 t/s, 1,693 t/s, index 28, best on Terminal Bench, FrontierCode, HLE-Diamond and Work360.", "w-full border border-surface-border", "Published benchmarks (Qwen's launch chart, model cards, Artificial Analysis) next to the decode and prefill I measured on my RTX 4070." %}
+{% image_cc "./src/static/img/notes/12gb-model-cards-public.webp", "Three model cards side by side. Qwen4-35B-A3B: 121 t/s decode, 2,909 t/s prefill, AA Intelligence Index 25, best non-hallucination rate. Inkling 2 Mini: 110 t/s, 1,534 t/s, index 20. Qwen3.8 Flash-Next: 76 t/s, 1,693 t/s, index 28, best on Terminal Bench, FrontierCode, HLE-Diamond and Work360.", "w-full border border-surface-border", "Published benchmarks (Qwen's launch chart, model cards, Artificial Analysis) next to the decode and prefill I measured on my RTX 4070." %}
 
 *Note: the model cards image above reflects the original Dec 6 `UD-Q4_K_XL` measurement (121 t/s decode, 2,909 t/s prefill) before the Dec 11 GSQ-RCO IQ3_XXS + DFlash 2 upgrade.*
 

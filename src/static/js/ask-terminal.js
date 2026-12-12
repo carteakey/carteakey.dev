@@ -880,6 +880,8 @@
                 spin.note("yeti's fans are spinning up");
               }, 5000);
           } else if (ev.t === "route") {
+            meta = null;
+            thinkStart = null;
             sub(
               toolRow || placeBeforeSpinner(bullet("Route")),
               `${ev.provider}/${ev.model}: ${ev.reason} → falling back`,
@@ -940,10 +942,12 @@
             if (ev.limit)
               usage.textContent = `${Math.max(ev.limit - ev.used, 0)}/${ev.limit} left this session`;
             state.lastHits = hits;
-            state.history.push(
-              { role: "user", content: q },
-              { role: "assistant", content: answer },
-            );
+            if (answer.trim()) {
+              state.history.push(
+                { role: "user", content: q },
+                { role: "assistant", content: answer },
+              );
+            }
             state.turns.push({ q, hits, thoughtSecs, answer, footer });
             if (contextLeft() <= 5) compact(true);
             saveSession();

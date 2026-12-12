@@ -50,6 +50,7 @@ Findings from the 2026-10-10 review, roughly in priority order. Promote items to
 - [#166](https://github.com/carteakey/carteakey.dev/issues/166) Split `eleventy.config.mjs` into plugin modules
 - [#167](https://github.com/carteakey/carteakey.dev/issues/167) Reduce CSS weight (split `tailwind.css` into partials)
 - [#168](https://github.com/carteakey/carteakey.dev/issues/168) Move heavy media assets (JPGs, GIFs, MP4s) to Cloudflare R2
+- [#188](https://github.com/carteakey/carteakey.dev/issues/188) Fix `img.carteakey.dev` Cloudflare Error 1027 rate limiting (serve R2 reads directly via custom domain, then restore `{% remote_image_cc %}` embeds)
 - [#169](https://github.com/carteakey/carteakey.dev/issues/169) Add unit tests (`node:test`) for publishing logic
 - [x] Refresh Lighthouse data: the monthly workflow now appends each run to `src/_data/lighthouse.json` for `/stats/`. (2026-10-17)
 - [#149](https://github.com/carteakey/carteakey.dev/issues/149) Lighthouse fixes from the 2026-10-17 run

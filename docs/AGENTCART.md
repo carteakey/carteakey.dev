@@ -32,7 +32,7 @@ The page and code are deployed (v2.9.0, 2026-10-17); the cart stays "unplugged" 
 2. **Retrieval**: BM25 over the inverted index in `/ask/corpus.json`. Small talk ("hey", "huh interesting") skips search. Questions about Kartikey always pin the About page's opening chunks, because the page never uses his name. Short follow-ups borrow the previous question's words.
 3. **Queue**: at most 5 answers stream at once; later visitors see `Queue position: #n` and give up after 90 s.
 4. **Routing**: hops in `ASK_ROUTE` order, each with a time-to-first-token budget, not a total budget: OpenRouter free models (7 s), NVIDIA Nemotron (8 s), then the local llama-swap box through a tunnel (30 s, since it may have to load the model). A failed hop shows struck-through in the transcript. If all fail: "Sorry, the inference you have reached is not in service."
-5. **Answer**: streamed as NDJSON events (protocol in the header comment of `ask.js`), at most 900 tokens.
+5. **Answer**: streamed as NDJSON events (protocol in the header comment of `ask.js`), at most 8192 completion tokens (to leave headroom for reasoning models).
 
 It is an edge function on purpose: Netlify cuts streamed serverless responses at 10 s. Edge functions count CPU time (50 ms), not time spent waiting on a model, and the stream's headers go out immediately, inside the 40 s header timeout.
 
