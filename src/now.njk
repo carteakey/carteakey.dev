@@ -22,15 +22,62 @@ collectionArchetype: ledger
 {% include "components/page-header.njk" %}
 
 {% from "components/halftone.njk" import halftone with context %}
-<section class="surface surface-padding not-prose mb-10 now-sky">
-  <div class="halftone-feature">
-    {{ halftone("moon", "square", class="halftone-piece") }}
-    <div>
-      <p class="page-eyebrow">The sky</p>
-      <p class="editorial-title-compact mt-1" data-halftone-caption="moon">{{ moonTonight.caption }}</p>
+{% from "components/status-badge.njk" import statusBadge %}
+{% from "components/project-mark.njk" import projectMark %}
+
+{% set latestGh = githubHistory.monthly[githubHistory.monthly.length - 1] %}
+<div class="grid gap-4 md:grid-cols-[auto_1fr] items-stretch not-prose mb-10">
+  <section class="surface surface-padding now-sky flex items-center">
+    <div class="halftone-feature">
+      {{ halftone("moon", "square", class="halftone-piece") }}
+      <div>
+        <p class="page-eyebrow">The sky</p>
+        <p class="editorial-title-compact mt-1" data-halftone-caption="moon">{{ moonTonight.caption }}</p>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section class="surface surface-padding flex flex-col justify-center" aria-label="At a glance">
+    <p class="page-eyebrow mb-2">At a glance</p>
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 m-0">
+      <div>
+        <dt class="meta-text text-[0.72rem]">Shipping ({{ githubHistory.latestMonthLabel }})</dt>
+        <dd class="editorial-support-compact m-0 mt-0.5">
+          <a href="#now-shipping" class="accent-link">{{ latestGh.count | localeNumber }} contributions</a> · {{ projects.current | enabled | length }} active projects
+        </dd>
+      </div>
+      {% if reading.currently_reading and reading.currently_reading.length > 0 %}
+        {% set topBook = reading.currently_reading[0] %}
+        <div>
+          <dt class="meta-text text-[0.72rem]">Reading</dt>
+          <dd class="editorial-support-compact m-0 mt-0.5">
+            {% if topBook.url %}<a href="{{ topBook.url }}" class="accent-link">{{ topBook.title }}</a>{% else %}{{ topBook.title }}{% endif %}{% if topBook.progress !== undefined %} ({{ topBook.progress }}%){% endif %}
+          </dd>
+        </div>
+      {% endif %}
+      {% if spotify and spotify.title %}
+        <div>
+          <dt class="meta-text text-[0.72rem]">Listening</dt>
+          <dd class="editorial-support-compact m-0 mt-0.5">{{ spotify.title }}{% if spotify.artist %} — {{ spotify.artist }}{% endif %}</dd>
+        </div>
+      {% elif watching.watched and watching.watched.length > 0 %}
+        {% set topFilm = watching.watched[0] %}
+        <div>
+          <dt class="meta-text text-[0.72rem]">Last watched</dt>
+          <dd class="editorial-support-compact m-0 mt-0.5">
+            {% if topFilm.url %}<a href="{{ topFilm.url }}" class="accent-link">{{ topFilm.title }}</a>{% else %}{{ topFilm.title }}{% endif %}{% if topFilm.year %} ({{ topFilm.year }}){% endif %}
+          </dd>
+        </div>
+      {% endif %}
+      {% if steam.recentGames and steam.recentGames.length > 0 %}
+        <div>
+          <dt class="meta-text text-[0.72rem]">Playing</dt>
+          <dd class="editorial-support-compact m-0 mt-0.5">{{ steam.recentGames[0].name }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+  </section>
+</div>
 
 {% set nowLife = (nowPage.life or []) | enabled %}
 {% set nowHighlights = nowPage.highlights | enabled %}
@@ -73,23 +120,112 @@ collectionArchetype: ledger
 </section>
 {% endif %}
 
+<section id="now-shipping" class="mt-10 not-prose" aria-labelledby="now-shipping-heading">
+  <div class="flex items-baseline justify-between gap-4 border-b border-gray-200 pb-2 mb-4 dark:border-gray-800">
+    <h2 id="now-shipping-heading" class="editorial-kicker">Now shipping</h2>
+    <a href="/projects/" class="editorial-meta-link">All projects →</a>
+  </div>
+  <ul class="home-shipping-list grid gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+    {% for project in projects.current | enabled %}
+      {% set projectHref = project.url or project.github %}
+      {% set isExternalHref = projectHref and projectHref.startsWith('http') %}
+      {% set destLabel = '' %}
+      {% if project.url %}
+        {% if project.url.startsWith('http') %}
+          {% set destLabel = project.url | replace('https://', '') | replace('http://', '') | replace('/', '') ~ ' ↗' %}
+        {% else %}
+          {% set destLabel = 'Writeup →' %}
+        {% endif %}
+      {% elif project.github %}
+        {% set destLabel = 'GitHub ↗' %}
+      {% endif %}
+      <li class="home-shipping-item feed-card surface surface-compact rounded-sm feed-card-full">
+        <div class="flex items-center gap-2 mb-1.5">
+          {{ statusBadge(project.status) }}
+          <div class="ml-auto flex items-center gap-2.5">
+            {% if project.url and project.github %}
+              <a href="{{ project.github }}" target="_blank" rel="noopener" class="editorial-meta-link inline-flex items-center gap-1" title="View code for {{ project.title }}">
+                {% feather "github", class="w-3 h-3" %}<span>Code</span>
+              </a>
+            {% endif %}
+            {% if projectHref %}
+              <a
+                href="{{ projectHref }}"
+                {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
+                class="editorial-meta-link"
+              >{{ destLabel }}</a>
+            {% else %}
+              <span class="meta-text">Self-hosted</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <h3 class="editorial-title-compact m-0">
+          {% if projectHref %}
+            <a
+              href="{{ projectHref }}"
+              {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
+              class="title-hover text-inherit no-underline"
+            >{{ project.title }}</a>
+          {% else %}
+            {{ project.title }}
+          {% endif %}
+        </h3>
+
+        <div class="mt-1 flex items-start gap-2.5">
+          <p class="min-w-0 flex-1 editorial-support-compact m-0">{{ project.description }}</p>
+          {% if projectHref %}
+            <a
+              href="{{ projectHref }}"
+              {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
+              class="home-shipping-mark shrink-0 no-underline"
+              aria-hidden="true"
+              tabindex="-1"
+            >{{ projectMark(project.mark or project.title) }}</a>
+          {% else %}
+            <span class="home-shipping-mark shrink-0" aria-hidden="true">{{ projectMark(project.mark or project.title) }}</span>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
 <section class="mt-10 not-prose">
   <div class="flex items-baseline justify-between gap-4 border-b border-gray-200 pb-2 dark:border-gray-800">
     <h2 class="editorial-kicker">Shipping</h2>
   </div>
-  <p class="editorial-support mt-3 mb-6">Commits and pull requests across my own repos, by month. The counts include private repos; the code stays on the machine.</p>
+  <p class="editorial-support mt-3 mb-6">Live GitHub contribution rhythm over the past 14 months alongside the most active repos across my local checkouts.</p>
 
+  {%- set ghRecent = githubHistory.monthly.slice(-14) -%}
   {%- set ca = commitActivity -%}
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
     <div>
-      {%- set shipAlt = "Hand-drawn line charts, " ~ ca.monthsLabel ~ ". Top: commits per month, peaking in " ~ ca.peak.name ~ " at " ~ ca.peak.commits ~ ", " ~ ca.monthsCommits ~ " in total. Bottom: pull requests opened per month, " ~ ca.monthsPrs ~ " in total. The current month is drawn dashed because it is still in progress." -%}
-      {%- set shipCaption = ca.peak.name ~ " was the heaviest month at " ~ ca.peak.commits ~ " commits. PRs stay low because most of this lands straight on main; the dashed tail is the month so far." -%}
-      {% image_cc "./src/static/img/diagrams/now-shipping-trend.png", shipAlt, "sketch-draw", shipCaption %}
+      {% chart {
+        type: "bars",
+        data: ghRecent,
+        x: "month",
+        y: "count",
+        unit: "commits",
+        kicker: "GitHub · 14-month trend",
+        title: (latestGh.count | localeNumber) ~ " contributions in " ~ githubHistory.latestMonthLabel ~ " (" ~ (githubHistory.totalCount | localeNumber) ~ " since 2018)",
+        source: "GitHub · @carteakey",
+        range: "Last 14 months"
+      } %}
     </div>
     <div>
-      {%- set reposAlt = "Hand-drawn horizontal bar chart showing commits by repository for " ~ ca.latestMonth.name ~ (", so far." if ca.latestMonth.partial else ".") ~ " Led by " ~ ca.latestMonth.top[0].repo ~ " with " ~ ca.latestMonth.top[0].commits ~ " commits." -%}
-      {%- set reposCaption = ca.latestMonth.name ~ (" so far: " if ca.latestMonth.partial else ": ") ~ ca.latestMonth.total ~ " commits across " ~ ca.latestMonth.top.length ~ " active repos. Led by " ~ ca.latestMonth.top[0].repo ~ " (" ~ ca.latestMonth.top[0].commits ~ ") and " ~ ca.latestMonth.top[1].repo ~ " (" ~ ca.latestMonth.top[1].commits ~ ")." -%}
-      {% image_cc "./src/static/img/diagrams/now-shipping-repos.png", reposAlt, "sketch-draw", reposCaption %}
+      {% chart {
+        type: "rank",
+        data: ca.top,
+        x: "repo",
+        y: "commits",
+        limit: 7,
+        unit: "commits",
+        kicker: "Top repos · " ~ ca.repos ~ " local checkouts",
+        title: ca.top[0].repo ~ " leads with " ~ (ca.top[0].commits | localeNumber) ~ " commits",
+        source: ca.sourceLabel,
+        n: ca.total
+      } %}
     </div>
   </div>
 </section>

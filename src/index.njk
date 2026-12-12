@@ -47,12 +47,16 @@ ogLocale: en_CA
   <section class="home-recent-panel animate-enter stagger-1" aria-labelledby="home-shipping-title">
     <div class="home-panel-head">
       <h2 id="home-shipping-title" class="home-panel-kicker">Now shipping</h2>
-      <a href="/projects/" class="home-panel-link">All projects →</a>
+      <div class="flex items-center gap-3">
+        <a href="/now/#now-shipping" class="home-panel-link">Expanded on /now/ →</a>
+        <a href="/projects/" class="home-panel-link">All projects →</a>
+      </div>
     </div>
-    {# Same card shell and column rhythm as the "From the workbench" feed below:
-       header row (status + destination), compact title, summary + right-side mark. #}
-    <ul class="home-shipping-list grid gap-2.5 md:grid-cols-2 lg:grid-cols-3 mb-5">
-      {% for project in projects.current | enabled %}{% if project.home %}
+    {# Compact 1-row strip on the homepage; full active grid lives on /now/#now-shipping and /projects/. #}
+    <ul class="home-shipping-list grid gap-2.5 md:grid-cols-3 mb-5">
+      {% set homeShipCount = 0 %}
+      {% for project in projects.current | enabled %}{% if project.home and homeShipCount < 3 %}
+        {% set homeShipCount = homeShipCount + 1 %}
         {% set projectHref = project.url or project.github %}
         {% set isExternalHref = projectHref and projectHref.startsWith('http') %}
         {% set destLabel = '' %}
@@ -65,10 +69,10 @@ ogLocale: en_CA
         {% elif project.github %}
           {% set destLabel = 'GitHub ↗' %}
         {% endif %}
-        <li class="home-shipping-item feed-card surface surface-compact rounded-sm feed-card-full">
-          <div class="flex items-center gap-2 mb-1.5">
+        <li class="home-shipping-item home-shipping-item-compact feed-card surface surface-compact rounded-sm feed-card-full">
+          <div class="flex items-center gap-2 mb-1">
             {{ statusBadge(project.status) }}
-            <div class="ml-auto flex items-center gap-2.5">
+            <div class="ml-auto flex items-center gap-2">
               {% if project.url and project.github %}
                 <a href="{{ project.github }}" target="_blank" rel="noopener" class="editorial-meta-link inline-flex items-center gap-1" title="View code for {{ project.title }}">
                   {% feather "github", class="w-3 h-3" %}<span>Code</span>
@@ -86,30 +90,31 @@ ogLocale: en_CA
             </div>
           </div>
 
-          <h3 class="editorial-title-compact m-0">
+          <div class="flex items-center gap-2.5">
+            <div class="min-w-0 flex-1">
+              <h3 class="editorial-title-compact m-0">
+                {% if projectHref %}
+                  <a
+                    href="{{ projectHref }}"
+                    {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
+                    class="title-hover text-inherit no-underline"
+                  >{{ project.title }}</a>
+                {% else %}
+                  {{ project.title }}
+                {% endif %}
+              </h3>
+              <p class="mt-0.5 editorial-support-compact line-clamp-1 m-0">{{ project.description }}</p>
+            </div>
             {% if projectHref %}
               <a
                 href="{{ projectHref }}"
                 {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
-                class="title-hover text-inherit no-underline"
-              >{{ project.title }}</a>
-            {% else %}
-              {{ project.title }}
-            {% endif %}
-          </h3>
-
-          <div class="mt-1 flex items-start gap-2.5">
-            <p class="min-w-0 flex-1 editorial-support-compact m-0">{{ project.description }}</p>
-            {% if projectHref %}
-              <a
-                href="{{ projectHref }}"
-                {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
-                class="home-shipping-mark shrink-0 no-underline"
+                class="home-shipping-mark home-shipping-mark-compact shrink-0 no-underline"
                 aria-hidden="true"
                 tabindex="-1"
               >{{ projectMark(project.mark or project.title) }}</a>
             {% else %}
-              <span class="home-shipping-mark shrink-0" aria-hidden="true">{{ projectMark(project.mark or project.title) }}</span>
+              <span class="home-shipping-mark home-shipping-mark-compact shrink-0" aria-hidden="true">{{ projectMark(project.mark or project.title) }}</span>
             {% endif %}
           </div>
         </li>
