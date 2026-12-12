@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.23.1] - 2026-12-11
+### Changed
+- `/projects/` and `/` Now shipping: aligned home shipping cards with the feed card shell (`project-mark.njk`), added `sketch: true` (`stamp-cobalt`) support for black-ink project sketches (`alvidaa`) in dark mode, added a `Coming soon` badge to distinguish `coming_soon` items (`Eighteen Dawns`) from released `Alpha` projects, and added `year: 2020` to `ml-experiments`.
+
+### Fixed
+- agentcart (`/api/ask` and `ask-terminal.js`): fall back to the next model hop when a reasoning model burns its token budget with zero content tokens (and raise `max_tokens` from 900 to 8192 so thinking models have headroom), skip pushing empty assistant turns to history, and prevent `isSmallTalk()` from swallowing interrogative or stopword-only follow-ups like `"what"` so `Search()` runs with prior-turn context.
+- Migrated the two images relying on `img.carteakey.dev` (`qwen4-model-cards-tests.webp` and `12gb-model-cards-public.webp`) to local `{% image_cc %}` assets in `src/static/img/` while `img.carteakey.dev` is rate-limited (Cloudflare Error 1027), and removed the unused `img.carteakey.dev` preconnect from `base.njk`.
+
 ## [2.23.0] - 2026-12-10
 ### Added
 - Machine-readable endpoints and syndication feeds (#181): `/llms.txt`, `/llms-full.txt`, `/feed.json` (JSON Feed 1.1, latest 30 posts), `/notes/feed.xml` (Atom 1.0), and `/feed.xsl` workbench browser stylesheet with `<link rel="alternate">` discovery tags.
