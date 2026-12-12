@@ -2806,14 +2806,15 @@ picture img {
     flex-direction: column;
     min-width: 0;
     height: 100%;
+    padding: 0.5rem 0.68rem;
   }
 
   .home-shipping-mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     color: rgb(63 63 70 / 0.88);
     transition: color 150ms ease, transform 150ms ease;
   }

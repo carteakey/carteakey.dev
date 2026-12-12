@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.23.1] - 2026-12-11
 ### Changed
-- `/projects/` and `/` Now shipping: aligned home shipping cards with the feed card shell (`project-mark.njk`), added `sketch: true` (`stamp-cobalt`) support for black-ink project sketches (`alvidaa`) in dark mode, added a `Coming soon` badge to distinguish `coming_soon` items (`Eighteen Dawns`) from released `Alpha` projects, and added `year: 2020` to `ml-experiments`.
+- `/projects/` and `/` Now shipping: aligned home shipping cards with the feed card shell (`project-mark.njk`), moved the `Code` link into the top-right meta row with tighter card padding and smaller marks for higher density, added `sketch: true` (`stamp-cobalt`) support for black-ink project sketches (`alvidaa`) in dark mode, added a `Coming soon` badge to distinguish `coming_soon` items (`Eighteen Dawns`) from released `Alpha` projects, and added `year: 2020` to `ml-experiments`.
 
 ### Fixed
 - agentcart (`/api/ask` and `ask-terminal.js`): fall back to the next model hop when a reasoning model burns its token budget with zero content tokens (and raise `max_tokens` from 900 to 8192 so thinking models have headroom), skip pushing empty assistant turns to history, and prevent `isSmallTalk()` from swallowing interrogative or stopword-only follow-ups like `"what"` so `Search()` runs with prior-turn context.
