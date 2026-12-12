@@ -37,42 +37,42 @@ collectionArchetype: ledger
     </div>
   </section>
 
-  <section class="surface surface-padding flex flex-col justify-center" aria-label="At a glance">
-    <p class="page-eyebrow mb-2">At a glance</p>
-    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 m-0">
-      <div>
-        <dt class="meta-text text-[0.72rem]">Shipping ({{ githubHistory.latestMonthLabel }})</dt>
-        <dd class="editorial-support-compact m-0 mt-0.5">
-          <a href="#now-shipping" class="accent-link">{{ latestGh.count | localeNumber }} contributions</a> · {{ projects.current | enabled | length }} active projects
+  <section class="surface surface-padding now-glance flex flex-col justify-center" aria-label="At a glance">
+    <p class="page-eyebrow">At a glance</p>
+    <dl class="now-glance-list">
+      <div class="now-glance-row">
+        <dt class="now-glance-key">Shipping</dt>
+        <dd class="now-glance-val">
+          <a href="#shipping" class="title-hover text-inherit no-underline">{{ latestGh.count | localeNumber }} contributions</a>
+          <span class="meta-text">({{ githubHistory.latestMonthLabel }})</span>
+          · <a href="#now-shipping" class="title-hover text-inherit no-underline">{{ projects.current | enabled | length }} active</a>
         </dd>
       </div>
       {% if reading.currently_reading and reading.currently_reading.length > 0 %}
         {% set topBook = reading.currently_reading[0] %}
-        <div>
-          <dt class="meta-text text-[0.72rem]">Reading</dt>
-          <dd class="editorial-support-compact m-0 mt-0.5">
-            {% if topBook.url %}<a href="{{ topBook.url }}" class="accent-link">{{ topBook.title }}</a>{% else %}{{ topBook.title }}{% endif %}{% if topBook.progress !== undefined %} ({{ topBook.progress }}%){% endif %}
+        <div class="now-glance-row">
+          <dt class="now-glance-key">Reading</dt>
+          <dd class="now-glance-val" title="{{ topBook.title }}{% if topBook.author %} — {{ topBook.author }}{% endif %}">
+            {% if topBook.url %}<a href="{{ topBook.url }}" class="title-hover text-inherit no-underline">{{ topBook.title }}</a>{% else %}{{ topBook.title }}{% endif %}{% if topBook.progress !== undefined %} <span class="meta-text">({{ topBook.progress }}%)</span>{% endif %}
           </dd>
         </div>
       {% endif %}
-      {% if spotify and spotify.title %}
-        <div>
-          <dt class="meta-text text-[0.72rem]">Listening</dt>
-          <dd class="editorial-support-compact m-0 mt-0.5">{{ spotify.title }}{% if spotify.artist %} — {{ spotify.artist }}{% endif %}</dd>
-        </div>
-      {% elif watching.watched and watching.watched.length > 0 %}
-        {% set topFilm = watching.watched[0] %}
-        <div>
-          <dt class="meta-text text-[0.72rem]">Last watched</dt>
-          <dd class="editorial-support-compact m-0 mt-0.5">
-            {% if topFilm.url %}<a href="{{ topFilm.url }}" class="accent-link">{{ topFilm.title }}</a>{% else %}{{ topFilm.title }}{% endif %}{% if topFilm.year %} ({{ topFilm.year }}){% endif %}
+      {% if watching.entries and watching.entries.length > 0 %}
+        {% set topFilm = watching.entries[0] %}
+        <div class="now-glance-row">
+          <dt class="now-glance-key">Watched</dt>
+          <dd class="now-glance-val" title="{{ topFilm.title }}{% if topFilm.year %} ({{ topFilm.year }}){% endif %}">
+            {% if topFilm.url %}<a href="{{ topFilm.url }}" class="title-hover text-inherit no-underline">{{ topFilm.title }}</a>{% else %}{{ topFilm.title }}{% endif %}{% if topFilm.year %} <span class="meta-text">({{ topFilm.year }})</span>{% endif %}{% if topFilm.rating %} <span class="meta-text">· {{ topFilm.rating }}/5</span>{% endif %}
           </dd>
         </div>
       {% endif %}
-      {% if steam.recentGames and steam.recentGames.length > 0 %}
-        <div>
-          <dt class="meta-text text-[0.72rem]">Playing</dt>
-          <dd class="editorial-support-compact m-0 mt-0.5">{{ steam.recentGames[0].name }}</dd>
+      {% if steam and steam.length > 0 %}
+        {% set topGame = steam[0] %}
+        <div class="now-glance-row">
+          <dt class="now-glance-key">Playing</dt>
+          <dd class="now-glance-val" title="{{ topGame.name }}">
+            {% if topGame.url %}<a href="{{ topGame.url }}" target="_blank" rel="noopener noreferrer" class="title-hover text-inherit no-underline">{{ topGame.name }}</a>{% else %}{{ topGame.name }}{% endif %}{% if topGame.playtime_2weeks > 0 %} <span class="meta-text">({{ topGame.playtime_2weeks }}h)</span>{% endif %}
+          </dd>
         </div>
       {% endif %}
     </dl>
@@ -191,7 +191,7 @@ collectionArchetype: ledger
   </ul>
 </section>
 
-<section class="mt-10 not-prose">
+<section id="shipping" class="mt-10 not-prose">
   <div class="flex items-baseline justify-between gap-4 border-b border-gray-200 pb-2 dark:border-gray-800">
     <h2 class="editorial-kicker">Shipping</h2>
   </div>
