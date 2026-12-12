@@ -1,16 +1,11 @@
 {
-  "generated": "2026-11-09",
+  "generated": "2026-12-12",
   "author": "Kartikey",
-  "repos": 17,
-  "total": 2063,
-  "since": "Oct 2022",
-  "sourceLabel": "git log --author, 17 repos",
+  "repos": 37,
+  "total": 4611,
+  "since": "Nov 2025",
+  "sourceLabel": "GitHub · 37 repos",
   "months": [
-    {
-      "month": "2025-10",
-      "commits": 42,
-      "prs": 10
-    },
     {
       "month": "2025-11",
       "commits": 0,
@@ -18,157 +13,162 @@
     },
     {
       "month": "2025-12",
-      "commits": 1,
+      "commits": 10,
       "prs": 2
     },
     {
       "month": "2026-01",
-      "commits": 25,
+      "commits": 34,
       "prs": 1
     },
     {
       "month": "2026-02",
-      "commits": 110,
+      "commits": 375,
       "prs": 1
     },
     {
       "month": "2026-03",
-      "commits": 108,
+      "commits": 378,
       "prs": 0
     },
     {
       "month": "2026-04",
-      "commits": 126,
+      "commits": 266,
       "prs": 15
     },
     {
       "month": "2026-05",
-      "commits": 41,
+      "commits": 79,
       "prs": 3
     },
     {
       "month": "2026-06",
-      "commits": 79,
+      "commits": 109,
       "prs": 2
     },
     {
       "month": "2026-07",
-      "commits": 219,
+      "commits": 300,
       "prs": 6
     },
     {
       "month": "2026-08",
-      "commits": 119,
+      "commits": 195,
       "prs": 34
     },
     {
       "month": "2026-09",
-      "commits": 280,
+      "commits": 341,
       "prs": 6
     },
     {
       "month": "2026-10",
-      "commits": 436,
+      "commits": 565,
       "prs": 19
     },
     {
       "month": "2026-11",
-      "commits": 154,
-      "prs": 6,
+      "commits": 1261,
+      "prs": 55
+    },
+    {
+      "month": "2026-12",
+      "commits": 698,
+      "prs": 98,
       "partial": true
     }
   ],
-  "monthsLabel": "2025-10 to 2026-11",
-  "monthsCommits": 1740,
-  "monthsPrs": 105,
+  "monthsLabel": "2025-11 to 2026-12",
+  "monthsCommits": 4611,
+  "monthsPrs": 242,
   "peak": {
-    "month": "2026-10",
-    "name": "October",
-    "commits": 436
-  },
-  "latestMonth": {
     "month": "2026-11",
     "name": "November",
+    "commits": 1261
+  },
+  "latestMonth": {
+    "month": "2026-12",
+    "name": "December",
     "partial": true,
-    "total": 154,
+    "total": 362,
     "top": [
       {
-        "repo": "alvidaa",
-        "commits": 47
+        "repo": "tokemon",
+        "commits": 72
       },
       {
         "repo": "carteakey.dev",
-        "commits": 43
+        "commits": 59
       },
       {
-        "repo": "crt-cabinet",
-        "commits": 27
-      },
-      {
-        "repo": "lytte",
-        "commits": 14
-      },
-      {
-        "repo": "context-backup",
-        "commits": 11
+        "repo": "alvidaa",
+        "commits": 56
       },
       {
         "repo": "l3ms",
-        "commits": 9
+        "commits": 50
       },
       {
-        "repo": "l2m2-nsfw",
-        "commits": 2
+        "repo": "orcherd",
+        "commits": 43
       },
       {
-        "repo": "tokemon",
-        "commits": 1
+        "repo": "aidar",
+        "commits": 31
+      },
+      {
+        "repo": "server-compose",
+        "commits": 13
+      },
+      {
+        "repo": "carteakey",
+        "commits": 10
       }
     ],
-    "topTwoShare": 58
+    "topTwoShare": 36
   },
   "top": [
     {
       "repo": "carteakey.dev",
-      "commits": 960
+      "commits": 751
     },
     {
       "repo": "l3ms",
-      "commits": 394
-    },
-    {
-      "repo": "homelabbr",
-      "commits": 213
+      "commits": 467
     },
     {
       "repo": "tokemon",
-      "commits": 112
-    },
-    {
-      "repo": "lytte",
-      "commits": 105
-    },
-    {
-      "repo": "crt-cabinet",
-      "commits": 51
+      "commits": 322
     },
     {
       "repo": "alvidaa",
-      "commits": 47
+      "commits": 322
     },
     {
-      "repo": "agentdex",
-      "commits": 30
+      "repo": "aidar",
+      "commits": 105
     },
     {
-      "repo": "sortling",
-      "commits": 26
+      "repo": "orcherd",
+      "commits": 85
     },
     {
-      "repo": "18-dawns",
-      "commits": 24
+      "repo": "overripe",
+      "commits": 58
+    },
+    {
+      "repo": "cinemattr",
+      "commits": 53
+    },
+    {
+      "repo": "qualms",
+      "commits": 48
+    },
+    {
+      "repo": "server-compose",
+      "commits": 42
     }
   ],
-  "topTotal": 1962,
-  "topTwoShare": 66
+  "topTotal": 2253,
+  "topTwoShare": 26
 }

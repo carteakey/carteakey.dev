@@ -5662,6 +5662,18 @@ picture img {
 }
 
 /* /now/ sky card: hug the moon and caption instead of spanning the page. */
+.now-top-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .now-top-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
 .now-sky {
   width: fit-content;
   max-width: 100%;

@@ -1,45 +1,45 @@
 {
-  "title": "November so far · commits by repo",
+  "title": "December so far · commits by repo",
   "unit": "commits",
-  "max": 60,
-  "step": 10,
-  "scale": 5.833333333333333,
+  "max": 100,
+  "step": 20,
+  "scale": 3.5,
   "ax": 240,
   "bars": [
     {
-      "label": "alvidaa",
-      "value": 47,
-      "text": "47",
+      "label": "tokemon",
+      "value": 72,
+      "text": "72",
       "accent": true
     },
     {
       "label": "carteakey.dev",
-      "value": 43,
-      "text": "43",
+      "value": 59,
+      "text": "59",
       "accent": true
     },
     {
-      "label": "crt-cabinet",
-      "value": 27,
-      "text": "27",
-      "accent": false
-    },
-    {
-      "label": "lytte",
-      "value": 14,
-      "text": "14",
-      "accent": false
-    },
-    {
-      "label": "context-backup",
-      "value": 11,
-      "text": "11",
+      "label": "alvidaa",
+      "value": 56,
+      "text": "56",
       "accent": false
     },
     {
       "label": "l3ms",
-      "value": 9,
-      "text": "9",
+      "value": 50,
+      "text": "50",
+      "accent": false
+    },
+    {
+      "label": "orcherd",
+      "value": 43,
+      "text": "43",
+      "accent": false
+    },
+    {
+      "label": "aidar",
+      "value": 31,
+      "text": "31",
       "accent": false
     }
   ]

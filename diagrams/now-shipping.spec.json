@@ -5,11 +5,8 @@
   "gap": 100,
   "labels": [
     {
-      "lbl": "Oct",
+      "lbl": "Nov",
       "sub": "2025"
-    },
-    {
-      "lbl": "Nov"
     },
     {
       "lbl": "Dec"
@@ -46,30 +43,33 @@
       "lbl": "Oct"
     },
     {
-      "lbl": "Nov",
+      "lbl": "Nov"
+    },
+    {
+      "lbl": "Dec",
       "sub": "so far"
     }
   ],
   "panels": [
     {
       "name": "commits / month",
-      "maxY": 600,
+      "maxY": 1500,
       "step": 100,
       "values": [
-        42,
         0,
-        1,
-        25,
-        110,
-        108,
-        126,
-        41,
+        10,
+        34,
+        375,
+        378,
+        266,
         79,
-        219,
-        119,
-        280,
-        436,
-        154
+        109,
+        300,
+        195,
+        341,
+        565,
+        1261,
+        698
       ],
       "accent": true,
       "highlight": [
@@ -79,10 +79,9 @@
     },
     {
       "name": "pull requests opened / month",
-      "maxY": 40,
+      "maxY": 120,
       "step": 10,
       "values": [
-        10,
         0,
         2,
         1,
@@ -95,10 +94,11 @@
         34,
         6,
         19,
-        6
+        55,
+        98
       ],
       "highlight": [
-        10
+        12
       ],
       "partialLast": true
     }

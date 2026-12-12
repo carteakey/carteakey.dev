@@ -26,7 +26,7 @@ collectionArchetype: ledger
 {% from "components/project-mark.njk" import projectMark %}
 
 {% set latestGh = githubHistory.monthly[githubHistory.monthly.length - 1] %}
-<div class="grid gap-4 md:grid-cols-[auto_1fr] items-stretch not-prose mb-10">
+<div class="now-top-grid not-prose mb-10">
   <section class="surface surface-padding now-sky flex items-center">
     <div class="halftone-feature">
       {{ halftone("moon", "square", class="halftone-piece") }}
@@ -195,37 +195,19 @@ collectionArchetype: ledger
   <div class="flex items-baseline justify-between gap-4 border-b border-gray-200 pb-2 dark:border-gray-800">
     <h2 class="editorial-kicker">Shipping</h2>
   </div>
-  <p class="editorial-support mt-3 mb-6">Live GitHub contribution rhythm over the past 14 months alongside the most active repos across my local checkouts.</p>
+  <p class="editorial-support mt-3 mb-6">Commits and pull requests across my own repos, by month. The counts include private repos; the code stays on the machine.</p>
 
-  {%- set ghRecent = githubHistory.monthly.slice(-14) -%}
   {%- set ca = commitActivity -%}
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
     <div>
-      {% chart {
-        type: "bars",
-        data: ghRecent,
-        x: "month",
-        y: "count",
-        unit: "commits",
-        kicker: "GitHub · 14-month trend",
-        title: (latestGh.count | localeNumber) ~ " contributions in " ~ githubHistory.latestMonthLabel ~ " (" ~ (githubHistory.totalCount | localeNumber) ~ " since 2018)",
-        source: "GitHub · @carteakey",
-        range: "Last 14 months"
-      } %}
+      {%- set shipAlt = "Hand-drawn line charts, " ~ ca.monthsLabel ~ ". Top: commits per month, peaking in " ~ ca.peak.name ~ " at " ~ ca.peak.commits ~ ", " ~ ca.monthsCommits ~ " in total. Bottom: pull requests opened per month, " ~ ca.monthsPrs ~ " in total. The current month is drawn dashed because it is still in progress." -%}
+      {%- set shipCaption = ca.peak.name ~ " was the heaviest month at " ~ ca.peak.commits ~ " commits. PRs stay low because most of this lands straight on main; the dashed tail is the month so far." -%}
+      {% image_cc "./src/static/img/diagrams/now-shipping-trend.png", shipAlt, "sketch-draw", shipCaption %}
     </div>
     <div>
-      {% chart {
-        type: "rank",
-        data: ca.top,
-        x: "repo",
-        y: "commits",
-        limit: 7,
-        unit: "commits",
-        kicker: "Top repos · " ~ ca.repos ~ " local checkouts",
-        title: ca.top[0].repo ~ " leads with " ~ (ca.top[0].commits | localeNumber) ~ " commits",
-        source: ca.sourceLabel,
-        n: ca.total
-      } %}
+      {%- set reposAlt = "Hand-drawn horizontal bar chart showing commits by repository for " ~ ca.latestMonth.name ~ (", so far." if ca.latestMonth.partial else ".") ~ " Led by " ~ ca.latestMonth.top[0].repo ~ " with " ~ ca.latestMonth.top[0].commits ~ " commits." -%}
+      {%- set reposCaption = ca.latestMonth.name ~ (" so far: " if ca.latestMonth.partial else ": ") ~ ca.latestMonth.total ~ " commits across " ~ ca.latestMonth.top.length ~ " active repos. Led by " ~ ca.latestMonth.top[0].repo ~ " (" ~ ca.latestMonth.top[0].commits ~ ") and " ~ ca.latestMonth.top[1].repo ~ " (" ~ ca.latestMonth.top[1].commits ~ ")." -%}
+      {% image_cc "./src/static/img/diagrams/now-shipping-repos.png", reposAlt, "sketch-draw", reposCaption %}
     </div>
   </div>
 </section>

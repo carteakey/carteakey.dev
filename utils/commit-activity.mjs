@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 // Commit activity across my own repos, for the /now page.
 //
-//   node utils/commit-activity.mjs [--root ~/repos] [--author Kartikey] [--gh-user carteakey] [--months 14]
+//   node utils/commit-activity.mjs [--github] [--root ~/repos] [--author Kartikey] [--gh-user carteakey] [--months 14]
 //
-// Scans every first-party checkout under --root (a directory with .git), counts the
-// author's commits per month, fills empty months with zero, adds pull requests opened
-// per month from `gh search prs`, and writes src/_data/commitActivity.json plus the
-// Excalidraw spec diagrams/now-shipping.spec.json. Private repos contribute counts
-// and repo names only; no code, paths or messages leave the machine.
+// With --github, queries GitHub GraphQL (contributionsCollection) for the last
+// --months months across all repos (no local clones needed). Without --github,
+// scans every first-party checkout under --root (a directory with .git).
+// Writes src/_data/commitActivity.json plus diagrams/now-shipping*.spec.json.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -19,6 +18,7 @@ const opt = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 
+const useGithub = args.includes("--github");
 const root = path.resolve(opt("root", path.join(os.homedir(), "repos")));
 const author = opt("author", "Kartikey");
 const ghUser = opt("gh-user", "carteakey");
@@ -27,44 +27,92 @@ const out = path.resolve("src/_data/commitActivity.json");
 const trendSpecOut = path.resolve("diagrams/now-shipping.spec.json");
 const reposSpecOut = path.resolve("diagrams/now-shipping-repos.spec.json");
 
-const repos = fs
-  .readdirSync(root, { withFileTypes: true })
-  .filter(
-    (d) => d.isDirectory() && fs.existsSync(path.join(root, d.name, ".git")),
-  )
-  .map((d) => d.name)
-  .sort();
-
 const perRepo = new Map();
-for (const repo of repos) {
-  let text = "";
-  try {
-    text = execFileSync(
-      "git",
-      [
-        "-C",
-        path.join(root, repo),
-        "log",
-        `--author=${author}`,
-        "--date=format:%Y-%m",
-        "--format=%ad",
-      ],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
-    );
-  } catch {
-    continue;
+const ghMonthlyCommits = new Map();
+
+if (useGithub) {
+  const now = new Date();
+  const monthKeys = [];
+  for (let i = window - 1; i >= 0; i--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    monthKeys.push(d.toISOString().slice(0, 7));
   }
-  const counts = new Map();
-  for (const m of text.split(/\s+/).filter(Boolean))
-    counts.set(m, (counts.get(m) || 0) + 1);
-  if (counts.size) perRepo.set(repo, counts);
+  const fields = monthKeys
+    .map((m, i) => {
+      const [y, mo] = m.split("-").map(Number);
+      const from = `${m}-01T00:00:00Z`;
+      const lastDay = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+      const to = `${m}-${String(lastDay).padStart(2, "0")}T23:59:59Z`;
+      return `m${i}: contributionsCollection(from: "${from}", to: "${to}") {
+        totalCommitContributions
+        restrictedContributionsCount
+        commitContributionsByRepository(maxRepositories: 25) {
+          repository { name }
+          contributions { totalCount }
+        }
+      }`;
+    })
+    .join("\n");
+  const query = `query { viewer { ${fields} } }`;
+  const raw = execFileSync("gh", ["api", "graphql", "-f", `query=${query}`], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const viewer = JSON.parse(raw)?.data?.viewer || {};
+  monthKeys.forEach((m, i) => {
+    const col = viewer[`m${i}`];
+    if (!col) return;
+    ghMonthlyCommits.set(
+      m,
+      (col.totalCommitContributions || 0) + (col.restrictedContributionsCount || 0),
+    );
+    for (const entry of col.commitContributionsByRepository || []) {
+      const name = entry?.repository?.name;
+      const cnt = entry?.contributions?.totalCount || 0;
+      if (!name || !cnt) continue;
+      if (!perRepo.has(name)) perRepo.set(name, new Map());
+      perRepo.get(name).set(m, (perRepo.get(name).get(m) || 0) + cnt);
+    }
+  });
+} else {
+  const repos = fs
+    .readdirSync(root, { withFileTypes: true })
+    .filter(
+      (d) => d.isDirectory() && fs.existsSync(path.join(root, d.name, ".git")),
+    )
+    .map((d) => d.name)
+    .sort();
+
+  for (const repo of repos) {
+    let text = "";
+    try {
+      text = execFileSync(
+        "git",
+        [
+          "-C",
+          path.join(root, repo),
+          "log",
+          `--author=${author}`,
+          "--date=format:%Y-%m",
+          "--format=%ad",
+        ],
+        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+      );
+    } catch {
+      continue;
+    }
+    const counts = new Map();
+    for (const m of text.split(/\s+/).filter(Boolean))
+      counts.set(m, (counts.get(m) || 0) + 1);
+    if (counts.size) perRepo.set(repo, counts);
+  }
 }
 
-const allMonths = [
-  ...new Set([...perRepo.values()].flatMap((c) => [...c.keys()])),
-].sort();
+const allMonths = useGithub
+  ? [...ghMonthlyCommits.keys()].sort()
+  : [...new Set([...perRepo.values()].flatMap((c) => [...c.keys()]))].sort();
 if (!allMonths.length) {
-  console.error("commit-activity: no commits found under", root);
+  console.error("commit-activity: no commits found");
   process.exit(1);
 }
 
@@ -78,10 +126,9 @@ for (
   m === 12 ? ((y += 1), (m = 1)) : (m += 1)
 ) {
   const key = `${y}-${String(m).padStart(2, "0")}`;
-  const commits = [...perRepo.values()].reduce(
-    (n, c) => n + (c.get(key) || 0),
-    0,
-  );
+  const commits = useGithub
+    ? ghMonthlyCommits.get(key) || 0
+    : [...perRepo.values()].reduce((n, c) => n + (c.get(key) || 0), 0);
   monthly.push({ month: key, commits });
 }
 
@@ -183,7 +230,9 @@ fs.writeFileSync(
       repos: perRepo.size,
       total,
       since: `${monthName(allMonths[0], "short")} ${allMonths[0].slice(0, 4)}`,
-      sourceLabel: `git log --author, ${perRepo.size} repos`,
+      sourceLabel: useGithub
+        ? `GitHub · ${perRepo.size} repos`
+        : `git log --author, ${perRepo.size} repos`,
       months,
       monthsLabel: `${months[0].month} to ${months[months.length - 1].month}`,
       monthsCommits: sum("commits"),
