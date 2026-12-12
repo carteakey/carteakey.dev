@@ -5,6 +5,7 @@
 
 current:
   - title: Tokemon
+    home: true
     icon: activity
     description: "Tracks token use and cost across every coding agent I run, and turns it into a dashboard and an evolving creature. Local-first."
     image_path: "./src/static/img/projects/tokemon.png"
@@ -14,6 +15,7 @@ current:
     github: https://github.com/carteakey/tokemon
 
   - title: Orcherd
+    home: true
     icon: git-branch
     description: "Runs teams of coding agents - a supervisor, workers and a blind reviewer - in separate git worktrees. One small Rust binary over SQLite."
     image_path: "./src/static/img/projects/orcherd.png"
@@ -23,6 +25,7 @@ current:
     github: https://github.com/carteakey/orcherd
 
   - title: Sortling
+    home: true
     icon: folder
     description: "Tidies a Downloads folder with a local model. Dry-run by default, one Python file, no dependencies."
     image_path: "./src/static/img/projects/sortling.png"
@@ -33,12 +36,14 @@ current:
   - title: alvidaa
     description: "A self-installing home-screen launcher for Hisense VIDAA TVs, and the path to root on 2024+ VIDAA firmware."
     image_path: "./src/static/img/projects/alvidaa.png"
+    sketch: true
     authored_by: ai-assisted
     status: Beta
     url: /blog/alvidaa/
     github: https://github.com/carteakey/alvidaa
 
   - title: Lytte
+    home: true
     icon: mic
     description: "Self-hosted transcription and meeting notes, turning recordings into searchable summaries."
     image_path: "./src/static/img/projects/lytte.png"
@@ -46,6 +51,7 @@ current:
     status: Alpha
 
   - title: Aidar
+    home: true
     icon: crosshair
     description: "Measures AI-era writing drift across the web, calibrated against benchmark and hardened corpora."
     image_path: "./src/static/img/projects/aidar.png"
@@ -55,6 +61,7 @@ current:
     github: https://github.com/carteakey/aidar
 
   - title: L3MS
+    home: true
     description: "Keyboard-first local LLM workbench moving through its Rust parity and verification pass."
     image_path: "./src/static/img/projects/l3ms.png"
     authored_by: ai-assisted
@@ -171,6 +178,7 @@ past:
     blurb: "Building to learn, not to ship. Tutorials, textbook datasets and Kaggle, all by hand."
     items:
       - title: ml-experiments
+        year: 2020
         description: "PyTorch crack detection and MNIST, Keras regression, and a scikit-learn loan classifier, collected into one repo."
         authored_by: human
         github: https://github.com/carteakey/ml-experiments

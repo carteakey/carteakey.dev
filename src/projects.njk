@@ -12,6 +12,7 @@ collectionArchetype: wall
 {% from "components/view-toggle.njk" import viewToggle %}
 {% from "components/authorship-badge.njk" import authorshipBadge %}
 {% from "components/status-badge.njk" import statusBadge %}
+{% from "components/project-mark.njk" import projectMark %}
 
 {% set pageEyebrow = "Things I Build" %}
 {% set pageTitle = "Projects" %}
@@ -25,7 +26,24 @@ collectionArchetype: wall
 <div class="mx-auto" x-data="collectionView('projects-view', 'grid', ['grid', 'list'])" data-ai-filter-scope>
   <p class="editorial-support mb-4">I build local-first AI tools and benchmark everything. These are the tools currently taking up my evenings, newest and most-used first, mostly running on hardware I own. Each one is labelled by how the code was originally built: Human, AI Assisted or AI Generated. Later maintenance can differ.</p>
   <div class="mb-4 not-prose">{% include "components/authorship-filter.njk" %}</div>
-  <p class="editorial-support-compact mb-8">Status: <strong>Alpha</strong> = works for me, rough edges, may break · <strong>Beta</strong> = usable by others, still changing · <strong>Stable</strong> = does its job, finished or only maintained · <strong>Archived</strong> = not maintained, kept for the record.</p>
+  <dl class="project-status-legend grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-8 not-prose" aria-label="Project status key">
+    <div class="project-status-legend-item">
+      <dt>{{ statusBadge("Alpha") }}</dt>
+      <dd class="editorial-support-compact m-0">Works for me, rough edges, may break.</dd>
+    </div>
+    <div class="project-status-legend-item">
+      <dt>{{ statusBadge("Beta") }}</dt>
+      <dd class="editorial-support-compact m-0">Usable by others, still changing.</dd>
+    </div>
+    <div class="project-status-legend-item">
+      <dt>{{ statusBadge("Stable") }}</dt>
+      <dd class="editorial-support-compact m-0">Does its job, finished or only maintained.</dd>
+    </div>
+    <div class="project-status-legend-item">
+      <dt>{{ statusBadge("Archived") }}</dt>
+      <dd class="editorial-support-compact m-0">Not maintained, kept for the record.</dd>
+    </div>
+  </dl>
 
   {% if projects.current | enabled | length or projects.coming_soon | enabled | length %}
     <section class="mb-12" aria-labelledby="current-work-heading" data-ai-filter-section>
@@ -39,11 +57,12 @@ collectionArchetype: wall
             link sit in a footer pinned to the bottom so badges line up. Kept
             inline: the async image shortcode misreads `project` from an include. -#}
         {% for project in (projects.current | enabled).concat(projects.coming_soon | enabled) %}
+          {% set isComingSoon = loop.index0 >= (projects.current | enabled | length) %}
           {% set projectHref = project.url or project.github %}
           <article class="project-tile project-tile-current surface surface-hover rounded-sm group"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
             {% if project.image_path %}
               <div class="project-tile-media">
-                {% image project.image_path, project.title, "project-tile-image w-full object-cover" %}
+                {% image project.image_path, project.title, "project-tile-image w-full object-cover" ~ (" stamp-cobalt" if project.sketch else "") %}
               </div>
             {% endif %}
             <div class="project-tile-body">
@@ -51,12 +70,17 @@ collectionArchetype: wall
                 {% if projectHref %}
                   <a href="{{ projectHref }}" title="View Project" class="editorial-title-link-compact title-hover inline-flex items-center gap-1">
                     {{ project.title }}
-                    {% feather "arrow-up-right", class="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" %}
+                    {% if projectHref.startsWith('http') %}
+                      {% feather "arrow-up-right", class="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" %}
+                    {% endif %}
                   </a>
                 {% else %}
                   <h3 class="editorial-title-compact m-0">{{ project.title }}</h3>
                 {% endif %}
                 {{ statusBadge(project.status) }}
+                {% if isComingSoon %}
+                  <span class="badge badge-compact badge-accent" title="Not released yet">Coming soon</span>
+                {% endif %}
               </div>
               <p class="mt-1 editorial-support-compact">{{ project.description }}</p>
               <div class="project-tile-footer">
@@ -94,26 +118,37 @@ collectionArchetype: wall
       style="--feed-row-height: 16px;"
     >
       {% for project in projects.projects | enabled %}
-        <article class="project-tile feed-card surface surface-hover rounded-sm group"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
+        {% set projectHref = project.url or project.github %}
+        <article class="project-tile project-tile-current feed-card surface surface-hover rounded-sm group"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
           {% if project.image_path %}
             <div class="project-tile-media">
-              {% image project.image_path, project.title, "project-tile-image h-16 w-full object-cover sm:h-20" %}
+              {% image project.image_path, project.title, "project-tile-image" ~ (" stamp-cobalt" if project.sketch else "") %}
             </div>
           {% endif %}
           <div class="project-tile-body">
             <div class="flex flex-wrap items-center gap-2">
-              <a href="{% if project.url %}{{ project.url }}{% else %}{{ project.github }}{% endif %}" title="View Project" class="editorial-title-link-compact title-hover inline-flex items-center gap-1">
-                {{ project.title }}
-                {% feather "arrow-up-right", class="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" %}
-              </a>
+              {% if projectHref %}
+                <a href="{{ projectHref }}" title="View Project" class="editorial-title-link-compact title-hover inline-flex items-center gap-1">
+                  {{ project.title }}
+                  {% if projectHref.startsWith('http') %}
+                    {% feather "arrow-up-right", class="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" %}
+                  {% endif %}
+                </a>
+              {% else %}
+                <h3 class="editorial-title-compact m-0">{{ project.title }}</h3>
+              {% endif %}
               {{ statusBadge(project.status) }}
-              {{ authorshipBadge(project.authored_by, false, "project") }}
             </div>
             <p class="mt-1 editorial-support-compact">{{ project.description }}</p>
-            <div class="flex flex-wrap items-center gap-1 mt-2">
-              {% for tag in project.tags %}<span class="badge badge-tag badge-compact">#{{ tag }}</span>{% endfor %}
+            {% if project.tags | length %}
+              <div class="flex flex-wrap items-center gap-1 mt-2">
+                {% for tag in project.tags %}<span class="badge badge-tag badge-compact">#{{ tag }}</span>{% endfor %}
+              </div>
+            {% endif %}
+            <div class="project-tile-footer">
+              {{ authorshipBadge(project.authored_by, false, "project") }}
               {% if project.github %}
-                <a class="project-tile-code editorial-meta-link ml-auto" style="margin-top: 0;" title="View code for {{ project.title }}" href="{{ project.github }}">
+                <a class="project-tile-code editorial-meta-link ml-auto mt-0" title="View code for {{ project.title }}" href="{{ project.github }}">
                   {% feather "github", class="w-3.5 h-3.5" %}<span>Code</span>
                 </a>
               {% endif %}
@@ -126,12 +161,21 @@ collectionArchetype: wall
     {# List view - same rows as /feed; the leading slot holds the project image instead of a date #}
     <ul class="feed-list not-prose list-none m-0 p-0" x-show="view === 'list'" x-cloak>
       {% for project in projects.projects | enabled %}
+        {% set projectHref = project.url or project.github %}
         <li class="feed-list-row"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
           <span class="hidden sm:block">
-            {% if project.image_path %}{% image project.image_path, project.title, "block h-11 w-16 object-cover" %}{% endif %}
+            {% if project.image_path %}
+              {% image project.image_path, project.title, "project-row-thumb block h-11 w-16 object-cover rounded-sm" ~ (" stamp-cobalt" if project.sketch else "") %}
+            {% else %}
+              <span class="project-row-fallback" aria-hidden="true">{{ projectMark(project.mark or project.title, "w-7 h-7") }}</span>
+            {% endif %}
           </span>
           <div>
-            <a href="{% if project.url %}{{ project.url }}{% else %}{{ project.github }}{% endif %}" class="feed-list-title title-hover" style="text-decoration: none;">{{ project.title }}</a>
+            {% if projectHref %}
+              <a href="{{ projectHref }}" class="feed-list-title title-hover no-underline">{{ project.title }}</a>
+            {% else %}
+              <span class="feed-list-title">{{ project.title }}</span>
+            {% endif %}
             {{ statusBadge(project.status) }}
             {{ authorshipBadge(project.authored_by, false, "project") }}
             <p class="feed-list-desc">{{ project.description }}</p>
@@ -150,18 +194,34 @@ collectionArchetype: wall
   <p class="editorial-support-compact mb-6">Older projects, grouped by the phases in <a href="/blog/four-phases-of-a-builder/" class="editorial-meta-link">Four Phases of a Builder</a>. The label shows how each one was built, so you can see what changed once AI tools were part of the loop.</p>
 
   {% for phase in projects.past | enabled %}
+  {% set phaseItems = phase.items | enabled %}
   <section class="mb-8" aria-labelledby="past-{{ loop.index }}">
-    <h3 id="past-{{ loop.index }}" class="editorial-title-compact m-0">{{ phase.phase }} · {{ phase.title }}</h3>
+    <div class="project-phase-head">
+      <span class="badge badge-status badge-compact">{{ phase.phase }}</span>
+      <h3 id="past-{{ loop.index }}" class="editorial-title-compact m-0">{{ phase.title }}</h3>
+      {% if phaseItems | length %}
+        <span class="meta-text ml-auto">{{ phaseItems | length }} {{ 'project' if (phaseItems | length) == 1 else 'projects' }}</span>
+      {% endif %}
+    </div>
     <p class="editorial-support-compact mt-1 mb-3">{{ phase.blurb }}</p>
-    {% if phase.items | length %}
+    {% if phaseItems | length %}
     <ul class="feed-list not-prose list-none m-0 p-0">
-      {% for project in phase.items | enabled %}
+      {% for project in phaseItems %}
+        {% set projectHref = project.url or project.github %}
         <li class="feed-list-row"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
           <span class="hidden sm:block">
-            {% if project.image_path %}{% image project.image_path, project.title, "block h-11 w-16 object-cover" %}{% endif %}
+            {% if project.image_path %}
+              {% image project.image_path, project.title, "project-row-thumb block h-11 w-16 object-cover rounded-sm" ~ (" stamp-cobalt" if project.sketch else "") %}
+            {% else %}
+              <span class="project-row-fallback" aria-hidden="true">{{ projectMark(project.mark or project.title, "w-7 h-7") }}</span>
+            {% endif %}
           </span>
           <div>
-            <a href="{% if project.url %}{{ project.url }}{% else %}{{ project.github }}{% endif %}" class="feed-list-title title-hover">{{ project.title }}</a>
+            {% if projectHref %}
+              <a href="{{ projectHref }}" class="feed-list-title title-hover no-underline">{{ project.title }}</a>
+            {% else %}
+              <span class="feed-list-title">{{ project.title }}</span>
+            {% endif %}
             {% if project.year %}<span class="meta-text text-[0.78rem]">{{ project.year }}</span>{% endif %}
             {{ authorshipBadge(project.authored_by, false, "project") }}
             <p class="feed-list-desc">{{ project.description }}</p>
@@ -181,7 +241,7 @@ collectionArchetype: wall
 <div class="mt-12 mb-8">
   <h2 class="editorial-kicker mb-4">GitHub Profile</h2>
   <div class="not-prose">
-    <a href="https://github.com/carteakey" target="_blank" rel="noopener" class="block" style="text-decoration:none;">
+    <a href="https://github.com/carteakey" target="_blank" rel="noopener" class="block no-underline">
       <div class="surface surface-hover surface-padding cursor-pointer rounded-sm">
 
         {# Avatar + name #}

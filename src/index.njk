@@ -6,9 +6,9 @@ ogLocale: en_CA
 ---
 {% from "components/feed-card.njk" import feedCard %}
 {% from "components/status-badge.njk" import statusBadge %}
+{% from "components/project-mark.njk" import projectMark %}
 
 {% set feedItems = collections.feed | head(15) %}
-{% set shippingTitles = ['Tokemon', 'Orcherd', 'Sortling', 'Aidar', 'Lytte'] %}
 
 <div class="home-index-shell not-prose">
   <section class="home-intro-grid">
@@ -49,25 +49,70 @@ ogLocale: en_CA
       <h2 id="home-shipping-title" class="home-panel-kicker">Now shipping</h2>
       <a href="/projects/" class="home-panel-link">All projects →</a>
     </div>
-    {# Same card shell and column rhythm as the "From the workbench" feed below,
-       with an icon tile in place of the feed's type badge.
-       Icons come from each project's `icon` (a Feather name) in projects.yaml. #}
+    {# Same card shell and column rhythm as the "From the workbench" feed below:
+       header row (status + destination), compact title, summary + right-side mark. #}
     <ul class="home-shipping-list grid gap-3 md:grid-cols-2 lg:grid-cols-3 mb-8">
-      {% for project in projects.current | enabled %}{% if project.title in shippingTitles %}
+      {% for project in projects.current | enabled %}{% if project.home %}
         {% set projectHref = project.url or project.github %}
-        <li class="home-shipping-item surface surface-hover surface-compact rounded-sm">
-          <span class="home-shipping-icon" aria-hidden="true">{% feather project.icon or "box", class="w-5 h-5" %}</span>
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              {% if projectHref %}
-                <a href="{{ projectHref }}" class="editorial-title-link-compact title-hover home-shipping-link">{{ project.title }}</a>
-              {% else %}
-                <h3 class="editorial-title-compact m-0">{{ project.title }}</h3>
-              {% endif %}
-              {{ statusBadge(project.status) }}
-            </div>
-            <p class="editorial-support-compact mt-1 m-0">{{ project.description }}</p>
+        {% set isExternalHref = projectHref and projectHref.startsWith('http') %}
+        {% set destLabel = '' %}
+        {% if project.url %}
+          {% if project.url.startsWith('http') %}
+            {% set destLabel = project.url | replace('https://', '') | replace('http://', '') | replace('/', '') ~ ' ↗' %}
+          {% else %}
+            {% set destLabel = 'Writeup →' %}
+          {% endif %}
+        {% elif project.github %}
+          {% set destLabel = 'GitHub ↗' %}
+        {% endif %}
+        <li class="home-shipping-item feed-card surface surface-compact rounded-sm feed-card-full">
+          <div class="flex items-center gap-2 mb-2.5">
+            {{ statusBadge(project.status) }}
+            {% if projectHref %}
+              <a
+                href="{{ projectHref }}"
+                {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
+                class="editorial-meta-link ml-auto"
+              >{{ destLabel }}</a>
+            {% else %}
+              <span class="meta-text ml-auto">Self-hosted</span>
+            {% endif %}
           </div>
+
+          <h3 class="editorial-title-compact m-0">
+            {% if projectHref %}
+              <a
+                href="{{ projectHref }}"
+                {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
+                class="title-hover text-inherit no-underline"
+              >{{ project.title }}</a>
+            {% else %}
+              {{ project.title }}
+            {% endif %}
+          </h3>
+
+          <div class="mt-2 flex items-start gap-3">
+            <p class="min-w-0 flex-1 editorial-support-compact m-0">{{ project.description }}</p>
+            {% if projectHref %}
+              <a
+                href="{{ projectHref }}"
+                {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
+                class="home-shipping-mark shrink-0 no-underline"
+                aria-hidden="true"
+                tabindex="-1"
+              >{{ projectMark(project.mark or project.title) }}</a>
+            {% else %}
+              <span class="home-shipping-mark shrink-0" aria-hidden="true">{{ projectMark(project.mark or project.title) }}</span>
+            {% endif %}
+          </div>
+
+          {% if project.url and project.github %}
+            <div class="home-shipping-footer mt-auto pt-2.5">
+              <a href="{{ project.github }}" target="_blank" rel="noopener" class="editorial-meta-link inline-flex items-center gap-1">
+                {% feather "github", class="w-3 h-3" %}<span>Code</span>
+              </a>
+            </div>
+          {% endif %}
         </li>
       {% endif %}{% endfor %}
     </ul>

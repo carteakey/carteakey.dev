@@ -141,7 +141,7 @@
       "updated-without-changelog": 1
     },
     "src/projects.njk": {
-      "inline-style": 4
+      "inline-style": 1
     },
     "src/quotes.njk": {
       "inline-style": 2
