@@ -819,7 +819,7 @@ hasEthicalAds: false
         bar.style.width = pct + "%";
       };
 
-      update();
+      requestAnimationFrame(update);
       window.addEventListener("scroll", update, { passive: true });
       window.addEventListener("resize", update);
 
@@ -880,7 +880,7 @@ hasEthicalAds: false
         }
       };
 
-      updateBleed();
+      requestAnimationFrame(updateBleed);
       window.addEventListener("resize", updateBleed);
     })();
   </script>

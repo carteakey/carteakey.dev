@@ -4,15 +4,36 @@
   /* Body, card titles, and editorial copy: Iosevka Aile (quasi-proportional,
      same skeleton as the Ioskeley mono labels). Page and post titles use Fraunces. */
   --font-sans: var(--font-iosevka-aile);
-  --font-iosevka-aile: 'Iosevka Aile', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-iosevka-aile: 'Iosevka Aile', 'Iosevka Aile Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
   --font-serif: var(--font-iosevka-aile);
   --font-display: var(--font-iosevka-aile);
   --font-monument: var(--font-fraunces);
   --font-fraunces: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: var(--font-ioskeley-mono);
-  --font-ioskeley-mono: 'Ioskeley Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-ioskeley-mono: 'Ioskeley Mono', 'Ioskeley Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
   --animate-spin-slow: spin 7s linear infinite;
+}
+
+/* Metric-matched fallbacks to eliminate font-display: swap CLS.
+   Measured from OpenType tables (OS/2 USE_TYPO_METRICS=True: asc=965, desc=-285,
+   lineGap=0, UPM=1000) against system Arial (avg=0.4470) and Courier New (avg=0.6001). */
+@font-face {
+  font-family: "Iosevka Aile Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 119.22%;
+  ascent-override: 80.94%;
+  descent-override: 23.91%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono Fallback";
+  src: local("Courier New"), local("Liberation Mono");
+  size-adjust: 100%;
+  ascent-override: 96.5%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
 }
 
 @font-face {

@@ -57,7 +57,7 @@ async function imageShortcode(src, alt, css, zoomSrc) {
     return buildRemoteImageMarkup(mapSrcToPublicUrl(src), alt, css);
   }
   let metadata = await cachedImage(src, {
-    widths: [400, 800, 1200, "auto"],
+    widths: [400, 640, 800, 1200, "auto"],
     formats: responsiveImageFormats(src),
     outputDir: `${IMAGE_CACHE_DIR}/`,
   });
@@ -65,7 +65,7 @@ async function imageShortcode(src, alt, css, zoomSrc) {
   let imageAttributes = {
     class: css ?? "",
     alt,
-    sizes: "(min-width: 768px) 720px, 100vw",
+    sizes: "(min-width: 768px) 720px, calc(100vw - 2rem)",
     loading: "lazy",
     decoding: "async",
     "data-zoomable": "",
@@ -89,7 +89,7 @@ async function imageShortcodeWithCaptions(src, alt, css, caption) {
     );
   }
   let metadata = await cachedImage(src, {
-    widths: [400, 800, 1200, "auto"],
+    widths: [400, 640, 800, 1200, "auto"],
     formats: responsiveImageFormats(src),
     outputDir: `${IMAGE_CACHE_DIR}/`,
   });
@@ -97,7 +97,7 @@ async function imageShortcodeWithCaptions(src, alt, css, caption) {
   let imageAttributes = {
     class: css ?? "",
     alt,
-    sizes: "(min-width: 768px) 720px, 100vw",
+    sizes: "(min-width: 768px) 720px, calc(100vw - 2rem)",
     loading: "lazy",
     decoding: "async",
     "data-zoomable": "",
@@ -121,7 +121,7 @@ async function galleryShortcode(items = []) {
       const { src, alt = "", caption = "" } = item || {};
       if (!src) return "";
       const metadata = await cachedImage(src, {
-        widths: [400, 800],
+        widths: [240, 480, 720],
         formats: responsiveImageFormats(src),
         outputDir: `${IMAGE_CACHE_DIR}/`,
       });
@@ -188,7 +188,9 @@ async function postThumbnailShortcode(src, alt, css, displayWidth = 96) {
 // page, and the source PNGs average ~400 KB. Serve AVIF/WebP at the size the
 // layout actually paints (max-height 18rem) and fetch it at high priority.
 const POST_HERO_IMAGE_OPTIONS = {
-  widths: [288, 400, 576],
+  // 448w covers Moto G Power / mobile 1.75x-2x DPR (60vw of 412px = 247px -> 433px)
+  // without jumping straight to 576w.
+  widths: [288, 448, 576],
   // No PNG fallback: at 576px it was 594 KB, almost the weight of the source
   // it replaces. Every browser that runs this site's JS-free baseline reads
   // WebP, and AVIF covers the rest of the modern set.
