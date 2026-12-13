@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.24.0] - 2026-12-13
+### Added
+- Publishing unit tests (`test/publishing.test.mjs`, 24 `node:test` tests across 9 suites) covering visibility rules, date/archive helpers, HTML/feed normalization, tag filtering, post sorting, and featured selection, wired into `pnpm test` and CI (`.github/workflows/build.yml`) (#169).
+- Reproducible WCAG 2.x AA contrast audit helper (`utils/check-contrast.mjs`) across key light/dark routes and desktop/mobile viewports (#144).
+
+### Changed
+- Split `src/static/css/tailwind.css` into 14 `@import`ed partials under `src/static/css/partials/`, scoped Tailwind v4 `@source` scanning, and trimmed unused selectors (`-16.7 kB` minified CSS) (#167).
+- Tuned responsive image `srcset` steps in `config/images.mjs` (448w hero step, 640w inline step with `calc(100vw - 2rem)` mobile `sizes`, and `[240, 480, 720]` gallery steps), deferred initial post progress-bar and wide-bleed measurements with `requestAnimationFrame` to remove synchronous parse reflows, and added measured OpenType metric-matched fallback `@font-face` rules (`Iosevka Aile Fallback`, `Ioskeley Mono Fallback`) to reduce font-swap CLS (#149).
+- Bumped 9 npm dependencies (`@upstash/redis`, `inquirer`, `js-yaml`, `openai`, `sharp`, `yargs`, `eleventy-plugin-feathericons`, `postcss`, `prettier`) (#187).
+
+### Fixed
+- Dark-mode and shared WCAG AA color-contrast failures across CSS tokens (`--accent-color: #8080ff` + `--accent-solid: #3333eb` in `.dark`, Vault 76 `--accent-solid`), Prism light syntax colors, view-toggle/authorship/feed/directory/post-nav/gallery labels, `github-contributions.njk`, and `about.njk` (#144).
+- Formatted 3 pre-existing JS files (`utils/commit-activity.mjs`, `utils/render-excalidraw-svg.mjs`, `src/_data/strava.js`) so `pnpm run lint` passes cleanly.
+
 ## [2.23.1] - 2026-12-11
 ### Changed
 - `/projects/` and `/` Now shipping: aligned home shipping cards with the 3-column feed card shell (`project-mark.njk`), moved the `Code` link into the top-right meta row with tighter card padding and smaller marks for higher density, added `sketch: true` (`stamp-cobalt`) support for black-ink project sketches (`alvidaa`) in dark mode, added a `Coming soon` badge to distinguish `coming_soon` items (`Eighteen Dawns`) from released `Alpha` projects, and added `year: 2020` to `ml-experiments`.

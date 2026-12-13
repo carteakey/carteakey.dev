@@ -47,11 +47,11 @@ Findings from the 2026-10-10 review, roughly in priority order. Promote items to
 ### Site and build
 
 - [#165](https://github.com/carteakey/carteakey.dev/issues/165) Prune the page surface (~60 top-level page templates, 35 in nav)
-- [#166](https://github.com/carteakey/carteakey.dev/issues/166) Split `eleventy.config.mjs` into plugin modules
-- [#167](https://github.com/carteakey/carteakey.dev/issues/167) Reduce CSS weight (split `tailwind.css` into partials)
+- [x] [#166](https://github.com/carteakey/carteakey.dev/issues/166) Split `eleventy.config.mjs` into plugin modules (2026-12-10, #176)
+- [x] [#167](https://github.com/carteakey/carteakey.dev/issues/167) Reduce CSS weight (split `tailwind.css` into 14 partials, -16.7 kB minified) (2026-12-13)
 - [#168](https://github.com/carteakey/carteakey.dev/issues/168) Move heavy media assets (JPGs, GIFs, MP4s) to Cloudflare R2
 - [#188](https://github.com/carteakey/carteakey.dev/issues/188) Fix `img.carteakey.dev` Cloudflare Error 1027 rate limiting (serve R2 reads directly via custom domain, then restore `{% remote_image_cc %}` embeds)
-- [#169](https://github.com/carteakey/carteakey.dev/issues/169) Add unit tests (`node:test`) for publishing logic
+- [x] [#169](https://github.com/carteakey/carteakey.dev/issues/169) Add unit tests (`node:test`) for publishing logic (24 tests across 9 suites wired into CI) (2026-12-13)
 - [x] Refresh Lighthouse data: the monthly workflow now appends each run to `src/_data/lighthouse.json` for `/stats/`. (2026-10-17)
 - [#149](https://github.com/carteakey/carteakey.dev/issues/149) Lighthouse fixes from the 2026-10-17 run
 - [x] Drop WebC: `src/index.njk` is the only WebC template and uses it only for `eleventy-img`'s component. Switch to the `{% image %}` shortcode and remove `@11ty/eleventy-plugin-webc`.
