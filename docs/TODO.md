@@ -46,7 +46,7 @@ Findings from the 2026-10-10 review, roughly in priority order. Promote items to
 
 ### Site and build
 
-- [#165](https://github.com/carteakey/carteakey.dev/issues/165) Prune the page surface (~60 top-level page templates, 35 in nav)
+- [x] [#165](https://github.com/carteakey/carteakey.dev/issues/165) Prune top-level `eleventyNavigation` surface from 23 to 8 primary sections while preserving all `/more/` slashpages (2026-12-13)
 - [x] [#166](https://github.com/carteakey/carteakey.dev/issues/166) Split `eleventy.config.mjs` into plugin modules (2026-12-10, #176)
 - [x] [#167](https://github.com/carteakey/carteakey.dev/issues/167) Reduce CSS weight (split `tailwind.css` into 14 partials, -16.7 kB minified) (2026-12-13)
 - [#168](https://github.com/carteakey/carteakey.dev/issues/168) Move heavy media assets (JPGs, GIFs, MP4s) to Cloudflare R2

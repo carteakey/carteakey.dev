@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.25.0] - 2026-12-13
+### Added
+- Feed filter & search upgrades (`src/feed.njk`, `collection-index.njk`, `collection-index.js`, `collections.css`, `test/collection-engine.test.mjs`): persistent desktop filters with a mobile-collapsible drawer (`<768px`, `Escape` focus return), accurate content-type facet counts across all 11 types (fixing a Nunjucks `equalto` bug), arrow-key facet navigation, zero-dependency tokenized full-text search with serialized `/feed-archive.json` loading, and `aria-live="polite"` status + clear-filters controls (#142, #145, #146).
+- Progressive form-validation accessibility (`src/static/js/form-validation.js`, `.field-error` in `components.css`) wiring `aria-invalid`, dynamic `aria-describedby`, and live regions across newsletter, guestbook, `/search/`, and `/ask/`, plus reproducible static a11y auditing (`utils/check-a11y.mjs`, 0 errors/warnings across 16 primary routes + `feed-archive.json`) (#143, #141).
+- Advisory `aidar` PR workflow (`.github/workflows/aidar-advisory.yml` + `utils/aidar-pr-report.mjs`) pinned to `carteakey/aidar@3fd01931` (`aidar 0.5.0`), posting a non-blocking sticky PR summary on `src/posts/**` and `src/notes/**` changes (#153).
+
+### Changed
+- Restored the compact 1-row 6-column `Now shipping` strip on `/` (`src/index.njk`, `src/static/css/partials/home.css`).
+- Pruned secondary `eleventyNavigation` frontmatter from 23 to 8 primary entries across 15 templates while keeping every slashpage live and indexed in `/more/` (`siteDirectory.yaml`) (#165).
+
+### Fixed
+- Feed and image accessibility (`feed-card.njk`, `feed-collection.mjs`, `vibes.js`, `bookmarks.njk`, `base.njk`, and 3 notes): marked duplicate post-thumbnail links decorative (`aria-hidden="true"`, `tabindex="-1"`, `alt=""`), replaced filename-based `/vibes/` alt text with display titles, and added descriptive alt text on informative note images (#143).
+- Pinned `css-what >= 8.1.0` in `pnpm-workspace.yaml` to clear 3 moderate build-time advisories (`pnpm audit`: 0 vulnerabilities).
+
 ## [2.24.0] - 2026-12-13
 ### Added
 - Publishing unit tests (`test/publishing.test.mjs`, 24 `node:test` tests across 9 suites) covering visibility rules, date/archive helpers, HTML/feed normalization, tag filtering, post sorting, and featured selection, wired into `pnpm test` and CI (`.github/workflows/build.yml`) (#169).
