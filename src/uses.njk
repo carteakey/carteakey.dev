@@ -170,7 +170,7 @@ collectionArchetype: ledger
           <p class="mt-1 editorial-support-compact">{{ tool.description }}</p>
         </div>
         {% if tool.github %}
-          <a class="mt-1 shrink-0 meta-line no-underline hover:underline" title="View Code" href="{{ tool.github }}">
+          <a class="mt-1 shrink-0 meta-line no-underline hover:underline" title="View Code" aria-label="View code for {{ tool.title }}" href="{{ tool.github }}">
             {% feather "github", class="w-4 h-4" %}
           </a>
         {% endif %}

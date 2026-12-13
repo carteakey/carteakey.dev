@@ -73,47 +73,70 @@ collectionArchetype: wall
       method="POST"
       data-netlify="true"
       netlify-honeypot="bot-field"
+      data-validated-form
       class="mt-4 space-y-4"
     >
       <input type="hidden" name="form-name" value="guestbook">
-      <p class="hidden">
+      <p class="hidden" aria-hidden="true">
         <label>
-          Don't fill this out: <input name="bot-field" />
+          Don't fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" />
         </label>
       </p>
 
       <div class="grid gap-4 sm:grid-cols-2">
-        <label class="flex flex-col gap-1 editorial-support-compact font-bold">
-          Name
+        <div class="flex flex-col gap-1">
+          <label for="guestbook-name" class="editorial-support-compact font-bold">
+            Name
+          </label>
           <input
+            id="guestbook-name"
             type="text"
             name="name"
             required
+            autocomplete="name"
+            data-error="guestbook-name-error"
+            data-error-required="Please enter your name."
             class="rounded-sm border border-gray-300 bg-white/80 px-3 py-2 text-sm text-gray-900 accent-field focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
             placeholder="How should I credit you?"
           >
-        </label>
-        <label class="flex flex-col gap-1 editorial-support-compact font-bold">
-          Website (optional)
+          <p id="guestbook-name-error" class="field-error hidden" hidden></p>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="guestbook-website" class="editorial-support-compact font-bold">
+            Website (optional)
+          </label>
           <input
+            id="guestbook-website"
             type="url"
             name="website"
+            autocomplete="url"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            data-error="guestbook-website-error"
             class="rounded-sm border border-gray-300 bg-white/80 px-3 py-2 text-sm text-gray-900 accent-field focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
             placeholder="https://example.com"
           >
-        </label>
+          <p id="guestbook-website-error" class="field-error hidden" hidden></p>
+        </div>
       </div>
 
-      <label class="flex flex-col gap-1 editorial-support-compact font-bold">
-        Message
+      <div class="flex flex-col gap-1">
+        <label for="guestbook-message" class="editorial-support-compact font-bold">
+          Message
+        </label>
         <textarea
+          id="guestbook-message"
           name="message"
           rows="4"
           required
+          data-error="guestbook-message-error"
+          data-error-required="Please write a message for the guestbook."
           class="rounded-sm border border-gray-300 bg-white/80 px-3 py-2 text-sm text-gray-900 accent-field focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
           placeholder="Tell me something good."
         ></textarea>
-      </label>
+        <p id="guestbook-message-error" class="field-error hidden" hidden></p>
+      </div>
 
       <button
         type="submit"
@@ -122,6 +145,7 @@ collectionArchetype: wall
         {% feather "send", class="w-4 h-4" %}
         Sign the guestbook
       </button>
+      <p id="guestbookFormStatus" class="sr-only" role="status" aria-live="polite" data-form-announcer></p>
     </form>
   </section>
 

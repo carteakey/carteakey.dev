@@ -176,7 +176,18 @@
       (app && app.dataset.indexUrl) || "/search-index.json";
     const loadingState = document.getElementById("loadingState");
     const resultsContainer = document.getElementById("searchResults");
+    const searchInput = document.getElementById("searchInput");
+    const searchError = document.getElementById("searchError");
 
+    if (searchError) {
+      searchError.textContent = "";
+      searchError.hidden = true;
+      searchError.classList.add("hidden");
+    }
+    if (searchInput) {
+      searchInput.setAttribute("aria-invalid", "false");
+      searchInput.removeAttribute("aria-describedby");
+    }
     loadingState.classList.remove("hidden");
 
     indexPromise = fetch(indexUrl)
@@ -211,6 +222,16 @@
       .catch((error) => {
         console.error("Error loading search index:", error);
         indexPromise = null;
+        if (searchError) {
+          searchError.textContent =
+            "Could not load the search index. Please try again.";
+          searchError.hidden = false;
+          searchError.classList.remove("hidden");
+        }
+        if (searchInput) {
+          searchInput.setAttribute("aria-invalid", "true");
+          searchInput.setAttribute("aria-describedby", "searchError");
+        }
         if (resultsContainer) {
           resultsContainer.innerHTML =
             '<p class="text-gray-500 dark:text-gray-400">Could not load the search index. Please try again.</p>';
@@ -309,6 +330,7 @@
     const statsContainer = document.getElementById("searchStats");
     const resultCount = document.getElementById("resultCount");
     const activeFilters = document.getElementById("activeFilters");
+    const liveStatus = document.getElementById("searchLiveStatus");
     selectedIndex = -1;
 
     const hasFilters = Boolean(filters.type || filters.tag || filters.year);
@@ -317,6 +339,7 @@
         '<p class="text-gray-500 dark:text-gray-400">Start typing or pick a filter...</p>';
       statsContainer.classList.add("hidden");
       activeFilters.textContent = "";
+      if (liveStatus) liveStatus.textContent = "";
       return;
     }
 
@@ -325,11 +348,15 @@
         '<p class="text-gray-500 dark:text-gray-400">No results found.</p>';
       statsContainer.classList.add("hidden");
       activeFilters.textContent = "";
+      if (liveStatus) liveStatus.textContent = "No results found.";
       return;
     }
 
     resultCount.textContent = results.length;
     statsContainer.classList.remove("hidden");
+    if (liveStatus) {
+      liveStatus.textContent = `${results.length} ${results.length === 1 ? "result" : "results"} found.`;
+    }
     const filterSummary = [];
     if (filters.type) filterSummary.push(TYPE_LABELS[filters.type] || filters.type);
     if (filters.tag) filterSummary.push(`#${filters.tag}`);
@@ -375,7 +402,7 @@
         return `
           <article class="surface surface-hover surface-compact">
             <div class="flex items-start justify-between mb-2">
-              <a href="${safeUrl}"${targetAttr} class="text-base font-semibold" style="text-decoration:none; transition: color 0.15s;" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color=''">
+              <a href="${safeUrl}"${targetAttr} class="text-base font-semibold title-hover no-underline">
                 ${safeTitle}
               </a>
               <span class="ml-2 shrink-0 px-2 py-1 text-xs rounded-sm bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
@@ -427,12 +454,25 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     const searchInput = document.getElementById("searchInput");
+    const searchForm = document.querySelector("[data-search-form]");
     const typeFilter = document.getElementById("typeFilter");
     const tagFilter = document.getElementById("tagFilter");
     const yearFilter = document.getElementById("yearFilter");
     const sortFilter = document.getElementById("sortFilter");
     const state = getStateFromURL();
     let debounceTimer;
+
+    searchInput.setAttribute("aria-invalid", "false");
+    searchForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (selectedIndex >= 0 && selectedIndex < currentResults.length) {
+        window.location.href = currentResults[selectedIndex].url;
+      } else if (currentResults.length > 0) {
+        window.location.href = currentResults[0].url;
+      } else {
+        runSearch();
+      }
+    });
 
     pendingState = state;
     searchInput.value = state.query;

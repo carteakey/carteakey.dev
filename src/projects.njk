@@ -182,7 +182,7 @@ collectionArchetype: wall
           </div>
           <div class="flex items-center gap-1.5 shrink-0 justify-end">
             {% for tag in project.tags %}<span class="badge badge-tag badge-compact hidden md:inline-flex">#{{ tag }}</span>{% endfor %}
-            {% if project.github %}<a class="editorial-meta-link inline-flex items-center" title="View code for {{ project.title }}" href="{{ project.github }}">{% feather "github", class="w-3.5 h-3.5" %}</a>{% endif %}
+            {% if project.github %}<a class="editorial-meta-link inline-flex items-center" title="View code for {{ project.title }}" aria-label="View code for {{ project.title }}" href="{{ project.github }}">{% feather "github", class="w-3.5 h-3.5" %}</a>{% endif %}
           </div>
         </li>
       {% endfor %}
@@ -228,7 +228,7 @@ collectionArchetype: wall
           </div>
           <div class="flex items-center gap-1.5 shrink-0 justify-end">
             {% for tag in project.tags %}<span class="badge badge-tag badge-compact hidden md:inline-flex">#{{ tag }}</span>{% endfor %}
-            {% if project.github %}<a class="editorial-meta-link inline-flex items-center" title="View code for {{ project.title }}" href="{{ project.github }}">{% feather "github", class="w-3.5 h-3.5" %}</a>{% endif %}
+            {% if project.github %}<a class="editorial-meta-link inline-flex items-center" title="View code for {{ project.title }}" aria-label="View code for {{ project.title }}" href="{{ project.github }}">{% feather "github", class="w-3.5 h-3.5" %}</a>{% endif %}
           </div>
         </li>
       {% endfor %}

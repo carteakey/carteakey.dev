@@ -6,4 +6,4 @@ permalink: /notes/{{ page.fileSlug }}/
 authored_by: human
 ---
 
-{% image_cc "./src/static/img/chatgpt-three-themes-2025.png",  "" %}
+{% image_cc "./src/static/img/chatgpt-three-themes-2025.png", "Summary card titled 'Three big themes of 2025' listing Leveling Up in Data Work, Building Your Homelab Ecosystem, and Creating, Writing, and Reflecting" %}

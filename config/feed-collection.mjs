@@ -263,7 +263,7 @@ export function registerFeedCollection(eleventyConfig) {
           summary: truncate(photo.description || "", 200),
           media: {
             src: photo.thumb || photo.path,
-            alt: photo.title,
+            alt: photo.title || photo.description || "Photograph",
             width: photo.width,
             height: photo.height,
           },

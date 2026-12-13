@@ -127,8 +127,8 @@ collectionArchetype: ledger
                 </a>
               </h3>
               {% if ring.button %}
-                <a href="{{ ring.url }}" target="_blank" rel="noopener noreferrer" class="shrink-0 block" title="{{ ring.name }} Webring">
-                  <img src="{{ ring.button }}" alt="{{ ring.name }}" width="88" height="31" class="micro-button pixelated" loading="lazy">
+                <a href="{{ ring.url }}" target="_blank" rel="noopener noreferrer" class="shrink-0 block" title="{{ ring.name }} Webring" aria-hidden="true" tabindex="-1">
+                  <img src="{{ ring.button }}" alt="" width="88" height="31" class="micro-button pixelated" loading="lazy">
                 </a>
               {% endif %}
             </div>
@@ -208,6 +208,7 @@ collectionArchetype: ledger
           <div class="relative mt-2">
             <textarea 
               readonly 
+              aria-label="HTML embed snippet code"
               class="w-full h-16 p-2 text-[0.72rem] font-mono leading-relaxed resize-none rounded-none surface border text-inherit focus:outline-none select-all" 
               x-text="embedCode"></textarea>
           </div>
@@ -221,7 +222,7 @@ collectionArchetype: ledger
           >
             <span x-show="!copied">{% feather "copy", class="w-3 h-3" %}</span>
             <span x-show="copied">{% feather "check", class="w-3 h-3 text-accent" %}</span>
-            <span x-text="copied ? 'Copied!' : 'Copy Code'"></span>
+            <span x-text="copied ? 'Copied!' : 'Copy Code'">Copy Code</span>
           </button>
         </div>
       </div>

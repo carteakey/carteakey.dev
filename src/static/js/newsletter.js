@@ -9,12 +9,18 @@
       const label = form.querySelector('[data-submit-label]')
       const loading = form.querySelector('[data-submit-loading]')
       const error = document.querySelector(form.dataset.errorTarget || '[data-newsletter-error]')
+
+      if (window.FormA11y && !window.FormA11y.validateForm(form)) {
+        return
+      }
+
       const formData = new FormData(form)
 
       button?.setAttribute('disabled', '')
       button?.setAttribute('aria-busy', 'true')
       label?.classList.add('hidden')
       loading?.classList.remove('hidden')
+      window.FormA11y?.clearSubmissionError(form, error)
       error?.classList.add('hidden')
 
       try {
@@ -36,7 +42,11 @@
         window.location.assign(form.getAttribute('action') || '/newsletter/success/')
       } catch (submissionError) {
         console.error('Newsletter submission failed', submissionError)
-        error?.classList.remove('hidden')
+        if (window.FormA11y) {
+          window.FormA11y.setSubmissionError(form, error)
+        } else {
+          error?.classList.remove('hidden')
+        }
         button?.removeAttribute('disabled')
         button?.removeAttribute('aria-busy')
         label?.classList.remove('hidden')

@@ -144,6 +144,7 @@ export function createMarkdownLibrary({ slugify }) {
         placement: "after",
         class: "direct-link",
         symbol: "#",
+        renderAttrs: () => ({ tabindex: "-1" }),
       }),
       level: [1, 2, 3, 4],
       slugify,

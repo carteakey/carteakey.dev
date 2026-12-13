@@ -93,10 +93,10 @@
         {% if not (isQuotation or isVibe or isPhoto or isNow) %}
           <div class="leading-snug mb-1.5 flex items-center flex-wrap gap-2">
             {% if item.pinned %}
-              <span class="badge badge-accent badge-compact flex items-center gap-1" title="Pinned" aria-label="Pinned">{% feather "bookmark", class="w-3 h-3" %} Pinned</span>
+              <span class="badge badge-accent badge-compact flex items-center gap-1" title="Pinned">{% feather "bookmark", class="w-3 h-3" %} Pinned</span>
             {% endif %}
             {% if item.featured %}
-              <span class="badge badge-featured badge-compact" title="Featured" aria-label="Featured">★ Featured</span>
+              <span class="badge badge-featured badge-compact" title="Featured">★ Featured</span>
             {% endif %}
             {% if item.title %}
               {% if item.url %}
@@ -204,8 +204,8 @@
                 {% endif %}
               </div>
               {% if itemImage and isPostLike %}
-                <a href="{{ item.url | url }}" class="hidden sm:block shrink-0 w-16 h-16 aspect-square no-underline">
-                  {% post_thumbnail_markup item.imageMetadata, itemImageAlt, "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}
+                <a href="{{ item.url | url }}" class="hidden sm:block shrink-0 w-16 h-16 aspect-square no-underline" aria-hidden="true" tabindex="-1">
+                  {% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}
                 </a>
               {% endif %}
             </div>
@@ -237,18 +237,18 @@
   {% elif variant == 'list' %}
   <li class="feed-list-row{% if opts.rich %} feed-list-row-thumb{% endif %}{% if extraClasses %} {{ extraClasses }}{% endif %}" {% if item.authored_by %}data-authored-by="{{ item.authored_by }}" {% endif %}{% if outerAttrs %}{{ outerAttrs | safe }}{% endif %}>
     <span class="feed-list-date meta-text">{{ (opts.date or item.date) | shortDate(opts.dateFormat or "MMM d") }}</span>
-    {% if opts.rich %}<span class="hidden sm:block w-11 h-11">{% if item.imageMetadata %}<a href="{{ item.url | url }}" class="no-underline">{% post_thumbnail_markup item.imageMetadata, itemImageAlt, "stamp-cobalt block h-11 w-11 object-contain", 44 %}</a>{% endif %}</span>{% endif %}
+    {% if opts.rich %}<span class="hidden sm:block w-11 h-11">{% if item.imageMetadata %}<a href="{{ item.url | url }}" class="no-underline" aria-hidden="true" tabindex="-1">{% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-11 w-11 object-contain", 44 %}</a>{% endif %}</span>{% endif %}
     <div>
     {% if item.url %}
-      <a href="{{ item.url | url }}" class="feed-list-title title-hover">{% if item.featured %}<span class="accent-text mr-1.5" title="Featured" aria-label="Featured">★</span>{% endif %}{% if item.pinned %}<span class="inline-flex items-center accent-text mr-1.5 -mt-0.5" title="Pinned" aria-label="Pinned">{% feather "bookmark", class="w-3.5 h-3.5 fill-current" %}</span>{% endif %}{{ item.title }}</a>
+      <a href="{{ item.url | url }}" class="feed-list-title title-hover">{% if item.featured %}<span class="accent-text mr-1.5" title="Featured" aria-hidden="true">★</span>{% endif %}{% if item.pinned %}<span class="inline-flex items-center accent-text mr-1.5 -mt-0.5" title="Pinned" aria-hidden="true">{% feather "bookmark", class="w-3.5 h-3.5 fill-current" %}</span><span class="sr-only">Pinned: </span>{% endif %}{{ item.title }}</a>
     {% else %}
-      <span class="feed-list-title">{% if item.featured %}<span class="accent-text mr-1.5" title="Featured" aria-label="Featured">★</span>{% endif %}{% if item.pinned %}<span class="inline-flex items-center accent-text mr-1.5 -mt-0.5" title="Pinned" aria-label="Pinned">{% feather "bookmark", class="w-3.5 h-3.5 fill-current" %}</span>{% endif %}{{ item.title }}</span>
+      <span class="feed-list-title">{% if item.featured %}<span class="accent-text mr-1.5" title="Featured" aria-hidden="true">★</span>{% endif %}{% if item.pinned %}<span class="inline-flex items-center accent-text mr-1.5 -mt-0.5" title="Pinned" aria-hidden="true">{% feather "bookmark", class="w-3.5 h-3.5 fill-current" %}</span><span class="sr-only">Pinned: </span>{% endif %}{{ item.title }}</span>
     {% endif %}
     {% if (opts.rich or opts.showSummary) and item.summary %}<p class="feed-list-desc">{{ item.summary }}</p>{% endif %}
     </div>
     <div class="flex items-center gap-1.5 shrink-0 justify-end">
       {% if item.featured %}
-        <span class="badge badge-featured badge-compact" title="Featured" aria-label="Featured">★ Featured</span>
+        <span class="badge badge-featured badge-compact" title="Featured">★ Featured</span>
       {% endif %}
       {% if (opts.rich or opts.showTags) %}{% for tag in item.tags | default([]) | filterTagList %}{% if item.type == 'tool' %}<span class="badge badge-tag badge-compact hidden md:inline-flex">#{{ tag }}</span>{% else %}<a href="{{ tagBase }}{{ tag | slugify }}/" class="badge badge-tag badge-compact badge-interactive hidden md:inline-flex no-underline">#{{ tag }}</a>{% endif %}{% endfor %}{% endif %}
       {% if opts.showType is not defined or opts.showType %}<span class="badge badge-type badge-compact {{ typeBadgeClass }}">{{ badgeLabel }}</span>{% endif %}
@@ -281,10 +281,10 @@
         <span class="badge badge-accent badge-compact" title="Hidden local preview">Hidden</span>
       {% endif %}
       {% if item.featured %}
-        <span class="badge badge-featured badge-compact" title="Featured" aria-label="Featured">★ Featured</span>
+        <span class="badge badge-featured badge-compact" title="Featured">★ Featured</span>
       {% endif %}
       {% if item.pinned %}
-        <span class="badge badge-accent badge-compact flex items-center gap-1" title="Pinned" aria-label="Pinned">{% feather "bookmark", class="w-3 h-3" %} Pinned</span>
+        <span class="badge badge-accent badge-compact flex items-center gap-1" title="Pinned">{% feather "bookmark", class="w-3 h-3" %} Pinned</span>
       {% endif %}
       <time datetime="{{ (opts.date or item.date) | htmlDateString }}" class="meta-text ml-auto">{% if item.isUpdated and not opts.date %}Updated {% endif %}{{ (opts.date or item.date) | readableDate }}</time>
     </div>
@@ -382,8 +382,8 @@
       {% if itemImage and isPostLike %}
         <div class="mt-2 flex items-start gap-3">
           <p class="min-w-0 flex-1 editorial-support-compact m-0">{{ item.summary }}</p>
-          <a href="{{ item.url | url }}" class="shrink-0 w-16 h-16 block aspect-square no-underline">
-            {% post_thumbnail_markup item.imageMetadata, itemImageAlt, "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}
+          <a href="{{ item.url | url }}" class="shrink-0 w-16 h-16 block aspect-square no-underline" aria-hidden="true" tabindex="-1">
+            {% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}
           </a>
         </div>
       {% else %}

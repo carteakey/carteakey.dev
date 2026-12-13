@@ -11,54 +11,67 @@ collectionArchetype: index
   {% set pageDescription = "Find posts, notes, TILs, snippets, reviews, quotations, and projects across the site." %}
   {% include "components/page-header.njk" %}
 
-  <div class="mb-6">
-    <div class="relative">
-      <input
-        type="text"
-        id="searchInput"
-        placeholder="Type to search or filter..."
-        class="w-full border px-4 py-3 rounded-sm accent-field text-gray-900 dark:text-gray-100 focus:outline-none"
-        autocomplete="off"
-      />
-      <div class="absolute right-3 top-3">
-        {% feather "search", class="w-6 h-6 text-gray-400" %}
+  <search class="mb-6 block">
+    <form role="search" action="/search/" method="GET" data-search-form>
+      <div class="relative">
+        <label for="searchInput" class="sr-only">Search site content</label>
+        <input
+          type="search"
+          id="searchInput"
+          name="q"
+          placeholder="Type to search or filter..."
+          class="w-full border px-4 py-3 rounded-sm accent-field text-gray-900 dark:text-gray-100 focus:outline-none"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <div class="absolute right-3 top-3 pointer-events-none" aria-hidden="true">
+          {% feather "search", class="w-6 h-6 text-gray-400" %}
+        </div>
       </div>
-    </div>
+      <p id="searchError" class="field-error hidden" role="alert" hidden></p>
 
-    <div class="mt-3">{% include "components/authorship-filter.njk" %}</div>
+      <div class="mt-3">{% include "components/authorship-filter.njk" %}</div>
 
-    <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-      <select id="typeFilter" class="rounded-sm border border-gray-200 dark:border-gray-700 bg-transparent px-2.5 py-2 text-sm accent-field focus:outline-none dark:text-gray-100">
-        <option value="">All types</option>
-        <option value="post">Posts</option>
-        <option value="note">Notes</option>
-        <option value="til">TILs</option>
-        <option value="snippet">Snippets</option>
-        <option value="review">Reviews</option>
-        <option value="quotation">Quotations</option>
-        <option value="project">Projects</option>
-      </select>
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <label for="typeFilter" class="sr-only">Filter by content type</label>
+        <select id="typeFilter" name="type" class="rounded-sm border border-gray-200 dark:border-gray-700 bg-transparent px-2.5 py-2 text-sm accent-field focus:outline-none dark:text-gray-100">
+          <option value="">All types</option>
+          <option value="post">Posts</option>
+          <option value="note">Notes</option>
+          <option value="til">TILs</option>
+          <option value="snippet">Snippets</option>
+          <option value="review">Reviews</option>
+          <option value="quotation">Quotations</option>
+          <option value="project">Projects</option>
+        </select>
 
-      <select id="tagFilter" class="rounded-sm border border-gray-200 dark:border-gray-700 bg-transparent px-2.5 py-2 text-sm accent-field focus:outline-none dark:text-gray-100">
-        <option value="">All tags</option>
-      </select>
+        <label for="tagFilter" class="sr-only">Filter by tag</label>
+        <select id="tagFilter" name="tag" class="rounded-sm border border-gray-200 dark:border-gray-700 bg-transparent px-2.5 py-2 text-sm accent-field focus:outline-none dark:text-gray-100">
+          <option value="">All tags</option>
+        </select>
 
-      <select id="yearFilter" class="rounded-sm border border-gray-200 dark:border-gray-700 bg-transparent px-2.5 py-2 text-sm accent-field focus:outline-none dark:text-gray-100">
-        <option value="">All years</option>
-      </select>
+        <label for="yearFilter" class="sr-only">Filter by year</label>
+        <select id="yearFilter" name="year" class="rounded-sm border border-gray-200 dark:border-gray-700 bg-transparent px-2.5 py-2 text-sm accent-field focus:outline-none dark:text-gray-100">
+          <option value="">All years</option>
+        </select>
 
-      <select id="sortFilter" class="rounded-sm border border-gray-200 dark:border-gray-700 bg-transparent px-2.5 py-2 text-sm accent-field focus:outline-none dark:text-gray-100">
-        <option value="relevance">Sort: Relevance</option>
-        <option value="newest">Sort: Newest</option>
-        <option value="oldest">Sort: Oldest</option>
-      </select>
-    </div>
+        <label for="sortFilter" class="sr-only">Sort results</label>
+        <select id="sortFilter" name="sort" class="rounded-sm border border-gray-200 dark:border-gray-700 bg-transparent px-2.5 py-2 text-sm accent-field focus:outline-none dark:text-gray-100">
+          <option value="relevance">Sort: Relevance</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="oldest">Sort: Oldest</option>
+        </select>
+      </div>
+    </form>
 
     <div id="searchStats" class="mt-2 editorial-support-compact hidden">
       <span id="resultCount">0</span> results found
       <span id="activeFilters" class="ml-1"></span>
     </div>
-  </div>
+    <p id="searchLiveStatus" class="sr-only" role="status" aria-live="polite"></p>
+  </search>
 
   <div id="searchResults" class="space-y-6">
     <p class="text-gray-500 dark:text-gray-400">Start typing or pick a filter...</p>

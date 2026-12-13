@@ -142,6 +142,7 @@ export default function (eleventyConfig) {
   //Table of Contents
   eleventyConfig.addPlugin(pluginTOC, {
     ul: true,
+    wrapperLabel: "Table of contents",
   });
 
   registerShortcodes(eleventyConfig, { markdownLibrary });

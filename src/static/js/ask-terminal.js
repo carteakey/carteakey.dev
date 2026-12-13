@@ -11,6 +11,21 @@
   const menu = root.querySelector("[data-menu]");
   const hint = root.querySelector("[data-hint]");
   const usage = root.querySelector("[data-usage]");
+  const errorRegion = root.querySelector("#askError");
+  const statusRegion = root.querySelector("#askStatus");
+
+  const setInputError = (message = "") => {
+    if (message) {
+      if (errorRegion) errorRegion.textContent = message;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "askError");
+    } else {
+      if (errorRegion) errorRegion.textContent = "";
+      input.setAttribute("aria-invalid", "false");
+      input.removeAttribute("aria-describedby");
+    }
+  };
+  input.setAttribute("aria-invalid", "false");
 
   const ENDPOINT = "/api/ask";
   const STORAGE_KEY = "agentcart:v1";
@@ -692,27 +707,35 @@
     const name = line.split(/\s+/)[0].toLowerCase();
     const cmd = COMMANDS[name]?.[1] || HIDDEN_COMMANDS[name];
     if (cmd) return cmd();
-    notice(`Unknown command: ${name}. Try /help.`);
+    const msg = `Unknown command: ${name}. Try /help.`;
+    setInputError(msg);
+    notice(msg);
   }
 
   function renderMenu() {
     const value = input.value;
     if (!value.startsWith("/") || value.includes(" ") || value.includes("\n")) {
       menu.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
       return [];
     }
     const matches = Object.entries(COMMANDS).filter(([name]) =>
       name.startsWith(value.toLowerCase()),
     );
     menu.hidden = !matches.length;
+    input.setAttribute("aria-expanded", String(matches.length > 0));
     state.menuIdx = Math.min(state.menuIdx, Math.max(matches.length - 1, 0));
     menu.replaceChildren(
       ...matches.map(([name, [desc]], i) => {
+        const active = i === state.menuIdx;
         const item = el(
           "div",
-          `term-menu-item${i === state.menuIdx ? " is-active" : ""}`,
+          `term-menu-item${active ? " is-active" : ""}`,
         );
+        item.id = `ask-cmd-${i}`;
         item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", String(active));
         item.append(el("b", "", name), el("span", "", desc));
         item.addEventListener("mousedown", (e) => {
           e.preventDefault();
@@ -722,6 +745,11 @@
         return item;
       }),
     );
+    if (matches.length) {
+      input.setAttribute("aria-activedescendant", `ask-cmd-${state.menuIdx}`);
+    } else {
+      input.removeAttribute("aria-activedescendant");
+    }
     return matches;
   }
 
@@ -795,6 +823,7 @@
         const body = await res.json().catch(() => ({}));
         spin.stop();
         if (body.t === "overloaded") {
+          setInputError("API Error 529: Overloaded. The daily budget resets at midnight UTC.");
           box([
             {
               text: 'API Error: 529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}',
@@ -805,6 +834,7 @@
             },
           ]);
         } else {
+          setInputError("You've hit your usage limit.");
           showLimit(body.resetAt);
         }
         return;
@@ -812,6 +842,7 @@
       if (res.status === 404) {
         // The edge function answers 404 when no model route is configured.
         spin.stop();
+        setInputError("agentcart is unplugged right now. No model routes are configured.");
         box([
           "agentcart is unplugged right now.",
           {
@@ -954,10 +985,12 @@
             showContext();
           } else if (ev.t === "down") {
             spin.stop();
+            setInputError("Inference is not in service right now. Try again later.");
             showDown();
           } else if (ev.t === "error") {
             spin.stop();
             finishAnswer();
+            setInputError(`API Error: ${ev.message}`);
             box([`API Error: ${ev.message}`]);
           }
         }
@@ -972,6 +1005,7 @@
             { role: "assistant", content: answer },
           );
       } else {
+        setInputError(`API Error: Connection error. (${err.message})`);
         box([
           `API Error: Connection error. (${err.message})`,
           {
@@ -994,7 +1028,17 @@
   function submit() {
     const value = input.value.trim();
     menu.hidden = true;
-    if (!value || state.busy) return;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    if (!value) {
+      if (statusRegion) {
+        statusRegion.textContent = "Enter a question or /help for commands.";
+      }
+      return;
+    }
+    if (state.busy) return;
+    setInputError();
+    if (statusRegion) statusRegion.textContent = "";
     input.value = "";
     autosize();
     state.sent.push(value);
@@ -1037,6 +1081,7 @@
   }
 
   input.addEventListener("input", () => {
+    setInputError();
     state.menuIdx = 0;
     renderMenu();
     autosize();

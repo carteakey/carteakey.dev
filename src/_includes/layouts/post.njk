@@ -292,7 +292,7 @@ hasEthicalAds: false
       </section>
       <!-- Upvote Section -->
       <div class="upvote-section flex items-center">
-        <button id="upvoteButton" class="upvote-button post-action-button" aria-busy="false">
+        <button id="upvoteButton" type="button" class="upvote-button post-action-button" aria-busy="false">
           {% feather "thumbs-up", class="w-4 h-4 text-gray-500 dark:text-gray-400" %}
           <span class="sr-only">Upvote this post: </span>
           <span id="upvoteCount" class="text-[0.78rem] font-medium text-gray-600 dark:text-gray-300">
@@ -686,10 +686,10 @@ hasEthicalAds: false
         <hr class="my-8" />
         {%- endif %}
         <section class="related-posts mt-8">
-          <h3 class="post-panel-title mb-3 flex items-center gap-2">
+          <h2 class="post-panel-title mb-3 flex items-center gap-2">
             {% feather "link", class="w-4 h-4" %}
             Related Posts
-          </h3>
+          </h2>
           <div class="space-y-2">
             {%- for item in sortedRelated | head(3) %}
               <div class="border-l-2 border-gray-300 dark:border-gray-600 pl-3 py-1">

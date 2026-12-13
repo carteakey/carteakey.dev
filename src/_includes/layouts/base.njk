@@ -195,7 +195,7 @@
   <div
    class="md:max-w-2xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-[82rem] mx-auto {% if showReadingFrame %} md:bg-gray-100/95  md:dark:bg-zinc-950/90 md:ring-1 md:ring-amber-100/40 md:dark:ring-zinc-800/40 md:px-28 lg:px-32 md:py-10 md:rounded-none{% endif %}">
     <div class="site-content px-4 md:px-0">
-      <nav class="not-prose flex w-full py-2 border-b border-gray-300/80 dark:border-gray-800 mb-3">
+      <nav aria-label="Primary" class="not-prose flex w-full py-2 border-b border-gray-300/80 dark:border-gray-800 mb-3">
 
         {% set navPages = collections.all | eleventyNavigation %}
 
@@ -274,7 +274,7 @@
 
 
             <li class="flex items-center">
-              <button id="toggleDarkMode" class="font-medium text-xs p-1.5 transition-all border border-transparent hover:border-gray-300 dark:hover:border-gray-700 focus-ring inline-flex items-center justify-center" aria-label="Toggle dark mode" style="color: var(--accent-color)">
+              <button id="toggleDarkMode" type="button" class="font-medium text-xs p-1.5 transition-all border border-transparent hover:border-gray-300 dark:hover:border-gray-700 focus-ring inline-flex items-center justify-center" aria-label="Toggle dark mode" style="color: var(--accent-color)">
                 {% feather "moon" , class="block dark:hidden w-4 h-4" %}
                 {% feather "sun" , class="hidden dark:block w-4 h-4"%}
               </button>
@@ -301,7 +301,7 @@
         {% if spotify.nowPlaying and page.url != "/status/" %}
         <div class="footer-track flex items-center gap-2 not-prose">
           <img id="track-image" class="w-5 h-5 rounded-sm animate-spin-slow"
-            src="{{ spotify.nowPlaying.albumImageUrl }}" alt="{{ spotify.nowPlaying.title }}" width="20" height="20" loading="lazy">
+            src="{{ spotify.nowPlaying.albumImageUrl }}" alt="" aria-hidden="true" width="20" height="20" loading="lazy">
           <span class="footer-track-label">Now playing</span>
           <a href={{ spotify.nowPlaying.songUrl }} target='_blank' class='footer-track-link'>{{ spotify.nowPlaying.title }}</a>
           <span> - {{ spotify.nowPlaying.artist }}</span>
@@ -415,6 +415,7 @@
   {# Easter Eggs - loaded from external file #}
   <script defer src="/static/js/easter-eggs.js?v={{ versions.version }}"></script>
   <script defer src="/static/js/ink.js?v={{ versions.version }}"></script>
+  <script defer src="/static/js/form-validation.js?v={{ versions.version }}"></script>
   <script defer src="/static/js/newsletter.js?v={{ versions.version }}"></script>
   {% if monitoring.webVitalsEnabled %}
     <script

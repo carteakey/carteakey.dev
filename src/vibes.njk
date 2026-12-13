@@ -183,7 +183,7 @@ collectionArchetype: wall
 
       const img = document.createElement('img');
       img.src = src;
-      img.alt = src.split('/').pop() || 'vibe image';
+      img.alt = ordered[i][2] || 'Vibe image';
       img.width = w; // intrinsic dimensions help prevent CLS
       img.height = h;
       img.style.width = '100%';

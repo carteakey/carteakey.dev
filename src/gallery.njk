@@ -118,7 +118,7 @@ lightbox.init()
 </script>
 
 <!-- PhotoSwipe Template -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true" hidden>
   <div class="pswp__bg"></div>
   <div class="pswp__scroll-wrap">
     <div class="pswp__container">
@@ -129,10 +129,10 @@ lightbox.init()
     <div class="pswp__ui pswp__ui--hidden">
       <div class="pswp__top-bar">
         <div class="pswp__counter"></div>
-        <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-        <button class="pswp__button pswp__button--share" title="Share"></button>
-        <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-        <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+        <button type="button" class="pswp__button pswp__button--close" title="Close (Esc)" aria-label="Close gallery"></button>
+        <button type="button" class="pswp__button pswp__button--share" title="Share" aria-label="Share photo"></button>
+        <button type="button" class="pswp__button pswp__button--fs" title="Toggle fullscreen" aria-label="Toggle fullscreen"></button>
+        <button type="button" class="pswp__button pswp__button--zoom" title="Zoom in/out" aria-label="Zoom in or out"></button>
         <div class="pswp__preloader">
           <div class="pswp__preloader__icn">
             <div class="pswp__preloader__cut">
@@ -144,8 +144,8 @@ lightbox.init()
       <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
         <div class="pswp__share-tooltip"></div>
       </div>
-      <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)"></button>
-      <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)"></button>
+      <button type="button" class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)" aria-label="Previous photo"></button>
+      <button type="button" class="pswp__button pswp__button--arrow--right" title="Next (arrow right)" aria-label="Next photo"></button>
       <style>
 .pswp__custom-caption {
   background: rgba(0, 0, 0, 0.75);

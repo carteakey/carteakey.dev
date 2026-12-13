@@ -50,8 +50,10 @@
       const code = pre.querySelector("code");
       if (!code) return;
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "copy-code-btn";
       btn.title = "Copy code";
+      btn.setAttribute("aria-label", "Copy code");
       btn.innerHTML = copyIcon;
       btn.addEventListener("click", async () => {
         try {
@@ -300,6 +302,7 @@
       list.innerHTML = "";
       currentResults.forEach((item, idx) => {
         const li = document.createElement("li");
+        li.id = `cmd-palette-item-${idx}`;
         li.setAttribute("role", "option");
         li.setAttribute("aria-selected", String(idx === activeIdx));
         li.className = "cmd-palette-item";
@@ -319,11 +322,25 @@
         });
         list.appendChild(li);
       });
+      if (currentResults.length > 0) {
+        input.setAttribute(
+          "aria-activedescendant",
+          `cmd-palette-item-${activeIdx}`,
+        );
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
     };
+
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-controls", "cmdPaletteList");
+    input.setAttribute("aria-expanded", "false");
 
     const openPalette = () => {
       lastFocused = document.activeElement;
       backdrop.hidden = false;
+      input.setAttribute("aria-expanded", "true");
       activeIdx = 0;
       render();
       loadIndex();
@@ -333,6 +350,8 @@
 
     const closePalette = () => {
       backdrop.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
       if (lastFocused && typeof lastFocused.focus === "function") {
         lastFocused.focus();
       }
@@ -346,7 +365,10 @@
         return;
       }
       if (backdrop.hidden) return;
-      if (e.key === "Escape") {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        input.focus();
+      } else if (e.key === "Escape") {
         e.preventDefault();
         closePalette();
       } else if (e.key === "ArrowDown") {

@@ -50,11 +50,14 @@ eleventyExcludeFromCollections: true
   </div>
 
   <div class="term-input-wrap">
-    <div class="term-menu" data-menu hidden role="listbox"></div>
-    <label class="term-input">
+    <div id="askCommandMenu" class="term-menu" data-menu hidden role="listbox" aria-label="Slash commands"></div>
+    <label class="term-input" for="askInput">
       <span aria-hidden="true">&gt;</span>
-      <textarea data-input rows="1" spellcheck="false" autocomplete="off" placeholder='Try "what GPU runs the local models?"' aria-label="Ask agentcart"></textarea>
+      <span class="sr-only">Ask agentcart</span>
+      <textarea id="askInput" data-input rows="1" spellcheck="false" autocomplete="off" placeholder='Try "what GPU runs the local models?"' aria-controls="askCommandMenu" aria-autocomplete="list" aria-expanded="false"></textarea>
     </label>
+    <p id="askError" class="sr-only" role="alert"></p>
+    <p id="askStatus" class="sr-only" role="status" aria-live="polite"></p>
     <div class="term-status">
       <span data-hint>? for shortcuts</span>
       <span class="term-status-right"><span data-context>Context left until auto-compact: 100%</span> · <span class="term-mode">auto</span> · <span data-usage>free routing engine</span></span>

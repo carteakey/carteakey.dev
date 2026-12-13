@@ -931,3 +931,36 @@
   border-top-color: #2e2d2a;
   color: #a8a29e;
 }
+
+/* Visually hidden helper that stays in the accessibility tree */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Form field validation states & accessible error descriptions */
+.field-error {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #b91c1c;
+}
+
+.dark .field-error {
+  color: #fca5a5;
+}
+
+:is([data-validated-form], [data-newsletter-form]) :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) {
+  border-color: #b91c1c;
+}
+
+.dark :is([data-validated-form], [data-newsletter-form]) :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) {
+  border-color: #f87171;
+}

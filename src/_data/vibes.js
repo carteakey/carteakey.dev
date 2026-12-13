@@ -120,6 +120,7 @@ export default async function () {
   const list = rawEntries.map((entry) => [
     entry.url,
     [entry.width, entry.height],
+    entry.title || toDisplayName(entry.filename) || "Vibe",
   ]);
   const feed = rawEntries.map((entry) => {
     const displayName = entry.title || toDisplayName(entry.filename) || "Vibe";
