@@ -14,7 +14,7 @@ collectionArchetype: index
 {% set pageEyebrow = "Unified Timeline" %}
 {% set pageTitle = "Feed" %}
 {% set pageDescription = "Posts, snippets, notes, photos, vibes, quotations, and /now updates in one stream." %}
-{% set itemCount = collections.feed.length %}
+{% set itemCount = (collections.feed | collectionItems(collectionViews.feed)).length %}
 {% set itemLabel = "items" %}
 {% include "components/page-header.njk" %}
 

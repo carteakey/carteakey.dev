@@ -2,6 +2,50 @@
 // configured per page in src/_data/collectionViews.yaml).
 import { stripHtmlToText } from "./text.mjs";
 
+const TYPE_LABELS = {
+  post: "Posts",
+  review: "Reviews",
+  snippet: "Snippets",
+  note: "Notes",
+  til: "TIL",
+  folio: "Folio",
+  now: "Now",
+  photo: "Photos",
+  quotation: "Quotations",
+  lexicon: "Lexicon",
+  tool: "Tools",
+};
+
+const bodyExcerpt = (item, limit = 400) => {
+  try {
+    return stripHtmlToText(item.original?.templateContent || "").slice(
+      0,
+      limit,
+    );
+  } catch {
+    return "";
+  }
+};
+
+export function buildCollectionSearchText(item) {
+  return [
+    item.title,
+    item.summary,
+    item.language,
+    item.original?.data?.author,
+    item.original?.data?.source,
+    TYPE_LABELS[item.type] || item.type,
+    ...(item.tags || []),
+    bodyExcerpt(item),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .replace(/[&<>"]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function registerCollectionEngineFilters(eleventyConfig) {
   // Collection engine (components/collection-index.njk, configured per page in
   // src/_data/collectionViews.yaml).
@@ -60,50 +104,19 @@ export function registerCollectionEngineFilters(eleventyConfig) {
     return ordered;
   });
 
-  // Title, summary, tags and the start of the body (the old Snippets search
-  // matched a 160-character excerpt, so commands inside a snippet are findable).
+  // Title, summary, author/source, type, tags, and a 400-character body excerpt.
   // A page can render before an item's own content does (Eleventy then throws
   // on templateContent); those items are searchable by metadata only.
-  const bodyExcerpt = (item) => {
-    try {
-      return stripHtmlToText(item.original?.templateContent || "").slice(
-        0,
-        160,
-      );
-    } catch {
-      return "";
-    }
-  };
-  eleventyConfig.addFilter("collectionSearchText", (item) =>
-    [
-      item.title,
-      item.summary,
-      item.language,
-      ...(item.tags || []),
-      bodyExcerpt(item),
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase()
-      .replace(/[&<>"]/g, ""),
-  );
+  eleventyConfig.addFilter("collectionSearchText", buildCollectionSearchText);
 
-  const TYPE_LABELS = {
-    post: "Posts",
-    review: "Reviews",
-    snippet: "Snippets",
-    note: "Notes",
-    til: "TIL",
-    folio: "Folio",
-    now: "Now",
-    photo: "Photos",
-    quotation: "Quotations",
-    lexicon: "Lexicon",
-    tool: "Tools",
-  };
   eleventyConfig.addFilter(
     "collectionTypeLabel",
     (type) => TYPE_LABELS[type] || type,
+  );
+
+  eleventyConfig.addFilter(
+    "collectionTypeCount",
+    (items, type) => (items || []).filter((item) => item.type === type).length,
   );
 
   const VIEW_OPTIONS = {

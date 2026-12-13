@@ -41,4 +41,13 @@
       )
     })
   }
+
+  root.addEventListener('collection:clear', () => {
+    for (const button of buttons) {
+      const active = button.dataset.readFilter === 'all'
+      button.setAttribute('aria-pressed', String(active))
+      button.classList.toggle('is-active', active)
+    }
+    root.collectionFilters.set('read', null)
+  })
 })()

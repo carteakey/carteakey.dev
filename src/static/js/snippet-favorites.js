@@ -78,6 +78,12 @@
     sync()
   })
 
+  root.addEventListener('collection:clear', () => {
+    if (!favoritesOnly) return
+    favoritesOnly = false
+    sync()
+  })
+
   saveFavorites()
   sync()
 })()

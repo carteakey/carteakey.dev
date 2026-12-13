@@ -27,54 +27,89 @@
   {% if 'authorship' in cvFilters %}data-ai-filter-scope{% endif %}
   x-data="collectionView('{{ collectionKey }}-view', '{{ cvViews[0] }}', ['{{ cvViews | join("', '") | safe }}'])"
 >
-  {% if cv.search or cvFilters.length or cvViews.length > 1 %}
-    <div class="collection-toolbar">
-      <div class="collection-toolbar-group">
-        {% if cv.search %}
-          <label class="collection-search">
-            {% feather "search", class="collection-search-icon" %}
-            <input type="search" data-collection-search placeholder="Search..." aria-label="Search {{ itemLabel or 'items' }}" class="collection-search-input accent-field accent-focus">
-          </label>
-        {% endif %}
-        {% if 'authorship' in cvFilters %}
-          {% include "components/authorship-filter.njk" %}
-        {% endif %}
-        {% if 'read' in cvFilters %}
-          <div class="collection-read-filter" role="group" aria-label="Filter by read progress" data-collection-read>
-            <button type="button" class="snippet-filter-button accent-focus is-active" data-read-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="snippet-filter-button accent-focus" data-read-filter="unread" aria-pressed="false">Unread</button>
-            <button type="button" class="snippet-filter-button accent-focus" data-read-filter="read" aria-pressed="false">
-              {% feather "check", class="w-3.5 h-3.5" %}
-              <span>Read</span>
-              <span data-collection-read-count class="snippet-filter-count">0</span>
-            </button>
+  {% set hasFilterControls = cv.search or cvFilters.length %}
+  {% set hasViewToggle = cvViews.length > 1 %}
+  {% if hasFilterControls or hasViewToggle %}
+    <div class="collection-controls" data-collection-controls>
+      {% if hasFilterControls %}
+        <button
+          type="button"
+          class="collection-controls-toggle accent-focus"
+          data-collection-controls-toggle
+          aria-expanded="false"
+          aria-controls="{{ collectionKey }}-controls-panel"
+        >
+          {% feather "sliders", class="w-3.5 h-3.5" %}
+          <span>{% if cv.search and cvFilters.length %}Filters &amp; Search{% elif cv.search %}Search{% else %}Filters{% endif %}</span>
+          <span class="collection-controls-badge" data-collection-active-count hidden>0</span>
+          {% feather "chevron-down", class="w-3.5 h-3.5 collection-controls-chevron" %}
+        </button>
+      {% endif %}
+
+      {% if hasViewToggle %}
+        <div class="collection-controls-views">
+          {{ viewToggle(cvViews | viewToggleOptions) }}
+        </div>
+      {% endif %}
+
+      {% if hasFilterControls %}
+        <div id="{{ collectionKey }}-controls-panel" class="collection-controls-panel" data-collection-controls-panel>
+          <div class="collection-toolbar-group">
+            {% if cv.search %}
+              <div class="collection-search">
+                {% feather "search", class="collection-search-icon" %}
+                <input type="search" data-collection-search placeholder="Search..." aria-label="Search {{ itemLabel or 'items' }}" class="collection-search-input accent-field accent-focus">
+                <button type="button" class="collection-search-clear accent-focus" data-collection-search-clear aria-label="Clear search" hidden>
+                  {% feather "x", class="w-3.5 h-3.5" %}
+                </button>
+              </div>
+            {% endif %}
+            {% if 'authorship' in cvFilters %}
+              {% include "components/authorship-filter.njk" %}
+            {% endif %}
+            {% if 'read' in cvFilters %}
+              <div class="collection-read-filter" role="group" aria-label="Filter by read progress" data-collection-read>
+                <button type="button" class="snippet-filter-button accent-focus is-active" data-read-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="snippet-filter-button accent-focus" data-read-filter="unread" aria-pressed="false">Unread</button>
+                <button type="button" class="snippet-filter-button accent-focus" data-read-filter="read" aria-pressed="false">
+                  {% feather "check", class="w-3.5 h-3.5" %}
+                  <span>Read</span>
+                  <span data-collection-read-count class="snippet-filter-count">0</span>
+                </button>
+              </div>
+            {% endif %}
+            {% if 'saved' in cvFilters %}
+              <button type="button" data-collection-saved class="snippet-filter-button accent-focus" aria-pressed="false">
+                {% feather "bookmark", class="w-3.5 h-3.5" %}
+                <span>Saved</span>
+                <span data-collection-saved-count class="snippet-filter-count">0</span>
+              </button>
+            {% endif %}
           </div>
-        {% endif %}
-        {% if 'saved' in cvFilters %}
-          <button type="button" data-collection-saved class="snippet-filter-button accent-focus" aria-pressed="false">
-            {% feather "bookmark", class="w-3.5 h-3.5" %}
-            <span>Saved</span>
-            <span data-collection-saved-count class="snippet-filter-count">0</span>
-          </button>
-        {% endif %}
-      </div>
-      {% if cvViews.length > 1 %}
-        {{ viewToggle(cvViews | viewToggleOptions) }}
+
+          {% if 'type' in cvFilters %}
+            <div class="collection-facets" role="group" aria-label="Filter by type" data-collection-facets>
+              <button type="button" class="badge badge-filter badge-compact accent-focus active" data-collection-facet="" aria-pressed="true">
+                <span>All</span>
+                <span class="collection-facet-count">{{ cvAllItems.length }}</span>
+              </button>
+              {% for type in cv.types %}
+                {% set typeCount = cvAllItems | collectionTypeCount(type) %}
+                {% if typeCount %}
+                  <button type="button" class="badge badge-filter badge-compact accent-focus" data-collection-facet="{{ type }}" aria-pressed="false">
+                    <span>{{ type | collectionTypeLabel }}</span>
+                    <span class="collection-facet-count">{{ typeCount }}</span>
+                  </button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
       {% endif %}
     </div>
   {% endif %}
 
-  {% if 'type' in cvFilters %}
-    <div class="collection-facets" role="group" aria-label="Filter by type">
-      <button type="button" class="badge badge-filter badge-compact active" data-collection-facet="" aria-pressed="true">All ({{ cvAllItems.length }})</button>
-      {% for type in cv.types %}
-        {% set typeCount = cvAllItems | selectattr("type", "equalto", type) | length %}
-        {% if typeCount %}
-          <button type="button" class="badge badge-filter badge-compact" data-collection-facet="{{ type }}" aria-pressed="false">{{ type | collectionTypeLabel }}</button>
-        {% endif %}
-      {% endfor %}
-    </div>
-  {% endif %}
+  <p class="collection-status meta-text" data-collection-status aria-live="polite" hidden></p>
 
   {% if cv.jump and cvGroups.length > 1 and 'list' in cvViews %}
     <nav class="collection-jump" aria-label="Jump to" x-show="view === 'list'"{% if cvViews[0] != 'list' %} x-cloak{% endif %}>
@@ -144,7 +179,10 @@
     {% endif %}
   {% endfor %}
 
-  <p class="collection-empty editorial-support-compact" data-collection-empty hidden>Nothing matches.</p>
+  <div class="collection-empty" data-collection-empty hidden role="status" aria-live="polite">
+    <p class="editorial-support-compact">Nothing matches your current filters.</p>
+    <button type="button" class="badge badge-filter badge-compact accent-focus" data-collection-clear>Clear filters</button>
+  </div>
   {% if cvHasMore %}
     <div class="mt-6 flex justify-center" data-collection-load-more data-archive-url="/{{ collectionKey }}-archive.json" data-total="{{ cvAllItems.length }}" data-loaded="{{ cvItems.length }}">
       <button type="button" class="badge badge-filter badge-compact accent-focus" data-load-more-btn>
