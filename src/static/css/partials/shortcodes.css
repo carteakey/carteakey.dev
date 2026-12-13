@@ -546,6 +546,10 @@
   color: rgb(107 114 128);
 }
 
+.dark .post-gallery figure figcaption {
+  color: rgb(161 161 170);
+}
+
 /* ── Local Inference Benchmark Table ({% benchmark_table %}) ── */
 .benchmark-table-wrap {
   --bm-ink: rgb(28 25 23);

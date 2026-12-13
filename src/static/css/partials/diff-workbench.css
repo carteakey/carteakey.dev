@@ -96,8 +96,8 @@
 }
 
 .diff-mode-btn.is-active {
-  background: var(--accent-color);
-  border-color: var(--accent-color);
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
   color: #fff;
   font-weight: 600;
 }

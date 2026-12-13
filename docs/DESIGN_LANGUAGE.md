@@ -446,12 +446,15 @@ See `docs/BLOG_SKETCH_IMAGES.md` for the build and verification convention.
 Two bugs this round, same root cause - a rule tuned by eye in one theme,
 never actually checked in the other:
 
-- **Contrast.** `--accent-color` (#2323e6) reads fine on warm paper but is
+- **Contrast.** `--accent-color` (`#2323e6`) reads fine on warm paper but is
   genuinely hard to read as body text/links against the dark theme's
-  near-black - confirmed with a side-by-side render, not assumed.
-  `.dark` overrides it to a lighter-lightness version of the same hue
-  (#6d6dff). Any new saturated color needs its own dark-mode contrast
-  check before shipping, not an assumption that one hex works everywhere.
+  near-black - confirmed with a side-by-side render and an `axe-core` audit,
+  not assumed. `.dark` overrides `--accent-color` to a lighter-lightness
+  version of the same hue (`#8080ff`, keeping >= 4.5:1 AA contrast even on
+  tinted inline chips like `.device-link` and `.data-card-badge`), and sets
+  `--accent-solid` (`#3333eb`) for solid white-text accent buttons and active
+  pills. Any new saturated color needs its own dark-mode contrast check before
+  shipping, not an assumption that one hex works everywhere.
 - **Tonal inversion on halftone/duotone images.** These images' "empty"
   regions (no dots, low alpha) are the *source photo's light tones* -
   they need a **fixed backdrop that doesn't change with the site theme**,

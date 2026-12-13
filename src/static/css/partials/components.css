@@ -27,12 +27,12 @@
   }
 
   .accent-button {
-    background-color: var(--accent-color);
+    background-color: var(--accent-solid);
     color: #ffffff;
   }
 
   .accent-button:hover {
-    background-color: color-mix(in srgb, var(--accent-color) 85%, black);
+    background-color: color-mix(in srgb, var(--accent-solid) 85%, black);
   }
 
 
@@ -66,7 +66,7 @@
   }
 
   .dark .accent-button:hover {
-    background-color: color-mix(in srgb, var(--accent-color) 75%, white);
+    background-color: color-mix(in srgb, var(--accent-solid) 82%, white);
   }
 
   .accent-field {
@@ -416,6 +416,10 @@
     transition: all 0.15s ease;
   }
 
+  .dark .view-toggle button {
+    color: rgb(161 161 170 / 1);
+  }
+
   .view-toggle button:hover {
     background: rgb(243 244 246 / 1);
   }
@@ -425,7 +429,7 @@
   }
 
   .view-toggle button.active {
-    background: var(--accent-color);
+    background: var(--accent-solid);
     color: white;
   }
 }
@@ -640,6 +644,10 @@
     cursor: pointer;
   }
 
+  .dark .authorship-filter button {
+    color: rgb(161 161 170 / 1);
+  }
+
   .authorship-filter button + button {
     border-left: 1px solid rgb(214 207 193 / 1);
   }
@@ -661,7 +669,7 @@
   html[data-ai-filter="all"] .authorship-filter [data-ai-filter-option="all"],
   html[data-ai-filter="no-generated"] .authorship-filter [data-ai-filter-option="no-generated"],
   html[data-ai-filter="human-only"] .authorship-filter [data-ai-filter-option="human-only"] {
-    background: var(--accent-color);
+    background: var(--accent-solid);
     color: white;
   }
 

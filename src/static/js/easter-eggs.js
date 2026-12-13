@@ -704,6 +704,7 @@ style.textContent = `
   }
   html.dark.vault-76-mode {
     --accent-color: #22c55e;
+    --accent-solid: #15803d;
   }
   html.vault-76-mode body::after {
     content: '';

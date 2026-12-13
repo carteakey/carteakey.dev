@@ -165,14 +165,18 @@
      (.stamp-cobalt) deliberately do NOT follow this - see that rule for
      why. */
   --accent-color: #2323e6;
+  --accent-solid: var(--accent-color);
 }
 
 /* Same hue, lifted lightness: #2323e6 measured genuinely hard to read as
    body text/links on the dark theme's near-black background - verified
-   with a side-by-side contrast check, not assumed. Still reads as the
-   same rich blue/indigo, not washed out. */
+   with an axe-core contrast audit. #8080ff keeps >= 4.5:1 AA contrast for
+   accent text on #141414 and 7%-15% tinted chips (.device-link, .data-card-badge),
+   while --accent-solid (#3333eb) keeps >= 4.5:1 AA contrast for #ffffff text
+   on solid accent buttons and active pills. */
 .dark {
-  --accent-color: #6d6dff;
+  --accent-color: #8080ff;
+  --accent-solid: #3333eb;
 }
 
 @property --ink {
