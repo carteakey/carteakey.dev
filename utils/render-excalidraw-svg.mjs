@@ -17,7 +17,10 @@ if (!specArg || !outArg) {
   process.exit(1);
 }
 
-const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const repoRoot = path.resolve(
+  path.dirname(new URL(import.meta.url).pathname),
+  "..",
+);
 const rawEls = execFileSync(
   "node",
   [path.join(repoRoot, "utils/chart-to-excalidraw.mjs"), path.resolve(specArg)],
@@ -25,7 +28,10 @@ const rawEls = execFileSync(
 );
 const els = JSON.parse(rawEls);
 
-const fontPath = path.join(repoRoot, "src/static/fonts/caveat/Caveat-latin.woff2");
+const fontPath = path.join(
+  repoRoot,
+  "src/static/fonts/caveat/Caveat-latin.woff2",
+);
 const fontB64 = fs.existsSync(fontPath)
   ? fs.readFileSync(fontPath).toString("base64")
   : null;
@@ -51,7 +57,9 @@ function wobblePath(pts, roughness = 1) {
   for (let i = 0; i < pts.length; i++) {
     const [x, y] = pts[i];
     if (i === 0) {
-      segs.push(`M ${(x + rand() * amp).toFixed(1)} ${(y + rand() * amp).toFixed(1)}`);
+      segs.push(
+        `M ${(x + rand() * amp).toFixed(1)} ${(y + rand() * amp).toFixed(1)}`,
+      );
     } else {
       const [px, py] = pts[i - 1];
       const mx = (px + x) / 2 + rand() * amp * 1.4;
@@ -122,7 +130,9 @@ for (const el of els) {
     if (el.backgroundColor && el.backgroundColor !== "transparent") {
       if (el.fillStyle === "hachure") {
         const cid = `clip-${clipIdx++}`;
-        defs.push(`<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`);
+        defs.push(
+          `<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`,
+        );
         const lines = [];
         for (let hx = x - h; hx < x + w + h; hx += 8) {
           lines.push(
@@ -145,10 +155,34 @@ for (const el of els) {
       }
     }
     const outline = [
-      wobblePath([[x, y], [x + w, y]], rough),
-      wobblePath([[x + w, y], [x + w, y + h]], rough),
-      wobblePath([[x + w, y + h], [x, y + h]], rough),
-      wobblePath([[x, y + h], [x, y]], rough),
+      wobblePath(
+        [
+          [x, y],
+          [x + w, y],
+        ],
+        rough,
+      ),
+      wobblePath(
+        [
+          [x + w, y],
+          [x + w, y + h],
+        ],
+        rough,
+      ),
+      wobblePath(
+        [
+          [x + w, y + h],
+          [x, y + h],
+        ],
+        rough,
+      ),
+      wobblePath(
+        [
+          [x, y + h],
+          [x, y],
+        ],
+        rough,
+      ),
     ].join(" ");
     body.push(
       `<path d="${outline}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash}/>`,
@@ -165,7 +199,9 @@ for (const el of els) {
   } else if (el.type === "text") {
     const fsPx = Math.round((el.fontSize || 16) * 1.12);
     const ty = el.y + fsPx * 0.92;
-    const ff = fontB64 ? "'Caveat', 'Bradley Hand', cursive" : "'Bradley Hand', cursive";
+    const ff = fontB64
+      ? "'Caveat', 'Bradley Hand', cursive"
+      : "'Bradley Hand', cursive";
     body.push(
       `<text x="${el.x}" y="${ty.toFixed(1)}" fill="${stroke}" font-family="${ff}" font-size="${fsPx}" font-weight="600">${esc(el.text)}</text>`,
     );
@@ -184,4 +220,6 @@ await sharp(Buffer.from(svg), { density: 144 })
   .png({ compressionLevel: 9 })
   .toFile(outPath);
 
-console.log(`render-excalidraw-svg: ${path.relative(repoRoot, outPath)} (${vw * 2}x${vh * 2})`);
+console.log(
+  `render-excalidraw-svg: ${path.relative(repoRoot, outPath)} (${vw * 2}x${vh * 2})`,
+);

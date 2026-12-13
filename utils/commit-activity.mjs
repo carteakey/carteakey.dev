@@ -34,7 +34,9 @@ if (useGithub) {
   const now = new Date();
   const monthKeys = [];
   for (let i = window - 1; i >= 0; i--) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    const d = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1),
+    );
     monthKeys.push(d.toISOString().slice(0, 7));
   }
   const fields = monthKeys
@@ -64,7 +66,8 @@ if (useGithub) {
     if (!col) return;
     ghMonthlyCommits.set(
       m,
-      (col.totalCommitContributions || 0) + (col.restrictedContributionsCount || 0),
+      (col.totalCommitContributions || 0) +
+        (col.restrictedContributionsCount || 0),
     );
     for (const entry of col.commitContributionsByRepository || []) {
       const name = entry?.repository?.name;

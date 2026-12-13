@@ -72,19 +72,19 @@ async function getAccessToken() {
 function isValidActivity(activity) {
   const dist = parseFloat(activity?.distance ?? 0);
   const time = Number(activity?.moving_time ?? 0);
-  return (Number.isFinite(dist) && dist > 0) || (Number.isFinite(time) && time > 0);
+  return (
+    (Number.isFinite(dist) && dist > 0) || (Number.isFinite(time) && time > 0)
+  );
 }
 
 async function getCachedFallback(activityCache) {
   try {
     const cachedData = await activityCache.getCachedValue();
     if (Array.isArray(cachedData) && cachedData.length >= 0) {
-      return cachedData
-        .filter(isValidActivity)
-        .map((activity) => ({
-          ...activity,
-          start_date: new Date(activity.start_date),
-        }));
+      return cachedData.filter(isValidActivity).map((activity) => ({
+        ...activity,
+        start_date: new Date(activity.start_date),
+      }));
     }
   } catch (e) {
     console.warn("No cached Strava activities available");
@@ -106,12 +106,10 @@ export default async function () {
       const cachedData = await activityCache.getCachedValue();
       // Ensure cached data is an array and convert date strings back to Date objects
       if (Array.isArray(cachedData) && cachedData.length >= 0) {
-        return cachedData
-          .filter(isValidActivity)
-          .map((activity) => ({
-            ...activity,
-            start_date: new Date(activity.start_date),
-          }));
+        return cachedData.filter(isValidActivity).map((activity) => ({
+          ...activity,
+          start_date: new Date(activity.start_date),
+        }));
       }
       // If cached data is invalid, clear cache and continue
       console.warn("Invalid cached Strava activities, clearing cache");
@@ -158,27 +156,30 @@ export default async function () {
 
     const activities = await response.json();
     const filteredActivities = activities
-      .filter((a) => (Number(a.distance) || 0) > 0 || (Number(a.moving_time) || 0) > 0)
+      .filter(
+        (a) =>
+          (Number(a.distance) || 0) > 0 || (Number(a.moving_time) || 0) > 0,
+      )
       .map((a) => {
-      const polyline = a.map?.summary_polyline;
-      const mapImageUrl =
-        polyline && mapboxApiKey
-          ? `https://api.mapbox.com/styles/v1/mapbox/dark-v10/static/path-5+f44-0.7(${encodeURIComponent(polyline)})/auto/600x400@2x?access_token=${mapboxApiKey}`
-          : null;
+        const polyline = a.map?.summary_polyline;
+        const mapImageUrl =
+          polyline && mapboxApiKey
+            ? `https://api.mapbox.com/styles/v1/mapbox/dark-v10/static/path-5+f44-0.7(${encodeURIComponent(polyline)})/auto/600x400@2x?access_token=${mapboxApiKey}`
+            : null;
 
-      // Parse the date - Strava returns ISO string format
-      const startDate = new Date(a.start_date_local);
+        // Parse the date - Strava returns ISO string format
+        const startDate = new Date(a.start_date_local);
 
-      return {
-        name: a.name,
-        type: a.type,
-        distance: (a.distance / 1609.34).toFixed(2), // meters to miles
-        moving_time: Math.round(a.moving_time / 60), // seconds to minutes
-        url: `https://www.strava.com/activities/${a.id}`,
-        start_date: startDate,
-        mapImageUrl,
-      };
-    });
+        return {
+          name: a.name,
+          type: a.type,
+          distance: (a.distance / 1609.34).toFixed(2), // meters to miles
+          moving_time: Math.round(a.moving_time / 60), // seconds to minutes
+          url: `https://www.strava.com/activities/${a.id}`,
+          start_date: startDate,
+          mapImageUrl,
+        };
+      });
 
     await activityCache.save(filteredActivities, "json");
     return filteredActivities;
