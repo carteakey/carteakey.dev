@@ -10,23 +10,35 @@ import { isVisibleContent } from "./env.mjs";
 import { generatePostThumbnailMetadata } from "./images.mjs";
 import { stripHtmlToText } from "./text.mjs";
 
+export function truncateFeedText(text = "", limit = 220) {
+  if (text.length <= limit) return text;
+  return `${text.slice(0, limit).trimEnd()}…`;
+}
+
+export function normalizeFeedDate(value) {
+  if (value instanceof Date && !Number.isNaN(value.valueOf())) {
+    return value;
+  }
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.valueOf()) ? null : parsed;
+}
+
+export function sortFeedItems(items) {
+  return [...(items || [])].sort((a, b) => {
+    // Pinned items first (any type), then by date (newest first)
+    const aPinned = a?.pinned ? 1 : 0;
+    const bPinned = b?.pinned ? 1 : 0;
+    if (aPinned !== bPinned) return bPinned - aPinned;
+    return b.date - a.date;
+  });
+}
+
 export function registerFeedCollection(eleventyConfig) {
   // Add a unified feed collection across key content types
   eleventyConfig.addCollection("feed", async function (collectionApi) {
     const now = new Date();
-
-    const truncate = (text = "", limit = 220) => {
-      if (text.length <= limit) return text;
-      return `${text.slice(0, limit).trimEnd()}…`;
-    };
-
-    const normalizeDate = (value) => {
-      if (value instanceof Date && !Number.isNaN(value.valueOf())) {
-        return value;
-      }
-      const parsed = new Date(value);
-      return Number.isNaN(parsed.valueOf()) ? null : parsed;
-    };
+    const truncate = truncateFeedText;
+    const normalizeDate = normalizeFeedDate;
 
     const posts = await Promise.all(
       collectionApi
@@ -411,13 +423,7 @@ export function registerFeedCollection(eleventyConfig) {
       (item) => item.date instanceof Date && !Number.isNaN(item.date.valueOf()),
     );
 
-    return combined.sort((a, b) => {
-      // Pinned items first (any type), then by date (newest first)
-      const aPinned = a.pinned ? 1 : 0;
-      const bPinned = b.pinned ? 1 : 0;
-      if (aPinned !== bPinned) return bPinned - aPinned;
-      return b.date - a.date;
-    });
+    return sortFeedItems(combined);
   });
 
   eleventyConfig.addCollection("popularPosts", async function (collectionApi) {

@@ -10,12 +10,23 @@ export const IS_PRODUCTION_BUILD =
 export const SHOW_HIDDEN_CONTENT =
   process.env.SHOW_HIDDEN === "true" || !IS_PRODUCTION_BUILD;
 
-export function shouldHideContent(item) {
-  return item?.data?.hidden === true && !SHOW_HIDDEN_CONTENT;
+export function shouldHideContent(
+  item,
+  { showHidden = SHOW_HIDDEN_CONTENT } = {},
+) {
+  return item?.data?.hidden === true && !showHidden;
 }
 
-export function isVisibleContent(item, now = new Date()) {
-  return !shouldHideContent(item) && (!item?.date || !(item.date > now));
+export function isVisibleContent(item, nowOrOptions = new Date()) {
+  const isDate = nowOrOptions instanceof Date;
+  const now = isDate ? nowOrOptions : (nowOrOptions?.now ?? new Date());
+  const showHidden = isDate
+    ? SHOW_HIDDEN_CONTENT
+    : (nowOrOptions?.showHidden ?? SHOW_HIDDEN_CONTENT);
+  return (
+    !shouldHideContent(item, { showHidden }) &&
+    (!item?.date || !(item.date > now))
+  );
 }
 
 // Publish directory, resolved against the working directory the build runs in.

@@ -1,7 +1,66 @@
 // Content collections: posts and their groupings, reviews, prompts, pages,
 // snippets, notes, sheets, TIL and quotations.
-import { isVisibleContent, shouldHideContent } from "./env.mjs";
+import {
+  SHOW_HIDDEN_CONTENT,
+  isVisibleContent,
+  shouldHideContent,
+} from "./env.mjs";
 import { filterTagList } from "./filters.mjs";
+
+export function collectTagList(
+  items,
+  { showHidden = SHOW_HIDDEN_CONTENT } = {},
+) {
+  const tagSet = new Set();
+  (items || [])
+    .filter((item) => !item?.data?.tags?.includes("snippets")) // Only include non-snippet content
+    .filter((item) => !shouldHideContent(item, { showHidden }))
+    .forEach((item) => {
+      (item?.data?.tags || []).forEach((tag) => tagSet.add(tag));
+    });
+
+  return filterTagList([...tagSet]);
+}
+
+export function sortPosts(posts) {
+  return [...(posts || [])].sort((a, b) => {
+    // Pinned posts first, then by date (newest first)
+    const aPinned = a?.data?.pinned ? 1 : 0;
+    const bPinned = b?.data?.pinned ? 1 : 0;
+    if (aPinned !== bPinned) return bPinned - aPinned;
+    return b.date - a.date;
+  });
+}
+
+export function selectFeaturedPost(
+  posts,
+  { now = new Date(), showHidden = SHOW_HIDDEN_CONTENT } = {},
+) {
+  const candidates = (posts || []).filter(
+    (post) =>
+      isVisibleContent(post, { now, showHidden }) &&
+      post?.data?.draft !== true &&
+      post?.data?.featured,
+  );
+
+  // Sort by weight (lower first), then by updated/date (newest first)
+  candidates.sort((a, b) => {
+    const wA =
+      (typeof a.data.featured === "object"
+        ? a.data.featured.weight
+        : undefined) ?? Infinity;
+    const wB =
+      (typeof b.data.featured === "object"
+        ? b.data.featured.weight
+        : undefined) ?? Infinity;
+    if (wA !== wB) return wA - wB;
+    const dateA = new Date(a.data.updated || a.date).getTime() || 0;
+    const dateB = new Date(b.data.updated || b.date).getTime() || 0;
+    return dateB - dateA;
+  });
+
+  return candidates[0] || null;
+}
 
 export function registerCollections(eleventyConfig) {
   // Add snippet tags collection
@@ -35,31 +94,17 @@ export function registerCollections(eleventyConfig) {
 
   // Create an array of all tags (excluding snippet tags)
   eleventyConfig.addCollection("tagList", function (collection) {
-    let tagSet = new Set();
-    collection
-      .getAll()
-      .filter((item) => !item.data.tags?.includes("snippets")) // Only include non-snippet content
-      .filter((item) => !shouldHideContent(item))
-      .forEach((item) => {
-        (item.data.tags || []).forEach((tag) => tagSet.add(tag));
-      });
-
-    return filterTagList([...tagSet]);
+    return collectTagList(collection.getAll());
   });
 
   // Custom posts collection: hide hidden posts in production, show them in dev.
   eleventyConfig.addCollection("posts", function (collectionApi) {
     const now = new Date();
-    return collectionApi
-      .getFilteredByGlob("./src/posts/**/*.md")
-      .filter((post) => isVisibleContent(post, now))
-      .sort((a, b) => {
-        // Pinned posts first, then by date (newest first)
-        const aPinned = a.data.pinned ? 1 : 0;
-        const bPinned = b.data.pinned ? 1 : 0;
-        if (aPinned !== bPinned) return bPinned - aPinned;
-        return b.date - a.date;
-      });
+    return sortPosts(
+      collectionApi
+        .getFilteredByGlob("./src/posts/**/*.md")
+        .filter((post) => isVisibleContent(post, now)),
+    );
   });
 
   eleventyConfig.addCollection("pinnedPosts", function (collectionApi) {
@@ -91,33 +136,9 @@ export function registerCollections(eleventyConfig) {
 
   // Featured post: pick the best post with featured: true from the posts collection
   eleventyConfig.addCollection("featuredPost", function (collectionApi) {
-    const now = new Date();
-    const posts = collectionApi
-      .getFilteredByGlob("./src/posts/**/*.md")
-      .filter(
-        (post) =>
-          isVisibleContent(post, now) &&
-          post.data.draft !== true &&
-          post.data.featured,
-      );
-
-    // Sort by weight (lower first), then by updated/date (newest first)
-    posts.sort((a, b) => {
-      const wA =
-        (typeof a.data.featured === "object"
-          ? a.data.featured.weight
-          : undefined) ?? Infinity;
-      const wB =
-        (typeof b.data.featured === "object"
-          ? b.data.featured.weight
-          : undefined) ?? Infinity;
-      if (wA !== wB) return wA - wB;
-      const dateA = new Date(a.data.updated || a.date).getTime() || 0;
-      const dateB = new Date(b.data.updated || b.date).getTime() || 0;
-      return dateB - dateA;
-    });
-
-    return posts[0] || null;
+    return selectFeaturedPost(
+      collectionApi.getFilteredByGlob("./src/posts/**/*.md"),
+    );
   });
 
   // Group posts by folder for /blog/{folder}/ listings
