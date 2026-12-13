@@ -1,0 +1,139 @@
+name: Advisory aidar report
+
+on:
+  pull_request:
+    paths:
+      - 'src/posts/**'
+      - 'src/notes/**'
+  workflow_dispatch:
+    inputs:
+      files:
+        description: 'Optional comma- or space-separated post/note paths to analyze (defaults to full corpus eval summary)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AIDAR_REPO: https://github.com/carteakey/aidar.git
+  AIDAR_SHA: 3fd01931e9c5dd806b0caa0cc0134e65c4a3c6da
+
+jobs:
+  advisory-report:
+    name: Advisory aidar style report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Restore generated image cache
+        uses: actions/cache@v6
+        with:
+          path: .cache/image-output
+          key: images-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            images-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      # Blocking hard rules (check:version, check:content, check:design) run in prebuild.
+      - name: Build site
+        run: pnpm run build
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install pinned aidar
+        id: install-aidar
+        continue-on-error: true
+        run: |
+          uv venv "$RUNNER_TEMP/aidar-venv" --python 3.12
+          uv pip install --python "$RUNNER_TEMP/aidar-venv/bin/python" \
+            "git+${AIDAR_REPO}@${AIDAR_SHA}"
+
+      - name: Detect changed posts and notes
+        id: changed
+        if: github.event_name == 'pull_request'
+        run: |
+          BASE_REF="${{ github.base_ref }}"
+          git rev-parse --verify "origin/${BASE_REF}" >/dev/null 2>&1 \
+            || git fetch --no-tags origin "${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git diff --name-only --diff-filter=ACMR "origin/${BASE_REF}...HEAD" \
+            -- 'src/posts/*.md' 'src/notes/*.md' > "$RUNNER_TEMP/aidar-changed.txt"
+          if [ -s "$RUNNER_TEMP/aidar-changed.txt" ]; then
+            echo "has_files=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_files=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run aidar advisory analysis
+        if: steps.install-aidar.outcome == 'success' && (github.event_name == 'workflow_dispatch' || steps.changed.outputs.has_files == 'true')
+        continue-on-error: true
+        run: |
+          REPORT="$RUNNER_TEMP/aidar-report.md"
+          AIDAR_BIN="$RUNNER_TEMP/aidar-venv/bin/aidar"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node utils/aidar-pr-report.mjs \
+              --aidar-bin "$AIDAR_BIN" \
+              --aidar-sha "$AIDAR_SHA" \
+              --html-root _site \
+              --files-from "$RUNNER_TEMP/aidar-changed.txt" \
+              --out "$REPORT"
+          else
+            node utils/aidar-pr-report.mjs \
+              --aidar-bin "$AIDAR_BIN" \
+              --aidar-sha "$AIDAR_SHA" \
+              --html-root _site \
+              --files "${{ inputs.files }}" \
+              --eval-fallback \
+              --out "$REPORT"
+          fi
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post or update sticky PR comment
+        if: github.event_name == 'pull_request' && steps.changed.outputs.has_files == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REPORT="$RUNNER_TEMP/aidar-report.md"
+          if [ ! -s "$REPORT" ]; then
+            echo "No report generated; skipping PR comment."
+            exit 0
+          fi
+          MARKER="<!-- aidar-advisory-report -->"
+          REPO="${{ github.repository }}"
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          COMMENT_ID=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq "[.[] | select(.body | contains(\"${MARKER}\"))][0].id // empty")
+          if [ -n "$COMMENT_ID" ]; then
+            gh api --method PATCH "repos/${REPO}/issues/comments/${COMMENT_ID}" -F "body=@${REPORT}" >/dev/null
+          else
+            gh api --method POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F "body=@${REPORT}" >/dev/null
+          fi
