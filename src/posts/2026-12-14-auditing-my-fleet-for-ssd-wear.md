@@ -29,16 +29,30 @@ A Hacker News thread popped up today about [Google Antigravity CLI writing 287 G
 I run a lot of AI coding harnesses and desktop apps across four machines: {% device "m2-air" %}, {% device "m1-server" %}, {% device "yeti-cachy" %}, and {% device "fx505" %} (all tracked on my [devices directory](/devices/)). I had audited them once back in July when the [Codex TRACE-to-SQLite bug](https://github.com/openai/codex/issues/28224) made the rounds, patched Codex, and moved on. This time I audited every harness and desktop app I run - Codex, Claude Code, Claude Desktop, OpenCode, Hermes, Pi, ZCode, Herdr, Orcherd, Unsnooze, Zed, and Muse - then packaged the check into a portable agent skill anyone can run.
 
 {% callout "aside", "Yes, agy hit one of my Macs too" %}
-Even while focusing on the other harnesses, the process scan caught an idle `agy` session on {% device "m1-server" %} (up 46 hours) sitting at **471.4 GiB** of physical disk writes. The burst had already finished by the time I looked, so the HN bug wasn't theoretical on my own hardware.
+Even while focusing on the other harnesses, the process scan caught an idle `agy` session on {% device "m1-server" %} (up 46 hours) sitting at **471.4 GiB** of physical disk writes. The burst had already finished by the time I looked - the exact same bug from the HN thread had already hit my own Mac.
 {% endcallout %}
 
 ## Measuring writes without sudo
 
-Checking `df -h` misses most SSD wear bugs because the offending file stays tiny (15 to 65 MB) while getting rewritten thousands of times. You need hardware SMART counters for lifetime damage and per-process I/O counters for who is burning flash right now. You don't need root for either check on macOS, or for your own processes on Linux.
+Checking `df -h` misses most SSD wear bugs because the offending file stays tiny (15 to 65 MB) while getting rewritten thousands of times. A single unprivileged run across macOS and Linux prints this:
 
-On Apple Silicon, `/opt/homebrew/bin/smartctl -j -a /dev/disk0` runs unprivileged and prints `percentage_used`, `data_units_written` (each unit is 512,000 bytes), and `power_on_hours`. On Linux, `/proc/diskstats` gives sectors written since boot without `sudo`, and Scrutiny's collector handles privileged `smartctl` reads.
+```text
+$ python3 audit_ssd_wear.py --hosts local linux-box
+=== SSD WEAR & DISK SUMMARY ===
+  macbook-air  disk0   | wear=8%   | TBW=102.7 TB | root=77% (51.6G free)
 
-For per-process writes, macOS exposes physical and logical byte counters for your own processes through `proc_pid_rusage` without `sudo`, while Linux exposes `write_bytes` (actual storage-layer writes) and `wchar` (bytes passed to `write()`) under `/proc/<pid>/io`. Sampling twice a few seconds apart gives live KB/s, and dividing physical writes by logical writes catches write amplification right away: if a process writes 236 MB logically and the disk takes 5.2 GB physically, something is fsyncing full pages or rollback journals on tiny updates.
+=== TOP HARNESS & MONITORED APP WRITERS ===
+  macbook-air  cfprefsd  | phys= 10846 MB | log= 12296 MB | amp= 0.88x | up 7d 13h
+  linux-box    hermes    | phys=  5170 MB | log=   236 MB | amp=22.40x | up 2d 16h
+  macbook-air  opencode  | phys=   230 MB | log=   279 MB | amp= 0.82x | up 7d 11h
+  macbook-air  pi        | phys=    14 MB | log=    14 MB | amp= 1.00x | up 1d 22h
+
+=== SQLITE HEALTH ALERTS ===
+  [!] linux-box    opencode  opencode.db   | 13.83 GB | mode=wal | freelist=99.2%
+  [!] macbook-air  codex     logs_2.sqlite |  63.9 MB | mode=wal | freelist=93.4%
+```
+
+It pulls two numbers that disk-space checks hide: lifetime drive wear from SMART, and each running app's physical vs. logical bytes written. Dividing physical writes by logical writes catches write amplification immediately. When a process writes 236 MB logically and the SSD takes 5.17 GB physically (`amp=22.4x`), something is flushing full database pages or rollback journals on tiny updates.
 
 ## Hardware wear across six NVMe drives
 
@@ -64,7 +78,7 @@ Before looking at individual harnesses, I pulled SMART telemetry across all six 
   range: "2026-12-14"
 } %}
 
-Back in July I had assumed the 128 GB Patriot P300 NVMe in {% device "fx505" %} was healthy because Codex's log DB on it was small. When SMART came in, it already had 70.64 TB written across 10,751 power-on hours - **84%** of its rated endurance gone. Meanwhile, {% device "m2-air" %} had climbed from 89.6 TB (7%) to 102.7 TB (8%) and {% device "m1-server" %} had jumped from 45.9 TB (3%) to 60.9 TB (5%). That's +13.1 TB and +15.0 TB in 143 days on two 256 GB laptops.
+Back in July I had assumed the 128 GB Patriot P300 NVMe in {% device "fx505" %} was healthy because Codex's log DB on it was small. When SMART came in, it already had 70.64 TB written across 10,751 power-on hours - **84%** of its small ~80 TBW rated endurance gone (driven mostly by 35 self-hosted Docker containers running on Btrfs CoW alongside agent daemons, though `available_spare` is still 100% with zero media errors). Meanwhile, {% device "m2-air" %} had climbed from 89.6 TB (7%) to 102.7 TB (8%) and {% device "m1-server" %} had jumped from 45.9 TB (3%) to 60.9 TB (5%). That's +13.1 TB and +15.0 TB in 143 days on two 256 GB laptops.
 
 ## Harness and app disk writes
 
@@ -91,13 +105,13 @@ Excluding `agy`'s 471 GiB burst, cumulative physical disk writes across the rema
   highlight: ["Muse.app (via cfprefsd)", "Hermes gateway (Linux)"],
   kicker: "Per-process physical disk writes · non-agy harnesses & desktop apps",
   title: "Measured writes varied by three orders of magnitude across harnesses",
-  source: "proc_pid_rusage (macOS) + /proc/<pid>/io (Linux)",
+  source: "macOS & Linux per-process I/O counters",
   range: "2026-12-14"
 } %}
 
 ### Hermes (22.4x write amplification on Linux)
 
-On {% device "fx505" %}'s 84%-worn NVMe, the Hermes gateway process had written 5.17 GiB physically from just 236 MB of logical `wchar` writes in 2.7 days (~1.9 GiB/day). On {% device "m1-server" %} it was writing 18 KB/s physical even while idle.
+On {% device "fx505" %}'s 84%-worn NVMe, the Hermes gateway process had written 5.17 GiB physically from just 236 MB of logical writes in 2.7 days (~1.9 GiB/day). On {% device "m1-server" %} it was writing 18 KB/s physical even while idle.
 
 Hermes rotates heartbeats and polls `state.db`, `kanban.db`, and `shared-state.db` continuously. On Linux, leaving `database.synchronous` unset in `~/.hermes/config.yaml` fell back to SQLite's compile-time `FULL` default. Adding three lines under `database:` fixed it without touching any code:
 
@@ -121,7 +135,7 @@ Stopping OpenCode and running `PRAGMA wal_checkpoint(TRUNCATE); VACUUM;` shrank 
 
 On {% device "m2-air" %}, `cfprefsd` was sitting near the top of all disk writers at **10.84 GiB** in 7.5 days and actively writing 203 KB/s. Nothing in the app list pointed straight at it until I checked `~/Library/Preferences/` by modification time (`find ~/Library/Preferences -mmin -2 -ls`).
 
-The culprit was `com.meta.endo.plist` - a 620 KB preference file belonging to Meta's `Muse.app`, rewritten through `cfprefsd` every few seconds. Because macOS routes `UserDefaults` writes through `cfprefsd`, the offending app looked quiet in its own `proc_pid_rusage` counters while delegating gigabytes a week to the preference daemon.
+The culprit was `com.meta.endo.plist` - a 620 KB preference file belonging to Meta's `Muse.app`, rewritten through `cfprefsd` every few seconds. Because macOS routes `UserDefaults` writes through `cfprefsd`, the offending app looked quiet in its own process I/O counters while delegating gigabytes a week to the preference daemon.
 
 ### The rest of the harnesses
 
