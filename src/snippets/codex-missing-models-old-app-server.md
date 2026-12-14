@@ -2,6 +2,7 @@
 title: Missing Codex Models After an Update
 description: Check for an old Codex app server when a model is available on another machine but missing from the local picker.
 date: 2026-09-29T00:00:00.000Z
+updated: 2026-12-12T00:00:00.000Z
 authored_by: ai-assisted
 slug: codex-missing-models-old-app-server
 tags:
@@ -30,15 +31,34 @@ Compare `cliVersion` with `appServerVersion` in the JSON output. In my case:
 }
 ```
 
-## Restart the helper
+The daemon version command describes the **managed daemon**. A desktop app can also launch its own separate helper, so a daemon version mismatch does not by itself identify which process supplies a particular picker.
 
-For a server managed by the Codex daemon commands:
+## Update a managed daemon
+
+This happened again in December: my CLI was **0.177.3**, but the managed daemon and cached catalog were still on **0.175.0**. Moving the cache aside didn't help; the old daemon recreated a catalog without GPT-6.3 Astra. A fresh app server started from the newer CLI returned it in `model/list`.
+
+Restarting the daemon only restarts its selected package. If that package is old too, update it from the installed CLI:
+
+```bash
+codex app-server daemon update --from-cli
+codex app-server daemon version
+```
+
+On my installation, `--from-cli` copied **and pinned** the CLI package as the daemon package. The command reported `codex app-server daemon update` as the way to return to production updates; check the command's output and help for your version. Updating restarts the daemon and can interrupt attached or queued work. Run it from a separate terminal after finishing active sessions: an update launched from a session on the daemon can wait for its own server to shut down.
+
+Afterward, my CLI and managed daemon both reported **0.177.3**. The fresh catalog listed GPT-6.3 Astra, though I didn't verify the picker or complete an inference with it. A listing alone doesn't establish account access.
+
+The ChatGPT desktop picker still didn't show it. On this CachyOS machine, the desktop package (`chatgpt-desktop-bin`) shipped its own **0.177.0-alpha.2.1** helper. When tested separately, that helper's `model/list` omitted the model. Updating the managed daemon didn't update the desktop bundle, so the desktop issue remained unresolved.
+
+## Restart an unmanaged helper
+
+If the managed package is already current, you can restart its running process with:
 
 ```bash
 codex app-server daemon restart
 ```
 
-Mine returned `app server is running but is not managed by codex app-server daemon`. The desktop app was using an unmanaged helper, so I had to stop that process directly.
+In the earlier case, the daemon command returned `app server is running but is not managed by codex app-server daemon`. The desktop app was using an unmanaged helper, so I had to stop that process directly.
 
 Quit the desktop app, then find the helper:
 
@@ -60,7 +80,7 @@ ps -p 12345 -o pid,etime,args
 kill -KILL 12345
 ```
 
-Reopen the desktop app and check `codex app-server daemon version` again, then open the model picker.
+Reopen the desktop app and check the model picker. For a managed daemon, check `codex app-server daemon version` again; that command does not report the separate desktop helper's version.
 
 ## About the model cache
 
@@ -71,5 +91,13 @@ mv -n ~/.codex/models_cache.json ~/.codex/models_cache.json.bak
 ```
 
 If the backup already exists, `mv -n` leaves the cache in place; use a different backup filename. In this case the old helper rebuilt it with the same model list, which was the clue to check the running version.
+
+To inspect the cached client version and visible model names without dumping the whole file:
+
+```bash
+jq -r '.client_version, (.models[] | select(.visibility == "list") | .slug)' ~/.codex/models_cache.json
+```
+
+The cache is only a clue: a fresh app server can fetch a different list, and different helpers may use different versions.
 
 [OpenAI's model catalog documentation](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) notes that Codex app-server's `model/list` can use a bundled or cached catalog. This fix worked for my stale Linux helper; it doesn't establish model access for an account that hasn't received it.

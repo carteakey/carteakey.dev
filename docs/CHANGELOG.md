@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.26.7] - 2026-12-14
+### Changed
+- Updated the missing Codex models snippet (`src/snippets/codex-missing-models-old-app-server.md`) with managed daemon package updates (`codex app-server daemon update --from-cli`) and a cache inspection example.
+- Refreshed vendored writing skills (`blader/humanizer` v5.0.0, `declauding` v0.20.0) in `.agents/skills/` and `.agents/sources.yaml`.
+
 ## [2.26.6] - 2026-12-14
 ### Changed
 - Renamed the homelab section (dropped `CasaKey`), workstation desks (`x86 Desk` and `ARM Desk`), and `/devices/yeti/` (with 301 redirects from `/devices/yeti-cachy/` and `/img/homelab/casakey-overview.svg`), updated all `/devices/` sheets, posts, and notes, and regenerated the homelab map and overview SVG.
