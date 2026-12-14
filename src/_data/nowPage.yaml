@@ -23,6 +23,6 @@ highlights:
 
 updates:
   - 'Moved new images out of this repo onto my own R2 store and spun up <a href="/walls/">/walls/</a> (<a href="https://walls.carteakey.dev">walls.carteakey.dev</a>) so my machines all wake up to the same wallpaper (<a href="/notes/from-a-heavy-git-history-to-walls/">the story</a>).'
-  - 'Gave this site a big quality-of-life pass: a <code>Cmd+K</code> search palette, better <code>/feed/</code> filters, <code>/llms.txt</code>, and proper contrast and accessibility checks.'
+  - "Gave this site a big quality-of-life pass: a <code>Cmd+K</code> search palette, better <code>/feed/</code> filters, <code>/llms.txt</code>, and proper contrast and accessibility checks."
   - 'Hid seven achievements and a Bloodborne-style Insight counter around the site (<a href="/colophon/#achievements">the ledger</a>), and switched <a href="/ask/">agentcart</a> over to my local Qwen4 model.'
   - 'Still chipping away at <a href="https://l3ms.carteakey.dev">L3MS</a> in Rust, calibrating <a href="https://aidar.lol">Aidar</a>, and playtesting early builds of <a href="/projects/">Eighteen Dawns</a>.'
