@@ -249,3 +249,116 @@ I acknowledge concerns about distraction, but Policy 1's class-time shutdown req
 Three fail on the old code; the others check behaviour the old code never reached.
 
 All five expression shapes — attribute access, subscript, calls, nested calls, string literals — leave current on NAME('b'), and the full template renders correctly.
+
+## Entry 61 specimens (Opus 5.5 session replies)
+
+When the full model checks several draft tokens at once, those tokens route to more distinct experts, which means more reads from disk.
+
+It measured about 29 docs/s, so all 523k documents should take about 5 hours, which means no subsample is needed.
+
+## Entries 57 to 60 and the write-for-humans additions (v0.18.0)
+
+A specimen followed by a skill name comes from that skill in this repo. The
+rest come from the write-for-humans test suite
+(apex.atproto.ceo/write-for-humans-skill).
+
+`adversary='auto'` ladders gemini → claude → self based on credentials. (challenging)
+
+Built with FastAPI + Jinja2 + HTMX + Tailwind.
+
+Generates comprehensive reports using ydata-profiling, a battle-tested library with 12.5k+ GitHub stars. (exploring-data)
+
+Build production-ready MCP servers using FastMCP v2. (creating-mcp-servers)
+
+Fed up with slow builds? If you like it, give this repo a star and join our community.
+
+Despite these challenges, adoption grew. Whether it lasts remains to be seen.
+
+The artifact is one file, no CDN, no build step, no server. (composing-html)
+
+See contentReference[oaicite:7]{index=7} and [the guide](https://example.com/guide?utm_source=chatgpt.com).
+
+The punchline is that the job never ran. This tension feels worth naming. Sit with that. You already know why this matters.
+
+At its core, the tool is a scheduler. Research shows that caching helps.
+
+Use the the framework. Set the button color. The window behaviour changes after selection.
+
+**Post objects:**
+
+The post fields. (browsing-bluesky)
+
+**Profile objects:**
+
+The profile fields.
+
+## Testing
+
+| Platform | Framework | What's covered |
+|---|---|---|
+| Web | Jest | Stores and components |
+| Android | JUnit | Services and downloads |
+| iOS | XCTest | Files and models |
+
+```
+skill/
+├── SKILL.md
+└── scripts/
+```
+
+## From the claudisms list
+
+Specimens drawn from the claudisms list (apchat-agent/claudisms-skill). Most
+lines trigger a linter rule; the last three ("Famous in this house", "The check
+follows", "The tarball") are for the sentence pass, which
+no rule reaches.
+
+The verdict is in, and it did it properly.
+
+Yes — and there's a neat way to do it.
+
+I'd be happy to look. Let me go ahead and run it.
+
+You asked whether the cache survives a restart.
+
+So the 67% is real. The improvement is real, and every one links to the v7 tree.
+
+That's not nothing.
+
+Don't call it a cache. Call it a ledger.
+
+The smoking gun: the log line at 14:02.
+
+We wrote an honest test report and measured the honest gap.
+
+The table held an alarm-shaped number.
+
+Most runs were done only once.
+
+The table below compares the three builds.
+
+Critics argue the format is slow.
+
+The cottage is nestled in the hills, a hidden gem with breathtaking views.
+
+The intricate design bolsters a vibrant community and underscores the need for review.
+
+The new layout is different, and here's why.
+
+Famous in this house, invisible to a 3-bit quant.
+
+The check follows; the design is a separate step.
+
+The tarball was reported as deleted.
+
+Negatives that must stay silent. Each line looks like a rule's pattern but is
+legitimate: an arrow for a number changing value or inside code (arrow chain),
+plus signs in arithmetic and a language name (stack slogan), "you already know"
+as a plain condition, and hyphenated names in code spans. The lines are a list
+so that the fragment-run check, which skips lists, does not read them as
+fragment cadence:
+
+- Size went from 115,717 → 60,147 bytes. Run `input → parser → output` as written.
+- Pass `--tasks tasks.jsonl` and `--schema schema.json`. The total is 2 + 2 + 4.
+- The library supports C++ and C. If you already know SQL, skip to joins.
+- Set `prefers-color-scheme` to dark.

@@ -19,12 +19,13 @@ sources:
     name: blader/humanizer
     kind: git-tag
     repo: blader/humanizer
-    pinned: v4.0.0
+    pinned: v5.0.0
     license: MIT
     use: adapted
     used_in: .agents/skills/human-writer/SKILL.md (Part 2)
     local_overrides:
-      - Keeps the v3.1.0 no-invention rule. 4.0.0 lets rewrites add facts; we don't.
+      - Keeps the v3.1.0 no-invention rule. 4.0.0 and 5.0.0 let rewrites add facts; we don't.
+      - Keeps Part 1's strict zero em-dash rule (overriding v5.0.0 §8's "deliberate pause" em dash; en dashes allowed only in numeric ranges/notation).
       - §14 and §17 examples from 4.0.0 not merged (they add facts not in the source).
     refresh: git diff <pinned> <new> -- SKILL.md, merge into Part 2 by hand
 
@@ -33,13 +34,14 @@ sources:
     kind: git-tag
     repo: oaustegard/claude-skills
     tag_prefix: declauding-v
-    pinned: declauding-v0.14.0
+    pinned: declauding-v0.20.0
     license: MIT
     use: vendored
     used_in: .agents/skills/declauding/ (called by human-writer Part 3)
     local_overrides:
       - Stop hook (hooks/hooks.json) intentionally inert; not installed as a plugin.
-      - Linter is advisory; category table in human-writer Part 3 (measured 2026-11-10).
+      - Linter is advisory; category table in human-writer Part 3 (re-measured 2026-12-14).
+      - Step 7 HTML design pass (references/design.md, D1–D18) is unused for plain Markdown posts.
     refresh: replace directory wholesale, then re-check entry numbers named in Part 3
 
   - id: tropes-fyi
@@ -47,21 +49,22 @@ sources:
     kind: gist
     gist: f3baa9d25154c33095e22272c631f5a1
     homepage: https://tropes.fyi
-    pinned: 2026-11-09T20:14:42Z
+    pinned: 2026-12-11T22:35:14Z
     license: CC BY 4.0
     use: partial
     used_in: .agents/skills/human-writer/SKILL.md (Part 2, section H)
-    notes: Mostly overlaps humanizer and declauding. Only entries that never appear in the author's human posts were adopted.
+    notes: Mostly overlaps humanizer and declauding. Only entries that never appear in the author's human posts were adopted. Content revision d6c7e88 (2026-11-03) unchanged; timestamp bump only.
 
   - id: writing-whip
     name: writing-whip skill (Ossama Chaib, tropes.fyi)
     kind: gist
     gist: dae6f9571534f3fbd1266a384be00e11
     homepage: https://tropes.fyi
-    pinned: 2026-11-10T23:43:58Z
+    pinned: 2026-12-03T03:59:43Z
     license: CC BY 4.0
     use: partial
     used_in: .agents/skills/human-writer/SKILL.md (Part 2, section H)
+    notes: Content revision 7713fed (2026-11-03) unchanged; timestamp bump only.
     rejected:
       # Measured against authored_by: human vs ai-assisted posts on 2026-11-10 (per 1k words).
       - "No 'we': author 3.9 vs AI-assisted 1.4. Author's voice."
