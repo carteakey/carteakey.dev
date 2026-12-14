@@ -158,13 +158,16 @@ Across every harness and app I checked, the same four failure modes kept showing
 {% wide %}
 | Pattern | What it looks like | How to spot it | Fix |
 | :--- | :--- | :--- | :--- |
-| SQLite `DELETE` + `FULL` or temp spills | 4x to 25x write amplification on a small DB | Compare `write_bytes / wchar` and check `PRAGMA journal_mode` / `synchronous` | Set `journal_mode=WAL`, `synchronous=NORMAL` (Linux), `temp_store=MEMORY`, skip no-op updates |
+| SQLite `DELETE` + `FULL` or temp spills | 4x to 25x write amplification on a small DB | Compare physical vs. logical writes and check `PRAGMA journal_mode` / `synchronous` | Set `journal_mode=WAL`, `synchronous=NORMAL` (Linux), `temp_store=MEMORY`, skip no-op updates |
 | Unvacuumed multi-GB freelist | Huge `.db` file with mostly empty pages | `PRAGMA freelist_count` vs `page_count` | Stop the daemon and run `PRAGMA wal_checkpoint(TRUNCATE); VACUUM;` |
 | Proxy writes via `cfprefsd` | `cfprefsd` writing 50-200+ KB/s while apps look quiet | `find ~/Library/Preferences -mmin -2 -ls` | Quit the offending app when idle and file an upstream bug |
 | Full drives + stale releases | Root FS at 90%+ forcing constant SSD garbage collection | `df -h` + `du -sh` on harness version directories | Keep only active binaries/toolchains; leave 15-20% free space |
 {% endwide %}
 
-One rule worth remembering on macOS: never symlink noisy SQLite files or logs to `/tmp` or `$TMPDIR`. On APFS, both sit on the physical SSD volume rather than in RAM.
+Two rules worth remembering on macOS:
+
+- Never symlink noisy SQLite files or logs to `/tmp` or `$TMPDIR`. On APFS, both sit on the physical SSD volume rather than in RAM.
+- Exclude your agent state directories (`~/.gemini`, `~/.codex`, `~/.claude`, `~/.local/share/opencode`) from Spotlight indexing (via System Settings > Spotlight > Search Privacy, or by placing a `.metadata_never_index` file in each folder). Otherwise rapid agent churn triggers secondary indexing writes (`corespotlightd` and `spotlightknowledged` alone wrote 3.88 GiB in 7.6 days on {% device "m2-air" %}).
 
 ## Ongoing monitoring
 

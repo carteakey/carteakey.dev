@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.26.5] - 2026-12-14
+### Changed
+- Added the macOS Spotlight exclusion recommendation (with measured `3.88 GiB` Spotlight writes on `m2-air`) to `2026-12-14-auditing-my-fleet-for-ssd-wear.md`.
+
 ## [2.26.4] - 2026-12-14
 ### Added
 - Added the Bernie "I am once again asking you to audit your SSD wear" meme (`src/static/img/posts/auditing-my-fleet-for-ssd-wear-bernie.jpg`) to `2026-12-14-auditing-my-fleet-for-ssd-wear.md`.
