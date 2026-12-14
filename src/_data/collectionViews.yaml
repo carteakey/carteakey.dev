@@ -279,3 +279,9 @@ uses:
   archetype: ledger
   engine: false
   why: Gear and software ledger.
+
+devices:
+  page: src/devices.njk
+  archetype: wall
+  engine: false
+  why: Linkable machine and gear entity directory with persistent grid/list view toggle and automatic backlink mention counts.

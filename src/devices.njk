@@ -1,0 +1,76 @@
+---
+layout: layouts/home.njk
+title: Devices
+description: Every machine and homelab node as a linkable entity with spec sheets, hardware logs, and post backlinks.
+permalink: /devices/
+collectionArchetype: wall
+---
+
+{% from "components/view-toggle.njk" import viewToggle %}
+
+{% set pageEyebrow = "Hardware Entities" %}
+{% set pageTitle = "Devices" %}
+{% set pageDescription = "Every machine in the fleet has its own spec sheet, timeline, and automatic backlinks from any post or note that cites it." %}
+{% set itemCount = collections.devices | length %}
+{% set itemLabel = "devices" %}
+{% set pageActions = [{ href: "/uses/", label: "Full /uses/ ledger", accent: true }] %}
+
+{% include "components/page-header.njk" %}
+
+{% set sortedDevices = collections.devices | sort(false, false, "data.title") %}
+
+<div class="not-prose" x-data="collectionView('devices-view', 'grid', ['grid', 'list'])">
+  <div class="flex items-center justify-between gap-4 mb-6">
+    <p class="meta-line m-0">Link from any post with <code>{% raw %}{% device "slug" %}{% endraw %}</code></p>
+    {{ viewToggle([
+      { value: "grid", label: "Grid view", icon: "grid" },
+      { value: "list", label: "List view", icon: "list" }
+    ]) }}
+  </div>
+
+  {# Grid view #}
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" x-show="view === 'grid'">
+    {% for d in sortedDevices %}
+      {% set mentions = collections.all | mentionsOf(d.fileSlug) %}
+      <article class="surface surface-hover p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="meta-line">{{ d.data.kind | default("machine") }}{% if d.data.station %} · {{ d.data.station }}{% endif %}</span>
+            {% if d.data.state %}<span class="data-card-badge">{{ d.data.state }}</span>{% endif %}
+          </div>
+          <h2 class="editorial-title-sm m-0">
+            <a href="{{ d.url }}" class="no-underline hover:underline">
+              {% if d.data.emoji %}<span aria-hidden="true">{{ d.data.emoji }}</span> {% endif %}{{ d.data.title }}
+            </a>
+          </h2>
+          {% if d.data.aka %}<p class="meta-line m-0">aka {{ d.data.aka }}</p>{% endif %}
+          {% if d.data.role %}<p class="editorial-support-compact m-0">{{ d.data.role }}</p>{% endif %}
+          {% if d.data.description %}<p class="editorial-support-compact m-0">{{ d.data.description }}</p>{% endif %}
+        </div>
+
+        <div class="pt-3 border-t border-gray-200 dark:border-gray-800 flex items-center justify-between gap-2">
+          <span class="meta-line">
+            {% if mentions.length %}{{ mentions.length }} mention{% if mentions.length != 1 %}s{% endif %}{% else %}No mentions yet{% endif %}
+          </span>
+          <a href="{{ d.url }}" class="editorial-meta-link no-underline">Spec sheet →</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {# List view #}
+  <ul class="surface divide-y divide-gray-200 dark:divide-gray-800 list-none p-0 m-0" x-show="view === 'list'" x-cloak>
+    {% for d in sortedDevices %}
+      {% set mentions = collections.all | mentionsOf(d.fileSlug) %}
+      <li class="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3.5">
+        <a href="{{ d.url }}" class="editorial-title-sm no-underline hover:underline min-w-[10rem]">
+          {% if d.data.emoji %}<span aria-hidden="true">{{ d.data.emoji }}</span> {% endif %}{{ d.data.title }}
+        </a>
+        <span class="editorial-support-compact flex-1 min-w-[14rem]">{{ d.data.role }}{% if d.data.aka %} ({{ d.data.aka }}){% endif %}</span>
+        {% if d.data.station %}<span class="meta-line">{{ d.data.station }}</span>{% endif %}
+        <span class="meta-line">{{ mentions.length }} mention{% if mentions.length != 1 %}s{% endif %}</span>
+        {% if d.data.state %}<span class="data-card-badge">{{ d.data.state }}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>

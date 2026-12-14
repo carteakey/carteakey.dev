@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.26.0] - 2026-12-14
+### Added
+- `/devices/` directory (`src/devices.njk`, registered in `src/_data/collectionViews.yaml` with persistent Grid/List view toggle and automatic cross-reference counts) plus 6 new device entity pages (`m2-air`, `m1-server`, `fx505`, `rpi`, `steam-deck`, `m3-pro`), updated `yeti-cachy.md` storage specs/log, wired `device:` slugs in `src/_data/uses.yaml` + `/uses/` link, and removed the legacy `/devices/` redirects in `src/_redirects`.
+- Published `/ai/skills/ssd-wear-audit/` (`src/skill-library/ssd-wear-audit.md`) pointing to the portable `ssd-wear-audit` skill in `carteakey/skillrex`.
+- Published post `Auditing Coding Harnesses and Desktop Apps for SSD Wear` (`src/posts/2026-12-14-auditing-my-fleet-for-ssd-wear.md`) with a unique charcoal stamp thumbnail and local Cartebase SSD wear dashboard screenshot.
+
 ## [2.25.0] - 2026-12-13
 ### Added
 - Feed filter & search upgrades (`src/feed.njk`, `collection-index.njk`, `collection-index.js`, `collections.css`, `test/collection-engine.test.mjs`): persistent desktop filters with a mobile-collapsible drawer (`<768px`, `Escape` focus return), accurate content-type facet counts across all 11 types (fixing a Nunjucks `equalto` bug), arrow-key facet navigation, zero-dependency tokenized full-text search with serialized `/feed-archive.json` loading, and `aria-live="polite"` status + clear-filters controls (#142, #145, #146).

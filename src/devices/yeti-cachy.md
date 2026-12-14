@@ -15,7 +15,7 @@ specs:
   - label: Memory
     value: 64 GB DDR5-5600, dual-channel
   - label: Storage
-    value: WD Black SN770 2 TB, Gen4 NVMe
+    value: WD Black SN770 1 TB (root) · Samsung 980 500 GB (/mnt/media) · Transcend 256 GB (/mnt/dev)
   - label: OS
     value: CachyOS Linux (Windows for gaming)
 log:
@@ -27,6 +27,8 @@ log:
     text: Strata brings Qwen3.8-Flash-Next to 53–63 t/s steady decode, up to 90.2 t/s burst.
   - date: "2026-10-16"
     text: Locked RTX 4070 to 165 W and 2610 MHz max boost via nvidia-tuning.service (-6 °C, -15% avg load power, zero tok/s loss).
+  - date: "2026-12-14"
+    text: Enrolled all three NVMe drives in Scrutiny (13% / 3% / 14% wear), vacuumed a 13.8 GB empty opencode.db down to 110 MB, and pruned 1.7 GiB of stale harness binaries.
 ---
 
 The 12 GB card is the constraint that shapes everything here. Models either fit in VRAM (the dense 27B, about 10 GiB) or lean on the 64 GB of host RAM and the NVMe drive (the 176B Flash-Next, streamed through an expert cache).

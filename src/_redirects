@@ -157,8 +157,6 @@
 /status /stats/#status 301!
 /sheets/ /tags/sheets/ 301!
 /sheets /tags/sheets/ 301!
-/devices/ /uses/#hardware 301!
-/devices /uses/#hardware 301!
 /learning/ /blog/ 301!
 /learning /blog/ 301!
 /reading/ /data/#reading 301!
