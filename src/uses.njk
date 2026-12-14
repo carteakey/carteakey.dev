@@ -7,7 +7,7 @@ collectionArchetype: ledger
 
 {% set pageEyebrow = "Workbench & Fleet" %}
 {% set pageTitle = "Uses" %}
-{% set pageDescription = "A living ledger of the hardware, CasaKey homelab fleet, daily software, and personal utilities I run. Inspired by uses.tech." %}
+{% set pageDescription = "A living ledger of the hardware, homelab fleet, daily software, and personal utilities I run. Inspired by uses.tech." %}
 {% set itemCount = collections.devices | length %}
 {% set itemLabel = "hosts & devices" %}
 
@@ -40,15 +40,15 @@ collectionArchetype: ledger
   </div>
 </div>
 
-{# ── CasaKey homelab ── #}
-<section id="homelab" class="not-prose mb-14 scroll-mt-20" aria-labelledby="casakey-heading">
+{# ── Homelab ── #}
+<section id="homelab" class="not-prose mb-14 scroll-mt-20" aria-labelledby="homelab-heading">
   <div class="flex items-baseline justify-between gap-4 mb-4">
-    <h2 id="casakey-heading" class="editorial-title">🏠 {{ uses.homelab.name }}</h2>
-    <span class="meta-line">Homelab</span>
+    <h2 id="homelab-heading" class="editorial-title">🏠 {{ uses.homelab.name }}</h2>
+    <span class="meta-line">{{ uses.homelab.network.name }} · {{ uses.homelab.hosts | enabled | length }} hosts</span>
   </div>
   <p class="editorial-support mb-5">{{ uses.homelab.description }}</p>
   <div class="surface surface-padding">
-    {% image_cc "./src/static/img/diagrams/casakey-homelab-map.png", "Map of the CasaKey homelab: a Tailscale mesh connects two desks, Arch-Nemesis (Yeti, Steam Deck, FX505) and Big mAc (M3 Pro, M2 Air, M1 Air); the Raspberry Pi wakes Yeti over Wake-on-LAN and FX505 shares the Glowdesk NAS over Ethernet and NFS", "sketch-draw", "Hand-drawn map of the fleet. Cards below have the details." %}
+    {% image_cc "./src/static/img/diagrams/homelab-map.png", "Map of the homelab: a Tailscale mesh connects two desks, x86 Desk (Yeti, Steam Deck, FX505) and ARM Desk (M3 Pro, M2 Air, M1 Air); the Raspberry Pi wakes Yeti over Wake-on-LAN and FX505 shares the Glowdesk NAS over Ethernet and NFS", "sketch-draw", "Hand-drawn map of the fleet. Cards below have the details." %}
     {% if uses.homelab.stations %}
       <div class="grid gap-4 md:grid-cols-2 mb-6">
         {% for station in uses.homelab.stations | enabled %}
@@ -78,8 +78,8 @@ collectionArchetype: ledger
     </div>
     <details class="mt-5">
       <summary class="editorial-title-sm cursor-pointer">All self-hosted services</summary>
-      <p class="editorial-support-compact mt-2 mb-3">Generated from the tracked Docker Compose and systemd files in my homelab repo, per machine. <a href="/img/homelab/casakey-overview.svg" class="accent-link">Open full size</a>.</p>
-      <img src="/img/homelab/casakey-overview.svg" alt="CasaKey homelab overview: every Docker Compose stack and systemd unit on Mac Server, FX505, Glowdesk, Raspberry Pi and Yeti, grouped by machine" width="6146" height="4701" loading="lazy" decoding="async" class="w-full h-auto">
+      <p class="editorial-support-compact mt-2 mb-3">Generated from the tracked Docker Compose and systemd files in my homelab repo, per machine. <a href="/img/homelab/homelab-overview.svg" class="accent-link">Open full size</a>.</p>
+      <img src="/img/homelab/homelab-overview.svg" alt="Homelab overview: every Docker Compose stack and systemd unit on Mac Server, FX505, Glowdesk, Raspberry Pi and Yeti, grouped by machine" width="6146" height="4701" loading="lazy" decoding="async" class="w-full h-auto">
     </details>
     <div class="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 meta-line">
       {% for link in uses.homelab.links | enabled %}

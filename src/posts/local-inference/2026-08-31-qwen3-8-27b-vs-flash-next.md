@@ -19,7 +19,7 @@ pinned: false
 When I first wrote this comparison on stock `llama.cpp`, the trade-off was simple: the dense model was nearly twice as fast, while the sparse MoE was noticeably smarter. With [Strata](/blog/local-inference/strata-on-an-rtx-4070/) and the uncompressed n-gram table, Flash-Next now hits **53 to 74.8 tok/s steady decode** on the exact same GPU, making the larger MoE both smarter *and* faster whenever host RAM is available.
 {% endupdate %}
 
-I run both siblings from Alibaba's Qwen3.8 lineup on {% device "yeti-cachy" %}:
+I run both siblings from Alibaba's Qwen3.8 lineup on {% device "yeti" %}:
 - **[Qwen3.8-27B](/blog/local-inference/running-qwen3-8-27b-locally/)**, a dense hybrid model that fits completely inside my GPU's VRAM with zero host memory overhead.
 - **[Qwen3.8-Flash-Next](/blog/local-inference/running-qwen3-8-flash-next-locally/)**, a large sparse MoE paired with an external n-gram lookup table that spans VRAM, system RAM, and NVMe SSD.
 
@@ -35,7 +35,7 @@ I still keep **Qwen3.8-27B** on the roster for two specific jobs:
 
 ## Measured head-to-head
 
-All tests ran on {% device "yeti-cachy" %} (i5-12600K, RTX 4070 12 GB, 64 GB DDR5, WD Black SN770 NVMe):
+All tests ran on {% device "yeti" %} (i5-12600K, RTX 4070 12 GB, 64 GB DDR5, WD Black SN770 NVMe):
 
 | Metric / Dimension | Qwen3.8-27B (UD-IQ3_XXS) | Qwen3.8-Flash-Next (`llama.cpp` AD-4.27bpw) | Qwen3.8-Flash-Next (Strata IQ3_XXS) |
 | :--- | :---: | :---: | :---: |

@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.26.6] - 2026-12-14
+### Changed
+- Renamed the homelab section (dropped `CasaKey`), workstation desks (`x86 Desk` and `ARM Desk`), and `/devices/yeti/` (with 301 redirects from `/devices/yeti-cachy/` and `/img/homelab/casakey-overview.svg`), updated all `/devices/` sheets, posts, and notes, and regenerated the homelab map and overview SVG.
+
 ## [2.26.5] - 2026-12-14
 ### Changed
 - Added the macOS Spotlight exclusion recommendation (with measured `3.88 GiB` Spotlight writes on `m2-air`) to `2026-12-14-auditing-my-fleet-for-ssd-wear.md`.

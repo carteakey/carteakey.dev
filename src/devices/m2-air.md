@@ -6,7 +6,7 @@ kind: machine
 state: active
 role: Personal daily laptop · ultrawide desk driver
 description: Daily driver on the Dell 34" ultrawide. Handles writing, browsing, coding agents, and local site previews.
-station: Big mAc
+station: ARM Desk
 specs:
   - label: Chip
     value: Apple M2 (8-core CPU)
@@ -22,7 +22,7 @@ log:
   - date: "2026-07-24"
     text: "First SMART SSD wear audit after the Codex TRACE bug: 89.6 TB written, 7% used (3,031 power-on hours)."
   - date: "2026-09"
-    text: Mapped into the Big mAc triple-stack desk alongside M1 Air and M3 Pro.
+    text: Mapped into the ARM Desk triple-stack alongside M1 Air and M3 Pro.
   - date: "2026-12-14"
     text: "Fleet SSD wear audit: 102.7 TB written, 8% used (3,534 POH). Disabled leftover clamshell power monitor LaunchAgent, pruned 2.5 GiB of superseded harness binaries/logs, and spotted Muse.app hammering cfprefsd at 203 KB/s."
 ---

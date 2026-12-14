@@ -6,7 +6,7 @@ kind: machine
 state: active
 role: Always-on Apple Silicon server · containers, MCP & Cartebase
 description: Fanless M1 MacBook Air promoted to full-time home server. Runs OrbStack containers, MCP bridges, Hermes, and the Cartebase web stack.
-station: Big mAc
+station: ARM Desk
 specs:
   - label: Chip
     value: Apple M1 (8-core CPU)
@@ -31,4 +31,4 @@ log:
 
 An old base-model M1 MacBook Air makes a surprisingly good always-on server: dead silent, single-digit watts at idle, and fast enough to run OrbStack containers, remote coding sessions, and Tailscale Serve HTTPS routes without ever spinning a fan.
 
-Because it only has 8 GB of RAM and a 256 GB SSD, heavy ETL jobs and local LLM inference stay on {% device "yeti-cachy" %} while this box handles serving and lightweight daemons.
+Because it only has 8 GB of RAM and a 256 GB SSD, heavy ETL jobs and local LLM inference stay on {% device "yeti" %} while this box handles serving and lightweight daemons.

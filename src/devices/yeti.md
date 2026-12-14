@@ -1,12 +1,11 @@
 ---
-title: yeti-cachy
-aka: Yeti
+title: Yeti
 emoji: 🧠
 kind: machine
 state: active
 role: GPU workstation · primary local-inference node
 description: The homelab box every local-model benchmark on this site runs on. Linux for work, Windows kept around for gaming.
-station: Arch-Nemesis
+station: x86 Desk
 specs:
   - label: CPU
     value: Intel Core i5-12600K (6P + 4E, 16 threads), Performance governor
@@ -22,7 +21,7 @@ log:
   - date: "2026-08-27"
     text: Baseline for the Flash-Next runs. 6.5 t/s on stock llama.cpp with the powersave governor.
   - date: "2026-09"
-    text: Named and mapped as part of the Arch-Nemesis desk on the CasaKey homelab map.
+    text: Mapped as part of the x86 Desk on the homelab map.
   - date: "2026-09-30"
     text: Strata brings Qwen3.8-Flash-Next to 53–63 t/s steady decode, up to 90.2 t/s burst.
   - date: "2026-10-16"

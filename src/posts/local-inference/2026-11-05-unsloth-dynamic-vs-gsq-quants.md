@@ -14,7 +14,7 @@ tags:
 
 Yesterday Unsloth published their Dynamic V3.1 quants for Qwen3.8-Flash-Next, claiming double-digit gains on code reasoning benchmarks over standard GSQ-RCO quants at the same file size.
 
-I've been running the ISTA-DASLab GSQ-RCO IQ3_XXS quant as my daily driver on {% device "yeti-cachy" %} since October (~70 tok/s steady decode in Strata with native MTP and an unquantized Q8_0 n-gram table on NVMe). I pulled Unsloth's weights, patched my local `strata-lean` fork to boot them, and measured how the new layout behaves on the 12 GB card.
+I've been running the ISTA-DASLab GSQ-RCO IQ3_XXS quant as my daily driver on {% device "yeti" %} since October (~70 tok/s steady decode in Strata with native MTP and an unquantized Q8_0 n-gram table on NVMe). I pulled Unsloth's weights, patched my local `strata-lean` fork to boot them, and measured how the new layout behaves on the 12 GB card.
 
 ## Sizing by file size, not bit names
 

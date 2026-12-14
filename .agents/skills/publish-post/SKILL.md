@@ -69,8 +69,8 @@ The humanizer's no-fabrication rule applies to your edits; this step catches the
 author's and the model's slips.
 
 - **Hardware and specs** must match the device sheet, which is the source of
-  truth: `src/devices/yeti-cachy.md` (i5-12600K 6P+4E, RTX 4070 12 GB, 64 GB
-  DDR5-5600, WD Black SN770 2 TB). Use `{% device "yeti-cachy" %}` instead of
+  truth: `src/devices/yeti.md` (i5-12600K 6P+4E, RTX 4070 12 GB, 64 GB
+  DDR5-5600, WD Black SN770 2 TB). Use `{% device "yeti" %}` instead of
   retyping specs. Grep sibling posts for conflicting figures.
 - **Numbers**: recompute any arithmetic in the prose (the overfit post claimed
   75 GB/s / 0.77 GB = 20-22 tok/s; it is ~97). Check totals, percentages and

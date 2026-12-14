@@ -26,7 +26,7 @@ sources:
 
 A Hacker News thread popped up today about [Google Antigravity CLI writing 287 GB to disk in 3.5 hours](https://github.com/google-antigravity/antigravity-cli/issues/1641) to maintain a 25 MB background task log. I use `agy` across my machines, so my first instinct was to check whether it had already chewed through my drives. My second instinct was to stop assuming `agy` was the only harness doing it.
 
-I run a lot of AI coding harnesses and desktop apps across four machines: {% device "m2-air" %}, {% device "m1-server" %}, {% device "yeti-cachy" %}, and {% device "fx505" %} (all tracked on my [devices directory](/devices/)). I had audited them once back in July when the [Codex TRACE-to-SQLite bug](https://github.com/openai/codex/issues/28224) made the rounds, patched Codex, and moved on. This time I audited every harness and desktop app I run - Codex, Claude Code, Claude Desktop, OpenCode, Hermes, Pi, ZCode, Herdr, Orcherd, Unsnooze, Zed, and Muse - then packaged the check into a portable agent skill anyone can run.
+I run a lot of AI coding harnesses and desktop apps across four machines: {% device "m2-air" %}, {% device "m1-server" %}, {% device "yeti" %}, and {% device "fx505" %} (all tracked on my [devices directory](/devices/)). I had audited them once back in July when the [Codex TRACE-to-SQLite bug](https://github.com/openai/codex/issues/28224) made the rounds, patched Codex, and moved on. This time I audited every harness and desktop app I run - Codex, Claude Code, Claude Desktop, OpenCode, Hermes, Pi, ZCode, Herdr, Orcherd, Unsnooze, Zed, and Muse - then packaged the check into a portable agent skill anyone can run.
 
 {% callout "aside", "Yes, agy hit one of my Macs too" %}
 Even while focusing on the other harnesses, the process scan caught an idle `agy` session on {% device "m1-server" %} (up 46 hours) sitting at **471.4 GiB** of physical disk writes. The burst had already finished by the time I looked - the exact same bug from the HN thread had already hit my own Mac.
@@ -127,7 +127,7 @@ database:
 
 ### OpenCode's 13.8 GB empty database
 
-On {% device "yeti-cachy" %}, `~/.local/share/opencode/opencode.db` was **13.83 GB** on a root partition sitting at 96% full (19 GB free). Checking `PRAGMA page_count` and `PRAGMA freelist_count` showed 3,512,001 out of 3,540,643 pages (99.2%) were empty freelist pages with `auto_vacuum = 0`. OpenCode had previously written ~14 GB into that database and deleted rows without reclaiming space. Running an NVMe at 96% full forces constant garbage collection and multiplies internal flash wear.
+On {% device "yeti" %}, `~/.local/share/opencode/opencode.db` was **13.83 GB** on a root partition sitting at 96% full (19 GB free). Checking `PRAGMA page_count` and `PRAGMA freelist_count` showed 3,512,001 out of 3,540,643 pages (99.2%) were empty freelist pages with `auto_vacuum = 0`. OpenCode had previously written ~14 GB into that database and deleted rows without reclaiming space. Running an NVMe at 96% full forces constant garbage collection and multiplies internal flash wear.
 
 Stopping OpenCode and running `PRAGMA wal_checkpoint(TRUNCATE); VACUUM;` shrank the file from 14 GB to 110 MB in seconds. On {% device "m1-server" %}, the same command took `opencode.db` from 187 MB down to 70 MB.
 

@@ -47,7 +47,7 @@ sources:
 
 ## The surprise
 
-For a week I'd been tuning [Qwen3.8-Flash-Next](/blog/local-inference/running-qwen3-8-flash-next-locally/), a 125B-parameter MoE, on {% device "yeti-cachy" %} (my main homelab node: an i5-12600K with 64 GB DDR5 and an RTX 4070 12GB I paid $500 for). After a lot of flags and two experimental branches, `llama.cpp` reached **27 tok/s**. For an offloaded 125B model on a 12 GB card, that felt like the ceiling.
+For a week I'd been tuning [Qwen3.8-Flash-Next](/blog/local-inference/running-qwen3-8-flash-next-locally/), a 125B-parameter MoE, on {% device "yeti" %} (my main homelab node: an i5-12600K with 64 GB DDR5 and an RTX 4070 12GB I paid $500 for). After a lot of flags and two experimental branches, `llama.cpp` reached **27 tok/s**. For an offloaded 125B model on a 12 GB card, that felt like the ceiling.
 
 Then I tried **Strata**, a runtime that supports exactly this model on NVIDIA consumer cards.
 

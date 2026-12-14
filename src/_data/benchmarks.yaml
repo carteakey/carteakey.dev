@@ -1,10 +1,10 @@
 # Local inference benchmark datasets for {% benchmark_table "<id>" %}
-# Every number below comes from measured runs on yeti-cachy (RTX 4070 12 GB + i5-12600K + 64 GB DDR5).
+# Every number below comes from measured runs on Yeti (RTX 4070 12 GB + i5-12600K + 64 GB DDR5).
 
 rtx-4070-12gb-local-inference:
   id: rtx-4070-12gb-local-inference
   title: "RTX 4070 12 GB Local Inference Benchmarks"
-  subtitle: "Measured decode (TG), prefill (PP), and VRAM usage on yeti-cachy (i5-12600K, 64 GB DDR5, RTX 4070 12 GB)."
+  subtitle: "Measured decode (TG), prefill (PP), and VRAM usage on Yeti (i5-12600K, 64 GB DDR5, RTX 4070 12 GB)."
   hardware: "RTX 4070 12 GB · i5-12600K · 64 GB DDR5"
   rows:
     - model: "Qwen4-35B-A3B"

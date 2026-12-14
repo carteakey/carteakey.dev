@@ -5,8 +5,8 @@ emoji: 🎮
 kind: machine
 state: active
 role: Handheld Linux PC gaming & emulation
-description: Portable backlog machine on the Arch-Nemesis side, running SteamOS plus direct-boot non-Steam emulator shortcuts.
-station: Arch-Nemesis
+description: Portable backlog machine on the x86 Desk side, running SteamOS plus direct-boot non-Steam emulator shortcuts.
+station: x86 Desk
 specs:
   - label: APU
     value: AMD Custom Zen 2 (4C/8T) + RDNA 2 GPU

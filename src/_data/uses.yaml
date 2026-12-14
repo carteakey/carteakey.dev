@@ -21,7 +21,7 @@ categories:
 
       - name: Asus FX505 - Home Server
         emoji: "🗄️"
-        description: Repurposed gaming laptop running CachyOS and the media/library side of CasaKey.
+        description: Repurposed gaming laptop running CachyOS and the media/library side of the homelab.
 
       - name: Raspberry Pi - Always-on Server
         emoji: "🍓"
@@ -307,10 +307,10 @@ retired:
 
 changelog:
   - date: "2026-09"
-    change: "Named and mapped the two workstation desks: Arch-Nemesis (Steam Deck, FX505, Yeti) and Big mAc (M1, M2, M3 Pro)."
+    change: "Mapped the two workstation desks: x86 Desk (Steam Deck, FX505, Yeti) and ARM Desk (M1, M2, M3 Pro)."
 
   - date: "2026-09"
-    change: "Rebuilt around the current machines, gaming devices, audio, notes and task tools, browsers, and decluttered gear; added the CasaKey homelab map and a Fastfetch + Freeze machine grid."
+    change: "Rebuilt around the current machines, gaming devices, audio, notes and task tools, browsers, and decluttered gear; added the homelab map and a Fastfetch + Freeze machine grid."
 
   - date: "2026-03"
     change: "Added Audio section (AirPods Pro 2, Sennheiser HD 4.50, Crinacle Zero 2, Moondrop Chu 2, Moondrop Quarks DSP); updated peripherals (Dell P3424WEB, Apple Magic Keyboard, Redragon Kumara, Logitech M720, Akai MPK Mini)"
@@ -341,33 +341,33 @@ machines:
     imageAlt: "Fastfetch output for Kartikey's MacBook Air M2, showing macOS, Apple M2 hardware, 16 gigabytes of memory, and the Dell P3424WEB display."
 
 homelab:
-  name: "CasaKey"
-  description: "The homelab has grown into a small fleet of Macs, a Raspberry Pi, an old gaming laptop, a NAS, and Yeti when I need a GPU. Physical desks are split into two workstation stations: Arch-Nemesis for Linux and gaming, and Big mAc for the Apple Silicon fleet."
+  name: "Homelab"
+  description: "The homelab has grown into a small fleet of Macs, a Raspberry Pi, an old gaming laptop, a NAS, and Yeti when I need a GPU. Physical desks are split into two workstation stations: x86 Desk for Linux and gaming, and ARM Desk for the Apple Silicon fleet."
   network:
     name: "Tailscale"
     description: "Private access between the machines."
   stations:
-    - name: "Arch-Nemesis"
+    - name: "x86 Desk"
       emoji: "🐧"
-      tagline: "Linux & Gaming Station"
+      tagline: "Linux & Gaming"
       description: "Steam Deck, Asus FX505, and Yeti (RTX 4070 workstation). Dedicated to local model inference, emulation, CachyOS, and PC gaming."
       hosts: ["Yeti", "FX505", "Steam Deck"]
-    - name: "Big mAc"
-      emoji: "🍔"
-      tagline: "Apple Silicon Triple-Stack"
+    - name: "ARM Desk"
+      emoji: "🍎"
+      tagline: "Apple Silicon"
       description: 'MacBook Pro 14" (M3 Pro), MacBook Air (M2), and Mac Server (M1 Air). Workstation tasks, personal computing on the ultrawide, and always-on container/MCP services.'
       hosts: ["M3 Pro", "M2 Air", "M1 Air"]
   hosts:
     - name: "M1 Air"
       emoji: "🍎"
-      station: "Big mAc"
+      station: "ARM Desk"
       device: "m1-server"
       role: "Dev and agent machine"
       description: "Development, Docker, MCP servers and coding agents."
 
     - name: "FX505"
       emoji: "🗄️"
-      station: "Arch-Nemesis"
+      station: "x86 Desk"
       device: "fx505"
       role: "Media and library"
       description: "The long-running CachyOS box for the self-hosted entertainment side."
@@ -387,8 +387,8 @@ homelab:
 
     - name: "Yeti"
       emoji: "🧠"
-      station: "Arch-Nemesis"
-      device: "yeti-cachy"
+      station: "x86 Desk"
+      device: "yeti"
       role: "GPU workstation"
       description: "Windows is currently for gaming while I move the rest of my work to CachyOS; its RTX 4070 runs Gemma 4 and Qwen 3.6 MTP locally."
   links:

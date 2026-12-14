@@ -525,7 +525,7 @@
               const local = el("span");
               local.append(`${n}  ${label} ${g.models.join(", ")} on `);
               const a = el("a", "", "yeti");
-              a.href = "/devices/yeti-cachy/";
+              a.href = "/devices/yeti/";
               local.append(a, ", Kartikey's own box, through a tunnel");
               sub(row, local);
             } else {

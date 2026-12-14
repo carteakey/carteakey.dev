@@ -10,7 +10,7 @@ tags:
   - Philosophy
 ---
 
-*Context: A late-night reflection after benchmarking [Strata](https://github.com/Niko1221/Strata) on my homelab node (`yeti-cachy`: an i5-12600K, 64 GB DDR5, and a 12 GB RTX 4070). We had just watched Qwen3.8-Flash-Next—a 125B MoE—sprint at 60–90 t/s, holding steady out to 60k tokens of context, on hardware that enterprise consensus insisted could never run it.*
+*Context: A late-night reflection after benchmarking [Strata](https://github.com/Niko1221/Strata) on my homelab node (Yeti: an i5-12600K, 64 GB DDR5, and a 12 GB RTX 4070). We had just watched Qwen3.8-Flash-Next—a 125B MoE—sprint at 60–90 t/s, holding steady out to 60k tokens of context, on hardware that enterprise consensus insisted could never run it.*
 
 ---
 

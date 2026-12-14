@@ -24,7 +24,7 @@ Over the past year I've written posts on running [gpt-oss-120b](/blog/local-infe
 
 Rather than re-discovering the same flags in every new model write-up, I wanted one master reference I could link back to. If you're hitting a throughput wall, setting up a workstation from scratch, or trying to figure out what a specific knob actually changes, start here.
 
-The scope is wide, though my measurements come from one machine: {% device "yeti-cachy" %}, my main homelab node with an RTX 4070, an Intel i5-12600K, DDR5 memory (upgraded from 32 GB to 64 GB mid-year), CachyOS Linux, CUDA, and source builds of llama.cpp alongside model-specific runtimes like [Strata](/blog/local-inference/strata-on-an-rtx-4070/). Because my RAM capacity changed during the project, the [L3MS dashboard](https://github.com/carteakey/l3ms) records the exact hardware snapshot for each run instead of pretending every result came from a fixed box. The Apple Silicon, AMD, and multi-GPU sections are here as starting points, though I haven't tested those setups myself.
+The scope is wide, though my measurements come from one machine: {% device "yeti" %}, my main homelab node with an RTX 4070, an Intel i5-12600K, DDR5 memory (upgraded from 32 GB to 64 GB mid-year), CachyOS Linux, CUDA, and source builds of llama.cpp alongside model-specific runtimes like [Strata](/blog/local-inference/strata-on-an-rtx-4070/). Because my RAM capacity changed during the project, the [L3MS dashboard](https://github.com/carteakey/l3ms) records the exact hardware snapshot for each run instead of pretending every result came from a fixed box. The Apple Silicon, AMD, and multi-GPU sections are here as starting points, though I haven't tested those setups myself.
 
 When I share a throughput number or memory ceiling, I measured it on this node. Where I'm describing upstream llama.cpp behavior or an untested lead, I'll say so plainly.
 
@@ -182,7 +182,7 @@ Three habits keep my numbers comparable across runs:
 | Data privacy | Provider processes every prompt | You control the container | Prompts stay on your LAN |
 | Upfront hardware | None | None | Consumer GPU + fast system RAM |
 
-I use both every day. Hosted APIs are still better for frontier architectural tasks, while local models on {% device "yeti-cachy" %} handle private repo indexing, routine coding loops, classification, and experiments without a meter running.
+I use both every day. Hosted APIs are still better for frontier architectural tasks, while local models on {% device "yeti" %} handle private repo indexing, routine coding loops, classification, and experiments without a meter running.
 
 ### 5.3 Local Inference Tools & Custom Engines
 
@@ -1046,7 +1046,7 @@ By contrast, on [Qwen3.8-Flash-Next](/blog/local-inference/strata-on-an-rtx-4070
 
 ### 19.3 Measured MTP Speedups on the RTX 4070 12 GB
 
-Every result below was measured on {% device "yeti-cachy" %}:
+Every result below was measured on {% device "yeti" %}:
 
 {% wide %}
 | Model & Engine | Plain decode baseline | With MTP enabled | Speedup | Key MTP configuration |

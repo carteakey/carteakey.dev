@@ -23,7 +23,7 @@ Since my initial 53.2 tok/s run, three waves of tuning landed on this same 12 GB
 
 ## Where I was
 
-Earlier this week I thought the local inference stack on {% device "yeti-cachy" %} had hit its ceiling.
+Earlier this week I thought the local inference stack on {% device "yeti" %} had hit its ceiling.
 
 I'd squeezed [Qwen3.8-Flash-Next](/blog/local-inference/running-qwen3-8-flash-next-locally/) (a sparse MoE paired with a giant n-gram lookup table on NVMe) up to 20.8 tok/s on upstream llama.cpp master, and 27.1 tok/s with an experimental MTP draft branch and NVMe row prefetching.
 
@@ -83,14 +83,14 @@ Context length widens that gap further: both llama.cpp baselines were recorded o
   digits: 1,
   kicker: "Decode · RTX 4070 12 GB + 64 GB DDR5",
   title: "polystrata-lean on UD-IQ2_XS hits 76.7 tok/s, 3.7x faster than llama.cpp master",
-  source: "yeti-cachy serving checkpoints (2026-09-30 to 2026-11-28)",
+  source: "Yeti serving checkpoints (2026-09-30 to 2026-11-28)",
   n: 9,
   range: "20.8 to 76.7 tok/s"
 } %}
 
 ## How to run it in Strata
 
-All tests ran on {% device "yeti-cachy" %} under CachyOS with the CPU governor set to `performance`.
+All tests ran on {% device "yeti" %} under CachyOS with the CPU governor set to `performance`.
 
 | Setting | Strata | llama.cpp baseline | llama.cpp MTP |
 | --- | --- | --- | --- |

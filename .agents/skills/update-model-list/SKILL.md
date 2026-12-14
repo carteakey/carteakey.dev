@@ -78,7 +78,7 @@ Before editing the roster, systematically audit each provider's active generatio
 Always check the repository's own ground truth before finalizing rankings:
 - Inspect `src/snippets/` for live developer tooling and catalog fixes (e.g. `codex-missing-models-old-app-server.md` tracking `GPT-6.1 Sol`).
 - Inspect `src/notes/` for active author feedback on model speed, lingo, and workflow ergonomics (e.g. `tps-over-quality.md`, `opus-5-5-and-wait-what.md`, `recursive-self-improvement-in-small-models.md`).
-- Inspect `src/posts/local-inference/` and `src/_data/uses.yaml` for real homelab benchmarks on consumer hardware (`yeti-cachy`: RTX 4070 12GB VRAM, DDR5 hugepages, Strata / llama-swap).
+- Inspect `src/posts/local-inference/` and `src/_data/uses.yaml` for real homelab benchmarks on consumer hardware (Yeti: RTX 4070 12GB VRAM, DDR5 hugepages, Strata / llama-swap).
 
 ### 3. Strict Pruning Protocol
 - **Immediate Predecessor Replacement**: When a point release or major generation ships (e.g. GPT-6 Luna replacing GPT-5.6 Luna; Sonnet 5.5 replacing Sonnet 5), replace it cleanly. Do not keep both unless they serve genuinely distinct, active developer tasks.

@@ -8,8 +8,8 @@ import { isVisibleContent } from "./env.mjs";
 import { escapeHtml } from "./text.mjs";
 
 // ── Devices: linkable entities (src/devices/<slug>.md) ─────────────────────
-// {% device "yeti-cachy" %} links to /devices/yeti-cachy/ with its emoji + name;
-// {% device "yeti-cachy", "label" %} overrides the text. An unknown slug fails the
+// {% device "yeti" %} links to /devices/yeti/ with its emoji + name;
+// {% device "yeti", "label" %} overrides the text. An unknown slug fails the
 // build so a typo can't ship a dead link. The device page lists every post/note
 // that uses the shortcode via the `mentionsOf` filter.
 const DEVICES_DIR = path.resolve("src/devices");

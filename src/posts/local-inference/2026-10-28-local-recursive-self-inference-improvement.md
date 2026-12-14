@@ -14,7 +14,7 @@ tags:
 pinned: false
 ---
 
-My local coding agent runs on Qwen3.8-Flash-Next (a 125B MoE) served through my `strata-lean` fork and `llama-swap` on {% device "yeti-cachy" %}. On a 12 GB RTX 4070, that model fills almost the entire card. When I asked the agent to help tune its own inference engine, we hit an immediate wall: the agent and the benchmark share the same GPU.
+My local coding agent runs on Qwen3.8-Flash-Next (a 125B MoE) served through my `strata-lean` fork and `llama-swap` on {% device "yeti" %}. On a 12 GB RTX 4070, that model fills almost the entire card. When I asked the agent to help tune its own inference engine, we hit an immediate wall: the agent and the benchmark share the same GPU.
 
 In the cloud, an agent can spin up a separate VM while profiling. On a single homelab card, the moment the agent runs a benchmark script, it stops `llama-swap.service` and kills the server generating the agent's next token.
 

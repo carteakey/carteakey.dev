@@ -171,3 +171,8 @@
 /workouts /data/#workouts 301!
 /quotations/ /quotes/ 301!
 /quotations /quotes/ 301!
+
+# Renamed device page and homelab overview SVG
+/devices/yeti-cachy/ /devices/yeti/ 301!
+/devices/yeti-cachy /devices/yeti/ 301!
+/img/homelab/casakey-overview.svg /img/homelab/homelab-overview.svg 301!

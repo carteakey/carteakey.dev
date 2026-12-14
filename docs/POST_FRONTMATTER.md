@@ -76,7 +76,7 @@ lists every post/note that uses the shortcode under "Mentioned in".
 
 | Field | Effect |
 |---|---|
-| `title` | Page title and chip text (e.g. the hostname `yeti-cachy`) |
+| `title` | Page title and chip text (e.g. `Yeti`) |
 | `emoji` | Icon shown in the chip, page header, and index |
 | `aka` | Friendly name shown under the title |
 | `kind` | `machine` or `gear` |

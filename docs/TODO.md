@@ -33,7 +33,7 @@ Tracked in Notion (`carteakey.dev` → **Publishing Pipeline**), not here. Keep 
 
 ## Homelab
 
-- [#164](https://github.com/carteakey/carteakey.dev/issues/164) Refresh the CasaKey service diagram in `homelabbr` (`casakey-overview.svg`).
+- [#164](https://github.com/carteakey/carteakey.dev/issues/164) Refresh the homelab service diagram in `homelabbr` (`homelab-overview.svg`).
 
 ## Page pruning (2026-11)
 

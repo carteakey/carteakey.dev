@@ -12,7 +12,7 @@ tags:
 
 I was reading an [`r/RTX5080` thread](https://reddit.com/r/RTX5080/comments/1x5l236/) where people were panicking about 5090 wafer cannibalization, $250 per-pin power monitors, and denied RMAs. Half the comments sounded like prepper checklists - undervolting, turning off overclocks, running Noctua fans higher ("fans are expendable, silicon is not"), and buying backup cards just in case.
 
-My RTX 4070 on {% device "yeti-cachy" %} uses a standard 8-pin PCIe cable and pulls 200 W max, so I don't have to worry about 600 W 12VHPWR plugs melting. Still, if consumer GPUs keep getting squeezed by enterprise AI allocations, I'd like this $500 card to last as long as possible.
+My RTX 4070 on {% device "yeti" %} uses a standard 8-pin PCIe cable and pulls 200 W max, so I don't have to worry about 600 W 12VHPWR plugs melting. Still, if consumer GPUs keep getting squeezed by enterprise AI allocations, I'd like this $500 card to last as long as possible.
 
 So I logged 1 Hz NVML telemetry while running `llama-bench` (`Gemma 4 12B Q6_K`) and [Qwen3.8-Flash-Next](/blog/local-inference/running-qwen3-8-flash-next-locally/) on `Strata (dynamic expert cache)` across five power and clock profiles.
 

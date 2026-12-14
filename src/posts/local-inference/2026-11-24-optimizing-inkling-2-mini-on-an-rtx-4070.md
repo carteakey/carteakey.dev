@@ -16,7 +16,7 @@ tags:
 Four days after I published this, ISTA-DASLab released a 3.5-bit GSQ-RCO IQ3_S quant and DFlash 2 drafting landed in Strata and PolyStrata. On the same 12 GB card, PolyStrata with DFlash 2 now reaches **109.6 tok/s decode** and **2,431 tok/s prefill** at 256k context - see the [IQ3_S and DFlash 2 shootout](#breaking-past-100-tok-s-with-gsq-rco-iq3-s-and-dflash-2) below. I still keep the 4-bit UD-Q4_K_XL build beside it as `inkling-2-mini-q4`.
 {% endupdate %}
 
-I downloaded Thinking Machines Lab's Inkling 2 Mini (the 4-bit Unsloth Dynamic quant, 16.4 GiB plus its vision projector and DSpark drafter) onto {% device "yeti-cachy" %} expecting a quick drop-in on my 12 GB RTX 4070 and 64 GB of DDR5.
+I downloaded Thinking Machines Lab's Inkling 2 Mini (the 4-bit Unsloth Dynamic quant, 16.4 GiB plus its vision projector and DSpark drafter) onto {% device "yeti" %} expecting a quick drop-in on my 12 GB RTX 4070 and 64 GB of DDR5.
 
 It wouldn't even boot at first. Unsloth's prebuilt binary only knew the older architecture name, while the Hugging Face upload had already switched to the looped layout. A fresh llama.cpp master build loaded the file, then OOM'd right away because passing `-ngl 99` alongside `--fit on` aborts the fitter without warning. Once I fixed the flags, it crawled at **5.9 tok/s**.
 
@@ -235,7 +235,7 @@ Here's how live decode holds up on the 12 GB card (GSQ-RCO IQ3_S + DFlash 2 on `
   notes: [{ at: "68.9K", text: "cold first request,\nright after boot", dx: 60, dy: -10 }],
   kicker: "Decode · IQ3_S + DFlash 2 · live context",
   title: "Fresh decode holds ~109 t/s at 31 tokens, fades to ~45 t/s at 135K live context",
-  source: "PolyStrata poly.6 live log + shootout anchors (2026-11-28) · yeti-cachy 12 GB",
+  source: "PolyStrata poly.6 live log + shootout anchors (2026-11-28) · Yeti 12 GB",
   n: 17,
   range: "31 tok → 136.6K live context",
   unit: "t/s",

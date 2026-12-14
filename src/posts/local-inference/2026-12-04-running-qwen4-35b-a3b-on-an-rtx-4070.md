@@ -18,7 +18,7 @@ A week later, I tested ISTA-DASLab's 3.25-bit GSQ-RCO IQ3_XXS quant with DFlash 
 
 Alibaba shipped **Qwen4-35B-A3B** today, and it's essentially Qwen3.8-Flash-Next shrunk down to 35B total parameters (~3.8B active per token) with native vision, MTP, and a 20 GB n-gram table.
 
-I wanted it running on {% device "yeti-cachy" %} (12 GB RTX 4070 and 64 GB DDR5) without giving up quality on aggressive low-bit packs. So I grabbed Unsloth's **UD-Q4_K_XL** weights and paired them with the **Q8_0 PLE** table on NVMe, plus the Q8_0 MTP drafter and BF16 vision projector.
+I wanted it running on {% device "yeti" %} (12 GB RTX 4070 and 64 GB DDR5) without giving up quality on aggressive low-bit packs. So I grabbed Unsloth's **UD-Q4_K_XL** weights and paired them with the **Q8_0 PLE** table on NVMe, plus the Q8_0 MTP drafter and BF16 vision projector.
 
 On a fresh `llama.cpp` build, it ran at **37 tok/s** decode. Switching to Strata `0.1.74` (the `v0.2.26` tree) with MTP and elastic K8V4 cache jumped straight to **~119 tok/s** steady decode (peaking around 128 tok/s) and **3,024 tok/s** prefill, all inside 12 GB of VRAM. Moving to ISTA-DASLab's GSQ-RCO IQ3_XXS quant with DFlash 2 on Strata 0.1.77 later pushed the same card to **218.2 tok/s sampled** (**240.0 tok/s greedy**) and **3,443 to 3,527 tok/s** prefill.
 
@@ -175,7 +175,7 @@ After seeing other 12 GB setups clear 250 tok/s with DFlash 2 block drafting whi
   digits: 1,
   kicker: "Sampled decode · Qwen4-35B-A3B · 16-prompt A/B suite (T=1.0, top_p=0.95, top_k=20)",
   title: "GSQ-RCO IQ3_XXS + DFlash 2 nearly doubles daily-use sampled speed at 256k context",
-  source: "Local 16-prompt A/B run on yeti-cachy (RTX 4070 12 GB, powersave governor)",
+  source: "Local 16-prompt A/B run on Yeti (RTX 4070 12 GB, powersave governor)",
   n: 16
 } %}
 
@@ -190,7 +190,7 @@ Three things compound to give that jump. Swapping the 1,956 MiB Q8_0 MTP layer f
 
 The counterintuitive part is that DFlash 2 actually had *lower* draft acceptance than the old Q8_0 MTP (67.9% vs 78.1%) and still nearly doubled speed. On a 12 GB MoE card, every gigabyte a drafter uses comes straight out of the expert cache, and throughput is accepted tokens per pass times passes per second. Handing ~1.55 GiB back to the cache pushed Qwen4 up the steep part of the Zipf curve (21% to 54% of experts resident), so cutting PCIe stalls sped up every single pass. The reverse happens on Qwen3.8-Flash-Next (180B): it only caches about 11% of its experts in 12 GB either way, so a smaller drafter doesn't climb the hit-rate cliff and the higher-acceptance Q2_0 MTP still beats DFlash 2 (76.3 vs 72.4 tok/s).
 
-Two caveats from the run: all four arms ran under `powersave` on `yeti-cachy`, and Strata's cold-start PCIe probe twice caught the card in Gen1 ASPM (`8.0` to `8.2 GB/s`). That clamped `pcie_frac` to `0.20` and pulled the `int8` arm down to 198 tok/s sampled until I pinned `--pcie-frac 0.55`.
+Two caveats from the run: all four arms ran under `powersave` on Yeti, and Strata's cold-start PCIe probe twice caught the card in Gen1 ASPM (`8.0` to `8.2 GB/s`). That clamped `pcie_frac` to `0.20` and pulled the `int8` arm down to 198 tok/s sampled until I pinned `--pcie-frac 0.55`.
 
 ### Quality check before promoting
 
