@@ -9,20 +9,20 @@
 #   - `highlights` & `updates`: Crisp 1-liner dev/project updates rendered under
 #             "Building", gathered from git, Forge, commitActivity.json, and posts.
 #   - Reading, watching, workouts, and games populate automatically below.
-lastUpdated: 2026-11-09T14:45:00-05:00
+lastUpdated: 2026-12-14T11:40:00-05:00
 
 life:
   - text: "TODO (personal): Recent trip / travel or what life outside the terminal looks like right now."
     enabled: false
-  - text: "TODO (off-screen): Routine, Toronto fall/winter, or what I'm spending time on away from keyboards."
+  - text: "TODO (off-screen): Routine, Toronto winter, or what I'm spending time on away from keyboards."
     enabled: false
 
 highlights:
-  - 'Launch work on <a href="/projects/">Tokemon</a> (token and cost tracking across every coding agent), <a href="/projects/">Orcherd</a> (teams of coding agents in separate worktrees) and <a href="/blog/aidar-tracking-ai-writing-drift/">Aidar</a> (AI-era writing drift), plus a Lytte preview for self-hosted meeting notes.'
-  - 'Rooted my Hisense TV (<a href="/blog/alvidaa/alvidaa/">alvidaa</a>) to block its telemetry, run Doom, and replace the ad home screen with an on-TV Go launcher - plus logged my first vendor advisory (<code>VIDAA-PSIRT-2026-005</code>).'
+  - 'Still squeezing big models onto my 12 GB RTX 4070: <a href="/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/">Qwen4-35B-A3B</a> hit <strong>218 tok/s</strong> and <a href="/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/">Inkling 2 Mini</a> reached 109.6 tok/s, so I finally ranked my <a href="/notes/best-local-models-for-a-12gb-gpu/">top 3 local 12 GB models</a>.'
+  - 'Put <a href="https://orcherd.xyz">Orcherd</a> out in the wild (Show HN, X, and a Homebrew tap) for running coding-agent teams in git worktrees, and kept shipping on <a href="https://tokemon.lol">Tokemon</a> and <a href="/blog/alvidaa/">alvidaa</a>.'
 
 updates:
-  - 'Pushed <a href="/blog/local-inference/strata-on-an-rtx-4070/">Strata on the 12 GB 4070</a> from 53 up to <strong>70.4 tok/s</strong> on Qwen3.8-Flash-Next with <code>UD-IQ2_XS</code> and adaptive expert fetching.'
-  - "Built a live Before/After readability diff workbench into this site and switched my writing skill from scripts to conventions (models Goodhart every script you give them)."
-  - "Moved off Linear and my local vault: open dev work now lives in GitHub Issues, and shared agent context lives in Notion Forge with daily git snapshots."
-  - 'Added the Shipping charts below to plot monthly commits and top repos across 17 local checkouts, and put <a href="/projects/">Sortling</a> on the projects wall.'
+  - 'Moved new images out of this repo onto my own R2 store and spun up <a href="/walls/">/walls/</a> (<a href="https://walls.carteakey.dev">walls.carteakey.dev</a>) so my machines all wake up to the same wallpaper (<a href="/notes/from-a-heavy-git-history-to-walls/">the story</a>).'
+  - 'Gave this site a big quality-of-life pass: a <code>Cmd+K</code> search palette, better <code>/feed/</code> filters, <code>/llms.txt</code>, and proper contrast and accessibility checks.'
+  - 'Hid seven achievements and a Bloodborne-style Insight counter around the site (<a href="/colophon/#achievements">the ledger</a>), and switched <a href="/ask/">agentcart</a> over to my local Qwen4 model.'
+  - 'Still chipping away at <a href="https://l3ms.carteakey.dev">L3MS</a> in Rust, calibrating <a href="https://aidar.lol">Aidar</a>, and playtesting early builds of <a href="/projects/">Eighteen Dawns</a>.'
