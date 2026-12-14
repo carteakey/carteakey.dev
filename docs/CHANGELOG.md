@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.26.1] - 2026-12-14
+### Changed
+- Removed the redundant `Expanded on /now/ →` link from the homepage `Now shipping` header (`src/index.njk`), leaving `All projects →`.
+
 ## [2.26.0] - 2026-12-14
 ### Added
 - `/devices/` directory (`src/devices.njk`, registered in `src/_data/collectionViews.yaml` with persistent Grid/List view toggle and automatic cross-reference counts) plus 6 new device entity pages (`m2-air`, `m1-server`, `fx505`, `rpi`, `steam-deck`, `m3-pro`), updated `yeti-cachy.md` storage specs/log, wired `device:` slugs in `src/_data/uses.yaml` + `/uses/` link, and removed the legacy `/devices/` redirects in `src/_redirects`.
