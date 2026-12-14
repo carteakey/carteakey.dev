@@ -177,6 +177,10 @@ One-off audits decay fast - five months passed between my July Codex check and n
 
 ## Audit your own machine with `ssd-wear-audit`
 
+{% image_cc "./src/static/img/posts/auditing-my-fleet-for-ssd-wear-bernie.jpg",
+   "Bernie Sanders meme captioned: I am once again asking you to audit your SSD wear",
+   "w-1/2 mx-auto" %}
+
 I generalized the audit script and playbook - stripping out all of my personal hostnames and services - and published it in [`carteakey/skillrex`](https://github.com/carteakey/skillrex/blob/main/skills/ssd-wear-audit/SKILL.md) and on [the skills page](/ai/skills/ssd-wear-audit/). It checks Apple Silicon SMART wear, Linux `/proc/diskstats` (with optional Scrutiny SMART merging), per-process physical vs. logical writes and write amplification across all major harnesses, SQLite WAL/freelist health, hot macOS preference plists, and large release caches without needing `sudo`.
 
 Install it with:
