@@ -1,5 +1,5 @@
 ---
-layout: layouts/home.njk
+layout: layouts/now-archive.njk
 eleventyExcludeFromCollections: true
 title: "{{ 'YYYY-MM-DD' | archiveTitle }}"
 permalink: false

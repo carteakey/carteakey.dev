@@ -1,5 +1,6 @@
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { load } from "js-yaml";
 
 // Content guardrails for the rules documented in AGENTS.md and docs/DESIGN_LANGUAGE.md.
@@ -33,7 +34,103 @@ const CONTENT_DIRS = [
 const TAG_ALLOWLIST = new Set(["11ty", "iOS"]);
 const DESCRIPTION_MAX = 120;
 
+// Duplicate post thumbnails that already exist on origin/main. An exact
+// match against one of these groups warns instead of failing; any other
+// sharing of an `image` path fails. Remove an entry when its posts get
+// unique thumbnails.
+export const KNOWN_DUPLICATE_THUMBNAILS = [
+  {
+    image: "/img/blog-sketches/unique/alvidaa-stamp-trim.png",
+    files: [
+      "src/posts/alvidaa/2026-11-02-vidaa-telemetry.md",
+      "src/posts/alvidaa/2026-11-05-alvidaa-firmware-telemetry.md",
+    ],
+  },
+  {
+    image: "/img/blog-sketches/unique/local-llm-optimization-stamp-trim.png",
+    files: [
+      "src/posts/local-inference/2026-06-12-local-llm-optimization.md",
+      "src/posts/local-inference/2026-06-25-local-llm-optimization-v2.md",
+    ],
+  },
+  {
+    image:
+      "/img/blog-sketches/unique/running-qwen3-8-flash-next-locally-stamp-trim.png",
+    files: [
+      "src/posts/local-inference/2026-08-27-running-qwen3-8-flash-next-locally.md",
+      "src/posts/local-inference/2026-11-05-unsloth-dynamic-vs-gsq-quants.md",
+    ],
+  },
+  {
+    image: "/img/blog-sketches/unique/strata-on-an-rtx-4070-stamp-trim.png",
+    files: [
+      "src/posts/local-inference/2026-10-03-strata-on-an-rtx-4070.md",
+      "src/posts/local-inference/2026-10-28-local-recursive-self-inference-improvement.md",
+    ],
+  },
+];
+
 const problems = [];
+const warnings = [];
+
+// entries: [{ rel, image }] for non-template posts. Returns
+// { problems, warnings } where warnings cover allowlisted exact groups and
+// stale allowlist entries (known pairs no longer present).
+export function findDuplicateImageIssues(
+  entries,
+  knownDuplicates = KNOWN_DUPLICATE_THUMBNAILS,
+) {
+  const byImage = new Map();
+  for (const { rel, image } of entries || []) {
+    const key = String(image || "").trim();
+    if (!key) continue;
+    if (!byImage.has(key)) byImage.set(key, []);
+    byImage.get(key).push(rel);
+  }
+
+  const duplicateProblems = [];
+  const duplicateWarnings = [];
+  const matchedKnown = new Set();
+
+  const groupKey = (files) => [...files].sort().join("\n");
+
+  for (const known of knownDuplicates) {
+    const files = byImage.get(known.image) || [];
+    if (files.length > 1 && groupKey(files) === groupKey(known.files)) {
+      matchedKnown.add(known.image);
+    }
+  }
+
+  for (const [image, files] of byImage) {
+    if (files.length < 2) continue;
+    const sorted = [...files].sort();
+    const isKnown =
+      matchedKnown.has(image) &&
+      knownDuplicates.some(
+        (known) =>
+          known.image === image && groupKey(known.files) === groupKey(files),
+      );
+    if (isKnown) {
+      duplicateWarnings.push(
+        `duplicate \`image\` "${image}" shared by ${sorted.join(", ")} (known pre-existing pair; see KNOWN_DUPLICATE_THUMBNAILS)`,
+      );
+    } else {
+      duplicateProblems.push(
+        `duplicate \`image\` "${image}" shared by ${sorted.join(", ")} (every post needs a unique thumbnail)`,
+      );
+    }
+  }
+
+  for (const known of knownDuplicates) {
+    if (!matchedKnown.has(known.image)) {
+      duplicateWarnings.push(
+        `stale known duplicate thumbnail entry for "${known.image}" (${known.files.join(", ")}); remove it from KNOWN_DUPLICATE_THUMBNAILS`,
+      );
+    }
+  }
+
+  return { problems: duplicateProblems, warnings: duplicateWarnings };
+}
 
 function frontMatter(content) {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -62,6 +159,7 @@ function isTitleCase(tag) {
 }
 
 async function checkContentFiles() {
+  const postImageEntries = [];
   for (const dir of CONTENT_DIRS) {
     let files;
     try {
@@ -124,6 +222,7 @@ async function checkContentFiles() {
             `${rel}: missing \`image\` thumbnail (every post needs one; see .agents/skills/sketches)`,
           );
         } else {
+          postImageEntries.push({ rel, image: String(data.image) });
           if (!data.imageAlt)
             problems.push(`${rel}: has \`image\` but no \`imageAlt\``);
           if (!/^https?:/.test(String(data.image))) {
@@ -139,6 +238,10 @@ async function checkContentFiles() {
       }
     }
   }
+
+  const duplicateIssues = findDuplicateImageIssues(postImageEntries);
+  problems.push(...duplicateIssues.problems);
+  warnings.push(...duplicateIssues.warnings);
 }
 
 async function checkCollectionPages() {
@@ -204,6 +307,8 @@ async function main() {
   await checkCollectionPages();
   await checkProjects();
 
+  for (const warning of warnings) console.warn(`  ⚠ ${warning}`);
+
   if (problems.length > 0) {
     console.error(`\nContent checks failed (${problems.length}):`);
     for (const problem of problems) console.error(`  ✗ ${problem}`);
@@ -216,7 +321,12 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error(`Content checks could not run: ${error.message}`);
-  process.exitCode = 1;
-});
+const isMain =
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (isMain) {
+  main().catch((error) => {
+    console.error(`Content checks could not run: ${error.message}`);
+    process.exitCode = 1;
+  });
+}
