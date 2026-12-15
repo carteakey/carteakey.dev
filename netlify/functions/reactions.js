@@ -1,10 +1,15 @@
 import { Redis } from "@upstash/redis";
 import { logRuntimeError } from "./_runtime-log.js";
 
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN,
-});
+let defaultRedisClient;
+
+function getDefaultRedisClient() {
+  defaultRedisClient ??= new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN,
+  });
+  return defaultRedisClient;
+}
 
 const ALLOWED_REACTIONS = [
   "thumbs_up",
@@ -29,7 +34,7 @@ function createCountsObject(rawCounts = {}) {
   return { counts, total };
 }
 
-exports.handler = async function (event) {
+async function handleReactionsRequest(event, resolveRedis) {
   try {
     if (event.httpMethod === "GET") {
       const slug = event.queryStringParameters?.slug;
@@ -37,6 +42,7 @@ exports.handler = async function (event) {
         return { statusCode: 400, body: "Post slug is required" };
       }
 
+      const redis = resolveRedis();
       const rawCounts = await redis.hgetall(reactionKey(slug));
       const payload = createCountsObject(rawCounts);
       return { statusCode: 200, body: JSON.stringify(payload) };
@@ -55,6 +61,7 @@ exports.handler = async function (event) {
         return { statusCode: 400, body: "Unknown reaction" };
       }
 
+      const redis = resolveRedis();
       await redis.hincrby(reactionKey(slug), reaction, 1);
       const rawCounts = await redis.hgetall(reactionKey(slug));
       const payload = createCountsObject(rawCounts);
@@ -71,4 +78,13 @@ exports.handler = async function (event) {
     });
     return { statusCode: 500, body: `Error: ${error.message}` };
   }
-};
+}
+
+// Test seam: inject a fake Redis client with hgetall/hincrby.
+export function createHandler(redisClient) {
+  return (event) => handleReactionsRequest(event, () => redisClient);
+}
+
+export async function handler(event) {
+  return handleReactionsRequest(event, getDefaultRedisClient);
+}

@@ -1,86 +1,21 @@
 import { Redis } from "@upstash/redis";
+import {
+  getAliasCandidates,
+  resolveCanonicalSlug,
+} from "../../config/slugs.mjs";
 import { logRuntimeError } from "./_runtime-log.js";
 
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN,
-});
+let defaultRedisClient;
 
-const LEGACY_SLUG_ALIASES = {
-  "optimizing-gpt-oss-120b-local-inference": [
-    "optimizing gpt-oss-120b-local inference",
-  ],
-  "why-one-should-self-host-in-2025": [
-    "why-one-should-self-host-in-2024-draft",
-  ],
-  "exposing-local-llms-to-the-internet": [
-    "exposing-local-llms-to-the-internet-draft",
-  ],
-  "mounting-additional-drives-in-wsl2": [
-    "mounting-additional-drives-in-wsl2-draft",
-  ],
-  "guide-to-forcing-or-blocking-windows-updates": [
-    "guide-to-forcing-or-blocking-windows-updates-draft",
-  ],
-  "remoting-into-wsl2-externally-the-easy-way": [
-    "remoting-into-wsl2-externally-the-simple-way",
-  ],
-};
-
-const CANONICAL_BY_ALIAS = Object.entries(LEGACY_SLUG_ALIASES).reduce(
-  (acc, [canonicalSlug, aliases]) => {
-    aliases.forEach((aliasSlug) => {
-      acc[aliasSlug] = canonicalSlug;
-    });
-    return acc;
-  },
-  {},
-);
-
-function splitSlugNamespace(slug) {
-  const parts = slug.split(":");
-  if (parts.length < 2) {
-    return { namespace: "", baseSlug: slug };
-  }
-
-  const namespace = `${parts.shift()}:`;
-  return { namespace, baseSlug: parts.join(":") };
+function getDefaultRedisClient() {
+  defaultRedisClient ??= new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN,
+  });
+  return defaultRedisClient;
 }
 
-function withNamespace(namespace, slug) {
-  return `${namespace}${slug}`;
-}
-
-function toHyphenSlug(slug) {
-  return slug.trim().replace(/\s+/g, "-");
-}
-
-function resolveCanonicalSlug(slug) {
-  const { namespace, baseSlug } = splitSlugNamespace(slug);
-  const canonicalBaseSlug =
-    CANONICAL_BY_ALIAS[baseSlug] ||
-    (baseSlug.includes(" ") ? toHyphenSlug(baseSlug) : baseSlug);
-  return withNamespace(namespace, canonicalBaseSlug);
-}
-
-function getAliasCandidates(canonicalSlug) {
-  const { namespace, baseSlug } = splitSlugNamespace(canonicalSlug);
-  const explicitAliases = LEGACY_SLUG_ALIASES[baseSlug] || [];
-  const aliases = [...explicitAliases];
-
-  if (baseSlug.includes("-")) {
-    const spaceVariant = baseSlug.replace(/-/g, " ");
-    if (spaceVariant !== baseSlug) {
-      aliases.push(spaceVariant);
-    }
-  }
-
-  return [...new Set(aliases)].map((aliasBaseSlug) =>
-    withNamespace(namespace, aliasBaseSlug),
-  );
-}
-
-async function mergeLegacyCounters(canonicalSlug, counterName) {
+async function mergeLegacyCounters(redis, canonicalSlug, counterName) {
   const aliasSlugs = getAliasCandidates(canonicalSlug);
   if (!aliasSlugs.length) {
     return;
@@ -109,7 +44,7 @@ async function mergeLegacyCounters(canonicalSlug, counterName) {
   }
 }
 
-exports.handler = async function (event, context) {
+async function handleUpvoteRequest(event, resolveRedis) {
   try {
     let slug;
 
@@ -122,9 +57,10 @@ exports.handler = async function (event, context) {
         return { statusCode: 400, body: "Post slug is required" };
       }
 
+      const redis = resolveRedis();
       const canonicalSlug = resolveCanonicalSlug(slug);
-      await mergeLegacyCounters(canonicalSlug, "upvotes");
-      await mergeLegacyCounters(canonicalSlug, "views");
+      await mergeLegacyCounters(redis, canonicalSlug, "upvotes");
+      await mergeLegacyCounters(redis, canonicalSlug, "views");
 
       // Get current upvote count
       const count = (await redis.get(`upvotes:${canonicalSlug}`)) || 0;
@@ -156,9 +92,10 @@ exports.handler = async function (event, context) {
         return { statusCode: 400, body: "Post slug is required" };
       }
 
+      const redis = resolveRedis();
       const canonicalSlug = resolveCanonicalSlug(slug);
-      await mergeLegacyCounters(canonicalSlug, "upvotes");
-      await mergeLegacyCounters(canonicalSlug, "views");
+      await mergeLegacyCounters(redis, canonicalSlug, "upvotes");
+      await mergeLegacyCounters(redis, canonicalSlug, "views");
 
       // Increment upvote count using Redis INCR
       const count = await redis.incr(`upvotes:${canonicalSlug}`);
@@ -185,4 +122,13 @@ exports.handler = async function (event, context) {
     });
     return { statusCode: 500, body: `Error: ${error.message}` };
   }
-};
+}
+
+// Test seam: inject a fake Redis client with get/set/del/incr.
+export function createHandler(redisClient) {
+  return (event) => handleUpvoteRequest(event, () => redisClient);
+}
+
+export async function handler(event) {
+  return handleUpvoteRequest(event, getDefaultRedisClient);
+}
