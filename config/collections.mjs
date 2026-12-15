@@ -2,6 +2,9 @@
 // snippets, notes, sheets, TIL and quotations.
 import {
   SHOW_HIDDEN_CONTENT,
+  isFutureDated,
+  isRenderableContent,
+  isSyndicatableContent,
   isVisibleContent,
   shouldHideContent,
 } from "./env.mjs";
@@ -66,18 +69,78 @@ export function selectFeaturedPost(
 // draft posts stay out regardless of the dev SHOW_HIDDEN policy, and order is
 // purely by date (no pinned boost) so both feeds emit identical URLs.
 export function selectSyndicatedPosts(posts, { now = new Date() } = {}) {
-  const nowTime = new Date(now).getTime();
   const timeOf = (post) => new Date(post?.date).getTime();
   return (posts || [])
-    .filter(
-      (post) =>
-        post?.url &&
-        post.data?.hidden !== true &&
-        post.data?.draft !== true &&
-        Number.isFinite(timeOf(post)) &&
-        timeOf(post) <= nowTime,
-    )
+    .filter((post) => isSyndicatableContent(post, { now }))
     .sort((a, b) => timeOf(b) - timeOf(a));
+}
+
+// Raw-text (.txt) companions exist only for items that render in this build,
+// so production hidden/future-dated items emit neither HTML nor raw.txt.
+// Public drafts keep theirs, matching their rendered pages.
+const RAW_TYPES = ["posts", "snippets", "prompts", "notes", "til", "lexicon"];
+const RAW_SOURCE_DIRS = [
+  "/posts/",
+  "/snippets/",
+  "/prompts/",
+  "/notes/",
+  "/til/",
+  "/lexicon/",
+  "/reviews/",
+];
+
+export function selectRawPages(items, nowOrOptions) {
+  return (items || []).filter((item) => {
+    if (!item?.url || !isRenderableContent(item, nowOrOptions)) return false;
+    const tags = item.data?.tags || [];
+    const inputPath = item.inputPath || "";
+    return (
+      RAW_TYPES.some((t) => tags.includes(t)) ||
+      RAW_SOURCE_DIRS.some((dir) => inputPath.includes(dir))
+    );
+  });
+}
+
+// Sitemaps share one public inventory. Hidden, future-dated, and draft items
+// are always out (public drafts stay rendered and listed, just unindexed),
+// as are template files, sitemap files themselves, and anything excluded
+// from collections. The inventory partitions exhaustively into posts,
+// snippets, and pages so /sitemap.xml and the child sitemaps cannot drift.
+const SITEMAP_URL = /^\/sitemap(?:-[a-z]+)?\.xml$/;
+const TEMPLATE_PATH = /(^|\/)_(?:template)(?:\.|\/)|\/1990-01-01-template\./;
+
+export function isSitemapEntry(item, { now = new Date() } = {}) {
+  if (!item?.url || item.data?.permalink === false) return false;
+  if (item.data?.eleventyExcludeFromCollections) return false;
+  if (item.data?.hidden === true || item.data?.draft === true) return false;
+  if (isFutureDated(item, now)) return false;
+  if (SITEMAP_URL.test(item.url)) return false;
+  if (TEMPLATE_PATH.test(item.inputPath || "")) return false;
+  return true;
+}
+
+export function sitemapPartitionOf(item) {
+  const tags = item?.data?.tags || [];
+  const inputPath = item?.inputPath || "";
+  if (tags.includes("posts") || inputPath.includes("/posts/")) return "posts";
+  if (tags.includes("snippets") || inputPath.includes("/snippets/")) {
+    return "snippets";
+  }
+  return "pages";
+}
+
+export function selectSitemapInventory(items, { now = new Date() } = {}) {
+  return (items || [])
+    .filter((item) => isSitemapEntry(item, { now }))
+    .sort((a, b) => String(a.url).localeCompare(String(b.url)));
+}
+
+export function partitionSitemapInventory(items) {
+  const partitions = { posts: [], snippets: [], pages: [] };
+  for (const item of items || []) {
+    partitions[sitemapPartitionOf(item)].push(item);
+  }
+  return partitions;
 }
 
 export function registerCollections(eleventyConfig) {
@@ -246,27 +309,29 @@ export function registerCollections(eleventyConfig) {
 
   // Collection for raw.txt generation
   eleventyConfig.addCollection("rawPages", function (collectionApi) {
-    const types = ["posts", "snippets", "prompts", "notes", "til", "lexicon"];
-    const sourceDirs = [
-      "/posts/",
-      "/snippets/",
-      "/prompts/",
-      "/notes/",
-      "/til/",
-      "/lexicon/",
-      "/reviews/",
-    ];
-    return collectionApi.getAll().filter((item) => {
-      if (!item.url) return false; // skip items without a URL
-      if (shouldHideContent(item)) return false;
-      const tags = item.data.tags || [];
-      const inputPath = item.inputPath || "";
-      return (
-        types.some((t) => tags.includes(t)) ||
-        sourceDirs.some((dir) => inputPath.includes(dir))
-      );
+    return selectRawPages(collectionApi.getAll(), { now: new Date() });
+  });
+
+  // Sitemap inventory: one filtered set, partitioned for the child sitemaps.
+  // /sitemap.xml renders sitemapAll; children render their partition.
+  eleventyConfig.addCollection("sitemapAll", function (collectionApi) {
+    return selectSitemapInventory(collectionApi.getAll(), {
+      now: new Date(),
     });
   });
+
+  for (const partition of ["posts", "snippets", "pages"]) {
+    eleventyConfig.addCollection(
+      `sitemap${partition[0].toUpperCase()}${partition.slice(1)}`,
+      function (collectionApi) {
+        return partitionSitemapInventory(
+          selectSitemapInventory(collectionApi.getAll(), {
+            now: new Date(),
+          }),
+        )[partition];
+      },
+    );
+  }
 
   // Add a collection for now page lookbacks
   eleventyConfig.addCollection("nowLookback", function (collectionApi) {

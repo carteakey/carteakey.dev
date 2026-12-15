@@ -61,8 +61,12 @@ jobs:
             images-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Build site
+        # Production build: the publishing test. Hidden/future-dated
+        # suppression only applies when ELEVENTY_ENV=production.
         # prebuild runs check:version, check:content, check:design, then Eleventy + Tailwind.
         # No secrets are set here on purpose: every data module must fall back cleanly.
+        env:
+          ELEVENTY_ENV: production
         run: pnpm run build
 
       - name: Verify built output
