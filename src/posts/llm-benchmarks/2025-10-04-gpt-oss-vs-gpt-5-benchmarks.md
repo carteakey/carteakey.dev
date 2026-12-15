@@ -19,7 +19,7 @@ Just out of curiosity, I wanted to see how well GPT‑OSS (the 120B variant) per
 Scope and ground rules:
 - Same prompt text wherever possible (copied from GPT‑5’s examples).
 - Zero-shot - What you see is what you get, no follow-up prompting or corrections.
-- Unquantized 120B running on my measly RTX 4070. See my [previous post](https://carteakey.dev/optimizing%20gpt-oss-120b-local%20inference/) for details on how I got it running.
+- Unquantized 120B running on my measly RTX 4070. See my [previous post](/blog/local-inference/optimizing-gpt-oss-120b-local-inference/) for details on how I got it running.
 
 
 The tasks (all single‑file web apps):

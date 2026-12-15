@@ -1,5 +1,6 @@
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
 
 const outputDir = path.resolve(process.argv[2] || "_site");
@@ -225,6 +226,277 @@ function verifySamePageAnchors(html, label) {
   }
 }
 
+// Local link verification: every local or same-origin URL in the built HTML
+// must resolve to a file under _site/ or to a rule in src/_redirects. Pure
+// helpers below are exported for unit tests; the scan itself runs in main().
+
+const LINK_TAG =
+  /<(a|link|img|source|script|video|audio|embed|iframe)\b[^>]*>/gi;
+
+export function pageUrlPath(relativePath) {
+  const normalized = `/${relativePath.split(path.sep).join("/")}`;
+  if (normalized.endsWith("/index.html")) {
+    return normalized.slice(0, -"index.html".length);
+  }
+  return normalized;
+}
+
+export function extractLinkUrls(html) {
+  const body = html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, "");
+  const urls = [];
+
+  for (const match of body.matchAll(LINK_TAG)) {
+    const tag = match[0];
+    const attr = (name) =>
+      tag.match(
+        new RegExp(`(?<![-\\w:])${name}\\s*=\\s*"([^"]*)"`, "i"),
+      )?.[1] ??
+      tag.match(new RegExp(`(?<![-\\w:])${name}\\s*=\\s*'([^']*)'`, "i"))?.[1];
+
+    const href = attr("href");
+    if (href) urls.push(href);
+    const src = attr("src");
+    if (src) urls.push(src);
+    const srcset = attr("srcset");
+    if (srcset) {
+      for (const candidate of srcset.split(",")) {
+        const url = candidate.trim().split(/\s+/)[0];
+        if (url) urls.push(url);
+      }
+    }
+  }
+
+  return urls;
+}
+
+export function classifyLocalPath(rawValue, pagePath = "/") {
+  if (typeof rawValue !== "string") return null;
+  const value = rawValue.trim();
+  if (!value || value.startsWith("#")) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^https?:\/\//i.test(value)) {
+    return null;
+  }
+
+  let url;
+  try {
+    if (value.startsWith("//")) {
+      url = new URL(value, siteOrigin);
+    } else if (/^https?:\/\//i.test(value)) {
+      url = new URL(value);
+      if (url.origin !== siteOrigin) return null;
+    } else {
+      url = new URL(value, `${siteOrigin}${pagePath}`);
+    }
+  } catch {
+    return null;
+  }
+  if (url.origin !== siteOrigin) return null;
+
+  try {
+    return decodeURIComponent(url.pathname);
+  } catch {
+    return url.pathname;
+  }
+}
+
+export function parseRedirects(text) {
+  const rules = [];
+
+  for (const line of text.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const parts = trimmed.split(/\s+/);
+    if (parts.length < 2) continue;
+
+    let from = parts[0];
+    try {
+      from = decodeURIComponent(from);
+    } catch {
+      /* keep the raw from-path */
+    }
+    rules.push({ from, to: parts[1] });
+  }
+
+  return rules;
+}
+
+function splitPath(value) {
+  const parts = value.split("/");
+  return parts.filter(
+    (segment, index) =>
+      !(segment === "" && (index === 0 || index === parts.length - 1)),
+  );
+}
+
+function matchPattern(pattern, pathname) {
+  const patternSegments = splitPath(pattern);
+  const pathSegments = splitPath(pathname);
+  const params = {};
+  let splat = "";
+
+  for (let i = 0; i < patternSegments.length; i++) {
+    const segment = patternSegments[i];
+    const isLast = i === patternSegments.length - 1;
+
+    if ((segment === ":splat" || segment === "*") && isLast) {
+      splat = pathSegments.slice(i).join("/");
+      return { params, splat };
+    }
+    if (i >= pathSegments.length) return null;
+    if (segment.startsWith(":")) {
+      params[segment.slice(1)] = pathSegments[i];
+    } else if (segment === "*") {
+      params.splat = pathSegments[i];
+    } else if (segment !== pathSegments[i]) {
+      return null;
+    }
+  }
+
+  return pathSegments.length === patternSegments.length
+    ? { params, splat }
+    : null;
+}
+
+export function matchRedirect(rules, pathname) {
+  for (const rule of rules) {
+    const match = matchPattern(rule.from, pathname);
+    if (match) return { rule, ...match };
+  }
+  return null;
+}
+
+function fileHit(sitePaths, pathname) {
+  const withoutSlash =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+  const candidates = [
+    pathname,
+    withoutSlash,
+    `${withoutSlash}/`,
+    pathname.endsWith("/") ? `${pathname}index.html` : `${pathname}/index.html`,
+    `${withoutSlash}.html`,
+  ];
+  return candidates.some((candidate) => sitePaths.has(candidate));
+}
+
+export function resolveLocalPath(pathname, { sitePaths, redirects }) {
+  const seen = new Set();
+  let current = pathname;
+
+  for (let hop = 0; hop <= 5; hop++) {
+    if (fileHit(sitePaths, current)) {
+      return { ok: true, via: hop === 0 ? "file" : "redirect", path: current };
+    }
+
+    const match = matchRedirect(redirects, current);
+    if (!match) return { ok: false, via: null, path: current };
+    if (seen.has(current)) {
+      return { ok: false, via: "redirect", path: current, reason: "loop" };
+    }
+    seen.add(current);
+
+    const { rule, params, splat } = match;
+    const target = rule.to
+      .replaceAll(":splat", splat)
+      .replace(/:([A-Za-z0-9_]+)/g, (whole, name) => params[name] ?? whole);
+
+    if (/^https?:\/\//i.test(target) && !target.startsWith(siteOrigin)) {
+      return { ok: true, via: "redirect", path: current };
+    }
+    if (target.startsWith("#")) {
+      return { ok: true, via: "redirect", path: current };
+    }
+
+    try {
+      const targetPath = target.split("#")[0].split("?")[0];
+      current = decodeURIComponent(new URL(targetPath, siteOrigin).pathname);
+    } catch {
+      return { ok: true, via: "redirect", path: current };
+    }
+  }
+
+  return { ok: false, via: "redirect", path: current, reason: "chain" };
+}
+
+async function buildSitePathSet() {
+  const files = await walk(outputDir);
+  const paths = new Set();
+
+  for (const file of files) {
+    const urlPath = `/${path.relative(outputDir, file).split(path.sep).join("/")}`;
+    paths.add(urlPath);
+    if (urlPath.endsWith("/index.html")) {
+      paths.add(urlPath.slice(0, -"index.html".length));
+      paths.add(urlPath.slice(0, -"/index.html".length) || "/");
+    }
+  }
+
+  return paths;
+}
+
+async function loadRedirectRules() {
+  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.resolve("src/_redirects"),
+    path.join(scriptDir, "..", "src", "_redirects"),
+    path.join(outputDir, "_redirects"),
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      return parseRedirects(await readFile(candidate, "utf8"));
+    } catch {
+      /* try the next candidate */
+    }
+  }
+
+  return [];
+}
+
+async function verifyLocalLinks() {
+  const sitePaths = await buildSitePathSet();
+  const redirects = await loadRedirectRules();
+  const htmlFiles = (await walk(outputDir)).filter((file) =>
+    file.endsWith(".html"),
+  );
+  const broken = new Map();
+  let checked = 0;
+
+  for (const file of htmlFiles) {
+    const pagePath = pageUrlPath(path.relative(outputDir, file));
+    const html = await readFile(file, "utf8");
+
+    for (const raw of extractLinkUrls(html)) {
+      const pathname = classifyLocalPath(raw, pagePath);
+      if (pathname === null) continue;
+      checked++;
+
+      const resolved = resolveLocalPath(pathname, { sitePaths, redirects });
+      if (!resolved.ok) {
+        const key = `${pagePath}\n${pathname}`;
+        if (!broken.has(key)) broken.set(key, { pagePath, raw, pathname });
+      }
+    }
+  }
+
+  for (const { pagePath, raw, pathname } of broken.values()) {
+    check(
+      false,
+      `Broken local link on ${pagePath}: ${raw} (resolved: ${pathname})`,
+    );
+  }
+  if (broken.size === 0) {
+    check(
+      true,
+      `Local links resolve against built site and redirects (${checked} checked)`,
+    );
+  }
+}
+
 async function main() {
   const home = await readOutput("index.html");
   const archive = await readOutput("blog/index.html");
@@ -324,6 +596,8 @@ async function main() {
     );
   }
 
+  await verifyLocalLinks();
+
   await verifyMetadata(home, "Home page");
   await verifySocialPreview(home, "Home page");
   if (representativePost) {
@@ -348,7 +622,13 @@ async function main() {
   console.log(`\n${passes.length} UI smoke checks passed.`);
 }
 
-main().catch((error) => {
-  console.error(`UI verification could not run: ${error.message}`);
-  process.exitCode = 1;
-});
+const isMainModule =
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isMainModule) {
+  main().catch((error) => {
+    console.error(`UI verification could not run: ${error.message}`);
+    process.exitCode = 1;
+  });
+}

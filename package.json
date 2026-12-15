@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@11.5.0",
   "scripts": {
-    "prebuild": "node ./utils/check-version.mjs && node ./utils/check-content.mjs && node ./utils/check-design.mjs && node ./utils/clean-build.mjs",
+    "prebuild": "node ./utils/check-version.mjs && node ./utils/check-content.mjs && node ./utils/check-design.mjs && node ./utils/check-collections.mjs && node ./utils/clean-build.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
     "build": "npm-run-all -s build:*",
     "build:11ty": "eleventy",
@@ -19,7 +19,7 @@
     "start:css": "tailwindcss -i ./src/static/css/tailwind.css -o ./_site/css/tailwind.css --watch --postcss",
     "debug": "DEBUG=* eleventy",
     "test": "node --test \"test/**/*.test.mjs\"",
-    "check": "npm-run-all -s check:* verify",
+    "check": "npm-run-all -s check:version check:content check:design check:collections verify",
     "check:collections": "node ./utils/check-collections.mjs",
     "check:content": "node ./utils/check-content.mjs",
     "check:design": "node ./utils/check-design.mjs",

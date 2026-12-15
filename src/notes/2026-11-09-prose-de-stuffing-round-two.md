@@ -10,7 +10,7 @@ tags:
   - LLMs
 ---
 
-After [Part 1 on de-stuffing benchmark logs](/notes/2026-10-18-gemini-4-argon-and-the-great-prose-de-stuffing/), I ran a second round today across seven more posts: both [Alvidaa](/blog/alvidaa/alvidaa/) TV-rooting writeups, [Herding](/blog/herding-multi-agent-teams/), [Unsloth UD vs GSQ](/blog/local-inference/unsloth-dynamic-vs-gsq-quants/), [local recursive inference tuning](/blog/local-inference/local-recursive-self-inference-improvement/), [Strata](/blog/local-inference/strata-on-an-rtx-4070/), and [overfit inference engines](/blog/local-inference/the-rise-of-overfit-inference-engines/).
+After [Part 1 on de-stuffing benchmark logs](/notes/gemini-4-argon-and-the-great-prose-de-stuffing/), I ran a second round today across seven more posts: both [Alvidaa](/blog/alvidaa/alvidaa/) TV-rooting writeups, Herding, [Unsloth UD vs GSQ](/blog/local-inference/unsloth-dynamic-vs-gsq-quants/), [local recursive inference tuning](/blog/local-inference/local-recursive-self-inference-improvement/), [Strata](/blog/local-inference/strata-on-an-rtx-4070/), and [overfit inference engines](/blog/local-inference/the-rise-of-overfit-inference-engines/).
 
 A few things broke in interesting ways, and the fixes went straight back into my `human-writer` skill:
 
