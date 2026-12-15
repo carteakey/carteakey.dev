@@ -243,7 +243,7 @@ export function pageUrlPath(relativePath) {
 
 export function extractLinkUrls(html) {
   const body = html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, "$1")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
     .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, "");
   const urls = [];
@@ -404,8 +404,16 @@ export function resolveLocalPath(pathname, { sitePaths, redirects }) {
       .replaceAll(":splat", splat)
       .replace(/:([A-Za-z0-9_]+)/g, (whole, name) => params[name] ?? whole);
 
-    if (/^https?:\/\//i.test(target) && !target.startsWith(siteOrigin)) {
-      return { ok: true, via: "redirect", path: current };
+    if (/^https?:\/\//i.test(target)) {
+      let origin = null;
+      try {
+        origin = new URL(target).origin;
+      } catch {
+        /* unparseable absolute target counts as external */
+      }
+      if (origin !== siteOrigin) {
+        return { ok: true, via: "redirect", path: current };
+      }
     }
     if (target.startsWith("#")) {
       return { ok: true, via: "redirect", path: current };

@@ -95,6 +95,14 @@ describe("extractLinkUrls", () => {
       "/img/a-512.png",
     ]);
   });
+
+  it("extracts script src while ignoring inline script bodies", () => {
+    const html = `
+      <script src="/static/js/app.js"></script>
+      <script>const fake = "<a href='/nope/'>"</script>
+    `;
+    assert.deepEqual(extractLinkUrls(html), ["/static/js/app.js"]);
+  });
 });
 
 describe("parseRedirects", () => {
