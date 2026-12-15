@@ -193,6 +193,12 @@ picture {
   box-shadow: none;
 }
 
+/* Keep labels readable on portrait diagrams without enlarging regular photos. */
+.post-body picture > img.sketch-tall {
+  max-height: none;
+  max-width: min(100%, 36rem);
+}
+
 /* Global picture img fallback */
 picture img {
   max-width: 100%;

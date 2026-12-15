@@ -227,6 +227,8 @@ Only record measured numbers and exact commands; never invent tier branding or s
 
 Use for spatial structure that would otherwise be ASCII box art. Made with the `sketches` skill (Part B), placed with `{% image_cc %}` and the class `sketch-draw` (dark-mode treatment plus a left-to-right ink wipe when scrolled into view). Not for file trees, logs, or tables.
 
+For tall flowcharts with small labels, pass `"sketch-draw sketch-tall"` as the class argument to `{% image_cc %}`. This lifts the usual image height limit and keeps the drawing within the text column, up to 36rem wide.
+
 ## Deliberately Retired / Avoid
 
 - Raw `<div>`/`<svg>` blocks, Tailwind utility stacks, and Alpine widgets written directly into a post. Use a documented primitive, or propose a new shared one first (AGENTS.md rule 5).

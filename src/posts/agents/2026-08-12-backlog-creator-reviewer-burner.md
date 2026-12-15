@@ -3,8 +3,9 @@ title: My Backlog Now Has a Creator, a Reviewer, and a Burner
 description: "A three-skill loop that finds useful work, challenges the plan, ships it, and checks whether Done is actually true."
 image: /img/blog-sketches/unique/backlog-creator-reviewer-burner-stamp-trim.png
 imageAlt: "Monochrome pencil sketch of a stack of ticket cards inspected with a magnifying glass, a small stove burning one card, and a checkmark on the top card"
-seoDescription: "A three-skill workflow using Backlog Creator, Reviewer, and Burner to discover, verify, implement, and audit work across many repositories."
+seoDescription: "How I route issues to Backlog Burner or Night Shift on Orcherd, and why all five PRs from the first run needed a second review."
 date: 2026-08-12
+updated: 2026-12-14
 giscusTerm: "/blog/agents/backlog-creator-reviewer-burner/"
 authored_by: ai-assisted
 tags:
@@ -14,6 +15,15 @@ hidden: true
 draft: true
 pinned: false
 featured: false
+sources:
+  - title: "l3ms serving profiles and README"
+    author: carteakey
+    url: https://github.com/carteakey/l3ms/pull/58
+    contribution: "The reviewed commit that the README worker needed before the profiles merged."
+  - title: "Orcherd issue #79"
+    author: carteakey
+    url: https://github.com/carteakey/orcherd/issues/79
+    contribution: "The Vibe process detection bug that interrupted notifications during the shift."
 ---
 
 I asked an agent to clear my backlogs. It did. Then I asked it to find more work.
@@ -63,7 +73,7 @@ The Creator's useful output is not a giant list. It is a small packet: current r
 
 The first version handed that packet directly to the Burner. After using it for real, I changed the default route:
 
-{% image_cc "./src/static/img/diagrams/backlog-creator-reviewer-burner-loop.png", "Four-step loop: Creator, then Reviewer (pre), then Burner, then Reviewer (post), with a remediation arrow from Reviewer (post) back to Burner", "sketch-draw", "The default route. Remediation loops back to the Burner until the post-review passes." %}
+{% image_cc "./src/static/img/diagrams/backlog-creator-reviewer-burner-loop.png", "Four-step loop: Creator, then Reviewer (pre), then Burner, then Reviewer (post), with a remediation arrow from Reviewer (post) back to Burner", "sketch-draw", "The original loop. Remediation goes back to the Burner until the post-review passes." %}
 
 The Reviewer gets first refusal.
 
@@ -114,9 +124,51 @@ But the expensive failure isn't "the agent read the repository twice." It's "the
 
 The loop is asymmetrical on purpose: broad discovery once, bounded implementation, adversarial verification, then narrow remediation. I still don't let it merge automatically. Draft pull requests stay the handoff point, and humans still decide when code ships.
 
+## December 2026 update: adding repository reviews and Night Shift
+
+The first Night Shift on [l3ms](https://github.com/carteakey/l3ms) had **five pull requests ready for me in 42 minutes. All five failed their first review.**
+
+By December, Creator, Reviewer and Burner kept individual repositories tidy, but I was still running each repository interactively and repeating discovery every time a batch switched from planning to execution.
+
+{% image_cc "./src/static/img/diagrams/backlog-creator-reviewer-burner-night-shift.png", "Astra reviews the repo. Backlog Creator proposes issues and Backlog Reviewer checks them. I approve each issue for either interactive Burner or Night Shift on Orcherd. Post-review sends fixes back to the same executor or hands me the PR for a decision before the next cycle.", "sketch-draw sketch-tall", "One executor per issue. If the review finds a gap, the same branch gets another round." %}
+
+Astra, the agent I use for whole-repo reviews, saves its findings in `REPO-REVIEW.md` alongside the commit SHA and a note about any local edits it saw. Creator checks what's changed on the default branch and looks for existing issues and PRs. Reviewer checks the scope and the commands the builder can use to prove the fix.
+
+I get one table to approve. For each issue I can see what it depends on, who will build it and whether the agent can merge it. I picked **review PRs** for all five.
+
+Backlog Burner is still the one I use when I want to work through a messy backlog with an agent. For work I can leave unattended, Night Shift gives each builder an isolated worktree through [Orcherd](https://github.com/carteakey/orcherd).
+
+Inside Night Shift, a model from a different family reviews each diff independently. It can send the work back to the builder. After the shift, I can run Backlog Reviewer across the batch to check the remote PRs, CI and tracker against the original issues.
+
+### What happened on the first shift
+
+I pick the builder by what can go wrong and how easily I can check the result. A small change to the reload logic can leave the server down. That went to Gemini Neon. The script changes had repeatable offline tests, so Gemini Hydrogen and DeepSeek Flash via Vibe took those.
+
+A separate Neon session supervised up to two cloud builders and one local builder at a time. The times overlap.
+
+| Pull request | Builder → reviewer | Min |
+|---|---|---:|
+| [#57 · Benchmark CI](https://github.com/carteakey/l3ms/pull/57) | DeepSeek → Neon | 17 |
+| [#58 · Serving profiles](https://github.com/carteakey/l3ms/pull/58) | Neon → DeepSeek | 21 |
+| [#59 · Reload and rollback](https://github.com/carteakey/l3ms/pull/59) | Neon → DeepSeek | 15 |
+| [#61 · README](https://github.com/carteakey/l3ms/pull/61) | Local Qwen4 → Neon | 8 |
+| [#60 · Script inventory](https://github.com/carteakey/l3ms/pull/60) | Hydrogen → DeepSeek | 21 |
+
+The README update depended on the new serving profiles. DeepSeek had approved the change, but the PR was still open. A worker starting from `main` would still see the old profiles. Night Shift started the README branch from the reviewed commit on [PR #58](https://github.com/carteakey/l3ms/pull/58). The script inventory branched from the benchmark CI changes the same way.
+
+Qwen4 35B A3B ran locally on my RTX 4070 through `pi` and `llama-swap`. Gemini Neon sent the README back with four blockers, including a broken section link. Qwen fixed them in under a minute and checked all 44 local links, right down to the anchors. On the benchmark ticket, Neon caught a shell script overwriting an existing `EXIT` trap.
+
+**All five passed on the second round.** The supervisor can move a ticket to a stronger model if the builder misunderstands the task. That never happened on this run, so escalation is still untested.
+
+Across eight Orcherd sessions the logs counted 109.4 million input tokens. The prompt cache served 97.7% of them, leaving 2.48 million uncached input tokens and about 552,000 output tokens.
+
+Orcherd [mistook Vibe for an exited process](https://github.com/carteakey/orcherd/issues/79) because it ran as `vibe-rs`. The supervisor had to nudge those sessions directly. The handoff report also flagged a merge conflict between the script inventory and the serving profiles, down to the two checks the merged file needed to keep.
+
+All five PRs merged later that evening. The [Rust workflow](https://github.com/carteakey/l3ms/actions/runs/49451412248) and [dashboard check](https://github.com/carteakey/l3ms/actions/runs/49451412411) were already failing on `main` before the shift and still failed after the merges. The shell checks ran once they moved ahead of lint. The Rust tests passed locally, but Clippy still stopped GitHub Actions before it reached them.
+
 ## Try the skills
 
-All three skills are packaged in [`carteakey/skillrex`](https://github.com/carteakey/skillrex) (see also my notes on [the skills page](/ai/skills/)):
+The original trio is in [`carteakey/skillrex`](https://github.com/carteakey/skillrex) and on [the skills page](/ai/skills/). I keep Night Shift and the orchestration manual in Karkhana, my private fleet repository.
 
 - [`backlog-creator`](https://github.com/carteakey/skillrex/blob/main/skills/backlog-creator/SKILL.md) - remote archaeology, deduplication, and ranked burn packets
 - [`backlog-reviewer`](https://github.com/carteakey/skillrex/blob/main/skills/backlog-reviewer/SKILL.md) - pre-implementation readiness and post-implementation evidence gates
@@ -127,3 +179,10 @@ npx skills add carteakey/skillrex --skill backlog-creator backlog-reviewer backl
 ```
 
 Each one is mostly a Markdown procedure with a small reference checklist. Creator keeps half-baked ideas out of the tracker, Burner keeps work moving in isolated branches, and Reviewer refuses to trust "Done" without proof. For now, I'd rather pay the extra tokens for that argument than clean up silent regressions later.
+
+## Changelog
+
+| Date | Note |
+| --- | --- |
+| 2026-12-14 | Drew the two execution paths and added the first Night Shift results, including the fixes and CI gaps. |
+| 2026-08-12 | Initial draft covering `backlog-creator`, `backlog-reviewer`, and `backlog-burner`. |
