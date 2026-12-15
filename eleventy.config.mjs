@@ -105,8 +105,9 @@ export default function (eleventyConfig) {
     outputPath: "/feed.xml", // Desired output path
     stylesheet: "/feed.xsl",
     collection: {
-      name: "posts", // Use the 'posts' collection
+      name: "syndicatedPosts", // Use the 'syndicatedPosts' collection
       limit: 30, // Latest 30 posts
+      sort: "descending", // Newest first, matching /feed.json
     },
     metadata: {
       language: "en", // From site metadata

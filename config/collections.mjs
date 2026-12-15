@@ -62,6 +62,24 @@ export function selectFeaturedPost(
   return candidates[0] || null;
 }
 
+// Shared source for Atom (/feed.xml) and JSON Feed (/feed.json). Hidden and
+// draft posts stay out regardless of the dev SHOW_HIDDEN policy, and order is
+// purely by date (no pinned boost) so both feeds emit identical URLs.
+export function selectSyndicatedPosts(posts, { now = new Date() } = {}) {
+  const nowTime = new Date(now).getTime();
+  const timeOf = (post) => new Date(post?.date).getTime();
+  return (posts || [])
+    .filter(
+      (post) =>
+        post?.url &&
+        post.data?.hidden !== true &&
+        post.data?.draft !== true &&
+        Number.isFinite(timeOf(post)) &&
+        timeOf(post) <= nowTime,
+    )
+    .sort((a, b) => timeOf(b) - timeOf(a));
+}
+
 export function registerCollections(eleventyConfig) {
   // Add snippet tags collection
   eleventyConfig.addCollection("snippetTags", function (collection) {
@@ -104,6 +122,12 @@ export function registerCollections(eleventyConfig) {
       collectionApi
         .getFilteredByGlob("./src/posts/**/*.md")
         .filter((post) => isVisibleContent(post, now)),
+    );
+  });
+
+  eleventyConfig.addCollection("syndicatedPosts", function (collectionApi) {
+    return selectSyndicatedPosts(
+      collectionApi.getFilteredByGlob("./src/posts/**/*.md"),
     );
   });
 
