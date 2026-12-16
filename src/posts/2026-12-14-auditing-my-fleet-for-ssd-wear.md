@@ -2,6 +2,7 @@
 title: "Auditing Coding Harnesses and Desktop Apps for SSD Wear"
 description: "Auditing every AI coding harness and app I run for SSD wear after the Antigravity bug, plus a skill to check yours."
 date: 2026-12-14
+updated: 2026-12-15
 giscusTerm: "/blog/auditing-my-fleet-for-ssd-wear/"
 image: /img/blog-sketches/unique/auditing-my-fleet-for-ssd-wear-stamp-trim.png
 imageAlt: "Monochrome ink sketch of an M.2 NVMe SSD under a magnifying glass beside a dial gauge and stacked machines"
@@ -78,7 +79,7 @@ Before looking at individual harnesses, I pulled SMART telemetry across all six 
   range: "2026-12-14"
 } %}
 
-Back in July I had assumed the 128 GB Patriot P300 NVMe in {% device "fx505" %} was healthy because Codex's log DB on it was small. When SMART came in, it already had 70.64 TB written across 10,751 power-on hours - **84%** of its small ~80 TBW rated endurance gone (driven mostly by 35 self-hosted Docker containers running on Btrfs CoW alongside agent daemons, though `available_spare` is still 100% with zero media errors). Meanwhile, {% device "m2-air" %} had climbed from 89.6 TB (7%) to 102.7 TB (8%) and {% device "m1-server" %} had jumped from 45.9 TB (3%) to 60.9 TB (5%). That's +13.1 TB and +15.0 TB in 143 days on two 256 GB laptops.
+Back in July I had assumed the 128 GB Patriot P300 NVMe in {% device "fx505" %} was healthy because Codex's log DB on it was small. When SMART came in, it already had 70.64 TB written across 10,751 power-on hours (~157 GB/day) - **84%** of its small ~80 TBW rated endurance gone, leaving roughly 10-13 TB of rated writes. That's driven mostly by 35 self-hosted Docker containers running on Btrfs CoW alongside agent daemons on a tiny 128 GB endurance budget (a 1 TB+ drive handles the same workload without blinking, and `available_spare` is still 100% with zero media errors). Meanwhile, {% device "m2-air" %} had climbed from 89.6 TB (7%) to 102.7 TB (8%) and {% device "m1-server" %} had jumped from 45.9 TB (3%) to 60.9 TB (5%). That's +13.1 TB and +15.0 TB in 143 days on two 256 GB laptops.
 
 ## Harness and app disk writes
 
@@ -164,10 +165,12 @@ Across every harness and app I checked, the same four failure modes kept showing
 | Full drives + stale releases | Root FS at 90%+ forcing constant SSD garbage collection | `df -h` + `du -sh` on harness version directories | Keep only active binaries/toolchains; leave 15-20% free space |
 {% endwide %}
 
-Two rules worth remembering on macOS:
+A few platform-specific rules worth remembering:
 
-- Never symlink noisy SQLite files or logs to `/tmp` or `$TMPDIR`. On APFS, both sit on the physical SSD volume rather than in RAM.
-- Exclude your agent state directories (`~/.gemini`, `~/.codex`, `~/.claude`, `~/.local/share/opencode`) from Spotlight indexing (via System Settings > Spotlight > Search Privacy, or by placing a `.metadata_never_index` file in each folder). Otherwise rapid agent churn triggers secondary indexing writes (`corespotlightd` and `spotlightknowledged` alone wrote 3.88 GiB in 7.6 days on {% device "m2-air" %}).
+- **macOS `/tmp` is still your SSD:** Never symlink noisy SQLite files or logs to `/tmp` or `$TMPDIR`. On APFS, both sit on the physical SSD volume rather than in RAM.
+- **macOS Spotlight exclusions (and why it writes):** SSD reads don't wear flash, but Spotlight's indexer *writes* updated index entries back to disk whenever agents churn files. User-space `corespotlightd` and `spotlightknowledged` alone recorded 3.88 GiB of physical writes in 7.6 days on {% device "m2-air" %}, not even counting root-owned `mds_stores` (which unprivileged `proc_pid_rusage` can't read). Exclude your agent state directories (`~/.gemini`, `~/.codex`, `~/.claude`, `~/.local/share/opencode`) in **System Settings > Spotlight > Search Privacy** (press `Cmd+Shift+.` in the file picker to select hidden dot-folders). For scripted CLI exclusions, append paths to `/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist` (`Exclusions`) and restart `mds` (needs `sudo` and Full Disk Access); for scratch or worktree folders you can rename, appending `.noindex` also works. Don't rely on dropping a `.metadata_never_index` file in subdirectories - modern macOS ignores it (verified with `mdls`, which showed Spotlight still indexing `logs_2.sqlite-wal` and `conversation_summaries.db-wal` right through it).
+- **Linux `tmpfs` and Btrfs:** Unlike macOS, Linux `/tmp` is usually `tmpfs` in RAM. If you have spare RAM, mounting high-churn scratch dirs (like `~/.gemini/antigravity/brain` or test databases) on `tmpfs` keeps those writes off flash altogether. On Btrfs, `compress=zstd` shrinks repetitive JSON and log churn before it hits NAND, and `chattr +C` (`nodatacow`) on SQLite directories avoids CoW write amplification on new database files.
+- **Apple Silicon and Windows SMART checks:** Apple Silicon Macs (including Mac Studio and Mac mini) expose NVMe SMART without `sudo` via `brew install smartmontools && smartctl -a /dev/disk0`. On Windows, CrystalDiskInfo (or `smartctl`) covers SMART wear, and Resource Monitor or Process Explorer ("I/O Write Bytes") covers per-process write attribution.
 
 ## Ongoing monitoring
 
@@ -184,19 +187,26 @@ One-off audits decay fast - five months passed between my July Codex check and n
    "Bernie Sanders meme captioned: I am once again asking you to audit your SSD wear",
    "w-1/2 mx-auto" %}
 
-I generalized the audit script and playbook - stripping out all of my personal hostnames and services - and published it in [`carteakey/skillrex`](https://github.com/carteakey/skillrex/blob/main/skills/ssd-wear-audit/SKILL.md) and on [the skills page](/ai/skills/ssd-wear-audit/). It checks Apple Silicon SMART wear, Linux `/proc/diskstats` (with optional Scrutiny SMART merging), per-process physical vs. logical writes and write amplification across all major harnesses, SQLite WAL/freelist health, hot macOS preference plists, and large release caches without needing `sudo`.
+I generalized the audit script and playbook - stripping out all of my personal hostnames and services - and published it in [`carteakey/skillrex`](https://github.com/carteakey/skillrex/blob/main/skills/ssd-wear-audit/SKILL.md) and on [the skills page](/ai/skills/ssd-wear-audit/). `smartctl -a` (or `nvme smart-log` on Linux) tells you lifetime drive wear, not which process caused it. This single-file stdlib Python script adds per-process physical vs. logical writes and write amplification (covering both known harnesses and the top non-harness heavy writers), SQLite WAL/freelist health, hot macOS preference plists, an `mdls` Spotlight indexing check, and large release/brain caches without needing `sudo`.
 
-Install it with:
-
-```bash
-npx skills add carteakey/skillrex --skill ssd-wear-audit
-```
-
-Or run the read-only probe script directly on your local machine (or across SSH hosts):
+You don't need to install an agent skill to use it - you can read and run [`audit_ssd_wear.py`](https://github.com/carteakey/skillrex/blob/main/skills/ssd-wear-audit/scripts/audit_ssd_wear.py) directly on your local machine (or across SSH hosts):
 
 ```bash
 python3 scripts/audit_ssd_wear.py
 python3 scripts/audit_ssd_wear.py --hosts local mac-mini linux-box
 ```
 
+Or install it as an agent skill:
+
+```bash
+npx skills add carteakey/skillrex --skill ssd-wear-audit
+```
+
 Re-run it 20 or 30 minutes after applying a fix. More than once, fixing the obvious SQLite write path only made the second-order temp-file spill or plist writer show up cleanly in the numbers.
+
+## Changelog
+
+| Date | Note |
+| :--- | :--- |
+| 2026-12-15 | Corrected macOS Spotlight exclusion guidance (`.metadata_never_index` is ignored in subdirectories on modern macOS), clarified Spotlight index writes vs. reads, added Linux `tmpfs`/Btrfs and Apple Silicon/Windows SMART notes, and linked the standalone Python script directly. |
+| 2026-12-14 | Initial post. |
