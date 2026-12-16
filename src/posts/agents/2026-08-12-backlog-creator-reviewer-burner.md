@@ -5,7 +5,7 @@ image: /img/blog-sketches/unique/backlog-creator-reviewer-burner-stamp-trim.png
 imageAlt: "Monochrome pencil sketch of a stack of ticket cards inspected with a magnifying glass, a small stove burning one card, and a checkmark on the top card"
 seoDescription: "Inside my agent development pipeline: repo reviews, Backlog Creator and Reviewer, interactive Burner, and unattended Night Shift on Orcherd."
 date: 2026-08-12
-updated: 2026-12-14
+updated: 2026-12-15
 giscusTerm: "/blog/agents/backlog-creator-reviewer-burner/"
 authored_by: ai-assisted
 tags:
@@ -28,7 +28,7 @@ sources:
 
 My first Night Shift under this repo-review pipeline, on [l3ms](https://github.com/carteakey/l3ms), left **five pull requests ready for me in 42 minutes. All five failed their first review** before passing round two.
 
-That's the whole point of the setup I've ended up with. It starts from a whole-repo review (`REPO-REVIEW.md`), feeds a three-skill bureaucracy (**Backlog Creator**, **Backlog Reviewer**, **Backlog Burner**), and hands unattended runs to **Night Shift** on [Orcherd](https://github.com/carteakey/orcherd). It sounds like process for the sake of process, but it runs on Markdown skills (`npx skills add carteakey/skillrex`) and one rule: **Done needs evidence, not just a green checkbox.**
+That's the whole point of the setup I've ended up with. It starts from a whole-repo review (`REPO-REVIEW.md`), feeds a three-skill backlog pipeline (**Backlog Creator**, **Backlog Reviewer**, **Backlog Burner**), and hands unattended runs through a **Night Manager** coordinator to **Night Shift** on [Orcherd](https://github.com/carteakey/orcherd). It sounds like process for the sake of process, but turning even that middle coordinator layer into a composable skill (`npx skills add carteakey/skillrex` plus Karkhana's Night Manager/Night Shift pair) means the entire loop runs on skills instead of one part driven by skills and another part stitched together from ad-hoc docs. And the whole chain follows one rule: **Done needs evidence, not just a green checkbox.**
 
 {% image_cc "./src/static/img/diagrams/backlog-creator-reviewer-burner-night-shift.png", "Astra reviews the repo. Backlog Creator proposes issues and Backlog Reviewer checks them. I approve each issue for either interactive Burner or Night Shift on Orcherd. Post-review sends fixes back to the same executor or hands me the PR for a decision before the next cycle.", "sketch-draw sketch-tall", "One executor per issue. If the review finds a gap, the same branch gets another round." %}
 
@@ -119,7 +119,10 @@ Once the pre-implementation review clears, I get one table to approve. For each 
 From there, each approved issue goes to exactly one executor:
 
 - **Backlog Burner** handles interactive sessions when a backlog is messy, requires judgment mid-flight, or needs targeted repairs alongside dirty local state.
-- **Night Shift** runs unattended on [Orcherd](https://github.com/carteakey/orcherd) when checks are reproducible, giving each worker an isolated git worktree and wiring cross-family blind review before anything lands on my morning report.
+- **Night Manager** acts as the triage and arming agent between review and unattended execution: it reads `REPO-REVIEW.md`, diffs `<reviewed_sha>..origin/main` so workers never redo landed fixes, checks repo `AGENTS.md` guardrails, inspects historical `perf.jsonl` pass rates, verifies target machine toolchains and live CLI credentials (`agy`, `opencode`, `vibe`, local `pi`), allocates non-colliding shift IDs and seat names across hosts, and arms **Night Shift** on [Orcherd](https://github.com/carteakey/orcherd).
+- **Night Shift** executes that armed batch unattended when checks are reproducible, giving each worker an isolated git worktree and wiring cross-family blind review before anything lands on my morning report.
+
+Turning Night Manager from a conversational checklist in an operations doc into its own skill completes the chain cleanly: instead of half the pipeline running as Markdown skills while coordinator routing and shift arming live in scattered notes, every stage from repository archaeology to morning report becomes one composable list of skills.
 
 I route Night Shift tickets by ambiguity, blast radius, and how easily the result can be verified offline. On `l3ms`, a small change to router reload and rollback logic could leave the model server down, so that went to Gemini Neon. Script migrations and CI wiring had repeatable offline self-tests, so Gemini Hydrogen and DeepSeek Flash via Vibe took those. Independent documentation went to local Qwen4 35B A3B running on my RTX 4070 through `pi` and `llama-swap`.
 
@@ -157,7 +160,7 @@ The loop stays asymmetrical on purpose: broad discovery once, bounded implementa
 
 ## Try the skills
 
-The original trio lives in [`carteakey/skillrex`](https://github.com/carteakey/skillrex) and on [the skills page](/ai/skills/). Night Shift and the fleet orchestration manual live in Karkhana, my private operations repository.
+The core backlog trio lives in [`carteakey/skillrex`](https://github.com/carteakey/skillrex) and on [the skills page](/ai/skills/). Alongside it in Karkhana, **Night Manager** (`night-manager`) handles multi-host triage, model routing, and shift arming, while **Night Shift** (`night-shift`) supervises unattended Orcherd execution through the morning report.
 
 - [`backlog-creator`](https://github.com/carteakey/skillrex/blob/main/skills/backlog-creator/SKILL.md) - remote archaeology, deduplication, and ranked burn packets
 - [`backlog-reviewer`](https://github.com/carteakey/skillrex/blob/main/skills/backlog-reviewer/SKILL.md) - pre-implementation readiness and post-implementation evidence gates
@@ -167,11 +170,12 @@ The original trio lives in [`carteakey/skillrex`](https://github.com/carteakey/s
 npx skills add carteakey/skillrex --skill backlog-creator backlog-reviewer backlog-burner
 ```
 
-Creator keeps half-baked ideas out of the tracker, Reviewer refuses to trust "Done" without proof, and Burner or Night Shift carries the approved batch across the line. For now, I'd rather pay the extra tokens for that argument than clean up silent regressions later.
+Creator keeps half-baked ideas out of the tracker, Reviewer refuses to trust "Done" without proof, Night Manager translates available reviews and host state into clean armed batches, and Burner or Night Shift carries approved work across the line. Moving that coordinator step into a skill brings the whole loop under one convention. For now, I'd rather pay the extra tokens for that argument than clean up silent regressions later.
 
 ## Changelog
 
 | Date | Note |
 | --- | --- |
+| 2026-12-15 | Added the Night Manager agent/skill layer that arms Night Shifts from reviews, host state, and telemetry to unify the whole pipeline as skills. |
 | 2026-12-14 | Reoriented around the full repo-review to Night Shift loop and added the `l3ms` shift evidence (plus follow-up shift pass rates). |
 | 2026-08-12 | Initial draft covering `backlog-creator`, `backlog-reviewer`, and `backlog-burner`. |
