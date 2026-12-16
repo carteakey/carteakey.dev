@@ -355,7 +355,7 @@ figure.gallery-figure {
 
   .collection-facet-count {
     font-variant-numeric: tabular-nums;
-    opacity: 0.75;
+    opacity: 1;
   }
 
   .collection-facets .badge-filter.active .collection-facet-count {

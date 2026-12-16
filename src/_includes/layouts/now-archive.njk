@@ -1,0 +1,19 @@
+---
+layout: layouts/base.njk
+templateClass: tmpl-home
+---
+{% if page.url != "/" and not hideBreadcrumbs %}
+  {% include "components/breadcrumbs.njk" %}
+{% endif %}
+
+{% set pageEyebrow = "Now Archive" %}
+{# readableDate (not archiveHeading) pins UTC-midnight YAML dates to their calendar day. #}
+{% if archiveDate and archiveDate != "YYYY-MM-DD" %}
+  {% set pageTitle = "Now — " ~ (archiveDate | readableDate) %}
+  {% set pageDescription = 'This is a snapshot of my <a href="/now/" class="accent-link">/now</a> page as it appeared on ' ~ (archiveDate | readableDate) ~ '.' %}
+{% else %}
+  {% set pageTitle = title %}
+{% endif %}
+{% include "components/page-header.njk" %}
+
+{{ content | safe }}
