@@ -140,7 +140,8 @@ This is the repository thinking space merged from `docs/TODO.md`, audit docs, te
 - [x] Add lightweight error logging for data fetch and runtime failures. (2026-07-01)
 - [x] Clarify `/status/` severity labels and active fallback attention items. (2026-07-03)
 - [x] Fix the `upvote` function `502` that broke the view counter: shared code imported from outside `netlify/functions/` must be `.js`, not `.mjs`, because the bundler ships it with its original extension and a bundled CommonJS `require()` of an `.mjs` file resolves to an empty module. (2026-12-16)
-- [ ] Add a smoke test that invokes each bundled function from its Netlify zip so out-of-directory imports and CJS/ESM mismatches fail in CI instead of in production.
+- [x] Add a smoke test that bundles each function like Netlify does and loads it from the zip, so out-of-directory imports and CJS/ESM mismatches fail in CI instead of in production (`npm run check:functions`, wired into pre-commit and CI). (2026-12-16)
+- [ ] Schedule `npm run redis:backup` (or rely on Upstash's own daily backups) and store one export off-site; nothing currently snapshots engagement data.
 
 ### Newsletter / Support
 - [x] Add a sticky Subscribe button and homepage email micro-form. (2026-07-17)

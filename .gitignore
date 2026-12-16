@@ -33,4 +33,5 @@ utils/post-snapshots.json
 # Private/hidden posts (symlinked to Forge)
 src/posts/_hidden
 
-
+# Upstash Redis exports (node utils/redis-backup.mjs backup)
+backups/

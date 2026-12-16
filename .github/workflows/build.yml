@@ -49,6 +49,13 @@ jobs:
       - name: Run unit tests
         run: pnpm test
 
+      # Production runs the bundle from netlify/functions, not the source tree.
+      # Bundling here catches the module-resolution failures that the build and
+      # the unit tests cannot see (a .mjs import from outside the directory
+      # resolves to an empty module at runtime and 502s every request).
+      - name: Check function bundles
+        run: pnpm run check:functions
+
       - name: Check collection registry
         run: pnpm run check:collections
 

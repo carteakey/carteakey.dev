@@ -7,3 +7,5 @@ node ./utils/check-version.mjs
 node ./utils/check-content.mjs
 node ./utils/check-design.mjs
 node ./utils/check-collections.mjs
+# Bundles every function and loads the result, so a broken deploy fails here.
+node ./utils/check-functions.mjs

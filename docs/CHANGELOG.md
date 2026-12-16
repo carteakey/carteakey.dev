@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.0] - 2026-12-16
+### Added
+- Added `npm run check:functions` (`utils/check-functions.mjs`): bundles `netlify/functions` with `@netlify/zip-it-and-ship-it`, loads every handler from its zip, and fails when a bundled `require()` cannot resolve inside the zip or points at an extension CommonJS cannot load. Wired into the pre-commit hook, `npm run check`, and CI. Verified against the pre-fix tree: it fails `upvote` with the `.mjs` require that caused the 2.27.1 outage.
+- Added `test/functions-load.test.mjs`, which imports every function module and asserts a callable `handler`, for a fast in-repo signal before the bundler check runs.
+- Added `npm run redis:backup` / `npm run redis:restore` (`utils/redis-backup.mjs`): exports every Upstash key over the REST API (`SCAN` + typed reads for strings, hashes, sets, lists, zsets) to a gitignored `backups/redis-<timestamp>.json`, and replays it with `--dry-run` and `--replace` support. Round-trip verified against a local REST stub.
+
+### Changed
+- Documented the Netlify function bundling constraint and the Redis key inventory in `AGENTS.md`.
+
 ## [2.27.2] - 2026-12-16
 ### Fixed
 - Fixed `/.netlify/functions/reactions` returning `500` for any slug with no reactions yet: Upstash `HGETALL` returns `null` for a missing hash, and the `rawCounts = {}` default parameter does not cover `null`, so `createCountsObject` threw. Counts are now read with optional chaining, and the test fake returns `null` like Upstash so the regression is caught.

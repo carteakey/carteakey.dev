@@ -139,6 +139,10 @@ This project uses a manual versioning process. It is your responsibility to keep
 
 - Netlify Function `netlify/functions/upvote.js` powers the upvote widget; GET returns counts, POST increments. Local changes should preserve method handling and JSON payload structure.
 
+- Netlify bundles `netlify/functions/` with esbuild into a **CommonJS** package (`"type": "commonjs"`). Shared code imported from *outside* that directory is shipped as its own module with its original extension, so a `.mjs` helper becomes a `require()` of an ESM file and resolves to an empty module at runtime: the build stays green and the function returns 502 on every request. Keep out-of-directory helpers `.js` (`config/slugs.js`), put function-only helpers inside `netlify/functions/` (underscore-prefixed files such as `_runtime-log.js` are not deployed as functions), and run `npm run check:functions` after touching either side. It bundles like Netlify does, loads every handler, and fails on requires the zip cannot resolve. `npm test` also imports every function module.
+
+- Engagement data lives in Upstash Redis (`upvotes:*`, `views:*`, `reactions:*`, `visitors:total`, `newsletter:*`, `web-vitals:*`). Take a full export with `npm run redis:backup` (writes `backups/redis-<timestamp>.json`, gitignored) and replay one with `npm run redis:restore -- <file>` (`--dry-run` first, `--replace` to delete before rewriting). Restore overwrites strings and merges hashes/sets/lists/zsets, so it is additive for collections.
+
 - Image tooling: ALWAYS use custom Eleventy shortcodes for images rather than standard markdown `![]()` syntax.
   - **Default for all NEW media (`img.carteakey.dev` / R2-first):** Route new photography, vibes, AI memes, post screenshots, GIFs, and infographics through `https://img.carteakey.dev` (edge-cached at Cloudflare PoPs via `caches.default`) instead of committing new binaries to `src/static/img/`. Keep only tiny versioned post thumbnails (`src/static/img/blog-sketches/unique/{slug}-stamp-trim.png`), Excalidraw sources (`diagrams/`), and small inline sketches in git.
   - **Prefix convention on `img.carteakey.dev`:**

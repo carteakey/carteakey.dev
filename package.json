@@ -1,6 +1,6 @@
 {
   "name": "carteakey.dev",
-  "version": "2.27.2",
+  "version": "2.28.0",
   "description": "",
   "type": "module",
   "packageManager": "pnpm@11.5.0",
@@ -19,7 +19,7 @@
     "start:css": "tailwindcss -i ./src/static/css/tailwind.css -o ./_site/css/tailwind.css --watch --postcss",
     "debug": "DEBUG=* eleventy",
     "test": "node --test \"test/**/*.test.mjs\"",
-    "check": "npm-run-all -s check:version check:content check:design check:collections verify",
+    "check": "npm-run-all -s check:version check:content check:design check:collections check:functions verify",
     "check:collections": "node ./utils/check-collections.mjs",
     "check:content": "node ./utils/check-content.mjs",
     "check:design": "node ./utils/check-design.mjs",
@@ -37,7 +37,10 @@
     "syndicate:note": "node ./utils/syndicate-to-x.mjs",
     "syndicate:post": "node ./utils/syndicate-to-x.mjs",
     "ingest:tweet": "node ./utils/ingest-tweet.mjs",
-    "og:card": "node ./utils/generate-og-card.mjs"
+    "og:card": "node ./utils/generate-og-card.mjs",
+    "check:functions": "node ./utils/check-functions.mjs",
+    "redis:backup": "node ./utils/redis-backup.mjs backup",
+    "redis:restore": "node ./utils/redis-backup.mjs restore"
   },
   "repository": {
     "type": "git",
@@ -73,6 +76,7 @@
     "yargs": "^18.2.1"
   },
   "devDependencies": {
+    "@netlify/zip-it-and-ship-it": "^16.8.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
     "eleventy-plugin-feathericons": "^2.2.0",
