@@ -39,7 +39,18 @@ Measured on a mirror of full history with `git-filter-repo` + `git gc --aggressi
 
 - [ ] Migrate `src/static/img/image-generator-battle` (57 MB, 72 files, all PNG) to `img.carteakey.dev` and reference it with `{% remote_image %}` / `{% gallery %}`. The post (`src/posts/2026-05-17-battle-of-the-image-generators.md`, 61 references) uses raw `<figure class="battle-card">` HTML with utility classes, which violates the post-element rule: convert it to the existing gallery primitive while moving the URLs.
 - [ ] Plan one history rewrite for **all** of `src/static/img`, not per folder: each rewrite invalidates 35 remote branches and every clone on m1, m2, fx505 and pi. Sequence is migrate → verify on production → prune merged branches → rewrite → force-push → everyone re-clones. Old blobs stay on GitHub until it GCs, and open PRs keep them reachable.
-- [ ] Idea for the follow-up post: re-run the battle with the current generation (ChatGPT Images 2.6, Nano Banana 3, Qwen Image 2.1) and new prompts. Belongs in the Notion Publishing Pipeline as an `Idea`; new images go to R2, never into git.
+- [ ] Migrate the existing battle post's 61 references by swapping URLs only (raw `/img/image-generator-battle/...png` → `https://img.carteakey.dev/...webp`). Owner decision 2026-12-16: do **not** refactor those figures into `{% gallery %}` in this pass; that post is frozen as published and the markup stays as-is.
+
+## Backlog: Battle of the Image Generators v2 (editorial)
+
+A second, separate post, not a rewrite of `2026-05-17-battle-of-the-image-generators.md`. Same method (one prompt per capability, every model renders it, scored blind out of 10, table + per-model notes), latest models, harder prompts. Keep the original post live and untouched; link the two.
+
+- Scope: new post under `src/posts/`, own slug and thumbnail (`sketches` skill Part A), 1–2 tags (`AI` plus `Images` if it exists in the registry).
+- Models to cover (verify the exact current version and pricing against each vendor's own docs before naming them in prose — do not trust model names from memory): ChatGPT Images 2.6, Nano Banana 3, Qwen Image 2.1, plus whatever Imagen and FLUX generation is current. Models that shipped only a minor delta from the first battle can be named in a line rather than a full column.
+- Prompts: reuse four of the original six (character sheet, kitchen sign, market map, no-extra-animals) so results are comparable across versions, and add two harder ones — the kind that broke models last time. Candidate axes: dense legible text in a busy scene, a strict negative constraint with a counterexample present, multi-subject counting, and consistent character across two frames.
+- Media: every rendered output goes to R2 via `npm run` ImgCart upload (`carteakey/posts/image-battle-v2/<prompt>/<model>.webp`), never into git. The scoreboard is a `{% chart %}` or a markdown table, not a screenshot.
+- Deliverables: prompt list, per-model score table, the winner by capability, and a short "what actually improved" note with measured deltas against the 2026-05 numbers where they exist.
+- Publishing: preflight with `publish-post`, voice pass with `human-writer`, distribution copy via `cross-platform-distribution`. Needs a Notion `Publishing Pipeline` row (Idea → Outline) — no Notion access from the agent session, so add it by hand or supply an integration token.
 
 ## Content & Editorial Pipeline
 
