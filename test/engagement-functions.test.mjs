@@ -52,7 +52,9 @@ class FakeHashRedis {
   }
 
   async hgetall(key) {
-    return this.store.get(key) ?? {};
+    // Upstash returns null for a hash key that does not exist yet; mirror that so
+    // the handlers cannot regress into "Cannot read properties of null".
+    return this.store.get(key) ?? null;
   }
 
   async hincrby(key, field, delta) {
@@ -287,6 +289,20 @@ describe("reactions handler (ESM import)", () => {
     assert.deepEqual(JSON.parse(response.body), {
       counts: { thumbs_up: 1, sparkles: 0, rocket: 2, lightbulb: 0, eyes: 0 },
       total: 3,
+    });
+  });
+
+  it("returns zeroed counts for a slug with no reactions yet", async () => {
+    const handler = createReactionsHandler(new FakeHashRedis());
+    const response = await handler({
+      httpMethod: "GET",
+      queryStringParameters: { slug: "brand-new-post" },
+    });
+
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(JSON.parse(response.body), {
+      counts: { thumbs_up: 0, sparkles: 0, rocket: 0, lightbulb: 0, eyes: 0 },
+      total: 0,
     });
   });
 

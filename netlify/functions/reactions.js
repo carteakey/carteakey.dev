@@ -21,12 +21,13 @@ const ALLOWED_REACTIONS = [
 
 const reactionKey = (slug) => `reactions:${slug}`;
 
-function createCountsObject(rawCounts = {}) {
+function createCountsObject(rawCounts) {
   const counts = {};
   let total = 0;
 
+  // Upstash returns null (not {}) for a hash key that does not exist yet.
   for (const id of ALLOWED_REACTIONS) {
-    const value = Number(rawCounts[id] ?? 0);
+    const value = Number(rawCounts?.[id] ?? 0);
     counts[id] = value;
     total += value;
   }
