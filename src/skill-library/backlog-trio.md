@@ -21,4 +21,4 @@ Install all three with:
 npx skills add carteakey/skillrex --skill backlog-creator backlog-reviewer backlog-burner
 ```
 
-See the write-up for why I keep them split and the real gaps the Reviewer caught when CI was already green.
+See the write-up for how the trio pairs with root `REPO-REVIEW.md` intake and unattended Orcherd/Night Shift runs, and the real gaps the Reviewer caught when CI was already green.

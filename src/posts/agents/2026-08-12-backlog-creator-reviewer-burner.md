@@ -1,9 +1,9 @@
 ---
-title: My Backlog Now Has a Creator, a Reviewer, and a Burner
-description: "A three-skill loop that finds useful work, challenges the plan, ships it, and checks whether Done is actually true."
+title: My Coding Agents Now Have a Review Board and a Night Shift
+description: "How I turn repo reviews into verified PRs with an adversarial backlog loop and an unattended Night Shift."
 image: /img/blog-sketches/unique/backlog-creator-reviewer-burner-stamp-trim.png
 imageAlt: "Monochrome pencil sketch of a stack of ticket cards inspected with a magnifying glass, a small stove burning one card, and a checkmark on the top card"
-seoDescription: "How I route issues to Backlog Burner or Night Shift on Orcherd, and why all five PRs from the first run needed a second review."
+seoDescription: "Inside my agent development pipeline: repo reviews, Backlog Creator and Reviewer, interactive Burner, and unattended Night Shift on Orcherd."
 date: 2026-08-12
 updated: 2026-12-14
 giscusTerm: "/blog/agents/backlog-creator-reviewer-burner/"
@@ -26,17 +26,17 @@ sources:
     contribution: "The Vibe process detection bug that interrupted notifications during the shift."
 ---
 
-I asked an agent to clear my backlogs. It did. Then I asked it to find more work.
+My first Night Shift under this repo-review pipeline, on [l3ms](https://github.com/carteakey/l3ms), left **five pull requests ready for me in 42 minutes. All five failed their first review** before passing round two.
 
-Somewhere between those two prompts, I ended up with a small bureaucracy: a **Backlog Creator**, a **Backlog Reviewer**, and a **Backlog Burner**. The Creator finds useful work. The Reviewer argues with it. The Burner does the work. Then the Reviewer comes back and checks whether the Burner actually proved anything.
+That's the whole point of the setup I've ended up with. It starts from a whole-repo review (`REPO-REVIEW.md`), feeds a three-skill bureaucracy (**Backlog Creator**, **Backlog Reviewer**, **Backlog Burner**), and hands unattended runs to **Night Shift** on [Orcherd](https://github.com/carteakey/orcherd). It sounds like process for the sake of process, but it runs on Markdown skills (`npx skills add carteakey/skillrex`) and one rule: **Done needs evidence, not just a green checkbox.**
 
-It sounds like process for the sake of process, but it's just three Markdown skills (`npx skills add carteakey/skillrex`) and one rule: **Done needs evidence, not just a green checkbox.**
+{% image_cc "./src/static/img/diagrams/backlog-creator-reviewer-burner-night-shift.png", "Astra reviews the repo. Backlog Creator proposes issues and Backlog Reviewer checks them. I approve each issue for either interactive Burner or Night Shift on Orcherd. Post-review sends fixes back to the same executor or hands me the PR for a decision before the next cycle.", "sketch-draw sketch-tall", "One executor per issue. If the review finds a gap, the same branch gets another round." %}
 
-## The first version was just “burn the backlog”
+## How it started: burning the backlog
 
-The original idea was delightfully blunt. Point an agent at a pile of repositories, find the canonical TODOs, turn the committed ones into tracker issues, rank them, and keep going until the feasible work is gone.
+The first version was delightfully blunt. Point an agent at a pile of repositories, find the canonical TODOs, turn the committed ones into tracker issues, rank them, and keep going until the feasible work is gone.
 
-I called it Backlog Burner because “token furnace” sounded less responsible.
+I called it Backlog Burner because "token furnace" sounded less responsible.
 
 It worked surprisingly well. The Burner could read repository instructions, inspect Linear, preserve dirty worktrees, create isolated branches, delegate bounded slices, run tests, open draft pull requests, and leave genuinely external work open. That's much better than asking an agent to "work through TODO.md," which turns every half-formed idea into a product commitment.
 
@@ -47,17 +47,19 @@ My planning split became:
 - Linear, or the repository's explicitly chosen tracker, is the source of truth for committed work.
 - `TODO.md` is for thinking.
 
-That last line matters. A note like “maybe support offline mode” is not the same thing as deciding to ship offline mode. The Burner should not promote every thought simply because it found a checkbox.
+That last line matters. A note like "maybe support offline mode" isn't the same thing as deciding to ship offline mode. The Burner shouldn't promote every thought simply because it found a checkbox.
 
-The problem came after the first successful burns: what should it do next?
+Two problems showed up as soon as the first burns succeeded: deciding what deserved work next without inventing busywork, and repeating discovery every time a batch switched from planning to execution.
 
-## The Creator is not an idea generator
+## Repo reviews and a Creator that does archaeology
 
-Backlog Creator sounds like it should sit in a room inventing features. I made it do almost the opposite.
+Whole-repo sweeps now start with Astra, the agent I use for architecture and failure-mode reviews. It saves findings at the repo root in `REPO-REVIEW.md`, recording the reviewed commit SHA and any uncommitted local edits it saw.
+
+From there, Backlog Creator takes over. It sounds like it should sit in a room inventing features, so I made it do almost the opposite.
 
 It starts with archaeology:
 
-- What is on the current remote default branch?
+- What's on the current remote default branch?
 - Which pull requests are open, merged, failing, or waiting on review?
 - What did the latest implementation defer explicitly?
 - Which docs disagree with runtime behaviour?
@@ -67,13 +69,13 @@ It starts with archaeology:
 
 Only after that does it propose work.
 
-A failed check on an open pull request is usually not a new backlog item. It is unfinished work in that pull request. A missing browser check on an otherwise implemented feature is verification debt on the existing issue. A speculative rewrite stays in `TODO.md`. A concrete privacy defect with a bounded fix and credible test path can become committed work.
+A failed check on an open pull request is usually not a new backlog item; it's unfinished work in that pull request. A missing browser check on an otherwise implemented feature is verification debt on the existing issue. A speculative rewrite stays in `TODO.md`. A concrete bug or privacy defect with a bounded fix and a credible offline test path can become committed work.
 
-The Creator's useful output is not a giant list. It is a small packet: current remote state, existing issue matches, evidence, scope, non-goals, dependencies, verification, protected operations, and a ranked order.
+The Creator's useful output isn't a giant wishlist. It's a compact packet: current remote state, existing issue matches, evidence, scope, non-goals, dependencies, verification commands, protected operations, and a ranked order.
 
-The first version handed that packet directly to the Burner. After using it for real, I changed the default route:
+At first, that packet went straight to the Burner. After using it for real, I put a gate in front of execution:
 
-{% image_cc "./src/static/img/diagrams/backlog-creator-reviewer-burner-loop.png", "Four-step loop: Creator, then Reviewer (pre), then Burner, then Reviewer (post), with a remediation arrow from Reviewer (post) back to Burner", "sketch-draw", "The original loop. Remediation goes back to the Burner until the post-review passes." %}
+{% image_cc "./src/static/img/diagrams/backlog-creator-reviewer-burner-loop.png", "Four-step loop: Creator, then Reviewer (pre), then Burner, then Reviewer (post), with a remediation arrow from Reviewer (post) back to Burner", "sketch-draw", "The core loop. Remediation goes back to the same executor until post-review passes." %}
 
 The Reviewer gets first refusal.
 
@@ -81,11 +83,11 @@ The Reviewer gets first refusal.
 
 The Backlog Reviewer has two jobs.
 
-Before implementation, it checks whether the work is worth burning at all. Is it still unsolved on `origin/main`? Is it already fixed on another branch? Is the scope bounded? Are acceptance criteria observable? Does the work require a credential, a particular machine, or permission to touch production?
+Before implementation, it checks whether the work is worth running at all. Is it still unsolved on `origin/main`? Is it already fixed on another branch? Is the scope bounded? Are acceptance criteria observable? Does the work require a credential, a particular machine, or permission to touch production?
 
 After implementation, it ignores the victory speech and reads the actual remote pull-request head.
 
-It checks the changed files, current checks, unresolved review threads, issue history, runtime evidence, visual artifacts, documentation, privacy boundaries, and the original acceptance criteria. A draft pull request can pass. An unmerged pull request can pass. A green test suite can fail the review if the risky behaviour was mocked away.
+It checks changed files, current checks, unresolved review threads, issue history, runtime evidence, visual artifacts, documentation, privacy boundaries, and the original acceptance criteria. A draft pull request can pass. An unmerged pull request can pass. A green test suite can fail the review if the risky behaviour was mocked away.
 
 In one review batch of eleven issues, the Reviewer returned four clean passes, three conditional slice passes, and four "not complete" verdicts. Every single failure was a real gap:
 
@@ -102,73 +104,60 @@ Two rules came out of that batch:
 1. **Evidence-only remediation is valid** - if the code already works and only the runtime proof was missing, attach the proof to the PR and tracker instead of making an empty commit.
 2. **Recovery isn't acceptance** - if a disposable cloud run fails its readiness window and cleans up after itself, that proves teardown works, not the feature. And never widen a timeout just to make CI green.
 
-## The tracker has to tell the truth during the work
+### The tracker has to tell the truth during the work
 
-The Reviewer had found four issues marked Done without complete evidence. Before the Burner touched code or created cloud resources, it moved each issue back to an active state and left a comment naming the missing gate.
+On that eleven-issue batch, the Reviewer found four issues marked Done without complete evidence. Before any agent touched code or created cloud resources, it moved each issue back to an active state and left a comment naming the missing gate. Only after the new evidence passed did the issues return to Done.
 
-Only after the new evidence passed did the issues return to Done.
+That sounds cosmetic until multiple agents or humans are looking at the same milestone. If an issue stays Done while somebody performs risky remediation, the tracker is lying precisely when its state matters most. If the browser exposes a real defect or teardown fails, there's no honest transition left to make.
 
-That sounds cosmetic until multiple agents or humans are looking at the same milestone. If an issue stays Done while somebody performs risky remediation, the tracker is lying precisely when its state matters most. It also makes failure awkward: if the browser exposes a real defect or teardown fails, there is no honest transition left to make.
+So the Reviewer emits a remediation packet with the issue baseline, exact branch and pull request to reuse, missing evidence, allowed scope, non-goals, verification environment, protected operations, cleanup requirements, and the checks required before Done. The executor treats that packet as a fence - no fresh issue, milestone, branch, or PR unless the work is genuinely independent.
 
-The improved Reviewer now emits a remediation packet with the issue baseline, exact branch and pull request to reuse, missing evidence, allowed scope, non-goals, verification environment, protected operations, cleanup requirements, and the evidence required before Done.
+## One approval table, two executors
 
-The improved Burner treats that packet as a fence. It does not create a fresh issue, milestone, branch, or PR unless the packet says the work is genuinely independent.
+Once the pre-implementation review clears, I get one table to approve. For each issue I can see its prerequisites, proposed builder, and delivery mode - defaulting to review PRs rather than auto-merge.
+
+From there, each approved issue goes to exactly one executor:
+
+- **Backlog Burner** handles interactive sessions when a backlog is messy, requires judgment mid-flight, or needs targeted repairs alongside dirty local state.
+- **Night Shift** runs unattended on [Orcherd](https://github.com/carteakey/orcherd) when checks are reproducible, giving each worker an isolated git worktree and wiring cross-family blind review before anything lands on my morning report.
+
+I route Night Shift tickets by ambiguity, blast radius, and how easily the result can be verified offline. On `l3ms`, a small change to router reload and rollback logic could leave the model server down, so that went to Gemini Neon. Script migrations and CI wiring had repeatable offline self-tests, so Gemini Hydrogen and DeepSeek Flash via Vibe took those. Independent documentation went to local Qwen4 35B A3B running on my RTX 4070 through `pi` and `llama-swap`.
+
+Night Shift also enforces a cross-family reviewer rule: whichever model family built the branch, a different model family reviews the diff blind and sends concrete blockers back to the original worker. Afterward, Backlog Reviewer can audit the finished batch against the remote PR heads, CI, and issue tracker.
+
+## What happened on that `l3ms` Night Shift
+
+A separate Gemini Neon session supervised up to two cloud builders and one local builder at a time on `l3ms`. The timings below overlap across the 42-minute run:
+
+| Pull request | Builder -> reviewer | Min |
+|---|---|---:|
+| [#57 · Benchmark CI](https://github.com/carteakey/l3ms/pull/57) | DeepSeek -> Neon | 17 |
+| [#58 · Serving profiles](https://github.com/carteakey/l3ms/pull/58) | Neon -> DeepSeek | 21 |
+| [#59 · Reload and rollback](https://github.com/carteakey/l3ms/pull/59) | Neon -> DeepSeek | 15 |
+| [#61 · README](https://github.com/carteakey/l3ms/pull/61) | Local Qwen4 -> Neon | 8 |
+| [#60 · Script inventory](https://github.com/carteakey/l3ms/pull/60) | Hydrogen -> DeepSeek | 21 |
+
+The README ticket depended on the new serving profiles. DeepSeek had approved that work, but the PR was still unmerged, so a worker branching from `main` would have documented stale profiles. Night Shift branched the README off the reviewed commit on [PR #58](https://github.com/carteakey/l3ms/pull/58), and started the script inventory off `#57` the same way.
+
+That cross-family review earned its keep immediately. Gemini Neon rejected Qwen4's first README pass with four blockers, including a broken section anchor link; Qwen4 fixed all four in 53 seconds and checked all 44 local anchor links. On `#57`, Neon caught DeepSeek's benchmark script overwriting an existing `EXIT` trap. Every single ticket needed two rounds, and **all five passed round two**. (Escalation to a stronger model on repeated failure is wired, though nobody triggered it here.) On the next three six-ticket shifts (`homelabbr`, `carteakey.dev`, and `cartebase`), pre-verifying briefs against `origin/main` and keeping file scopes disjoint pushed first-pass acceptance from 0% up to 67%–100%.
+
+It wasn't spotless. Orcherd [mistook Vibe for an exited process](https://github.com/carteakey/orcherd/issues/79) because it ran under `vibe-rs`, so the supervisor had to nudge those sessions directly. The handoff report also flagged a merge conflict between the script inventory and serving profiles ahead of time, down to the two validator calls the merged file needed to keep.
+
+All five PRs merged that evening. Both the [Rust workflow](https://github.com/carteakey/l3ms/actions/runs/49451412248) and [dashboard check](https://github.com/carteakey/l3ms/actions/runs/49451412411) were already red on `main` before the shift and stayed red after merging because pre-existing Clippy lints stopped CI before `cargo test` could run (Rust tests passed locally on every branch, and the moved shell checks ran green on `ubuntu-latest`).
 
 ## Yes, this burns tokens
 
-The obvious criticism is in the name. The workflow reads a lot: repository instructions, docs, private project notes, trackers, branches, pull requests, checks, tests, artifacts, and sometimes a live service. Then another agent reads much of it again.
+The obvious criticism is right there in the old name. Astra inspects the repo, Creator reconciles remotes and issues, Reviewer checks readiness, a builder writes the patch, another model tries to break it, and Reviewer checks the final PR heads.
 
-That's not free.
+Across eight Orcherd sessions on that `l3ms` Night Shift, the harness logs recorded 109.4 million input tokens. Prompt caching absorbed 97.7% of them, leaving 2.48 million uncached input tokens and about 552,000 output tokens.
 
-But the expensive failure isn't "the agent read the repository twice." It's "the tracker says Done, the risky path was never tested, and I find out after merging."
+That's not free. But the expensive failure isn't "an agent read the repository twice." It's "the tracker says Done, the risky path was never tested, and I find out after merging."
 
-The loop is asymmetrical on purpose: broad discovery once, bounded implementation, adversarial verification, then narrow remediation. I still don't let it merge automatically. Draft pull requests stay the handoff point, and humans still decide when code ships.
-
-## December 2026 update: adding repository reviews and Night Shift
-
-The first Night Shift on [l3ms](https://github.com/carteakey/l3ms) had **five pull requests ready for me in 42 minutes. All five failed their first review.**
-
-By December, Creator, Reviewer and Burner kept individual repositories tidy, but I was still running each repository interactively and repeating discovery every time a batch switched from planning to execution.
-
-{% image_cc "./src/static/img/diagrams/backlog-creator-reviewer-burner-night-shift.png", "Astra reviews the repo. Backlog Creator proposes issues and Backlog Reviewer checks them. I approve each issue for either interactive Burner or Night Shift on Orcherd. Post-review sends fixes back to the same executor or hands me the PR for a decision before the next cycle.", "sketch-draw sketch-tall", "One executor per issue. If the review finds a gap, the same branch gets another round." %}
-
-Astra, the agent I use for whole-repo reviews, saves its findings in `REPO-REVIEW.md` alongside the commit SHA and a note about any local edits it saw. Creator checks what's changed on the default branch and looks for existing issues and PRs. Reviewer checks the scope and the commands the builder can use to prove the fix.
-
-I get one table to approve. For each issue I can see what it depends on, who will build it and whether the agent can merge it. I picked **review PRs** for all five.
-
-Backlog Burner is still the one I use when I want to work through a messy backlog with an agent. For work I can leave unattended, Night Shift gives each builder an isolated worktree through [Orcherd](https://github.com/carteakey/orcherd).
-
-Inside Night Shift, a model from a different family reviews each diff independently. It can send the work back to the builder. After the shift, I can run Backlog Reviewer across the batch to check the remote PRs, CI and tracker against the original issues.
-
-### What happened on the first shift
-
-I pick the builder by what can go wrong and how easily I can check the result. A small change to the reload logic can leave the server down. That went to Gemini Neon. The script changes had repeatable offline tests, so Gemini Hydrogen and DeepSeek Flash via Vibe took those.
-
-A separate Neon session supervised up to two cloud builders and one local builder at a time. The times overlap.
-
-| Pull request | Builder → reviewer | Min |
-|---|---|---:|
-| [#57 · Benchmark CI](https://github.com/carteakey/l3ms/pull/57) | DeepSeek → Neon | 17 |
-| [#58 · Serving profiles](https://github.com/carteakey/l3ms/pull/58) | Neon → DeepSeek | 21 |
-| [#59 · Reload and rollback](https://github.com/carteakey/l3ms/pull/59) | Neon → DeepSeek | 15 |
-| [#61 · README](https://github.com/carteakey/l3ms/pull/61) | Local Qwen4 → Neon | 8 |
-| [#60 · Script inventory](https://github.com/carteakey/l3ms/pull/60) | Hydrogen → DeepSeek | 21 |
-
-The README update depended on the new serving profiles. DeepSeek had approved the change, but the PR was still open. A worker starting from `main` would still see the old profiles. Night Shift started the README branch from the reviewed commit on [PR #58](https://github.com/carteakey/l3ms/pull/58). The script inventory branched from the benchmark CI changes the same way.
-
-Qwen4 35B A3B ran locally on my RTX 4070 through `pi` and `llama-swap`. Gemini Neon sent the README back with four blockers, including a broken section link. Qwen fixed them in under a minute and checked all 44 local links, right down to the anchors. On the benchmark ticket, Neon caught a shell script overwriting an existing `EXIT` trap.
-
-**All five passed on the second round.** The supervisor can move a ticket to a stronger model if the builder misunderstands the task. That never happened on this run, so escalation is still untested.
-
-Across eight Orcherd sessions the logs counted 109.4 million input tokens. The prompt cache served 97.7% of them, leaving 2.48 million uncached input tokens and about 552,000 output tokens.
-
-Orcherd [mistook Vibe for an exited process](https://github.com/carteakey/orcherd/issues/79) because it ran as `vibe-rs`. The supervisor had to nudge those sessions directly. The handoff report also flagged a merge conflict between the script inventory and the serving profiles, down to the two checks the merged file needed to keep.
-
-All five PRs merged later that evening. The [Rust workflow](https://github.com/carteakey/l3ms/actions/runs/49451412248) and [dashboard check](https://github.com/carteakey/l3ms/actions/runs/49451412411) were already failing on `main` before the shift and still failed after the merges. The shell checks ran once they moved ahead of lint. The Rust tests passed locally, but Clippy still stopped GitHub Actions before it reached them.
+The loop stays asymmetrical on purpose: broad discovery once, bounded implementation, adversarial review, then narrow fixes. I still don't turn on auto-merge by default. Reviewed PRs remain the handoff point, and a human still decides when code ships.
 
 ## Try the skills
 
-The original trio is in [`carteakey/skillrex`](https://github.com/carteakey/skillrex) and on [the skills page](/ai/skills/). I keep Night Shift and the orchestration manual in Karkhana, my private fleet repository.
+The original trio lives in [`carteakey/skillrex`](https://github.com/carteakey/skillrex) and on [the skills page](/ai/skills/). Night Shift and the fleet orchestration manual live in Karkhana, my private operations repository.
 
 - [`backlog-creator`](https://github.com/carteakey/skillrex/blob/main/skills/backlog-creator/SKILL.md) - remote archaeology, deduplication, and ranked burn packets
 - [`backlog-reviewer`](https://github.com/carteakey/skillrex/blob/main/skills/backlog-reviewer/SKILL.md) - pre-implementation readiness and post-implementation evidence gates
@@ -178,11 +167,11 @@ The original trio is in [`carteakey/skillrex`](https://github.com/carteakey/skil
 npx skills add carteakey/skillrex --skill backlog-creator backlog-reviewer backlog-burner
 ```
 
-Each one is mostly a Markdown procedure with a small reference checklist. Creator keeps half-baked ideas out of the tracker, Burner keeps work moving in isolated branches, and Reviewer refuses to trust "Done" without proof. For now, I'd rather pay the extra tokens for that argument than clean up silent regressions later.
+Creator keeps half-baked ideas out of the tracker, Reviewer refuses to trust "Done" without proof, and Burner or Night Shift carries the approved batch across the line. For now, I'd rather pay the extra tokens for that argument than clean up silent regressions later.
 
 ## Changelog
 
 | Date | Note |
 | --- | --- |
-| 2026-12-14 | Drew the two execution paths and added the first Night Shift results, including the fixes and CI gaps. |
+| 2026-12-14 | Reoriented around the full repo-review to Night Shift loop and added the `l3ms` shift evidence (plus follow-up shift pass rates). |
 | 2026-08-12 | Initial draft covering `backlog-creator`, `backlog-reviewer`, and `backlog-burner`. |
