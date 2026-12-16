@@ -51,5 +51,5 @@ collectionArchetype: wall
   <p class="max-w-3xl mx-auto px-4 md:px-0 meta-line">The archive could not be reached during this build. Browse it at <a href="{{ wallsArchive.origin }}" class="accent-link">walls.carteakey.dev</a>.</p>
   {% endif %}
 
-  <p class="max-w-3xl mx-auto px-4 md:px-0 meta-line"><a href="{{ wallsArchive.origin }}" class="accent-link">See all {{ wallsArchive.total }} plates →</a></p>
+  <p class="max-w-3xl mx-auto px-4 md:px-0 meta-line"><a href="{{ wallsArchive.origin }}" class="accent-link">{% if wallsArchive.unavailable %}Browse the archive →{% else %}See all {{ wallsArchive.total }} plates →{% endif %}</a></p>
 </div>

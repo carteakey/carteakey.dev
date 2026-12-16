@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.3] - 2026-12-16
+### Fixed
+- `/walls/` could ship "See all 0 plates" with an empty shelf whenever the walls API failed during a build, because `src/_data/wallsArchive.js` returned an empty archive on any error and the template printed `total` unconditionally. The fetch now retries (2 attempts, 20 s each) and, when it still fails, reuses the last successful archive, so a transient outage cannot replace a page of plates with nothing. Only a build with no cached archive at all falls back, and the page then links straight to the archive instead of stating a count it never verified (`unavailable` in the data module is what drives that, so a real zero still reads as zero).
+
 ## [2.28.2] - 2026-12-16
 ### Fixed
 - Restored the interactive skills radar at `/cv/#skills-radar`. It was replaced by `chartSvg()` small multiples (`7edc1d2`, 2026-11-25) and then by a plain comparison table (`fe2f618`, the same evening), both shipped in 2.18.0. The Chart.js radar is back as it was: five colour-coded profiles (me plus four roles), a legend that hides any series on click, and the 0-10 breakdown bars, on the same 13 axes and values. Its stylesheet moved out of the template into `src/static/css/partials/components.css`, and the legend dots and bar fills are now set through `element.style` so no `style=` attribute returns to a template and the design baseline stays put. Dark mode, the tooltips and the table's data all match the pre-removal build.
