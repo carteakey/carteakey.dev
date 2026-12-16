@@ -27,6 +27,20 @@ Subtraction work from applying [Basics](./DESIGN_LANGUAGE.md#basics) to the code
 - [x] Mobile check at 375px of the home feed, post toys and footer scene. (No new overflow; `/quotes/` has the 5px `100vw` overflow that is already live, see C4.)
 - [x] Optional: a check for template `<img>` tags without dimensions, which would make "No layout shift" an enforced line.
 
+## Media migration & git history (2026-12-16)
+
+Measured on a mirror of full history with `git-filter-repo` + `git gc --aggressive`:
+
+| Rewrite | Pack size | Saved |
+|---|---|---|
+| baseline | 596 MiB | — |
+| drop `src/static/img/image-generator-battle` | 445 MiB | 151 MB |
+| drop all of `src/static/img` | 70 MiB | **526 MB (88%)** |
+
+- [ ] Migrate `src/static/img/image-generator-battle` (57 MB, 72 files, all PNG) to `img.carteakey.dev` and reference it with `{% remote_image %}` / `{% gallery %}`. The post (`src/posts/2026-05-17-battle-of-the-image-generators.md`, 61 references) uses raw `<figure class="battle-card">` HTML with utility classes, which violates the post-element rule: convert it to the existing gallery primitive while moving the URLs.
+- [ ] Plan one history rewrite for **all** of `src/static/img`, not per folder: each rewrite invalidates 35 remote branches and every clone on m1, m2, fx505 and pi. Sequence is migrate → verify on production → prune merged branches → rewrite → force-push → everyone re-clones. Old blobs stay on GitHub until it GCs, and open PRs keep them reachable.
+- [ ] Idea for the follow-up post: re-run the battle with the current generation (ChatGPT Images 2.6, Nano Banana 3, Qwen Image 2.1) and new prompts. Belongs in the Notion Publishing Pipeline as an `Idea`; new images go to R2, never into git.
+
 ## Content & Editorial Pipeline
 
 Tracked in Notion (`carteakey.dev` → **Publishing Pipeline**), not here. Keep `docs/TODO.md` for parked site ideas and owner-decision notes; committed site engineering tasks live in GitHub Issues.
