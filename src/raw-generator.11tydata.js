@@ -1,7 +1,9 @@
+import { isRenderableContent } from "../config/env.mjs";
+
 export default {
   eleventyComputed: {
     permalink(data) {
-      if (data.item?.data?.hidden === true && !data.showHiddenContent) {
+      if (!data.item?.url || !isRenderableContent(data.item)) {
         return false;
       }
 

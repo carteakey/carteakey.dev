@@ -4,14 +4,20 @@ Flags that control visibility, display, and listing behaviour for content in `sr
 
 ## `hidden: true`
 
-- **Excluded** from all collections (posts, feed, tags, sitemap, featuredPost).
-- URL still accessible if you know it.
-- Shows **"Draft: You've wandered into a work-in-progress post"** banner at the top of the post.
-- Use for: fully private drafts you don't want indexed or listed.
+- **Production builds emit nothing**: no HTML page, no `raw.txt`, and no entry in collections, feeds, tags, sitemaps, or `featuredPost`. The URL 404s in production.
+- Local/dev builds still render the page (preview by URL only, unlisted) so the draft can be checked before publishing.
+- Shows the hidden-preview banner at the top of the post in dev.
+- Use for: fully private drafts you don't want indexed, listed, or shipped.
 
-## `draft: true`
+## Future-dated posts (`date` after the build time)
 
-- **Included** in all collections (posts, feed, tags) - publicly visible and listed.
+- **Production builds emit nothing**, exactly like `hidden: true`: no HTML, no `raw.txt`, no sitemap or listing entry, no feed entry. The post appears automatically once its date passes.
+- Local/dev builds render the page for preview by URL, but it stays out of listings and feeds.
+
+## `draft: true` (public drafts)
+
+- **Included** in the posts collection and writing index - publicly visible, rendered, and listed, with a `raw.txt` companion like any rendered post.
+- **Excluded** from syndication (Atom/JSON feeds, newsletter digest) and from all sitemaps.
 - **Excluded** from `featuredPost` - won't appear in the homepage featured slot.
 - Shows **"Note: I publish drafts even when not complete"** banner at the top of the post.
 - Counted separately in `stats.drafts`.
@@ -33,7 +39,7 @@ Flags that control visibility, display, and listing behaviour for content in `sr
 
 - Sets a "last updated" date shown alongside the post date.
 - Used for sorting in the `featuredPost` collection (newer `updated` wins over `date`).
-- Also updates the feed sort date for posts.
+- Is the sitemap `lastmod` in `/sitemap.xml` and every child sitemap (`updated || date`, one rule everywhere).
 
 ## Other Useful Fields
 
@@ -54,6 +60,8 @@ Flags that control visibility, display, and listing behaviour for content in `sr
 
 ## Key Files
 
+- `config/env.mjs` - visibility predicates: render (production hidden/future suppression), list (`isVisibleContent`), syndicate (`isSyndicatableContent`), and the sitemap `lastmod` rule
+- `config/collections.mjs` - collections built on those predicates, including the shared sitemap inventory and `raw.txt` selection
 - `eleventy.config.mjs` - collections, filters, plugins
 - `src/_includes/layouts/post.njk` - post layout, draft/hidden banner logic
 - `src/_data/featured.js` - featured post resolution helper

@@ -20,7 +20,9 @@ import { registerDevices } from "./config/devices.mjs";
 import {
   IS_PRODUCTION_BUILD,
   SHOW_HIDDEN_CONTENT,
+  isRenderableContent,
   shouldHideContent,
+  sitemapLastmod,
 } from "./config/env.mjs";
 import { registerFeedCollection } from "./config/feed-collection.mjs";
 import { registerFilters } from "./config/filters.mjs";
@@ -66,13 +68,17 @@ export default function (eleventyConfig) {
     }
   });
   eleventyConfig.addGlobalData("eleventyComputed", {
+    // Production suppresses hidden and future-dated output entirely; locally
+    // both still render for preview but stay out of listings (env.mjs).
     permalink: (data = {}) => {
-      if (data.hidden === true && !SHOW_HIDDEN_CONTENT) {
+      const item = { date: data.page?.date ?? data.date, data };
+      if (!isRenderableContent(item)) {
         return false;
       }
       return data.permalink;
     },
   });
+  eleventyConfig.addFilter("sitemapLastmod", (item) => sitemapLastmod(item));
 
   eleventyConfig.setTemplateFormats("md,njk,html,liquid");
   eleventyConfig.addPlugin(EleventyHtmlBasePlugin);
