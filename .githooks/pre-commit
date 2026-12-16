@@ -6,3 +6,4 @@ set -e
 node ./utils/check-version.mjs
 node ./utils/check-content.mjs
 node ./utils/check-design.mjs
+node ./utils/check-collections.mjs

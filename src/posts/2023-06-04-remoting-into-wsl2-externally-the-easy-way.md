@@ -25,7 +25,7 @@ The file cannot be accessed by the system.
 But, there are many other (but confusing) ways to do it as per the internet.
 
 * Uninstalling the latest WSL from Microsoft Store and installing older versions using `wsl --install --inbox` and using [this popular guide](https://www.hanselman.com/blog/the-easy-way-how-to-ssh-into-bash-and-wsl2-on-windows-10-from-an-external-machine) by Hanselman.
-* [Bridge Networking](<[https://randombytes.substack.com/p/bridged-networking-under-wsl](https://randombytes.substack.com/p/bridged-networking-under-wsl> "https\://randombytes.substack.com/p/bridged-networking-under-wsl") - Apparently only for Windows Pro users.
+* [Bridge Networking](https://randombytes.substack.com/p/bridged-networking-under-wsl) - Apparently only for Windows Pro users.
 * [These folks](https://stackoverflow.com/questions/61002681/connecting-to-wsl2-server-via-local-network) - recommend netsh, port forwarding, and all networking stuff that my lizard brain cannot handle. 
 
 The one that I find easy is [this brilliant solution](https://superuser.com/a/1763873 "https\://superuser.com/a/1763873") - that uses [ProxyJump](https://www.redhat.com/sysadmin/ssh-proxy-bastion-proxyjump) feature of SSH and makes the whole process simple. Let's figure out how to do that. 

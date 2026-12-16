@@ -49,6 +49,9 @@ jobs:
       - name: Run unit tests
         run: pnpm test
 
+      - name: Check collection registry
+        run: pnpm run check:collections
+
       - name: Restore generated image cache
         uses: actions/cache@v6
         with:
