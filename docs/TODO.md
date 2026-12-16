@@ -29,17 +29,18 @@ Subtraction work from applying [Basics](./DESIGN_LANGUAGE.md#basics) to the code
 
 ## Media migration & git history (2026-12-16)
 
-Measured on a mirror of full history with `git-filter-repo` + `git gc --aggressive`:
+Execution now lives in GitHub Issues, not here:
 
-| Rewrite | Pack size | Saved |
-|---|---|---|
-| baseline | 596 MiB | — |
-| drop `src/static/img/image-generator-battle` | 445 MiB | 151 MB |
-| drop all of `src/static/img` | 70 MiB | **526 MB (88%)** |
+- **#168** — move heavy media to R2. In progress: `image-generator-battle` 28/71 uploaded.
+- **carteakey/imgcart#3** — the upload `503` blocking that batch (runtime termination while AI metadata runs; no client-side workaround).
+- **#196** — the single history rewrite for `src/static/img` after the migration (measured: 596 MiB → 70 MiB, 526 MB reclaimed). Keep this file free of the checklist.
 
-- [ ] Migrate `src/static/img/image-generator-battle` (57 MB, 71 PNG + a CSV, all PNG) to `img.carteakey.dev` — **in progress 2026-12-16**: 28 of 71 on R2 under `carteakey/posts/image-generator-battle/…`, then the upload path started returning 503 on every file (`/health` and `/api/images` still 200, so it is the Worker's AI metadata step, not the images or the token). 34 failed, 9 not attempted. Resume with the canary check in the `imgcart-upload` skill before continuing and reference it with `{% remote_image %}` / `{% gallery %}`. The post (`src/posts/2026-05-17-battle-of-the-image-generators.md`, 61 references) uses raw `<figure class="battle-card">` HTML with utility classes, which violates the post-element rule: convert it to the existing gallery primitive while moving the URLs.
-- [ ] Plan one history rewrite for **all** of `src/static/img`, not per folder: each rewrite invalidates 35 remote branches and every clone on m1, m2, fx505 and pi. Sequence is migrate → verify on production → prune merged branches → rewrite → force-push → everyone re-clones. Old blobs stay on GitHub until it GCs, and open PRs keep them reachable.
-- [ ] Migrate the existing battle post's 61 references by swapping URLs only (raw `/img/image-generator-battle/...png` → `https://img.carteakey.dev/...webp`). Owner decision 2026-12-16: do **not** refactor those figures into `{% gallery %}` in this pass; that post is frozen as published and the markup stays as-is.
+Owner decisions that constrain that work:
+
+- The published battle post `2026-05-17-battle-of-the-image-generators.md` is **frozen**. Its images move by URL swap only; do not refactor its 61 raw `<figure>` blocks into `{% gallery %}` and do not touch the design baseline.
+- Order is upload → URL swap → verify in production → delete locally.
+
+Runbook: `.agents/skills/imgcart-upload/SKILL.md` (canary test, three-failure abort, prefixes, manifest capture).
 
 ## Backlog: Battle of the Image Generators v2 (editorial)
 
