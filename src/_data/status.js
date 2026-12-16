@@ -1,5 +1,7 @@
 import {
+  getBuildDurationMs,
   getBuildHistory,
+  getCurrentBuildEvents,
   getStatusEvents,
   recordBuildSnapshot,
 } from "../_utils/statusLog.js";
@@ -109,14 +111,15 @@ export default async function () {
   );
   const events = await getStatusEvents();
   const eventSummary = summarizeEvents(events);
+  const buildEvents = getCurrentBuildEvents();
   const memory = process.memoryUsage();
   const currentBuild = {
     status: "success",
-    durationMs: Math.round(process.uptime() * 1000),
+    durationMs: getBuildDurationMs(),
     rssMb: Math.round(memory.rss / 1024 / 1024),
     heapUsedMb: Math.round(memory.heapUsed / 1024 / 1024),
-    warnings: eventSummary.warnings,
-    errors: eventSummary.errors,
+    warnings: buildEvents.filter((event) => event.level === "warn").length,
+    errors: buildEvents.filter((event) => event.level === "error").length,
   };
 
   await recordBuildSnapshot(currentBuild);

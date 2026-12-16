@@ -397,33 +397,42 @@ function heatmap(opts) {
     opts.cols || Array.from({ length: matrix[0].length }, (_, i) => String(i));
   const unit = opts.unit || "";
   const max = Math.max(...matrix.flat().map(num), 0);
-  const pitch = 14;
-  const cell = 12;
-  const left = 30;
-  const top = 14;
+  // Fewer columns (e.g. Jan-Dec): spread horizontally across a wider viewBox
+  // so labels and dots stay proportional without leaving half the card empty.
+  const sparse = cols.length <= 16;
+  const left = sparse ? 44 : 30;
+  const top = sparse ? 18 : 14;
+  const colPitch = sparse
+    ? Math.max(18, Math.floor((560 - left - 4) / cols.length))
+    : 14;
+  const rowPitch = sparse ? 22 : 14;
+  const cell = sparse ? 16 : 12;
+  const fontSize = sparse ? 9 : 7;
   const steps = [0.16, 0.34, 0.54, 0.76, 1];
-  const vw = left + cols.length * pitch + 2;
-  // Few columns (e.g. Jan-Dec): draw at a fixed scale instead of stretching to full width.
-  const compact = cols.length <= 16;
-  const vh = top + matrix.length * pitch + 2;
+  const vw = left + cols.length * colPitch + (sparse ? 4 : 2);
+  const vh = top + matrix.length * rowPitch + (sparse ? 4 : 2);
   let body = "";
   cols.forEach((c, ci) => {
     if (ci % (opts.colEvery || 3) === 0)
-      body += `<text class="dot-grid-label" x="${left + ci * pitch + pitch / 2}" y="9" text-anchor="middle" fill="${DIM}" font-family="${FONT_MONO}" font-size="7">${esc(c)}</text>`;
+      body += `<text class="dot-grid-label" x="${left + ci * colPitch + colPitch / 2}" y="${sparse ? 11 : 9}" text-anchor="middle" fill="${DIM}" font-family="${FONT_MONO}" font-size="${fontSize}">${esc(c)}</text>`;
   });
   matrix.forEach((row, ri) => {
-    body += `<text class="dot-grid-label" x="0" y="${top + ri * pitch + pitch / 2 + 3}" fill="${DIM}" font-family="${FONT_MONO}" font-size="7">${esc(rows[ri])}</text>`;
+    body += `<text class="dot-grid-label" x="0" y="${top + ri * rowPitch + rowPitch / 2 + (sparse ? 3.5 : 3)}" fill="${DIM}" font-family="${FONT_MONO}" font-size="${fontSize}">${esc(rows[ri])}</text>`;
     row.forEach((raw, ci) => {
       const v = num(raw);
-      const x = left + ci * pitch + (pitch - cell) / 2;
-      const y = top + ri * pitch + (pitch - cell) / 2;
+      const cx = left + ci * colPitch + colPitch / 2;
+      const cy = top + ri * rowPitch + rowPitch / 2;
+      const x = cx - cell / 2;
+      const y = cy - cell / 2;
       const tip = `<title>${esc(`${rows[ri]} ${cols[ci]}${opts.colSuffix ?? ":00"}: ${fmt(v)}${unit ? ` ${unit}` : ""}`)}</title>`;
       if (v > 0 && max > 0) {
         const step = Math.floor(Math.sqrt(v / max) * 4.999);
-        const r = r1(Math.max(0.9, Math.sqrt(v / max) * (cell / 2)));
-        body += `<g><rect x="${x}" y="${y}" width="${cell}" height="${cell}" class="heat-cell chart-heat-sq" fill="${ACCENT}" fill-opacity="${steps[step]}" display="none"/><circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="${r}" class="chart-heat-dot" fill="${ACCENT}"/>${tip}</g>`;
+        const r = r1(
+          Math.max(sparse ? 1.2 : 0.9, Math.sqrt(v / max) * (cell / 2)),
+        );
+        body += `<g><rect x="${x}" y="${y}" width="${cell}" height="${cell}" class="heat-cell chart-heat-sq" fill="${ACCENT}" fill-opacity="${steps[step]}" display="none"/><circle cx="${cx}" cy="${cy}" r="${r}" class="chart-heat-dot" fill="${ACCENT}"/>${tip}</g>`;
       } else {
-        body += `<g><rect x="${x + 0.25}" y="${y + 0.25}" width="${cell - 0.5}" height="${cell - 0.5}" class="heat-cell-empty chart-heat-sq" display="none"/><circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="0.6" class="chart-heat-zero" fill="${RULE}"/>${tip}</g>`;
+        body += `<g><rect x="${x + 0.25}" y="${y + 0.25}" width="${cell - 0.5}" height="${cell - 0.5}" class="heat-cell-empty chart-heat-sq" display="none"/><circle cx="${cx}" cy="${cy}" r="${sparse ? 0.9 : 0.6}" class="chart-heat-zero" fill="${RULE}"/>${tip}</g>`;
       }
     });
   });
@@ -439,7 +448,7 @@ function heatmap(opts) {
         `<svg viewBox="0 0 10 10" width="10" height="10" class="chart-heat-dot-key"><circle cx="5" cy="5" r="${r1(Math.sqrt(o) * 5)}" class="chart-heat-dot" fill="${ACCENT}"/></svg>`,
     )
     .join("");
-  const svg = `<div class="dot-heatmap-scroll"><svg xmlns="http://www.w3.org/2000/svg" class="dot-grid dot-grid-heatmap${compact ? " dot-grid-compact" : ""}" viewBox="0 0 ${vw} ${vh}"${compact ? ` width="${Math.round(vw * 2)}"` : ""} role="img" aria-label="${esc(opts.title || "Heatmap")}">${body}</svg><p class="heat-legend" aria-hidden="true">Fewer ${legendSq}${legendDot} More</p></div>`;
+  const svg = `<div class="dot-heatmap-scroll"><svg xmlns="http://www.w3.org/2000/svg" class="dot-grid dot-grid-heatmap${sparse ? " dot-grid-compact" : ""}" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="${esc(opts.title || "Heatmap")}">${body}</svg><p class="heat-legend" aria-hidden="true">Fewer ${legendSq}${legendDot} More</p></div>`;
   const table = {
     head: ["", ...cols],
     rows: matrix.map((row, ri) => [rows[ri], ...row.map((v) => fmt(v))]),

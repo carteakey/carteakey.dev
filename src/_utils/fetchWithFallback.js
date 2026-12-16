@@ -16,7 +16,8 @@ export async function fetchWithFallback({
   cacheDuration,
   fetchFn,
   fallbackData,
-  timeoutMs = 5000
+  timeoutMs = 5000,
+  missingCacheLevel = "error",
 }) {
   const cache = new AssetCache(cacheKey);
   const source = `data:${cacheKey}`;
@@ -29,12 +30,14 @@ export async function fetchWithFallback({
         return cachedValue;
       }
     } catch (e) {
-      console.warn(`[fetchWithFallback] Error reading valid cache for key: ${cacheKey}. Re-fetching.`);
+      console.warn(
+        `[fetchWithFallback] Error reading valid cache for key: ${cacheKey}. Re-fetching.`,
+      );
       await recordStatusEvent({
         level: "warn",
         source,
         message: e,
-        fallback: "refetch"
+        fallback: "refetch",
       });
     }
   }
@@ -42,7 +45,10 @@ export async function fetchWithFallback({
   try {
     let timeoutId;
     const timeoutPromise = new Promise((_, reject) => {
-      timeoutId = setTimeout(() => reject(new Error(`Timeout after ${timeoutMs}ms`)), timeoutMs);
+      timeoutId = setTimeout(
+        () => reject(new Error(`Timeout after ${timeoutMs}ms`)),
+        timeoutMs,
+      );
     });
 
     let data;
@@ -58,9 +64,11 @@ export async function fetchWithFallback({
     }
     throw new Error("Fetch function returned null or undefined data");
   } catch (error) {
-    console.warn(`[fetchWithFallback] Failed to fetch data for key "${cacheKey}": ${error.message}. Attempting expired cache fallback.`);
+    console.warn(
+      `[fetchWithFallback] Failed to fetch data for key "${cacheKey}": ${error.message}. Attempting expired cache fallback.`,
+    );
     let fallback = "static";
-    
+
     try {
       const cachedValue = await cache.getCachedValue();
       if (cachedValue !== undefined && cachedValue !== null) {
@@ -69,7 +77,7 @@ export async function fetchWithFallback({
           level: "warn",
           source,
           message: error,
-          fallback
+          fallback,
         });
         return cachedValue;
       }
@@ -78,12 +86,12 @@ export async function fetchWithFallback({
     }
 
     await recordStatusEvent({
-      level: "error",
+      level: missingCacheLevel,
       source,
       message: error,
-      fallback
+      fallback,
     });
-    
+
     return fallbackData;
   }
 }

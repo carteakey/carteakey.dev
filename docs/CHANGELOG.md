@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.27.0] - 2026-12-15
+### Added
+- Added hidden draft post `src/posts/2026-12-14-two-free-oracle-arm-servers.md` (with thumbnail) and skill-library entry `src/skill-library/oci-arm-free-tier.md`.
+- Added local link verification to `utils/verify-ui.mjs`, wired `check:collections` into pre-commit, `prebuild`, and CI, and added duplicate post thumbnail detection to `utils/check-content.mjs` (#192, #193).
+- Added shared pure slug/alias helper `config/slugs.mjs` with unit test coverage for `upvote` and `reactions` Netlify Functions (#195).
+
+### Changed
+- Unified Atom (`/feed.xml`) and JSON Feed (`/feed.json`) on a shared `syndicatedPosts` collection, and unified production visibility predicates across rendering, `raw.txt`, sitemaps, and CI (`ELEVENTY_ENV=production`) (#191, #194).
+- Converted `netlify/functions/upvote.js` and `netlify/functions/reactions.js` to ESM exports (#195).
+- Removed unused `popularPosts` collection and switched `/now/` latest post thumbnail to responsive AVIF (#190).
+- Updated `js-yaml` (`5.6.0`) and `openai` (`7.72.0`) dependencies (#189).
+- Reframed the hidden backlog workflow post around the review board and Night Shift, updated `src/skill-library/backlog-trio.md`, and added natural-tone writing guidance to `.agents/skills/update-now-page/SKILL.md`.
+
+### Fixed
+- Fixed `/stats/` Archive heatmap gaps: `countByYearMonth` now renders continuous years (including empty years like `2024`) and compact `<= 16`-column heatmaps span the full card width cleanly without right-side whitespace.
+- Fixed `/stats/` Recent Builds showing `0% finished without errors`: scoped build warning/error counts and durations per Eleventy build in `src/_utils/statusLog.js` + `eleventy.config.mjs` (instead of counting 24h rolling events across builds), stopped treating Spotify idle (`204 No Content`) and missing credentials as build errors, and downgraded unauthenticated Goodreads RSS `404` fallback (when `GOODREADS_RSS_KEY` is unset) to `warn`.
+- Fixed feed count contrast (`opacity: 1`), added H1 headings to archived `/now/` snapshots, and fixed seven broken internal links (#192, #193).
+- Corrected macOS Spotlight exclusion guidance in `2026-12-14-auditing-my-fleet-for-ssd-wear.md` (removed `.metadata_never_index`, clarified Spotlight index writes vs. reads, added Linux `tmpfs`/Btrfs and Apple Silicon/Windows SMART notes, and linked `audit_ssd_wear.py` directly) and synced `src/skill-library/ssd-wear-audit.md`.
+
 ## [2.26.9] - 2026-12-14
 ### Added
 - Added `REPO-REVIEW.md` with verified publishing issues, browser checks and a local newsletter reproduction.

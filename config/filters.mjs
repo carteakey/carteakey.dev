@@ -265,8 +265,14 @@ export function registerFilters(eleventyConfig) {
       counts[yr] ??= Array(12).fill(0);
       counts[yr][d.getMonth()] += 1;
     }
-    const rows = Object.keys(counts).sort().reverse();
-    const matrix = rows.map((yr) => counts[yr]);
+    const years = Object.keys(counts).map(Number);
+    const minYear = years.length ? Math.min(...years) : 0;
+    const maxYear = years.length ? Math.max(...years) : -1;
+    const rows = [];
+    for (let yr = maxYear; yr >= minYear; yr -= 1) {
+      rows.push(String(yr));
+    }
+    const matrix = rows.map((yr) => counts[yr] || Array(12).fill(0));
     let peak = { year: "", month: 0, count: 0 };
     rows.forEach((yr, ri) =>
       matrix[ri].forEach((c, mi) => {

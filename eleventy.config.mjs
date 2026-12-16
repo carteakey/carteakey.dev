@@ -13,6 +13,12 @@ import eleventyPluginFeathericons from "eleventy-plugin-feathericons";
 import pluginTOC from "eleventy-plugin-toc";
 
 import { createBacklinks } from "./utils/backlinks.mjs";
+import {
+  getBuildDurationMs,
+  getCurrentBuildEvents,
+  startBuildTracking,
+  updateLatestBuildSnapshot,
+} from "./src/_utils/statusLog.js";
 import { registerCollectionEngineFilters } from "./config/collection-engine.mjs";
 import { registerCollections } from "./config/collections.mjs";
 import { registerDateFilters } from "./config/dates.mjs";
@@ -175,4 +181,21 @@ export default function (eleventyConfig) {
 
   //yaml support
   eleventyConfig.addDataExtension("yaml", (contents) => load(contents));
+
+  // Scope build status counts and duration to each individual Eleventy run.
+  eleventyConfig.on("eleventy.before", () => {
+    startBuildTracking();
+  });
+
+  eleventyConfig.on("eleventy.after", async () => {
+    const events = getCurrentBuildEvents();
+    const memory = process.memoryUsage();
+    await updateLatestBuildSnapshot({
+      durationMs: getBuildDurationMs(),
+      rssMb: Math.round(memory.rss / 1024 / 1024),
+      heapUsedMb: Math.round(memory.heapUsed / 1024 / 1024),
+      warnings: events.filter((event) => event.level === "warn").length,
+      errors: events.filter((event) => event.level === "error").length,
+    });
+  });
 }

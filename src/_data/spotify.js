@@ -1,6 +1,7 @@
 import querystring from "querystring";
 import { AssetCache } from "@11ty/eleventy-fetch";
 import { fetchWithFallback } from "../_utils/fetchWithFallback.js";
+import { recordStatusEvent } from "../_utils/statusLog.js";
 
 const {
   SPOTIFY_CLIENT_ID: client_id,
@@ -78,6 +79,35 @@ export default async function () {
     },
   };
 
+  const nowPlayingCache = new AssetCache("now-playing");
+
+  async function getCachedOrFallback({ markIdle = false } = {}) {
+    try {
+      const cached = await nowPlayingCache.getCachedValue();
+      if (cached?.nowPlaying) {
+        return markIdle
+          ? { nowPlaying: { ...cached.nowPlaying, isPlaying: false } }
+          : cached;
+      }
+    } catch {
+      // No cached track available
+    }
+    return markIdle
+      ? { nowPlaying: { ...fallback.nowPlaying, isPlaying: false } }
+      : fallback;
+  }
+
+  if (!client_id || !client_secret || !refresh_token) {
+    console.warn("Spotify credentials missing, using cached track or fallback");
+    await recordStatusEvent({
+      level: "warn",
+      source: "data:now-playing",
+      message: "Spotify credentials missing",
+      fallback: "cache",
+    });
+    return getCachedOrFallback();
+  }
+
   return fetchWithFallback({
     cacheKey: "now-playing",
     cacheDuration: "1m",
@@ -95,8 +125,9 @@ export default async function () {
         },
       });
 
+      // 204 No Content is the normal idle state when nothing is playing.
       if (response.status === 204) {
-        throw new Error("Spotify player is idle (204 No Content)");
+        return getCachedOrFallback({ markIdle: true });
       }
 
       if (response.status >= 400) {
@@ -105,9 +136,9 @@ export default async function () {
 
       const song = await response.json();
 
-      // Handle case when item is null (e.g., podcast episodes)
+      // Handle case when item is null (e.g., podcast episodes or ads)
       if (!song.item) {
-        throw new Error("Spotify item has no track data");
+        return getCachedOrFallback({ markIdle: true });
       }
 
       const isPlaying = song.is_playing;

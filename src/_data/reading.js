@@ -112,12 +112,13 @@ async function fetchPublicCurrentlyReading() {
 }
 
 async function fetchShelf(shelf) {
+  const rssKey = process.env.GOODREADS_RSS_KEY;
   return fetchWithFallback({
     cacheKey: `goodreads-${GOODREADS_USER_ID}-${shelf}`,
     cacheDuration: "6h",
     fallbackData: [],
+    missingCacheLevel: rssKey ? "error" : "warn",
     fetchFn: async () => {
-      const rssKey = process.env.GOODREADS_RSS_KEY;
       const keyParam = rssKey ? `&key=${encodeURIComponent(rssKey)}` : "";
       const response = await fetch(
         `https://www.goodreads.com/review/list_rss/${GOODREADS_USER_ID}?shelf=${shelf}${keyParam}`,
