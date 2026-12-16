@@ -1,11 +1,9 @@
-// The unified /feed/ collection (every content type in one sorted list) and the
-// upvote-ranked popular posts.
+// The unified /feed/ collection (every content type in one sorted list).
 import { readFileSync } from "fs";
 import { load } from "js-yaml";
 
 import { DateTime } from "luxon";
 
-import upvotesData from "../src/_data/upvotes.js";
 import { isVisibleContent } from "./env.mjs";
 import { generatePostThumbnailMetadata } from "./images.mjs";
 import { stripHtmlToText } from "./text.mjs";
@@ -424,22 +422,5 @@ export function registerFeedCollection(eleventyConfig) {
     );
 
     return sortFeedItems(combined);
-  });
-
-  eleventyConfig.addCollection("popularPosts", async function (collectionApi) {
-    const now = new Date();
-    const upvoteMap = (await upvotesData())?.posts || {};
-
-    return collectionApi
-      .getFilteredByGlob("./src/posts/**/*.md")
-      .filter((post) => isVisibleContent(post, now))
-      .map((post) => ({
-        title: post.data.title,
-        url: post.url,
-        count: Number(upvoteMap[post.fileSlug] || 0),
-        date: post.date,
-      }))
-      .filter((entry) => entry.count > 0)
-      .sort((a, b) => b.count - a.count || b.date - a.date);
   });
 }

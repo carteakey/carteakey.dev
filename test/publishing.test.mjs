@@ -19,6 +19,7 @@ import {
 } from "../config/env.mjs";
 import {
   normalizeFeedDate,
+  registerFeedCollection,
   sortFeedItems,
   truncateFeedText,
 } from "../config/feed-collection.mjs";
@@ -249,6 +250,16 @@ describe("feed text and date normalization", () => {
       sorted.map((item) => item.id),
       ["pinned", "newer", "older"],
     );
+  });
+
+  it("registers only the feed collection", () => {
+    const registered = [];
+    registerFeedCollection({
+      addCollection(name) {
+        registered.push(name);
+      },
+    });
+    assert.deepEqual(registered, ["feed"]);
   });
 });
 
