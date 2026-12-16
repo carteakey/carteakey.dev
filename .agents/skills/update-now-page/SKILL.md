@@ -73,6 +73,7 @@ Whether staging in `src/now/drafts/YYYY-MM-DD.yaml` (for review) or promoting di
 
 - **1-liner discipline**: Every item in `highlights` and `updates` must be **a single concise line/sentence**. Link the relevant post (`/blog/...`) or page (`/projects/`, `/notes/...`) with plain `<a href="...">`.
 - **Voice conventions (`human-writer`)**: First person, contractions, zero em dashes (`—`), use spaced hyphens (` - `) or colons, state concrete numbers (`70.4 tok/s`, `16 models across 7 chip families`) without marketing tropes.
+- **Natural tone, not a changelog**: Write like catching a friend up ("Still squeezing...", "Put X out in the wild...", "Gave this site a pass...") instead of a release-note dump. Skip version ranges, bold/backtick clutter, and comma-piled feature lists; keep only the 1–2 numbers that carry the point.
 - **Personal placeholders**: Keep 1–2 `enabled: false` slots under `life:` prompting the author for what's happening off-screen:
 
 ```yaml
