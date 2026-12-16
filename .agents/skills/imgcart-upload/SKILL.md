@@ -120,40 +120,52 @@ Symptom:
 HTTP 503 from https://img.carteakey.dev/api/upload: Service Unavailable
 ```
 
-**It is the upload path, not your file.** Measured on 2026-12-16 while migrating
-`src/static/img/image-generator-battle` (71 files):
+**It is the upload path, not your file, and the body comes from the edge.**
+Measured on 2026-12-16 while migrating `src/static/img/image-generator-battle`
+(71 files):
 
 - The first ~24 uploads succeeded, then every upload failed with 503 —
-  34 failures out of 61 attempts, spread across six different prompt folders.
+  34 failures out of 61 attempts, spread across six prompt folders.
 - A file that had uploaded successfully 40 minutes earlier failed on re-upload,
-  same bytes, same slug.
-- `--max-edge 1024` did not help, and neither did retrying immediately.
-- Throughout, `GET /health` returned `200` and an authenticated
-  `GET /api/images` returned `200`.
+  same bytes, same slug. `--max-edge 1024` did not help either.
+- `GET /health` and authenticated `GET /api/images` kept returning `200`.
+- `POST /api/upload` **without** auth returns `401 {"error":"unauthorized"}`, and
+  **with** auth and an empty body returns `500 {"error":"internal_error", ...}`.
+  The Worker is running and answering.
+- Workers analytics (`cf sql`, `events.workersInvocations`) show only `200`, `302`
+  and `404` for the script in that window — **no `5xx` invocation at all**.
+- The 503 body is the bare text `Service Unavailable`, not the Worker's JSON.
 
-So the Worker is up and the token is fine; only `/api/upload` fails. The likely
-cause is the server-side AI metadata step (Vertex Express Mode) — quota, auth, or
-a broken upstream — failing hard instead of degrading to a metadata-free upload.
-The CLI exposes no flag to skip that step, so there is no client-side workaround.
+Put together: the request never completes inside the runtime, the platform
+returns its generic 503, and no invocation is recorded against the script. The
+most likely mechanism is the invocation being terminated on a runtime limit
+(the 30 s wall clock is the usual one) while the AI metadata step waits on
+Vertex Express Mode — which also explains why it started mid-batch rather than
+on one bad file, and why cheap requests still work.
+
+So it is a server-side failure in the upload path, and **the durable fix belongs
+in ImgCart**: metadata should be best-effort, and the image should still store if
+the AI step fails or times out. Until that ships there is no client-side
+workaround — the CLI has no flag to skip the AI step.
 
 The rule follows from the evidence: **never diagnose a 503 as "this image is
 bad".** Use a canary instead.
 
-Canary test — run this before resuming any batch, and again after a 3-failure
-abort:
+Canary test — run before resuming a batch, and after a 3-failure abort:
 
 ```sh
-# any small file that already uploaded once; re-upload is idempotent (same slug)
+# any file that already uploaded once; re-upload is idempotent (same slug)
 node utils/drain-imgcart-inbox.mjs upload <known-good.png> --slug <its-existing-slug> \
   --webp --max-edge 1600
 ```
 
-- Canary **succeeds** → the path is healthy, resume the batch, and treat earlier
+- Canary **succeeds** → path is healthy, resume the batch, treat earlier
   failures as isolated.
-- Canary **fails with 503** → stop. Every further upload will fail, the batch is
-  burning time, and the fix is server-side. Wait (quota windows reset) and
-  re-canary before resuming, or diagnose with `wrangler tail` in `~/repos/imgcart`
-  while re-uploading one file.
+- Canary **fails with 503** → stop. Every further upload fails, so the batch is
+  only burning time. Re-canary later, and if it keeps failing, check whether the
+  Worker is even recording invocations (`cf sql` on `events.workersInvocations`):
+  no `5xx` rows plus a plain-text 503 body means the runtime killed it, not the
+  script returning an error.
 
 Abort after three consecutive 503s. Report the failed list by name and leave the
 local files in place; a partial batch is a resumable batch because uploads
