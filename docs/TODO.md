@@ -17,7 +17,7 @@ Subtraction work from applying [Basics](./DESIGN_LANGUAGE.md#basics) to the code
 - [x] Make `nav-ask-blink` run once or on hover instead of forever, and respect `prefers-reduced-motion`.
 - [x] Add `width`/`height` or `aspect-ratio` to template images: game heroes, film posters, Strava maps, the about image. Reserve the EthicalAds slot's height.
 - [x] Make `medium-zoom` non-blocking (`base.njk`, currently no `defer`) and load it only on pages with zoomable images.
-- [x] Draw the skills radar with `chartSvg()` and drop Chart.js (`components/skills-radar.njk`).
+- [x] Draw the skills radar with `chartSvg()` and drop Chart.js (`components/skills-radar.njk`). **Reversed on 2026-12-16:** the owner asked for the Chart.js radar back, and it now renders as it did before the removal (2.28.2). It is the last third-party chart library on the site; if the CDN weight or the mobile label clipping ever matters more than the look, add a `radar` type to `utils/charts.mjs` and take it from the SVG side instead.
 - [x] Self-host the third-party libraries that stay (medium-zoom, PhotoSwipe) in `static/js/`, like Alpine and TypeIt.
 - [x] Combine the font-lab and chart-lab switchers in `base.njk` into one script, and move the other inline scripts (keyboard nav, code copy, service worker) into one deferred `site.js`.
 - [x] Replace the keyboard-shortcuts overlay (`base.njk`, `.shortcuts-dialog`) with an inline section on an existing page such as `/colophon/`.

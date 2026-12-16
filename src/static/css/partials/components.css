@@ -964,3 +964,96 @@
 .dark :is([data-validated-form], [data-newsletter-form]) :is(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) {
   border-color: #f87171;
 }
+
+/* Skills radar (/cv/#skills-radar): Chart.js figure + legend toggles + breakdown bars.
+   Values are the pre-SVG chart's own palette, restored as-is. */
+.skills-chart-container {
+  position: relative;
+  max-width: 700px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: var(--surface-bg, #f9fafb);
+  border: 1px solid var(--surface-border, #e5e7eb);
+  border-radius: 0.125rem;
+}
+.dark .skills-chart-container {
+  background: var(--surface-bg, #111827);
+  border: 1px solid var(--surface-border, #374151);
+}
+.skills-chart-canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+.skills-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.skills-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #4b5563;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.125rem;
+  transition: background 0.15s;
+}
+.skills-legend-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.dark .skills-legend-item {
+  color: #9ca3af;
+}
+.dark .skills-legend-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.skills-legend-item.dimmed {
+  opacity: 0.35;
+}
+.skills-legend-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+.skills-details {
+  max-width: 700px;
+  margin: 2rem auto 0;
+}
+.skills-details h3 {
+  margin-top: 1.5rem;
+}
+.skill-bar-container {
+  margin-bottom: 0.75rem;
+}
+.skill-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-family: var(--font-serif);
+  color: #4b5563;
+  margin-bottom: 0.2rem;
+}
+.dark .skill-bar-label {
+  color: #d1d5db;
+}
+.skill-bar {
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.dark .skill-bar {
+  background: #374151;
+}
+.skill-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}

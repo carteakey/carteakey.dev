@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.2] - 2026-12-16
+### Fixed
+- Restored the interactive skills radar at `/cv/#skills-radar`. It was replaced by `chartSvg()` small multiples (`7edc1d2`, 2026-11-25) and then by a plain comparison table (`fe2f618`, the same evening), both shipped in 2.18.0. The Chart.js radar is back as it was: five colour-coded profiles (me plus four roles), a legend that hides any series on click, and the 0-10 breakdown bars, on the same 13 axes and values. Its stylesheet moved out of the template into `src/static/css/partials/components.css`, and the legend dots and bar fills are now set through `element.style` so no `style=` attribute returns to a template and the design baseline stays put. Dark mode, the tooltips and the table's data all match the pre-removal build.
+
 ## [2.28.1] - 2026-12-16
 ### Changed
 - Made the homepage support link read as a link: the "coffee" anchor inside `.home-dek-muted` inherited the shared content link style (gray underline on gray text), so it looked like part of the sentence. It now uses the accent colour with an accent underline that thickens on hover, scoped to the hero so other prose links keep the gray treatment.
