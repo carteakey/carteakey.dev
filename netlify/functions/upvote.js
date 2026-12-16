@@ -2,7 +2,7 @@ import { Redis } from "@upstash/redis";
 import {
   getAliasCandidates,
   resolveCanonicalSlug,
-} from "../../config/slugs.mjs";
+} from "../../config/slugs.js";
 import { logRuntimeError } from "./_runtime-log.js";
 
 let defaultRedisClient;

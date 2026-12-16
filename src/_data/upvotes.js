@@ -1,5 +1,5 @@
 import { Redis } from "@upstash/redis";
-import { resolveCanonicalSlug } from "../../config/slugs.mjs";
+import { resolveCanonicalSlug } from "../../config/slugs.js";
 import { recordStatusEvent } from "../_utils/statusLog.js";
 
 export default async function () {

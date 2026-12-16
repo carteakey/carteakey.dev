@@ -5,7 +5,7 @@ import {
   LEGACY_SLUG_ALIASES,
   getAliasCandidates,
   resolveCanonicalSlug,
-} from "../config/slugs.mjs";
+} from "../config/slugs.js";
 import {
   createHandler as createUpvoteHandler,
   handler as upvoteHandler,

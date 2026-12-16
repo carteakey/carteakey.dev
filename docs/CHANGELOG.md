@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.27.1] - 2026-12-16
+### Fixed
+- Fixed `/.netlify/functions/upvote` returning `502` on every request, which left the post view counter stuck on `-` and broke upvoting. The ESM refactor (#195) moved the slug helper to `config/slugs.mjs`, outside the functions directory: Netlify's bundler inlines nothing there and ships the file with its `.mjs` extension, so the generated CommonJS `require("../../config/slugs.mjs")` resolved to an empty module (or threw `ERR_REQUIRE_ESM`), making `resolveCanonicalSlug`/`getAliasCandidates` undefined at request time. Renamed the shared helper to `config/slugs.js` so the bundled copy loads as CommonJS inside the function zip while staying ESM for the Eleventy data layer.
+
 ## [2.27.0] - 2026-12-15
 ### Added
 - Added hidden draft post `src/posts/2026-12-14-two-free-oracle-arm-servers.md` (with thumbnail) and skill-library entry `src/skill-library/oci-arm-free-tier.md`.
