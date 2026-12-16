@@ -230,6 +230,24 @@
     color: rgb(161 161 170 / 1);
   }
 
+  /* The support link sits inside a prose paragraph, where the shared content
+     link style is a gray underline on gray text: easy to read as part of the
+     sentence. Give it the accent underline so it looks clickable. */
+  .site-content .home-dek-muted a,
+  .site-content .home-dek-muted a:visited {
+    color: var(--accent-color);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent-color) 55%, transparent);
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+
+  .site-content .home-dek-muted a:hover {
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--accent-color);
+  }
+
   .home-link-row {
     display: flex;
     flex-wrap: wrap;

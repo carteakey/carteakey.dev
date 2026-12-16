@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.1] - 2026-12-16
+### Changed
+- Made the homepage support link read as a link: the "coffee" anchor inside `.home-dek-muted` inherited the shared content link style (gray underline on gray text), so it looked like part of the sentence. It now uses the accent colour with an accent underline that thickens on hover, scoped to the hero so other prose links keep the gray treatment.
+
+### Added
+- Published three verified guestbook notes (Linus D., Vinik, Anonymous) that had been approved in Netlify but never synced into `src/_data/guestbook.yaml`.
+
 ## [2.28.0] - 2026-12-16
 ### Added
 - Added `npm run check:functions` (`utils/check-functions.mjs`): bundles `netlify/functions` with `@netlify/zip-it-and-ship-it`, loads every handler from its zip, and fails when a bundled `require()` cannot resolve inside the zip or points at an extension CommonJS cannot load. Wired into the pre-commit hook, `npm run check`, and CI. Verified against the pre-fix tree: it fails `upvote` with the `.mjs` require that caused the 2.27.1 outage.
