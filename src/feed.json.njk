@@ -17,8 +17,8 @@ eleventyExcludeFromCollections: true
   ],
   "items": [
     {%- set itemCount = 0 -%}
-    {%- for post in collections.posts | sortByDate -%}
-      {%- if itemCount < 30 and post.url and post.url != false and post.data.hidden != true and post.data.draft != true -%}
+    {%- for post in collections.syndicatedPosts -%}
+      {%- if itemCount < 30 -%}
         {%- set postUrl = post.url | absoluteUrl(metadata.url) -%}
         {%- set cleanTags = (post.data.tags or []) | filterTagList -%}
         {%- if itemCount > 0 -%},{%- endif %}
