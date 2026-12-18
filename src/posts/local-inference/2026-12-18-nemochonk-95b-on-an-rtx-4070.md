@@ -14,7 +14,9 @@ tags:
 
 Mistral's NemoChonk Nano 95B-A7B Preview arrived as a 53.38 GB two-shard GGUF, and my first test on {% device "yeti" %} (12 GB RTX 4070 sm_89, i5-12600K, 64 GB DDR5) ran at 5.9 to 9.9 tok/s on llama.cpp CPU offload. Turning on llama.cpp's GPU expert cache lifted it to 15.1 to 19.4 tok/s, while Strata's open PR #10138 started at 19.05 tok/s with a 158.7-second boot and 35.1 GiB written to SSD scratch.
 
-I didn't want to spend days patching kernels by hand, so I spun up six waves of CPU-only Mistral Vibe seats (DeepSeek V4.1 Flash) on Orcherd while Codex and then Antigravity handled builds and serialized GPU A/Bs. Six hours later, those same MXFP4 shards load in 7.0 seconds with zero disk spill, decode at **50.2 tok/s steady mean** (**67.2 tok/s peak** with Unsloth's Q8_0 MTP head), and prefill at **190 tok/s**, which turned out to be an 8.5x win from switching a GPU feature off.
+I didn't want to spend days patching kernels by hand, so I spun up six waves of CPU-only Mistral Vibe seats (DeepSeek V4.1 Flash) on Orcherd while Codex and then Antigravity handled builds and serialized GPU A/Bs. Six hours later, those same MXFP4 shards load in 7.0 seconds with zero disk spill, decode at **50.2 tok/s steady mean** (**67.2 tok/s peak** with Unsloth's Q8_0 MTP head), and prefill at **237 tok/s** once I stopped measuring it wrong, which also cost me one wrong conclusion and a correction.
+
+{% mistral_ascii { label: "mistral vibe · orcherd", status: "6 cpu seats / 1 gpu lane" } %}
 
 {% progression_chart {
   kicker: "Decode · NemoChonk Nano 95B-A7B (MXFP4_MOE) · RTX 4070 12 GB",
@@ -71,24 +73,30 @@ That leaves ~6.5 GiB for experts, which only holds 67 to 75 of the 512 experts p
 | `OMNI-V4` `v4_mtp5_lk` | `--mtp-depth 5 --lookup 3` | 10.0s | 48.70 (59.41) tok/s | 1,976 / 14,848 |
 | `OMNI-V4` `v4_12c` | 12 threads (E-core oversubscription) | 11.0s | 46.05 (54.42) tok/s | 2,100 (75/512) |
 
-### Prefill: the 8.5x I found by turning a feature off
+### Prefill: why 38 GiB has to cross DDR5 for every chunk
 
-Decode was the solved half. Prefill was not, and the reason was a default I had never questioned. Every number above ran with `--chunk 128`, and `nc_engine.cu` only arms the cold-expert PCIe-to-Tensor-Core prefill lane once the chunk reaches 512 (`gbps >= 22 and Tmax >= 512 and cpu_threads <= 12`). So all of my prefill work went through CPU AVX2 alone, showing up as 81 to 113 tok/s on 35 to 46 token prompts, which is mostly per-request startup rather than steady prefill.
+Decode was the solved half. Prefill was not, and my first attempt at measuring it was wrong in a way worth writing down. I compared `--chunk 128` against `--chunk 512` across separate processes and got 22.45 to 190.70 tok/s, an 8.5x "win" from a bigger chunk. Then I ran the same chunk four times with `--bench --repeats 3` inside one process and the picture fell apart:
 
-I measured it properly with the engine's own `--bench --pp 512,2048`, one run per arm, on the idle box:
+| pp | pass 1 | pass 2 | pass 3 | VRAM hit rate (1/2/3) |
+| ---: | ---: | ---: | ---: | :--- |
+| 512 | 54.34 | **236.81** | **227.61** | 55.4 / 68.6 / 72.6 |
+| 2048 | 82.11 | **247.43** | **245.94** | 56.0 / 63.1 / 66.3 |
 
-| Arm | `--chunk` | Cold lane | pp512 | pp2048 | Decode after pp2048 |
-| :--- | ---: | :--- | ---: | ---: | ---: |
-| CPU only | 128 | off | 22.45 | 142.77 | 39.72 |
-| Auto | 512 | GPU-TC (engine's choice) | 33.11 | 149.74 | 36.33 |
-| **CPU only** | **512** | **off** | **190.70** | **189.65** | **44.59** |
-| Forced GPU | 512 | GPU-TC | 31.94 | 122.14 | 26.83 |
+The first prefill of a process runs at a third of the second one, because the VRAM expert LRU is still filling and the 49.7 GiB shard set is cold in page cache. My "8.5x" was really "the second arm inherited a warm page cache from the first arm". The honest steady-state number is **237 to 247 tok/s**, and `--chunk 512` is the best chunk rather than the lever: at pp4096, chunk 512 gives 221.91 tok/s while chunk 1024, 2048 and 4096 give 179.84, 152.27 and 135.50.
 
-Two things fall out of that table. The chunk size is the entire story: 128 to 512 tokens on the CPU path is **22.45 to 190.70 tok/s (8.5x)** on pp512 and +33% on pp2048, and it even helps decode after the prefill (39.72 to 44.59 tok/s). And the cold-expert PCIe-to-WMMA-TC lane, the thing I was about to build a hybrid splitter for, is a straight regression here: -83% on pp512, -36% on pp2048, -40% on decode. One dispatch thread copies each 3.34 MB expert over the link twice per staging round, while ten AVX2 threads read it once. My `nc_unit_test` claimed the GPU path was 3.95 to 6.71x faster, and it was, for the kernel alone, which is exactly how a microbenchmark lies to you.
+So why is even 240 tok/s bad? Because only 73 of 512 experts per layer fit in 12 GB, and a prefill chunk touches essentially all 512 experts per layer. That is 44.625 GiB of routed weights, of which **38.3 GiB is not in VRAM**, re-read from DDR5 for every chunk:
 
-The ugly part is that auto mode picks the losing path on its own: at 10 threads and a 24.7 GB/s probe it prints `cold-expert GPU prefill ON`. The fix for serving is one line of config, `--chunk 512` plus `STRATA_PCIE_COLD_PREFILL=0`, and it is worth more than every kernel I ported today.
+```text
+pp512  warm: 38.3 GiB / 2.16 s = 17.7 GiB/s host stream
+pp2048 warm: 4 x 38.3 GiB / 8.28 s = 18.5 GiB/s
+pp4096     : 8 x 38.3 GiB / 18.46 s = 16.6 GiB/s
+```
 
-Two gates are still open, and I do not promote a Strata switch on speed alone: a same-GGUF `llama.cpp` MTP parity row, and teacher-forced top-1 / KLD against `llama.cpp` f16 KV on identical token ids. Both land before any of this reaches `llama-swap.yaml`. The hybrid CPU+GPU prefill split (`NC_PREFILL_PCIE_FRAC`) stays unbuilt, because the measurement above says the GPU half has to earn its place first.
+DDR5-5200 in this box can do roughly 55 to 60 GB/s, so the CPU gather is running at about a third of the memory it already has. Three things keep it there: 10 of the available 16 threads (the 6 E-cores do nothing today), an AVX2 nibble-unpack gather instead of a linear read, and the down-projection tiles (`K=4096`) running 2.6 to 2.9x slower per byte than the up-projection tiles (`K=768`) in my cold-DDR5 microbench. The GPU is not the problem and cannot be the fix: its dense core plus attention is about 10 ms per token, and it sits idle through prefill because the weights it would need live on the host.
+
+That is also why the "cold experts over PCIe into WMMA Tensor Cores" lane, the thing I was about to build a hybrid splitter around, is a regression: 26.81 / 35.94 / 84.24 tok/s against 54.34 / 236.81 / 227.61 for the pure CPU path under the identical protocol. One dispatch thread copies each 3.34 MB expert over the link twice per staging round, while ten AVX2 threads read it once. Auto mode picks that losing lane by itself at 10 threads and 24.7 GB/s (`cold-expert GPU prefill ON`), so the serving recipe is `--chunk 512` plus `STRATA_PCIE_COLD_PREFILL=0`.
+
+At DDR5's practical 55 GB/s the ceiling for this design is about 685 tok/s, three times where I am. Getting there means fixing the CPU gather, not the GPU path. Two gates are still open and I do not promote a Strata switch on speed alone: a same-GGUF `llama.cpp` MTP parity row, and teacher-forced top-1 / KLD against `llama.cpp` f16 KV on identical token ids.
 
 ### Raw-mmap AVX2 and the 7 us GPU converter
 
@@ -120,6 +128,8 @@ The subtle bugs were the ones that didn't crash right away: an unaligned `uint4*
 
 I ran six waves of CPU-only Mistral Vibe seats on Orcherd (nemostrata, nemocuda, nemoquant, nemoport, nemollama, and nemodocs, backed by DeepSeek V4.1 Flash) under a strict split: workers stayed CPU-only on their assigned files or emitted unified patches with standalone verification tests, while the supervisor owned builds and serialized GPU A/Bs.
 
+{% remote_image_cc "https://img.carteakey.dev/carteakey/posts/nemochonk-95b-on-an-rtx-4070/orcherd-swarm.webp", "Orcherd seat list showing NemoChonk inference, GPU sweep, audit, quantization, kernel, porting, documentation, and Mistral ASCII art tasks", "", "", 326, 398 %}
+
 That setup paid for itself fast, and every rework turned into a concrete rule in l3ms's `$model-launch` skill. We added six rules straight from the seats' retros: freeze one interface contract before spawning parallel engine workers, grep the T > dispatcher split before touching a kernel, gate kernel claims on isolated bitwise microbenches rather than SASS counts, audit async staging rings, 17-byte alignment, and SIGTERM handlers, inspect startup receipts on arm 0, and run 384-token steady probes on an idle box (free RAM >= 12 GB).
 
 ## Consolidating into carteakey/adastrata
@@ -130,5 +140,8 @@ Juggling two trimmed Ada forks (carteakey/strata-lean and carteakey/polystrata-l
 
 | Date | Note |
 | :--- | :--- |
-| 2026-12-18 | Added the measured prefill A/B: `--chunk 512` with the cold PCIe-to-Tensor-Core lane off is 8.5x on pp512 (22.45 to 190.70 tok/s) and the auto-selected GPU lane is a 40% decode regression |
+| 2026-12-18 | Added the Orcherd swarm seat screenshot beside the parallel Vibe worker notes |
+| 2026-12-18 | Added the shared Mistral Vibe ASCII boot mark beside the opening benchmark summary |
+| 2026-12-18 | Corrected the prefill section. A cross-process A/B made `--chunk 512` look like an 8.5x win; a `--repeats 3` protocol inside one process shows steady prefill is 237 to 247 tok/s, the first pass is 3.4x slower, chunk 512 is the best chunk, and the auto GPU-TC cold lane is a -66% regression |
+| 2026-12-18 | Added the measured prefill A/B (first version, since corrected: 22.45 to 190.70 tok/s attributed to chunk size) |
 | 2026-12-18 | Initial draft covering NemoChonk Nano 95B-A7B MXFP4 optimization from 5.9-19.4 tok/s to 50.2 tok/s steady mean (67.25 tok/s peak with MTP-2), 6-wave Orcherd Vibe workflow, `$model-launch` skill updates, and consolidation into `carteakey/adastrata` |
