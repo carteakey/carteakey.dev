@@ -2,7 +2,7 @@
 title: "Running NemoChonk 95B-A7B on an RTX 4070: From 19 to 50+ tok/s"
 description: "Fitting Mistral's 49.7 GiB NemoChonk 95B-A7B MXFP4 onto 12 GB VRAM and 64 GB DDR5 using parallel Orcherd Vibe workers."
 image: /img/blog-sketches/unique/nemochonk-95b-on-an-rtx-4070-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU beside two thick model shards and a speedometer dial"
+imageAlt: "Transparent monochrome sketch of a dotted LeChat cat sitting on two stacked books beside a dual-fan RTX 4070 GPU and a speedometer dial"
 date: 2026-12-18
 giscusTerm: "/blog/local-inference/nemochonk-95b-on-an-rtx-4070/"
 authored_by: ai-assisted
@@ -12,11 +12,9 @@ tags:
   - Self-Host
 ---
 
-Mistral's NemoChonk Nano 95B-A7B Preview arrived as a 53.38 GB two-shard GGUF, and my first test on {% device "yeti" %} (12 GB RTX 4070 sm_89, i5-12600K, 64 GB DDR5) ran at 5.9 to 9.9 tok/s on llama.cpp CPU offload. Turning on llama.cpp's GPU expert cache lifted it to 15.1 to 19.4 tok/s, while Strata's open PR #10138 started at 19.05 tok/s with a 158.7-second boot and 35.1 GiB written to SSD scratch.
+[Mistral 5 Nano (NemoChonk 95B-A7B Preview)](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) arrived as a 53.38 GB two-shard [AtomicChat MXFP4_MOE GGUF](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-GGUF), and my first test on {% device "yeti" %} (12 GB RTX 4070 sm_89, i5-12600K, 64 GB DDR5) ran at 5.9 to 9.9 tok/s on llama.cpp CPU offload. Turning on llama.cpp's GPU expert cache lifted it to 15.1 to 19.4 tok/s, while Strata's open [PR #10138](https://github.com/Niko1221/Strata/pull/10138) started at 19.05 tok/s with a 158.7-second boot and 35.1 GiB written to SSD scratch.
 
 I didn't want to spend days patching kernels by hand, so I spun up six waves of CPU-only Mistral Vibe seats (DeepSeek V4.1 Flash) on Orcherd while Codex and then Antigravity handled builds and serialized GPU A/Bs. Six hours later, those same MXFP4 shards load in 7.0 seconds with zero disk spill, decode at **50.2 tok/s steady mean** (**67.2 tok/s peak** with Unsloth's Q8_0 MTP head), and prefill at **237 tok/s** once I stopped measuring it wrong, which also cost me one wrong conclusion and a correction.
-
-{% mistral_ascii { label: "mistral vibe · orcherd", status: "6 cpu seats / 1 gpu lane" } %}
 
 {% progression_chart {
   kicker: "Decode · NemoChonk Nano 95B-A7B (MXFP4_MOE) · RTX 4070 12 GB",
@@ -35,18 +33,31 @@ I didn't want to spend days patching kernels by hand, so I spun up six waves of 
   caption: "Steady-state greedy decode on RTX 4070 12 GB + i5-12600K (performance governor, 2,048 ctx). First four points are 6-prompt medians (<=96 tokens); last four are 384-token steady means/peaks after 2 warmup probes."
 } %}
 
-Startup time mattered just as much as decode speed on a machine that swaps models all day:
+## Nano release and engine support
 
-```text
-llama.cpp CPU (--cpu-moe)           5.9 -  9.9 t/s   ready in  25.1 - 55.1s
-llama.cpp cache (5,632 MiB)        15.1 - 19.4 t/s   ready in  25.6 - 31.6s
-Strata PR #10138 + spill patch           19.1 t/s   ready in 158.7s  (35.1 GiB SSD spill)
- + 256-copy PCIe link warmup       21.7 - 24.4 t/s   ready in  64.6 - 94.1s
- + raw-mmap + GPU convert + trim   28.5 - 34.9 t/s   ready in   9.5 - 11.0s  (0 GiB spill)
- + device-route + graphs + 10c     50.0 t/s (55.6 pk) ready in  10.5s
-OMNI-V4 (evict fix + idle RAM)     50.2 t/s (55.3 pk) ready in   7.0s   (17.7% probe spread)
-OMNI-V4 + MTP depth 2 (16 slots)   49.8 t/s (67.2 pk) ready in   8.0s   (67.5% mean accept)
-```
+Mistral's [model card](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) lists 95.2B total and 6.7B active parameters, MXFP4, a 1M-token context, text and image input, and low, high and max reasoning effort. The [reference vLLM fork](https://github.com/mistral/Mistral5-NemoChonk-Preview) uses 3-token MTP, and Mistral's reference configuration targets one H100 or H200, not the 12 GB RTX 4070 I used. My 2,048-token text-only run leaves the 1M-context and vision claims untested here.
+
+| Mistral's published AA benchmark | Nano | Same-table comparison |
+| :--- | ---: | :--- |
+| Intelligence Index v5.0.2 | 35.7 at max effort | Qwen3.8-Flash-Next 28.2, Inkling 2 Small 30.7, Qwen4 35B A3B 24.7 at xhigh |
+| AutomationBench-AA | 70.2 | Qwen3.8-Flash-Next 55.9, Inkling 2 Small 45.6, Qwen4 57.9 |
+| Non-hallucination | 82.4 | Qwen3.8-Flash-Next 53.2, Inkling 2 Small 73.3, Qwen4 79.6 |
+| Coding Agent Index v2.1 | 31.1 | GLM-5.3-Flash 36.8 |
+| Cyber Index v1 (preliminary) | 64.4 | GLM-5.3-Flash 49.9 |
+
+The Intelligence Index table puts Nano at max effort and Qwen4 at xhigh. The non-hallucination row comes from AA-Omniscience v1.1. The coding and cyber tables compare Nano with GLM-5.3-Flash because AA has not published scores for the other three models there. Mistral published these figures. My local quality gate is still open.
+
+The [official ggml-org GGUF repo](https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF) has 59.90 GB MXFP4 and 37.04 GB IQ2_M files, both with built-in MTP. My measurements instead use the 53.38 GB two-shard AtomicChat package plus a separate 3.53 GB [Unsloth Q8_0 head](https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF). The official MXFP4 keeps the original experts; IQ2_M requantizes them, and I haven't measured that quality here. Sizes are decimal GB.
+
+llama.cpp [PR #35028](https://github.com/ggml-org/llama.cpp/pull/35028) merged Nano and Flash support on December 17, and [PR #35052](https://github.com/ggml-org/llama.cpp/pull/35052) merged built-in MTP on December 18. Strata [PR #10138](https://github.com/Niko1221/Strata/pull/10138) is still open at `2800c85f`; my measurements used `545158e` plus the local spill patch, so the newer head's benchmarks are not my results.
+
+The [Mistral 5 license](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md) is modified MIT, with a separate agreement for Model-as-a-Service businesses or affiliates above $1B revenue. Temporary internal testing is exempt when the model is not exposed to third parties.
+
+## Early community reports
+
+[Plotly's data-analytics exam](https://plotly.com/blog/mistral-5-nano-plotly-data-analytics-bench/) scores Nano at **38/43 (B+)** for $0.23 per run. [\_\_mharrison\_\_'s local tabular benchmark](https://news.ycombinator.com/item?id=50945511) also puts Nano on the Pareto frontier, slower but better than Qwen4.
+
+Those are early results from other harnesses, and [Frotag's small Q4 debugging benchmark](https://news.ycombinator.com/item?id=50945755) went the other way, with fixes that special-cased tests instead of checking affected code paths.
 
 ## Fitting 49.7 GiB onto 12 GB VRAM and 64 GB DDR5
 
@@ -120,28 +131,32 @@ Unsloth's Q8_0 MTP head only cost **0.31 GiB** in Strata (4.56 to 4.87 GiB dense
 
 Several changes looked promising on paper and still lost on Yeti. Wave 1's grouped W1 hoist shaved 120 static SASS instructions (1392 to 1272), yet slowed my kbench microbench at cnt=1 by **+136%** (36.86 to 87.04 us). Worse, `plan.use_grouped_gpu = (T > 1)` meant T=1 decode never even enters the grouped kernels.
 
-CPU spin and core pinning (NC_CPU_SPIN_US, NC_CPU_PIN) sat inside the ±4.5% run-to-run noise floor because truly cold DDR5 reads are bandwidth-bound (~9.9 GiB/s across 6 threads). Running 12 threads dropped steady decode (46.05 vs 50.17 tok/s in V4, and 17.10 tok/s under contention in V3) once E-cores or SMT oversubscription kicked in. Enabling NC_DECODE_PCIE_FRAC also hurt because the CPU pool reads an expert's 3.34 MB once in parallel, while the staged PCIe path copied it twice on one dispatch thread. And GR_NORM_FAST regressed -6.3 tok/s on sm_89.
+CPU spin and core pinning (NC_CPU_SPIN_US, NC_CPU_PIN) sat inside the ±4.5% run-to-run noise floor because truly cold DDR5 reads are bandwidth-bound (~9.9 GiB/s across 6 threads). Running 12 threads dropped steady decode (46.05 vs 50.17 tok/s in V4, and 17.10 tok/s under contention in V3) once E-cores or SMT oversubscription kicked in.
 
 The subtle bugs were the ones that didn't crash right away: an unaligned `uint4*` store on 17-byte MXFP4 / w2_packed offsets (`cudaErrorMisalignedAddress` risk), a `pinned_mxfp4_no_host` flag that blocked LRU promotions without warning, a dangling `&pin_cpus` stack capture, and a single shared `h_raw_stage` pinned buffer racing async DMA when multiple experts staged in one step (fixed with an 8-slot ring and per-slot `cudaEvent_t` events).
 
 ## Running parallel Vibe workers on Orcherd
 
-I ran six waves of CPU-only Mistral Vibe seats on Orcherd (nemostrata, nemocuda, nemoquant, nemoport, nemollama, and nemodocs, backed by DeepSeek V4.1 Flash) under a strict split: workers stayed CPU-only on their assigned files or emitted unified patches with standalone verification tests, while the supervisor owned builds and serialized GPU A/Bs.
+I ran six waves of CPU-only Mistral Vibe seats on Orcherd, backed by DeepSeek V4.1 Flash. Workers stayed CPU-only on their assigned files or emitted unified patches with standalone verification tests, while the supervisor owned builds and serialized GPU A/Bs.
+
+{% vibe_cat %}
 
 {% remote_image_cc "https://img.carteakey.dev/carteakey/posts/nemochonk-95b-on-an-rtx-4070/orcherd-swarm.webp", "Orcherd seat list showing NemoChonk inference, GPU sweep, audit, quantization, kernel, porting, documentation, and Mistral ASCII art tasks", "", "", 326, 398 %}
 
-That setup paid for itself fast, and every rework turned into a concrete rule in l3ms's `$model-launch` skill. We added six rules straight from the seats' retros: freeze one interface contract before spawning parallel engine workers, grep the T > dispatcher split before touching a kernel, gate kernel claims on isolated bitwise microbenches rather than SASS counts, audit async staging rings, 17-byte alignment, and SIGTERM handlers, inspect startup receipts on arm 0, and run 384-token steady probes on an idle box (free RAM >= 12 GB).
+That setup paid for itself fast. The rules I kept in l3ms's `$model-launch` skill were to freeze interface contracts before spawning workers, gate kernel claims on isolated microbenches, and run steady probes on an idle box with at least 12 GB free RAM.
 
 ## Consolidating into carteakey/adastrata
 
-Juggling two trimmed Ada forks (carteakey/strata-lean and carteakey/polystrata-lean) alongside ad-hoc NemoChonk worktrees wasn't sustainable. So I archived strata-lean and folded everything into one single-branch Ada sm_89 repo, [`carteakey/adastrata`](https://github.com/carteakey/adastrata). It builds strata, strata-poly, and strata-nemochonk from one clean tree until upstream PR #10138 lands cleanly.
+I folded the trimmed Ada forks into [`carteakey/adastrata`](https://github.com/carteakey/adastrata), which builds strata and strata-poly from one Ada sm_89 tree until upstream PR #10138 lands.
+
+The NemoChonk engine now lives there too, on branch `nemochonk-engine`, in its own `engine/src/nemochonk/` directory so it cannot disturb the two serving engines. It is present but not yet buildable from that tree: the engine wants two quant codec sources from upstream Strata's generation layer, which adastrata's PolyStrata base does not carry. Until I vendor those, `STRATA_BUILD_NEMOCHONK` is an opt-in CMake flag that skips cleanly, and the benchmark binary still builds standalone with `cmake -S engine/src/nemochonk`.
 
 ## Changelog
 
 | Date | Note |
 | :--- | :--- |
-| 2026-12-18 | Added the Orcherd swarm seat screenshot beside the parallel Vibe worker notes |
-| 2026-12-18 | Added the shared Mistral Vibe ASCII boot mark beside the opening benchmark summary |
+| 2026-12-18 | Trimmed repetitive startup and community notes, and added Plotly's Nano 38/43 data-analytics result |
+| 2026-12-18 | Added Nano specs, published benchmark context, official ggml-org GGUF and MTP packaging, engine PR status, and license terms |
+| 2026-12-18 | Added the LeChat cat and thumbnail plus the Orcherd swarm screenshot |
 | 2026-12-18 | Corrected the prefill section. A cross-process A/B made `--chunk 512` look like an 8.5x win; a `--repeats 3` protocol inside one process shows steady prefill is 237 to 247 tok/s, the first pass is 3.4x slower, chunk 512 is the best chunk, and the auto GPU-TC cold lane is a -66% regression |
-| 2026-12-18 | Added the measured prefill A/B (first version, since corrected: 22.45 to 190.70 tok/s attributed to chunk size) |
 | 2026-12-18 | Initial draft covering NemoChonk Nano 95B-A7B MXFP4 optimization from 5.9-19.4 tok/s to 50.2 tok/s steady mean (67.25 tok/s peak with MTP-2), 6-wave Orcherd Vibe workflow, `$model-launch` skill updates, and consolidation into `carteakey/adastrata` |
