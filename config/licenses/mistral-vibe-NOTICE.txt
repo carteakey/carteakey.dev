@@ -1,0 +1,18 @@
+LeChat braille mascot frames
+Copyright 2025 Mistral AI
+
+Source project: Mistral AI, mistral-vibe v3.2.3
+https://github.com/mistralai/mistral-vibe/tree/v3.2.3
+
+Source files:
+- vibe/cli-rust/src/ui/banner/petit_chat/frames.data
+- vibe/cli-rust/src/ui/banner/petit_chat.rs
+- vibe/cli-rust/src/ui/braille_renderer.rs
+
+License: Apache License 2.0. The full license is in mistral-vibe-LICENSE.txt
+beside this notice and at https://www.apache.org/licenses/LICENSE-2.0.
+
+Modifications for carteakey.dev: the LeChat starting pose and all 26 transitions
+were parsed and prerendered into 27 Unicode braille frame strings for CSS
+playback. Dot coordinates and transition order are unchanged. The final frame
+repeats the starting pose for a seamless loop.

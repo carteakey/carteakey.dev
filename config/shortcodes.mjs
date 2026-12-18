@@ -4,6 +4,8 @@ import { load } from "js-yaml";
 import { chart } from "../utils/charts.mjs";
 import { escapeHtml } from "./text.mjs";
 
+import { renderVibeCat } from "./vibe-cat.mjs";
+
 // ═══════════════════════════════════════════════════════════════════════════
 // 📰 Editorial shortcodes — minimal set
 //   {% wide %}      full-bleed scrollable wrapper for wide tables
@@ -99,6 +101,10 @@ export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
       return `<span class="note ${sideClass}"><span class="note-target">${content}</span><span class="note-comment" aria-label="Note">${safeComment}</span></span>`;
     },
   );
+
+  // {% vibe_cat %}
+  // Transparent LeChat braille animation with a reduced-motion static pose.
+  eleventyConfig.addShortcode("vibe_cat", renderVibeCat);
 
   // {% chart { type: "line", data: rows, x: "month", y: "plays", ... } %}
   // Build-time SVG charts (utils/charts.mjs, docs/BLOG_POST_FEATURES.md).
