@@ -384,25 +384,43 @@
   }
 
   /* Phones: let cells, headers, row labels and inline code wrap, and tighten
-     padding, so a 4-column table stays near two screens wide instead of four. */
+     padding, so a 4-column table stays near two screens wide instead of four.
+     Reset desktop's width: 1% shrink-wrap on col 1 so normal wrapping + anywhere
+     code breaks cannot collapse column 1 into a 1-character vertical strip. */
   @media (max-width: 767px) {
     .wide-wrap table th,
     .wide-wrap table td,
     .site-content .table-scroll > table th,
     .site-content .table-scroll > table td {
-      max-width: 11rem;
-      padding: 0.4em 0.5em;
+      max-width: 13rem;
+      padding: 0.45em 0.55em;
       white-space: normal;
+      overflow-wrap: break-word;
     }
+    .wide-wrap table thead th:first-child,
+    .site-content .table-scroll > table thead th:first-child,
     .wide-wrap table tbody td:first-child,
     .site-content .table-scroll > table tbody td:first-child {
-      max-width: 8.5rem;
+      width: auto;
+      min-width: 7.5rem;
+      max-width: 11rem;
       white-space: normal;
     }
     .wide-wrap table td code,
     .site-content td code {
       white-space: normal;
       overflow-wrap: anywhere;
+    }
+  }
+
+  /* Keep the NemoChonk release table's row labels intact on phones while
+     its longer header wraps. The adjacent selector scopes this to the first
+     table after the section intro. */
+  @media (max-width: 767px) {
+    .site-content #where-nano-sits-on-benchmarks + p + .table-scroll > table > tbody > tr > td:first-child {
+      width: auto;
+      max-width: none;
+      white-space: nowrap;
     }
   }
 
@@ -790,5 +808,97 @@
   .benchmark-table th,
   .benchmark-table td {
     padding: 0.45rem 0.55rem;
+  }
+}
+
+/* Dimensioned remote images have a definite pre-load width from their inline
+   size. Avoid the global shrink-to-fit table figure collapsing that width to
+   zero before a lazy image enters the viewport. Legacy remote images are
+   untouched because they do not carry data-remote-sized. */
+.post-body figure:has(> img[data-remote-sized]) {
+  display: block;
+  width: fit-content;
+  max-width: min(100%, 44rem);
+}
+
+/* Transparent LeChat easter egg. The reel has 27 frames: the starting pose,
+   26 transitions at 160 ms each, then the starting pose again for a seamless
+   loop. One round plays every eight seconds, then the cat rests. */
+.post-body .vibe-cat-easter-egg {
+  --vibe-cat-h: calc(3 * 1.3em);
+  float: right;
+  width: max-content;
+  min-width: 14ch;
+  height: var(--vibe-cat-h);
+  margin: 0.2rem 0 0.75rem 1rem;
+  color: rgb(107 114 128);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.dark .post-body .vibe-cat-easter-egg {
+  color: rgb(156 163 175);
+}
+
+.post-body .vibe-cat-easter-egg:hover {
+  color: var(--accent-color);
+}
+
+.vibe-cat-viewport {
+  width: max-content;
+  min-width: 14ch;
+  height: var(--vibe-cat-h);
+  overflow: hidden;
+}
+
+.vibe-cat-reel {
+  animation: vibe-cat-round 8s steps(26, end) infinite;
+}
+
+.post-body .vibe-cat-easter-egg .vibe-cat-reel pre {
+  width: auto;
+  min-width: 14ch;
+  height: var(--vibe-cat-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  scrollbar-width: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  white-space: pre;
+}
+
+.post-body .vibe-cat-easter-egg + figure {
+  clear: both;
+}
+
+@keyframes vibe-cat-round {
+  0% {
+    transform: translateY(0);
+  }
+  52% {
+    transform: translateY(-96.296296%);
+  }
+  52.01%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .post-body .vibe-cat-easter-egg {
+    float: none;
+    margin: 0.5rem 0 1rem auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-body .vibe-cat-easter-egg .vibe-cat-reel {
+    animation: none;
   }
 }
