@@ -1,7 +1,8 @@
 ---
 title: SSD Wear Audit (Harnesses & Apps)
-description: Audit macOS and Linux machines for SSD endurance, write amplification, SQLite WAL/freelist bloat, and cfprefsd churn across AI coding harnesses and desktop apps without sudo.
+description: Compare drive writes with per-process I/O on macOS and Linux. Check SQLite free pages, large caches and recent preference changes.
 date: 2026-12-14
+updated: 2026-12-19
 sourceName: skillrex
 fileUrl: https://github.com/carteakey/skillrex/blob/main/skills/ssd-wear-audit/SKILL.md
 tags:
@@ -9,26 +10,23 @@ tags:
   - Tooling
 ---
 
-The generalized successor to `did-openai-cook-my-drive`. Instead of checking only Codex's `logs_2.sqlite`, this skill sweeps your local Mac or Linux machine (and optionally remote SSH hosts) across every major AI coding harness and desktop app - Antigravity CLI/UI (`agy`), Codex, Claude Code, Claude Desktop, OpenCode, Hermes, Pi, ZCode, Cursor, Windsurf, LM Studio, Zed, Herdr, Orcherd, and `cfprefsd` plist churn - plus the top non-harness heavy disk writers.
+For a quick check, compare the same drive's SMART Data Units Written today and tomorrow. [The walkthrough](/blog/auditing-my-fleet-for-ssd-wear/) covers the commands, units and how to interpret Percentage Used.
 
-What it measures without needing `sudo` (beyond raw `smartctl -a` / `nvme smart-log`):
+To find a busy process, download [audit_ssd_wear.py](https://github.com/carteakey/skillrex/blob/main/skills/ssd-wear-audit/scripts/audit_ssd_wear.py) and run it from the download directory. It uses Python's standard library. You can run it directly without an agent.
 
-1. **Hardware SSD wear** - Apple Silicon `smartctl` (`percentage_used`, lifetime TBW, powered-on `GB/POH-d`) and Linux `/proc/diskstats` + optional Scrutiny SMART merge, plus root filesystem fullness warnings above 90%.
-2. **Per-process writes and write amplification** - `libproc.dylib` `proc_pid_rusage` on macOS and `/proc/<pid>/io` on Linux, comparing physical vs. logical bytes, sampling live KB/s, and surfacing both known harnesses and top non-harness heavy writers.
-3. **Harness SQLite health** - checks `journal_mode`, WAL size, and empty `freelist_count` % across known harness DBs (including auto-discovered `~/.hermes/**/*.db`) to catch `DELETE`+`FULL` rollback churn and multi-GB unvacuumed databases.
-4. **macOS `cfprefsd`, Spotlight & stale caches** - spots large `~/Library/Preferences/*.plist` files rewritten every few seconds, verifies via `mdls` whether Spotlight is actively indexing agent state directories, and flags old 300-450 MB harness release caches and large `brain/` scratch directories.
+```bash
+python3 audit_ssd_wear.py
+python3 audit_ssd_wear.py --sample-secs 10
+python3 audit_ssd_wear.py --hosts local linux-workstation mac-server
+```
 
-Run the standalone zero-dependency script ([`audit_ssd_wear.py`](https://github.com/carteakey/skillrex/blob/main/skills/ssd-wear-audit/scripts/audit_ssd_wear.py)) directly, or install it as an agent skill:
+- On Apple Silicon, install smartmontools for the internal drive check. On Linux, the unprivileged probe reads writes since boot from `/proc/diskstats`. Use `--scrutiny-url` for Scrutiny data or run `sudo smartctl -a /dev/nvme0` separately for lifetime counters on that device.
+- Process totals cover the lifetime of each visible process. A high disk-to-logical ratio is a clue to investigate. OS counters can't measure internal NAND writes.
+- SQLite free pages can be reused. A large database or cache alone doesn't tell you how often it's written. Recent preference changes can help identify an app using the shared macOS preferences daemon.
+- Use `--json` to save snapshots privately. They can include hostnames, paths and process arguments. Compare similar workloads before and after a change.
+
+To install the optional agent skill, run the following command.
 
 ```bash
 npx skills add carteakey/skillrex --skill ssd-wear-audit
 ```
-
-Run locally or across SSH hosts:
-
-```bash
-python3 scripts/audit_ssd_wear.py
-python3 scripts/audit_ssd_wear.py --hosts local linux-workstation mac-server
-```
-
-See [the write-up](/blog/auditing-my-fleet-for-ssd-wear/) for the real harness and app bugs this audit caught across my own machines.

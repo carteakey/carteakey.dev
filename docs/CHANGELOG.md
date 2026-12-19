@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.4] - 2026-12-19
+### Fixed
+- Corrected the SSD wear post's endurance estimate and per-process comparisons. Added a 24-hour SMART check, clarified SQLite trade-offs and updated the standalone audit instructions on the skill page.
+
 ## [2.28.3] - 2026-12-16
 ### Fixed
 - `/walls/` could ship "See all 0 plates" with an empty shelf whenever the walls API failed during a build, because `src/_data/wallsArchive.js` returned an empty archive on any error and the template printed `total` unconditionally. The fetch now retries (2 attempts, 20 s each) and, when it still fails, reuses the last successful archive, so a transient outage cannot replace a page of plates with nothing. Only a build with no cached archive at all falls back, and the page then links straight to the archive instead of stating a count it never verified (`unavailable` in the data module is what drives that, so a real zero still reads as zero).
