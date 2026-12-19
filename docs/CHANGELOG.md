@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.5] - 2026-12-19
+### Added
+- Added expected and measured outcomes to the SSD wear post, with a three-snapshot check for comparing write rates after a change.
+
 ## [2.28.4] - 2026-12-19
 ### Fixed
 - Corrected the SSD wear post's endurance estimate and per-process comparisons. Added a 24-hour SMART check, clarified SQLite trade-offs and updated the standalone audit instructions on the skill page.

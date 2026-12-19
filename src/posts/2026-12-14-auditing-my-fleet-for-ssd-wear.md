@@ -221,7 +221,7 @@ python3 audit_ssd_wear.py
 python3 audit_ssd_wear.py --hosts local mac-mini linux-box
 ```
 
-The script runs without `sudo`. On Linux that gives you writes since boot and the processes you can read. For lifetime wear use SMART or pass `--scrutiny-url`. The Mac check uses `smartctl` on `/dev/disk0`. Treat the process totals as a list of places to look. Compare equal intervals before and after changing one thing.
+The script runs without `sudo`. On Linux that gives you writes since boot and the processes you can read. For lifetime wear use SMART or pass `--scrutiny-url`. The Mac check uses `smartctl` on `/dev/disk0`.
 
 If you use [agent skills](/ai/skills/ssd-wear-audit/), the [same check](https://github.com/carteakey/skillrex/blob/main/skills/ssd-wear-audit/SKILL.md) is available there too.
 
@@ -229,10 +229,37 @@ If you use [agent skills](/ai/skills/ssd-wear-audit/), the [same check](https://
 npx skills add carteakey/skillrex --skill ssd-wear-audit
 ```
 
+### Did the fix work?
+
+For OpenCode I could check the file size right away. For Hermes I'd run the same workload twice and compare how many bytes it wrote each time. The drive's 84% wear reading won't go down either way.
+
+{% wide %}
+| What I checked | Before | What I'd expect after | What I measured |
+| :--- | :--- | :--- | :--- |
+| OpenCode after `VACUUM` | 13.83 GB | Roughly 112 MB of occupied pages | 110 MB on disk |
+| Hermes after the SQLite changes | 1.91 GiB/day on Linux | Fewer bytes for the same work | No matching run |
+| Muse after quitting the app | 620 KB plist rewritten every few seconds | Rewrites stop and `cfprefsd` writes less | No matching run |
+{% endwide %}
+
+To check your own fix, take three readings of **Data Units Written**. Take one at the start, one after 30 minutes of normal work and one after repeating that work for another 30 minutes with the change in place. Subtract the first reading from the second, then the second from the third. If the raw count climbed by 20,000 units before and 5,000 after, that's 75% fewer writes for the same work.
+
+My local copy of `ssd-wear-audit` (v1.3) does that comparison automatically. Check `python3 audit_ssd_wear.py --help` for the line about chaining two `--since` runs. If it's missing, use the SMART readings above. Keep the JSON files private because they can contain command-line arguments.
+
+```bash
+umask 077
+python3 audit_ssd_wear.py --json > start.json
+# Run the workload for 30 minutes.
+python3 audit_ssd_wear.py --since start.json --json > before.json
+# Change one thing and repeat the workload for 30 minutes.
+python3 audit_ssd_wear.py --since before.json
+```
+
+The second interval includes the cost of the fix itself. If you just rebuilt a database, take another reading after things settle. If you restarted the app, compare the drive totals. The new process starts with fresh counters.
+
 ## Changelog
 
 | Date | Note |
 | :--- | :--- |
-| 2026-12-19 | Added the 24-hour check and Antigravity retest. Corrected the endurance estimate, process comparisons and SQLite advice after the Reddit discussion. |
+| 2026-12-19 | Added the 24-hour check, Antigravity retest and instructions for comparing writes before and after a change. Corrected the endurance estimate, process comparisons and SQLite advice after the Reddit discussion. |
 | 2026-12-15 | Corrected macOS Spotlight exclusion guidance (`.metadata_never_index` is ignored in subdirectories on modern macOS), clarified Spotlight index writes vs. reads, added Linux `tmpfs`/Btrfs and Apple Silicon/Windows SMART notes, and linked the standalone Python script directly. |
 | 2026-12-14 | Initial post. |
