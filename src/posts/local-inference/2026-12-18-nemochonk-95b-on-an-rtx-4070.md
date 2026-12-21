@@ -1,6 +1,6 @@
 ---
 title: "Running NemoChonk 95B-A7B on an RTX 4070: From 19 to 50+ tok/s"
-description: "Mistral 5 Nano on a 12 GB RTX 4070: 52 tok/s decode and 920 tok/s prefill with chonk.cpp and PR #35314."
+description: "Mistral 5 Nano on a 12 GB RTX 4070: 51.6 tok/s decode and 1,210 tok/s prefill with MegaChonk and partial RAM pinning."
 image: /img/blog-sketches/unique/nemochonk-95b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dotted LeChat cat sitting on two stacked books beside a dual-fan RTX 4070 GPU and a speedometer dial"
 date: 2026-12-18
@@ -47,13 +47,17 @@ sources:
     author: "Oliver King"
     url: "https://github.com/ggml-org/llama.cpp/pull/35314"
     contribution: "CUDA mm-small-k kernel for NemoChonk's K=3 hyper-connection matmuls."
+  - title: "megachonk"
+    author: "Kartikey Chauhan"
+    url: "https://github.com/carteakey/megachonk"
+    contribution: "Ada sm_89 fork of chonk.cpp v1.2.2 with seven llama.cpp cherry-picks, partial RAM pinning, and split-graph compute-buffer borrowing."
 ---
 
 My first Strata build for [Mistral 5 Nano (NemoChonk 95B-A7B Preview)](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) took 159 seconds to start, wrote 35 GiB of temporary files to my SSD and managed 19 tok/s. That's a long wait every time I switch models on {% device "yeti" %} (RTX 4070 12 GB, i5-12600K, 64 GB DDR5).
 
 By that afternoon, Strata loaded the same 53 GB of weights in **7 seconds** with no spill to disk. It averaged **50.17 tok/s** on longer replies. Then I tried [V3sr's chonk.cpp](https://github.com/V3sr/chonk.cpp) and got **49.33 tok/s decode and 854.4 tok/s warm prefill**. At one point I had 1.52 GiB of RAM left.
 
-On December 21, after clearing browser RAM and porting [Oliver King's PR #35314](https://github.com/ggml-org/llama.cpp/pull/35314) into chonk.cpp, pinned decode moved to **51.78 tok/s** and the same 4,325-token prompt finished in about **4.7 seconds** (**919.6 tok/s**).
+On December 21, after clearing browser RAM and porting [Oliver King's PR #35314](https://github.com/ggml-org/llama.cpp/pull/35314) into chonk.cpp, pinned decode moved to **51.78 tok/s** and the same 4,325-token prompt finished in about **4.7 seconds** (**919.6 tok/s**). Later that day I rebased onto chonk.cpp v1.2.2 as [MegaChonk](https://github.com/carteakey/megachonk), added seven upstream llama.cpp cherry-picks and two custom cache patches, and pushed that prompt to **1,209.8 tok/s** (27.8 s boot, 51.59 tok/s steady decode) - or **39.3 to 43.0 tok/s** with **26.5 GiB** of RAM left free.
 
 ## Why I wanted to run NemoChonk
 
@@ -176,45 +180,95 @@ I ran a controlled three-arm A/B/A (`off / on / off`) using a single binary togg
 
 Short decode probes jumped 6 to 10% too (49.9 to 54.1 tok/s, 6 of 6 scored exact after warmup). The patched run also used 14 MiB less VRAM and read zero bytes from disk after loading, compared to 20.0 MiB and 10.1 MiB on the controls. I promoted this build into `vendor/llama.cpp-chonk`.
 
+## MegaChonk: partial pinning and 1,210 tok/s prefill
+
+Rebasing onto `V3sr/chonk.cpp v1.2.2` as [MegaChonk](https://github.com/carteakey/megachonk) (`megachonk-ada` branch, `fc700c9`) gave me a clean Ada `sm_89` tree where I could stack seven `ggml-org/llama.cpp` cherry-picks (`#35314`, `#34768`, `#33995`, `#34667`, `#35206`, `#35356`, and `#35301`) with two fixes of my own.
+
+The first patch solves the 50 GB RAM cliff. Previously, pinning was binary: stay above the cutoff and you got ~50 tok/s, drop below it and `O_DIRECT` crawled at 8.3 tok/s. Adding RAM-safe partial `CUDA_Host` layer pinning with a split-group in-graph cache (`LLAMA_MOE_PIN_RESERVE_MIB=6144`) separates pinned layers from mmap layers. Pinned layers keep full GPU in-graph lookup and fill, while the unpinned layers degrade over the OS page cache (`LLAMA_MOE_CACHE_DIRECT_IO=0`). At 16 of 28 layers pinned, I still had 26.5 GiB of RAM free and got 39.3 to 43.0 tok/s decode with 827.3 tok/s `pp4096`.
+
+The second patch enables compute-buffer borrowing alongside streaming prefill (`LLAMA_MOE_CACHE_BORROW=1` and `LLAMA_MOE_PREFILL_STREAM=1`) on split `--cpu-moe` graphs. Upstream `v1.2.2` skipped borrowing whenever `n_splits_pp > 1` (mine is 58), and `sched_graph_realloc()` called a spurious `borrow_invalidate()` that wiped all 612 to 631 borrowed slots 62 times instead of 15 on routine KV-pad relayouts. Letting `borrow_prepare()`'s `(buffer, data, buf_size)` guard handle invalidation restored the `19+9` layer split and `2,075` total GPU slots.
+
+Both runs below used the same clean-RAM setup (`MemAvailable >= 54 GiB`, `ardia=0`, `MemorySwapMax=0`, `swap_peak=0`):
+
+| Metric | Prior live (`chonk + #35314`) | MegaChonk full-pin (`19+9`) | MegaChonk partial-pin (`16/28`) |
+| :--- | ---: | ---: | ---: |
+| Startup time | 39.2 s | **27.8 s** (-29%) | **19.3 s** |
+| MoE cache slots (`ub<=8` hit %) | 2,076 (78.42%) | 2,075 (77.77%, 15 fills) | 2,035 (75.87%) |
+| Short decode (`q0..q6`, 6/6 exact), tok/s | 48.9-54.0 | **49.6-54.3** | 15.8-36.2 (cold to warm) |
+| Steady decode (`4x384`), tok/s | 51.83 (peak 54.49) | **51.59** (peak 54.41) | **39.28** (peak 43.03) |
+| `pp512` median, tok/s | 325.0 | **328.3** (+1.0%) | 278.6 |
+| `pp2048` median, tok/s | 826.1 | **1,029.4** (+24.6%) | 731.8 |
+| `pp4096` median (4,325 tok), tok/s | 918.2 | **1,209.8** (+31.8%) | 827.3 |
+| Peak VRAM, MiB | 11,703 | 11,777 | 11,655 |
+| Min free RAM, MiB | 7,914 | 5,594 | **26,495** |
+
+Full-pin `pp4096` landed 31.8% above my prior live build (918.2 tok/s) and 41.5% above original chonk.cpp (854.4 tok/s), while boot time dropped from 39.2 s to 27.8 s. Steady decode stayed flat at 51.59 tok/s (peak 54.41), which is expected since borrowing mainly helps batched prefill.
+
+{% chart {
+  type: "rank",
+  data: [
+    { setup: "MegaChonk full-pin (19+9)", sub: "borrow + stream · 5.6 GiB min free RAM", tps: 1209.8 },
+    { setup: "chonk.cpp + PR #35314 (prior live)", sub: "mm-small-k · 7.9 GiB min free RAM", tps: 918.2 },
+    { setup: "chonk.cpp pinned (ub 4,096)", sub: "original run · 1.5 GiB min free RAM", tps: 854.4 },
+    { setup: "MegaChonk partial-pin (16/28)", sub: "split-group cache · 26.5 GiB min free RAM", tps: 827.3 },
+    { setup: "chonk.cpp auto (ub 4,096)", sub: "unpinned · 46.8 GiB min free RAM", tps: 656.4 }
+  ],
+  x: "setup",
+  y: "tps",
+  sub: "sub",
+  highlight: [0],
+  unit: "tok/s",
+  digits: 1,
+  kicker: "Warm prefill · 4,325 tokens · RTX 4070 12 GB",
+  title: "MegaChonk hits 1,210 tok/s prefill, 41.5% above original chonk.cpp",
+  source: "l3ms NemoChonk MegaChonk receipt (2026-12-21)",
+  n: 5,
+  range: "656.4 to 1,209.8 tok/s"
+} %}
+
 ## My current baseline
 
-Strata is still my fastest decode engine when I just want quick model switches. For longer prompts and everyday serving I've promoted chonk.cpp + PR #35314 into `llama-swap` as `nemochonk-95b-a7b`, still using compact GDP3, expert prefetch and no draft head.
+Strata is still slightly faster for short decode bursts and quick model switches. For everyday serving and longer prompts, I promoted MegaChonk (`fc700c9`) into `vendor/llama.cpp-chonk` under `llama-swap` as `nemochonk-95b-a7b`, with the same runtime flags plus the new cache environment variables:
 
 ```text
+LLAMA_MOE_PIN_RESERVE_MIB=6144
+LLAMA_MOE_CACHE_BORROW=1
+LLAMA_MOE_PREFILL_STREAM=1
+
 -c 6144 -np 1 -b 4096 -ub 4096 -ctk q8_0 -ctv q8_0
 --cpu-moe -ot 'token_embd\.weight=CPU'
 --moe-cache-mib 4608 --moe-cache-cpu-share 0.00
 -t 10 -tb 16 --reasoning-effort low
 ```
 
-My wrapper checks available RAM before it picks a load mode. When I first tried it through the router I had 48,770 MiB available, just shy of the 50,000 MiB cutoff, so auto mode handled the smoke test.
+My wrapper still picks full pin when enough RAM is free and falls back to partial pinning instead of hitting the 8.3 tok/s `O_DIRECT` path when apps are open.
 
-{% sidenote "How much intelligence can we preserve per gigabyte of VRAM, per dollar of hardware, and per second of inference?" %}I checked both engines against llama.cpp with FP16 KV on the same GGUF.{% endsidenote %} Over 4,088 teacher-forced positions, the earlier auto-mode run with a 5,632 MiB cache agreed on the next token 97.99% of the time (mean KLD 0.003345), while Strata agreed 91.61% of the time. On December 21 I closed the pinned-mode check:
+{% sidenote "How much intelligence can we preserve per gigabyte of VRAM, per dollar of hardware, and per second of inference?" %}I checked both engines against llama.cpp with FP16 KV on the same GGUF.{% endsidenote %} Over 4,088 teacher-forced positions (8 chunks at `n_ctx=1024`), the earlier auto-mode run with a 5,632 MiB cache agreed on the next token 97.99% of the time (mean KLD 0.003345), while Strata agreed 91.61% of the time. After promoting MegaChonk, I re-ran the full KLD gate on both full-pin and split-group partial-pin (`16/28`):
 
-| chonk.cpp (4,088 positions) | Mean KLD | Median KLD | Max KLD | Top-1 |
-| :--- | ---: | ---: | ---: | ---: |
-| Pinned control (before PR #35314) | 0.002740 | 0.000675 | 0.3038 | 97.75% |
-| Pinned + PR #35314 | **0.002763** | **0.000619** | **0.2634** | **98.04%** |
-| Auto + PR #35314 | **0.002763** | **0.000619** | **0.2634** | **98.04%** |
+| Build (4,088 positions, vs f16 KV) | Mean KLD | Median KLD | Max KLD | Top-1 | Mean PPL(Q) | Cor |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reference rerun floor (f16 KV) | 0.000000 | 0.000000 | 0.000061 | 99.976% | 4.703160 | 100.00% |
+| Prior live (`chonk + #35314`, `none`) | 0.002763 | 0.000619 | 0.263418 | 98.043% | 4.714946 | 99.94% |
+| MegaChonk full-pin (`none`, `q8_0` KV) | **0.002763** | **0.000619** | **0.263418** | **98.043%** | **4.714946** | **99.94%** |
+| MegaChonk partial-pin (`16/28`, `q8_0` KV) | **0.002763** | **0.000619** | **0.263418** | **98.043%** | **4.714946** | **99.94%** |
 
-Pinned and auto outputs matched to six decimal places. Mean KLD sits well under my 0.013 gate, median and max KLD both fell, and the +0.000023 mean delta against the pinned control is noise. I still want full logits from Strata before comparing its distribution directly.
+Both MegaChonk modes match the prior live control to six decimal places (`0.002763 ± 0.000109` mean KLD, `98.043 ± 0.217%` top-1). If 98.043% looks suspicious at first glance, it isn't a bug in the cache patches: the reference uses an `f16` KV cache while serving uses `q8_0` KV. Compared against the earlier unpatched pinned control with `q8_0` KV (0.002740 mean KLD), the delta is +0.000023, which is noise, and the overall mean sits 4.7x below my 0.013 yardstick with 99.94% log-PPL correlation. Those remaining ~1.96% flips are near-tie next-token pairs from `q8_0` KV quantization.
 
-### Strata follow-up and two dead ends
+### Where MegaChonk sits next to Strata and Basalt
 
-Reclaiming browser RAM (~55 GiB free) lifted Strata (`NC_DEVICE_ROUTE=1`, `--cuda-graph 1`, `MemorySwapMax=0`) to 54.08 to 54.57 tok/s mean (peak 58.33 tok/s, 7/7 exact short checks). While auditing Strata's cache code, Antigravity also caught a routing bug where evicting an expert cleared the CPU map without clearing GPU `d_slot`, plus elastic VMM and CUDA-graph transition edge cases. Fixing those cleared a new 5-phase GPU regression test, so I'm keeping the patch ready for any Strata build that enables `NC_DEVICE_ROUTE=1`.
+Strata still edges out MegaChonk on pure decode when RAM is empty (`54.1 to 54.6 tok/s`, 7 s boot, peak 58.33 tok/s, 7/7 exact short checks) using `NC_DEVICE_ROUTE=1` and `--cuda-graph 1`. While auditing Strata's cache code, Antigravity caught a routing bug where evicting an expert cleared the CPU map without clearing GPU `d_slot`, plus elastic VMM and CUDA-graph transition edge cases. Fixing those cleared a 5-phase GPU regression test (`dslot-evict-fix.patch`), and the patch plus a bitwise-exact AVX2 W2 zero-skipping path (`NC_CPU_W2_SPARSE=1`, ~89% post-`clamped_relu2` sparsity) are ready for upstream. In synthetic microbenchmarks, `NC_CPU_W2_SPARSE=1` cut latency by 29.5% at K=768 (187.9 to 132.4 µs) and 18.7% at K=4096 (185.2 to 150.5 µs), though dense inputs slowed down. Still, Strata trails about 3.5x on prefill (`245 to 348 tok/s`) and hasn't cleared a full-vocab KLD gate (91.61% top-1).
 
-Two other ideas stayed unpromoted. AVX2 W2 zero-skipping (`NC_CPU_W2_SPARSE=1`) looked promising in synthetic microbenchmarks at 89% zeros: it cut time by 29.5% at K=768 (187.9 to 132.4 µs) and 18.7% at K=4096 (185.2 to 150.5 µs), though dense inputs slowed down. On live 95B decode inside `MemorySwapMax=0`, it averaged 43.00 tok/s against 42.78 tok/s on the second control (38.04 on the first).
+On live 95B decode inside `MemorySwapMax=0`, `NC_CPU_W2_SPARSE=1` averaged 43.00 tok/s against 42.78 tok/s on the second control (38.04 on the first). Segmented LRU (`NC_SLRU=1`) cut misses by 38.3% on a synthetic 75-of-512 trace (1,876 down to 1,157), though on alternating short 95B decode prompts without interleaved long prefill scans, locking 56 of 75 slots narrowed the probationary pool and ran about 1.4% slower than flat LRU controls (53.58 vs 54.08 and 54.57 tok/s). I left it default-off for prefill-heavy tests only.
 
-Segmented LRU (`NC_SLRU=1`) cut misses by 38.3% on a synthetic 75-of-512 trace (1,876 down to 1,157). On alternating short 95B decode prompts without interleaved long prefill scans, locking 56 of 75 slots in the protected segment narrowed the probationary pool and ran about 1.4% slower than the flat LRU controls (53.58 vs 54.08 and 54.57 tok/s). I left it default-off for prefill-heavy tests only.
+On newer hardware, Blackwell (`sm_120`) engines like Basalt on an RTX 5070 Ti 16 GB show what native FP4 Tensor Cores and 4 GB of extra VRAM buy: 101.6 tok/s decode and 3,909 tok/s 70K prefill. Their 64 GB RAM notes also reinforced one practical rule for my box: never pin the 3.1 GB Mistral vision encoder in RAM or VRAM if it crowds out MoE expert slots.
 
-[V3sr released chonk.cpp v1.2.0](https://github.com/V3sr/chonk.cpp/releases/tag/v1.2.0) the day after my first run with prefill lookahead and changes to how the GPU synchronizes work. It targets an older llama.cpp revision and conflicts with my tree, so I haven't benchmarked it yet.
-
-Both engines now beat my speed targets when the box is cleared out. Doing it with 8 GiB of RAM left over and my browser still open is still unsolved.
+With MegaChonk, I get 51.6 tok/s decode and 1,210 tok/s prefill on an empty box, or 39 to 43 tok/s with 26.5 GiB free when my browser and apps are open instead of hitting the 8.3 tok/s disk wall.
 
 ## Changelog
 
 | Date | Note |
 | :--- | :--- |
+| 2026-12-21 | Promoted MegaChonk (`carteakey/megachonk @ fc700c9`): 1,209.8 tok/s `pp4096`, 27.8 s boot, RAM-safe partial pinning (`16/28`, 39.3-43.0 tok/s with 26.5 GiB free), and identical 6-decimal KLD (`0.002763`, `98.043%` top-1). Added Basalt and Strata landscape notes. |
 | 2026-12-21 | Added PR #35314 (`mm-small-k`) A/B/A results (51.78 tok/s decode, 919.6 tok/s prefill), closed the pinned KLD gate (0.002763, 98.04% top-1), added the Strata `d_slot` fix and two unpromoted experiments, and unhid the post. |
 | 2026-12-19 | Checked ggml-org's GGUF and chonk.cpp v1.2.0, corrected the prefill token count and tried the auto profile through llama-swap. |
 | 2026-12-18 | Ran llama.cpp, Strata and chonk.cpp on the RTX 4070 with AtomicChat's MXFP4_MOE shards. |
