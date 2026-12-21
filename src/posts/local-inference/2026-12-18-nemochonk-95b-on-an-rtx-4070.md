@@ -1,162 +1,220 @@
 ---
 title: "Running NemoChonk 95B-A7B on an RTX 4070: From 19 to 50+ tok/s"
-description: "Fitting Mistral's 49.7 GiB NemoChonk 95B-A7B MXFP4 onto 12 GB VRAM and 64 GB DDR5 using parallel Orcherd Vibe workers."
+description: "Mistral 5 Nano on a 12 GB RTX 4070: 52 tok/s decode and 920 tok/s prefill with chonk.cpp and PR #35314."
 image: /img/blog-sketches/unique/nemochonk-95b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dotted LeChat cat sitting on two stacked books beside a dual-fan RTX 4070 GPU and a speedometer dial"
 date: 2026-12-18
+updated: 2026-12-21
 giscusTerm: "/blog/local-inference/nemochonk-95b-on-an-rtx-4070/"
 authored_by: ai-assisted
-hidden: true
 tags:
   - AI
   - Self-Host
+sources:
+  - title: "NemoChonk Nano 95B-A7B Preview"
+    author: "Mistral AI"
+    url: "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+    contribution: "Released model, architecture and weight precision."
+  - title: "Mistral 5 Nano GGUF"
+    author: "AtomicChat"
+    url: "https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-GGUF"
+    contribution: "The two MXFP4_MOE shards I tested and the alternative quantization recipes."
+  - title: "NemoChonk Nano Preview GGUF files"
+    author: "ggml-org"
+    url: "https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/main"
+    contribution: "Single-file MXFP4 tensor directory and separate MTP and vision downloads."
+  - title: "Native NemoChonk engine for Strata"
+    author: "RubenTorney"
+    url: "https://github.com/Niko1221/Strata/pull/10138"
+    contribution: "Starting point for my local Strata changes."
+  - title: "chonk.cpp"
+    author: "V3sr"
+    url: "https://github.com/V3sr/chonk.cpp"
+    contribution: "The six llama.cpp patches I used for the host memory tests."
+  - title: "NemoChonk Preview GGUF"
+    author: "Unsloth"
+    url: "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF"
+    contribution: "Q8_0 draft head for the Strata runs."
+  - title: "Mistral 5 Nano Benchmark Results for Data Analysis"
+    author: "Plotly"
+    url: "https://plotly.com/blog/mistral-5-nano-plotly-data-analytics-bench/"
+    contribution: "Independent evaluation on 43 data analysis questions."
+  - title: "chonk.cpp v1.2.0"
+    author: "V3sr"
+    url: "https://github.com/V3sr/chonk.cpp/releases/tag/v1.2.0"
+    contribution: "Upstream changes released after my local benchmark."
+  - title: "ggml-org/llama.cpp PR #35314"
+    author: "Oliver King"
+    url: "https://github.com/ggml-org/llama.cpp/pull/35314"
+    contribution: "CUDA mm-small-k kernel for NemoChonk's K=3 hyper-connection matmuls."
 ---
 
-[Mistral 5 Nano (NemoChonk 95B-A7B Preview)](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) arrived as a 53.38 GB two-shard [AtomicChat MXFP4_MOE GGUF](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-GGUF), and my first test on {% device "yeti" %} (12 GB RTX 4070 sm_89, i5-12600K, 64 GB DDR5) ran at 5.9 to 9.9 tok/s on llama.cpp CPU offload. Turning on llama.cpp's GPU expert cache lifted it to 15.1 to 19.4 tok/s, while Strata's open [PR #10138](https://github.com/Niko1221/Strata/pull/10138) started at 19.05 tok/s with a 158.7-second boot and 35.1 GiB written to SSD scratch.
+My first Strata build for [Mistral 5 Nano (NemoChonk 95B-A7B Preview)](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) took 159 seconds to start, wrote 35 GiB of temporary files to my SSD and managed 19 tok/s. That's a long wait every time I switch models on {% device "yeti" %} (RTX 4070 12 GB, i5-12600K, 64 GB DDR5).
 
-I didn't want to spend days patching kernels by hand, so I spun up six waves of CPU-only Mistral Vibe seats (DeepSeek V4.1 Flash) on Orcherd while Codex and then Antigravity handled builds and serialized GPU A/Bs. Six hours later, those same MXFP4 shards load in 7.0 seconds with zero disk spill, decode at **50.2 tok/s steady mean** (**67.2 tok/s peak** with Unsloth's Q8_0 MTP head), and prefill at **237 tok/s** once I stopped measuring it wrong, which also cost me one wrong conclusion and a correction.
+By that afternoon, Strata loaded the same 53 GB of weights in **7 seconds** with no spill to disk. It averaged **50.17 tok/s** on longer replies. Then I tried [V3sr's chonk.cpp](https://github.com/V3sr/chonk.cpp) and got **49.33 tok/s decode and 854.4 tok/s warm prefill**. At one point I had 1.52 GiB of RAM left.
 
-{% progression_chart {
-  kicker: "Decode · NemoChonk Nano 95B-A7B (MXFP4_MOE) · RTX 4070 12 GB",
-  title: "From 5.9-9.9 tok/s on llama.cpp CPU to 50.2 tok/s steady mean (67.2 peak) on Strata",
-  unit: "t/s",
-  points: [
-    { val: 9.91, lbl: "llama CPU", sub: "5.9-9.9 t/s, 55s" },
-    { val: 19.36, lbl: "llama cache", sub: "15.1-19.4, 5.5G" },
-    { val: 19.05, lbl: "Strata PR", sub: "159s, 35G spill" },
-    { val: 24.38, lbl: "256x PCIe", sub: "21.7-24.4, warm" },
-    { val: 34.87, lbl: "raw+GPUconv", sub: "9.5s, 0 spill" },
-    { val: 50.02, lbl: "OMNI-V2 10c", sub: "55.6 peak, 75/512" },
-    { val: 50.17, lbl: "V4 10c+CG", sub: "7.0s, 17.7% sprd" },
-    { val: 67.25, lbl: "V4 MTP-2", sub: "49.8 mean, 67.2 pk", highlight: true }
-  ],
-  caption: "Steady-state greedy decode on RTX 4070 12 GB + i5-12600K (performance governor, 2,048 ctx). First four points are 6-prompt medians (<=96 tokens); last four are 384-token steady means/peaks after 2 warmup probes."
-} %}
+On December 21, after clearing browser RAM and porting [Oliver King's PR #35314](https://github.com/ggml-org/llama.cpp/pull/35314) into chonk.cpp, pinned decode moved to **51.78 tok/s** and the same 4,325-token prompt finished in about **4.7 seconds** (**919.6 tok/s**).
 
-## Nano release and engine support
+## Why I wanted to run NemoChonk
 
-Mistral's [model card](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) lists 95.2B total and 6.7B active parameters, MXFP4, a 1M-token context, text and image input, and low, high and max reasoning effort. The [reference vLLM fork](https://github.com/mistral/Mistral5-NemoChonk-Preview) uses 3-token MTP, and Mistral's reference configuration targets one H100 or H200, not the 12 GB RTX 4070 I used. My 2,048-token text-only run leaves the 1M-context and vision claims untested here.
+Mistral and NVIDIA's idea of a small model has 95.2 billion parameters, with 6.7 billion active per token. It takes images, supports a million tokens of context and lets you dial the reasoning effort up or down. My fastest chonk.cpp run used text only, low reasoning effort and a much more modest 6,144 tokens of context.
 
-| Mistral's published AA benchmark | Nano | Same-table comparison |
-| :--- | ---: | :--- |
-| Intelligence Index v5.0.2 | 35.7 at max effort | Qwen3.8-Flash-Next 28.2, Inkling 2 Small 30.7, Qwen4 35B A3B 24.7 at xhigh |
-| AutomationBench-AA | 70.2 | Qwen3.8-Flash-Next 55.9, Inkling 2 Small 45.6, Qwen4 57.9 |
-| Non-hallucination | 82.4 | Qwen3.8-Flash-Next 53.2, Inkling 2 Small 73.3, Qwen4 79.6 |
-| Coding Agent Index v2.1 | 31.1 | GLM-5.3-Flash 36.8 |
-| Cyber Index v1 (preliminary) | 64.4 | GLM-5.3-Flash 49.9 |
+On [Plotly's data analysis benchmark](https://plotly.com/blog/mistral-5-nano-plotly-data-analytics-bench/), Nano passed 38 of 43 questions. It got every data quality check right.
 
-The Intelligence Index table puts Nano at max effort and Qwen4 at xhigh. The non-hallucination row comes from AA-Omniscience v1.1. The coding and cyber tables compare Nano with GLM-5.3-Flash because AA has not published scores for the other three models there. Mistral published these figures. My local quality gate is still open.
+What sold me on running it locally was **native MXFP4**. Mistral already ships the routed experts in 4 bits. [AtomicChat's MXFP4_MOE GGUF](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-GGUF) leaves those weights alone. I counted 90.19 billion of them across the two shards, or 94.75% of the model. Most of the remaining matrices use Q8_0. The Q4_K_M download actually takes up another 5.67 GB because it repacks the experts into a mix of Q4_K and Q6_K.
 
-The [official ggml-org GGUF repo](https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF) has 59.90 GB MXFP4 and 37.04 GB IQ2_M files, both with built-in MTP. My measurements instead use the 53.38 GB two-shard AtomicChat package plus a separate 3.53 GB [Unsloth Q8_0 head](https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF). The official MXFP4 keeps the original experts; IQ2_M requantizes them, and I haven't measured that quality here. Sizes are decimal GB.
+I also checked [ggml-org's single-file MXFP4](https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/main). It uses BF16 for 80 small tensors that AtomicChat stores in Q8_0 or FP16. Its chat template matches the one I already pass to chonk.cpp byte for byte, so I skipped the extra download.
 
-llama.cpp [PR #35028](https://github.com/ggml-org/llama.cpp/pull/35028) merged Nano and Flash support on December 17, and [PR #35052](https://github.com/ggml-org/llama.cpp/pull/35052) merged built-in MTP on December 18. Strata [PR #10138](https://github.com/Niko1221/Strata/pull/10138) is still open at `2800c85f`; my measurements used `545158e` plus the local spill patch, so the newer head's benchmarks are not my results.
+## Fitting a 49.7 GiB model on a 12 GB GPU
 
-The [Mistral 5 license](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md) is modified MIT, with a separate agreement for Model-as-a-Service businesses or affiliates above $1B revenue. Temporary internal testing is exempt when the model is not exposed to third parties.
+I started with llama.cpp. Leaving all the experts on the CPU got me 5.9 to 9.9 tok/s on short replies. Giving the GPU a 5,632 MiB expert cache got me to 19.36. My first build of [RubenTorney's NemoChonk engine for Strata](https://github.com/Niko1221/Strata/pull/10138) landed at 19.05.
 
-## Early community reports
+Each token only needs 10 of the 512 experts in each of NemoChonk's 28 MoE layers. If I can work out which ones keep coming up, I can leave those in VRAM and let the CPU handle the rest.
 
-[Plotly's data-analytics exam](https://plotly.com/blog/mistral-5-nano-plotly-data-analytics-bench/) scores Nano at **38/43 (B+)** for $0.23 per run. [\_\_mharrison\_\_'s local tabular benchmark](https://news.ycombinator.com/item?id=50945511) also puts Nano on the Pareto frontier, slower but better than Qwen4.
+First I had to get rid of the scratch files. Strata wanted to unpack and rearrange 44.6 GiB of experts at startup. I had about 35 GiB of RAM available, so my first patch spilled 22 layers to the SSD.
 
-Those are early results from other harnesses, and [Frotag's small Q4 debugging benchmark](https://news.ycombinator.com/item?id=50945755) went the other way, with fixes that special-cased tests instead of checking affected code paths.
-
-## Fitting 49.7 GiB onto 12 GB VRAM and 64 GB DDR5
-
-AtomicChat's MXFP4_MOE GGUF holds 95.19 billion parameters across 1,048 tensors (49.70 GiB total in memory). I kept the native MXFP4 shards instead of requantizing because they preserve the original expert weights; converting to Q4_K_M adds ~5.7 GB, and IQ2_M shrinks the file at the cost of unmeasured quality loss.
-
-Of the 40 transformer blocks, 28 are MoE layers with 512 routed experts each and top-10 routing per token. At 17 bytes per 32 weights, one expert is 3.1875 MiB (3.34 MB), so the routed tables add up to 44.625 GiB across the 28 layers and every token touches **892.5 MiB** of routed weights. Keeping the 816 MiB input embedding on the host puts **4.56 GiB** of dense core and non-routed weights on my RTX 4070 before expert cache or KV.
-
-That leaves ~6.5 GiB for experts, which only holds 67 to 75 of the 512 experts per layer (around 13 to 15%). From Yeti's measured ceilings (455.8 GB/s VRAM, 25.15 GB/s PCIe 4.0 x16, and ~60 GB/s nominal DDR5), our initial roofline put 10.1 ms on the GPU dense core and 15.6 ms on serialized CPU expert reads, or roughly 39 tok/s without overlap or speculation.
-
-## Climbing from 19 to 50+ tok/s in Strata
-
-| Stage / Arm | Config highlights | Startup | Decode mean (peak) | Resident slots |
-| :--- | :--- | ---: | ---: | ---: |
-| `llama.cpp` cache (`first/1`) | `--cpu-moe --moe-cache-mib 5632` | 25.6s | 19.36 tok/s | 1,766 / 14,336 |
-| Strata PR #10138 (`second/0`) | Converted heap + 35.1 GiB SSD spill | 158.7s | 19.05 tok/s | 1,736 / 14,336 |
-| `infinity-v2` `base` (6 thr) | `NC_RAW_MMAP_EXPERTS=1` + `NC_GPU_RAW_CONVERT=1` | 11.0s | 28.53 - 34.15 tok/s | 1,876 (67/512) |
-| `infinity-v2` `vram` (6 thr) | `NC_VRAM_TRIM=1`, `--vram-reserve-gb 0.375` | 9.5s | 34.87 (44.07) tok/s | 2,100 (75/512) |
-| `infinity-v2` `thr10` | `+ NC_DEVICE_ROUTE=1`, graphs, 10 threads | 10.5s | 50.02 (55.63) tok/s | 2,100 (75/512) |
-| `infinity-v2` `mtp5` | `+ --mtp 1 --mtp-depth 5 --lookup 3` | 12.5s | 42.49 (65.49) tok/s | 2,001 (69/512) |
-| `OMNI-V4` `base` (6 thr) | Idle RAM + post-load `NC_EVICT_DENSE_CACHE=1` | 10.0s | 47.35 (52.50) tok/s | 1,904 (68/512) |
-| `OMNI-V4` `v4_10c_cg` | 10 threads, `--cuda-graph 1`, calibrated `.eprof` | 7.0s | **50.17** (55.32) tok/s | 2,100 (75/512) |
-| `OMNI-V4` `v4_mtp2` | `NC_MTP_VRAM_SLOTS=16`, devroute `T<=6`, `--mtp-depth 2` | 8.0s | 49.75 (**67.25**) tok/s | 1,976 / 14,848 |
-| `OMNI-V4` `v4_mtp3` | Same stack, `--mtp-depth 3` | 9.5s | 42.74 (58.45) tok/s | 1,976 / 14,848 |
-| `OMNI-V4` `v4_mtp5_lk` | `--mtp-depth 5 --lookup 3` | 10.0s | 48.70 (59.41) tok/s | 1,976 / 14,848 |
-| `OMNI-V4` `v4_12c` | 12 threads (E-core oversubscription) | 11.0s | 46.05 (54.42) tok/s | 2,100 (75/512) |
-
-### Prefill: why 38 GiB has to cross DDR5 for every chunk
-
-Decode was the solved half. Prefill was not, and my first attempt at measuring it was wrong in a way worth writing down. I compared `--chunk 128` against `--chunk 512` across separate processes and got 22.45 to 190.70 tok/s, an 8.5x "win" from a bigger chunk. Then I ran the same chunk four times with `--bench --repeats 3` inside one process and the picture fell apart:
-
-| pp | pass 1 | pass 2 | pass 3 | VRAM hit rate (1/2/3) |
-| ---: | ---: | ---: | ---: | :--- |
-| 512 | 54.34 | **236.81** | **227.61** | 55.4 / 68.6 / 72.6 |
-| 2048 | 82.11 | **247.43** | **245.94** | 56.0 / 63.1 / 66.3 |
-
-The first prefill of a process runs at a third of the second one, because the VRAM expert LRU is still filling and the 49.7 GiB shard set is cold in page cache. My "8.5x" was really "the second arm inherited a warm page cache from the first arm". The honest steady-state number is **237 to 247 tok/s**, and `--chunk 512` is the best chunk rather than the lever: at pp4096, chunk 512 gives 221.91 tok/s while chunk 1024, 2048 and 4096 give 179.84, 152.27 and 135.50.
-
-So why is even 240 tok/s bad? Because only 73 of 512 experts per layer fit in 12 GB, and a prefill chunk touches essentially all 512 experts per layer. That is 44.625 GiB of routed weights, of which **38.3 GiB is not in VRAM**, re-read from DDR5 for every chunk:
-
-```text
-pp512  warm: 38.3 GiB / 2.16 s = 17.7 GiB/s host stream
-pp2048 warm: 4 x 38.3 GiB / 8.28 s = 18.5 GiB/s
-pp4096     : 8 x 38.3 GiB / 18.46 s = 16.6 GiB/s
-```
-
-DDR5-5200 in this box can do roughly 55 to 60 GB/s, so the CPU gather is running at about a third of the memory it already has. Three things keep it there: 10 of the available 16 threads (the 6 E-cores do nothing today), an AVX2 nibble-unpack gather instead of a linear read, and the down-projection tiles (`K=4096`) running 2.6 to 2.9x slower per byte than the up-projection tiles (`K=768`) in my cold-DDR5 microbench. The GPU is not the problem and cannot be the fix: its dense core plus attention is about 10 ms per token, and it sits idle through prefill because the weights it would need live on the host.
-
-That is also why the "cold experts over PCIe into WMMA Tensor Cores" lane, the thing I was about to build a hybrid splitter around, is a regression: 26.81 / 35.94 / 84.24 tok/s against 54.34 / 236.81 / 227.61 for the pure CPU path under the identical protocol. One dispatch thread copies each 3.34 MB expert over the link twice per staging round, while ten AVX2 threads read it once. Auto mode picks that losing lane by itself at 10 threads and 24.7 GB/s (`cold-expert GPU prefill ON`), so the serving recipe is `--chunk 512` plus `STRATA_PCIE_COLD_PREFILL=0`.
-
-At DDR5's practical 55 GB/s the ceiling for this design is about 685 tok/s, three times where I am. Getting there means fixing the CPU gather, not the GPU path. Two gates are still open and I do not promote a Strata switch on speed alone: a same-GGUF `llama.cpp` MTP parity row, and teacher-forced top-1 / KLD against `llama.cpp` f16 KV on identical token ids.
-
-### Raw-mmap AVX2 and the 7 us GPU converter
-
-Upstream Strata PR #10138 repacked all 44.625 GiB of routed experts into a split scale/weight arena on startup. On a 64 GB host with ~35 GiB free, I had to patch in O_TMPFILE spill files for 22 layers (35.06 GiB on SSD scratch), which pushed startup to 158.7 seconds. Adding raw-GGUF AVX2 kernels (`NC_RAW_MMAP_EXPERTS=1`, verified 672/672 bitwise against the converter) let CPU threads read straight from the mapped shards with zero repack and zero spill. That dropped startup to 7 to 11 seconds.
-
-It also uncovered a promotion stall: converting 3.19 MiB experts on the dispatch thread took **2.50 ms per expert**, which tanked burst decode from 35.6 to 15.3 tok/s. Moving nibble permutation onto the GPU copy stream (`NC_GPU_RAW_CONVERT=1`) dropped conversion cost to ~7 us per expert and pulled baseline steady decode into the 28.5 to 34.9 tok/s range.
-
-### Saving VRAM slots and fixing cold starts
-
-Trivial host overhead was hiding free slots. Trimming CUDA's per-thread stack from 1024 to 256 bytes (`NC_VRAM_TRIM=1`) gave me back 50 MiB, and lowering `--vram-reserve-gb` from 0.75 to 0.375 expanded the GPU cache from 67 to **75 slots per layer** (+224 experts, 2,100 of 14,336 total). Device-side routing (`NC_DEVICE_ROUTE=1`) then took the 28 per-layer host round-trips off resident hits, and in wave 6 we widened it from T=1 to 1 <= T <= 6 so MTP verification hits the same path.
-
-I couldn't figure out why my calibration script never saved a .eprof file until a worker checked signal handling. Harnesses stop servers with SIGTERM, which skips C++ destructors (~NcEngine), so profiles never flushed. Adding a sigaction self-pipe handler (`NC_EPROF_SAVE`) let me calibrate across 6,221 tokens (1,263,175 hits). That lifted cold-start top-67 hit coverage from **13.79% uniform to 52.74% calibrated (+38.95 pp)**, so cold request #1 jumped from 6.3 to 27.1 tok/s in V3 (4.3x) and hit 42.4 tok/s once V4 stacked CUDA graphs on top.
-
-### Host RAM hygiene and Unsloth's MTP head
-
-Host page-cache pressure caused most of my early run-to-run spread: Zen browser alone had pushed 22 GiB into zram, which swung the exact same binary by over 2x between probes. Closing Zen and moving `NC_EVICT_DENSE_CACHE=1` after expert placement (so `posix_fadvise` drops 11.00 to 11.60 GiB of non-routed tensors and VRAM-resident slices while skipping the 56 routed tensors) stabilized everything. Even 6-thread base jumped to 47.35 tok/s, while 10 P-cores with CUDA graphs hit 50.17 tok/s with a tight 17.7% probe spread.
-
-Unsloth's Q8_0 MTP head only cost **0.31 GiB** in Strata (4.56 to 4.87 GiB dense) because Strata shares token embeddings and the LM head. With `NC_MTP_VRAM_SLOTS=16` capping the MTP head at 16 slots per layer and returning 0.09 GiB to the trunk (70/512 slots/MoE), `--mtp-depth 2` peaked at **67.25 tok/s** at 67.5% mean draft acceptance (83.6% on its best probe).
-
-## Dead ends and bugs we caught
-
-Several changes looked promising on paper and still lost on Yeti. Wave 1's grouped W1 hoist shaved 120 static SASS instructions (1392 to 1272), yet slowed my kbench microbench at cnt=1 by **+136%** (36.86 to 87.04 us). Worse, `plan.use_grouped_gpu = (T > 1)` meant T=1 decode never even enters the grouped kernels.
-
-CPU spin and core pinning (NC_CPU_SPIN_US, NC_CPU_PIN) sat inside the ±4.5% run-to-run noise floor because truly cold DDR5 reads are bandwidth-bound (~9.9 GiB/s across 6 threads). Running 12 threads dropped steady decode (46.05 vs 50.17 tok/s in V4, and 17.10 tok/s under contention in V3) once E-cores or SMT oversubscription kicked in.
-
-The subtle bugs were the ones that didn't crash right away: an unaligned `uint4*` store on 17-byte MXFP4 / w2_packed offsets (`cudaErrorMisalignedAddress` risk), a `pinned_mxfp4_no_host` flag that blocked LRU promotions without warning, a dangling `&pin_cpus` stack capture, and a single shared `h_raw_stage` pinned buffer racing async DMA when multiple experts staged in one step (fixed with an 8-slot ring and per-slot `cudaEvent_t` events).
-
-## Running parallel Vibe workers on Orcherd
-
-I ran six waves of CPU-only Mistral Vibe seats on Orcherd, backed by DeepSeek V4.1 Flash. Workers stayed CPU-only on their assigned files or emitted unified patches with standalone verification tests, while the supervisor owned builds and serialized GPU A/Bs.
+I split the work across Mistral Vibe workers on [Orcherd](https://github.com/carteakey/orcherd). They worked on the CPU kernels, reviewed each other's patches and wrote tests. Codex and Antigravity handled builds and took turns benchmarking on the one GPU.
 
 {% vibe_cat %}
 
-{% remote_image_cc "https://img.carteakey.dev/carteakey/posts/nemochonk-95b-on-an-rtx-4070/orcherd-swarm.webp", "Orcherd seat list showing NemoChonk inference, GPU sweep, audit, quantization, kernel, porting, documentation, and Mistral ASCII art tasks", "", "", 326, 398 %}
+{% remote_image_cc "https://img.carteakey.dev/carteakey/posts/nemochonk-95b-on-an-rtx-4070/orcherd-swarm.webp", "Orcherd seat list showing the NemoChonk kernel, benchmark, audit and documentation tasks", "", "", 326, 398 %}
 
-That setup paid for itself fast. The rules I kept in l3ms's `$model-launch` skill were to freeze interface contracts before spawning workers, gate kernel claims on isolated microbenches, and run steady probes on an idle box with at least 12 GB free RAM.
+The new AVX2 code reads packed MXFP4 straight out of the memory-mapped GGUF. When Strata moves a frequently used expert into VRAM, the GPU rearranges the bits on its copy stream. That got rid of the second copy and all 35 GiB of scratch files.
 
-## Consolidating into carteakey/adastrata
+## Getting Strata past 50 tok/s
 
-I folded the trimmed Ada forks into [`carteakey/adastrata`](https://github.com/carteakey/adastrata), which builds strata and strata-poly from one Ada sm_89 tree until upstream PR #10138 lands.
+Trimming the CUDA stack from 1,024 to 256 bytes freed 50 MiB. I also halved Strata's VRAM reserve to 0.375 GiB. That gave me room for **75 experts per layer**, up from 67. For the ones already on the card, I moved routing onto the GPU to save a trip back to the CPU at each layer.
 
-The NemoChonk engine now lives there too, on branch `nemochonk-engine`, in its own `engine/src/nemochonk/` directory so it cannot disturb the two serving engines. It is present but not yet buildable from that tree: the engine wants two quant codec sources from upstream Strata's generation layer, which adastrata's PolyStrata base does not carry. Until I vendor those, `STRATA_BUILD_NEMOCHONK` is an opt-in CMake flag that skips cleanly, and the benchmark binary still builds standalone with `cmake -S engine/src/nemochonk`.
+The funniest bug was in my calibration script. I'd spent all this time working out which experts to keep on the GPU and the script had never saved the profile. My benchmark harness stopped the server with `SIGTERM`, so the C++ destructor that wrote the file never ran. Once we fixed shutdown, I had the opposite problem. Every run rewrote the profile the next one started with.
+
+I closed Zen, had Strata tell Linux it could drop 11.6 GiB of file cache after loading, and ran the sweep again with the calibrated profile. Only **14.6% of the experts** fit in VRAM, but the GPU found the expert it needed there **76.7% of the time** during decode.
+
+{% progression_chart {
+  kicker: "Short replies · RTX 4070 12 GB · MXFP4_MOE",
+  title: "The same six short prompts, from 19 to 42 tok/s on Strata",
+  unit: "t/s",
+  points: [
+    { val: 19.36, lbl: "llama.cpp", sub: "GPU cache" },
+    { val: 19.05, lbl: "First Strata", sub: "35 GiB spill" },
+    { val: 24.38, lbl: "PCIe warmup", sub: "First control" },
+    { val: 21.72, lbl: "Repeat", sub: "Same settings" },
+    { val: 42.43, lbl: "Strata V4", sub: "CUDA graphs", highlight: true }
+  ],
+  caption: "Median decode after one warmup. Strata's PCIe probe read 6.6 GB/s on the first run and 24 to 25 GB/s after a longer warmup."
+} %}
+
+For longer replies I ran [four prompts with greedy decoding](https://github.com/carteakey/l3ms/blob/main/logs/results/nemochonk-20261218/sweep/champ-v4/README.md) after two warmups, with a 384-token limit. My best Strata OMNI-V4 run used 10 CPU threads, CUDA graphs and a 2,048-token context. It ranged from 46.44 to 55.32 tok/s and averaged **50.17 tok/s**.
+
+[Unsloth's Q8_0 draft head](https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF) made for a much better screenshot. With two-token speculation (MTP-2), Strata hit **67.25 tok/s** counting from 1 to 120. On the very next prompt, a list of scientific discoveries, it dropped to 31.79. The mean came out to 49.75 tok/s. I left MTP off.
+
+## My 8.5x prefill mistake
+
+At 50 tok/s, generating 400 tokens takes about eight seconds. In a separate test with an 8,192-token context, Strata took more than twice that long just to read a 4,096-token prompt.
+
+I thought I'd fixed prefill when I changed `--chunk` from 128 to 512 and watched it jump from 22.5 to 190.7 tok/s. I'd started a fresh process for each test and the second one inherited a warm file cache. I left the chunk size at 512 and fed [the same 2,048 tokens](https://github.com/carteakey/l3ms/blob/main/logs/results/nemochonk-20261218/sweep/prefill-ab/README.md) to one process three times.
+
+{% progression_chart {
+  kicker: "Strata prefill · 2,048 tokens · RTX 4070",
+  title: "The second pass was three times faster with the same settings",
+  unit: "t/s",
+  points: [
+    { val: 82.11, lbl: "First pass", sub: "56% cache hits" },
+    { val: 247.43, lbl: "Second pass", sub: "63% cache hits", highlight: true },
+    { val: 245.94, lbl: "Third pass", sub: "66% cache hits" }
+  ],
+  caption: "10 CPU threads, 8,192-token context. Cache hits refer to experts already in VRAM."
+} %}
+
+A single token picks 10 experts per layer. A chunk of 512 tokens can touch nearly all 512 experts. On my 4,096-token test, Strata managed 221.91 tok/s with `--chunk 512`. Pushing the chunk all the way to 4,096 left less VRAM for experts and dropped prefill to 135.50 tok/s.
+
+## chonk.cpp reads 4,325 tokens in five seconds
+
+I applied V3sr's six patches to llama.cpp at `e5d71b5`, built for `sm_89` and loaded the same AtomicChat shards. Even in auto mode it read a 4,325-token prompt in about **6.6 seconds** once warm. With the experts pinned in system RAM, that fell to **5.1 seconds**.
+
+| chonk.cpp | Auto | Pinned | Pinned |
+| :--- | ---: | ---: | ---: |
+| Microbatch | 4,096 | 2,048 | 4,096 |
+| GPU expert cache | 4,608 MiB | 5,376 MiB | 4,608 MiB |
+| Load time | 18.5 s | 59.3 s | 57.4 s |
+| Decode, tok/s | 29.50 | **49.50** | 49.33 |
+| Warm prefill, tok/s | 656.4 | 660.6 | **854.4** |
+| Lowest available RAM | 46.8 GiB | 1.37 GiB | 1.52 GiB |
+
+I averaged four long replies for decode and passes two and three for prefill. The two engines used different prompts. I'd called the chonk.cpp test `pp4096` but cut the text by character count, which is how I ended up with 4,325 tokens.
+
+I'd take the 4,096 microbatch. The difference in decode is tiny and prefill came in at 850.44, 854.77 and 853.96 tok/s across all three passes. Giving the CPU a quarter of the expert work in auto mode slowed decode to 27.04 tok/s. Trying a smaller MTP-2 draft on the pinned build got me 47.90 tok/s.
+
+The confusingly named `--load-mode none` pins all 44.6 GiB of routed experts in host RAM on this build. The GPU can pull missing weights over PCIe and fill its cache inside the CUDA graph during decode. The log showed a 79.62% hit rate for batches of up to eight tokens and just 18.87% for larger batches. I still need to compare auto and pinned with graph lookup and prefetch switched off to see how much of the gain comes from pinning alone.
+
+### Adding PR #35314 (mm-small-k)
+
+On December 21, I ported [Oliver King's CUDA mm-small-k kernel](https://github.com/ggml-org/llama.cpp/pull/35314) onto the same `e5d71b5` chonk.cpp build and kept its MoE cache (78.4% hit rate on the patched run vs 79.6% on the controls). It targets NemoChonk's tiny hyper-connection matmuls (`K=3, M=1`, `K=3, M=3`, and `K=1, M=3` showed up in my dispatch logs).
+
+I ran a controlled three-arm A/B/A (`off / on / off`) using a single binary toggle inside a `MemorySwapMax=0` scope with swap at zero and roughly 56 GiB of RAM free before loading. The two control arms stayed within 0.18% of each other on decode and 0.02% on `pp4096`.
+
+| Pinned chonk.cpp | Off (A / B) | With PR #35314 | Change |
+| :--- | ---: | ---: | ---: |
+| Steady decode (4x384), tok/s | 49.55 / 49.46 | **51.78** | +4.6% |
+| Peak steady probe, tok/s | 51.53 / 51.61 | **54.40** | +5.5% |
+| `pp512` median, tok/s | 315.4 / 315.2 | **324.6** | +3.0% |
+| `pp2048` median, tok/s | 769.9 / 769.9 | **825.5** | +7.2% |
+| `pp4096` median (4,325 tok), tok/s | 850.8 / 850.9 | **919.6** | +8.1% |
+| Peak VRAM, MiB | 11,455 / 11,455 | **11,441** | -14 MiB |
+
+{% progression_chart {
+  kicker: "chonk.cpp warm prefill · 4,325 tokens · RTX 4070",
+  title: "Pinning RAM and PR #35314 cut 4,325-token prefill from 6.6 to 4.7 seconds",
+  unit: "t/s",
+  points: [
+    { val: 656.4, lbl: "Auto", sub: "ub 4,096" },
+    { val: 660.6, lbl: "Pinned", sub: "ub 2,048" },
+    { val: 850.8, lbl: "Pinned", sub: "ub 4,096" },
+    { val: 919.6, lbl: "PR #35314", sub: "mm-small-k", highlight: true }
+  ],
+  caption: "Same 4,325-token prompt and MXFP4_MOE shards. The final two bars are from the MemorySwapMax=0 A/B/A (off control mean vs mm-small-k)."
+} %}
+
+Short decode probes jumped 6 to 10% too (49.9 to 54.1 tok/s, 6 of 6 scored exact after warmup). The patched run also used 14 MiB less VRAM and read zero bytes from disk after loading, compared to 20.0 MiB and 10.1 MiB on the controls. I promoted this build into `vendor/llama.cpp-chonk`.
+
+## My current baseline
+
+Strata is still my fastest decode engine when I just want quick model switches. For longer prompts and everyday serving I've promoted chonk.cpp + PR #35314 into `llama-swap` as `nemochonk-95b-a7b`, still using compact GDP3, expert prefetch and no draft head.
+
+```text
+-c 6144 -np 1 -b 4096 -ub 4096 -ctk q8_0 -ctv q8_0
+--cpu-moe -ot 'token_embd\.weight=CPU'
+--moe-cache-mib 4608 --moe-cache-cpu-share 0.00
+-t 10 -tb 16 --reasoning-effort low
+```
+
+My wrapper checks available RAM before it picks a load mode. When I first tried it through the router I had 48,770 MiB available, just shy of the 50,000 MiB cutoff, so auto mode handled the smoke test.
+
+{% sidenote "How much intelligence can we preserve per gigabyte of VRAM, per dollar of hardware, and per second of inference?" %}I checked both engines against llama.cpp with FP16 KV on the same GGUF.{% endsidenote %} Over 4,088 teacher-forced positions, the earlier auto-mode run with a 5,632 MiB cache agreed on the next token 97.99% of the time (mean KLD 0.003345), while Strata agreed 91.61% of the time. On December 21 I closed the pinned-mode check:
+
+| chonk.cpp (4,088 positions) | Mean KLD | Median KLD | Max KLD | Top-1 |
+| :--- | ---: | ---: | ---: | ---: |
+| Pinned control (before PR #35314) | 0.002740 | 0.000675 | 0.3038 | 97.75% |
+| Pinned + PR #35314 | **0.002763** | **0.000619** | **0.2634** | **98.04%** |
+| Auto + PR #35314 | **0.002763** | **0.000619** | **0.2634** | **98.04%** |
+
+Pinned and auto outputs matched to six decimal places. Mean KLD sits well under my 0.013 gate, median and max KLD both fell, and the +0.000023 mean delta against the pinned control is noise. I still want full logits from Strata before comparing its distribution directly.
+
+### Strata follow-up and two dead ends
+
+Reclaiming browser RAM (~55 GiB free) lifted Strata (`NC_DEVICE_ROUTE=1`, `--cuda-graph 1`, `MemorySwapMax=0`) to 54.08 to 54.57 tok/s mean (peak 58.33 tok/s, 7/7 exact short checks). While auditing Strata's cache code, Antigravity also caught a routing bug where evicting an expert cleared the CPU map without clearing GPU `d_slot`, plus elastic VMM and CUDA-graph transition edge cases. Fixing those cleared a new 5-phase GPU regression test, so I'm keeping the patch ready for any Strata build that enables `NC_DEVICE_ROUTE=1`.
+
+Two other ideas stayed unpromoted. AVX2 W2 zero-skipping (`NC_CPU_W2_SPARSE=1`) looked promising in synthetic microbenchmarks at 89% zeros: it cut time by 29.5% at K=768 (187.9 to 132.4 µs) and 18.7% at K=4096 (185.2 to 150.5 µs), though dense inputs slowed down. On live 95B decode inside `MemorySwapMax=0`, it averaged 43.00 tok/s against 42.78 tok/s on the second control (38.04 on the first).
+
+Segmented LRU (`NC_SLRU=1`) cut misses by 38.3% on a synthetic 75-of-512 trace (1,876 down to 1,157). On alternating short 95B decode prompts without interleaved long prefill scans, locking 56 of 75 slots in the protected segment narrowed the probationary pool and ran about 1.4% slower than the flat LRU controls (53.58 vs 54.08 and 54.57 tok/s). I left it default-off for prefill-heavy tests only.
+
+[V3sr released chonk.cpp v1.2.0](https://github.com/V3sr/chonk.cpp/releases/tag/v1.2.0) the day after my first run with prefill lookahead and changes to how the GPU synchronizes work. It targets an older llama.cpp revision and conflicts with my tree, so I haven't benchmarked it yet.
+
+Both engines now beat my speed targets when the box is cleared out. Doing it with 8 GiB of RAM left over and my browser still open is still unsolved.
 
 ## Changelog
 
 | Date | Note |
 | :--- | :--- |
-| 2026-12-18 | Trimmed repetitive startup and community notes, and added Plotly's Nano 38/43 data-analytics result |
-| 2026-12-18 | Added Nano specs, published benchmark context, official ggml-org GGUF and MTP packaging, engine PR status, and license terms |
-| 2026-12-18 | Added the LeChat cat and thumbnail plus the Orcherd swarm screenshot |
-| 2026-12-18 | Corrected the prefill section. A cross-process A/B made `--chunk 512` look like an 8.5x win; a `--repeats 3` protocol inside one process shows steady prefill is 237 to 247 tok/s, the first pass is 3.4x slower, chunk 512 is the best chunk, and the auto GPU-TC cold lane is a -66% regression |
-| 2026-12-18 | Initial draft covering NemoChonk Nano 95B-A7B MXFP4 optimization from 5.9-19.4 tok/s to 50.2 tok/s steady mean (67.25 tok/s peak with MTP-2), 6-wave Orcherd Vibe workflow, `$model-launch` skill updates, and consolidation into `carteakey/adastrata` |
+| 2026-12-21 | Added PR #35314 (`mm-small-k`) A/B/A results (51.78 tok/s decode, 919.6 tok/s prefill), closed the pinned KLD gate (0.002763, 98.04% top-1), added the Strata `d_slot` fix and two unpromoted experiments, and unhid the post. |
+| 2026-12-19 | Checked ggml-org's GGUF and chonk.cpp v1.2.0, corrected the prefill token count and tried the auto profile through llama-swap. |
+| 2026-12-18 | Ran llama.cpp, Strata and chonk.cpp on the RTX 4070 with AtomicChat's MXFP4_MOE shards. |
