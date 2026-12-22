@@ -49,11 +49,13 @@ In practice:
 
 ## Start from the story, not the logs
 
+**Don't draft a new post, or rebuild one, until the author has given you something in their own words for that post.** A two-minute voice note is enough. Logs, an old draft and your own notes don't count. If you don't have it, ask the questions below and stop there. `references/retros.md` shows why.
+
 Models dump technical prose because they write with the logs, flags and benchmarks in front of them. Asking for "less technical" afterwards only trims it. So change what the draft is written from. For a new post or a rebuild:
 
-A post can lead with the story or with the technical finding, whichever mattered more to the author. Some technical posts only have a little story in them, and that's fine. Don't stretch it.
+A post can lead with the story or with the technical finding, whichever mattered more to the author. Some technical posts only have a little story in them, and that's fine. Don't stretch it. The shape that works for most of them: set the stage in the author's voice, then give people what they need to do it themselves.
 
-1. **Ask the author first.** Why did you bother? What was annoying, and what was the best moment? What surprised you? Do you use it now, and for what? What would you tell a friend who's thinking of trying it? Messy answers are good. They're the spine of the post, and their wording stays. If the author isn't around, use what they've already said in notes or chats, and mark the gaps instead of filling them.
+1. **Ask the author first.** Why did you bother? What was annoying, and what was the best moment? What surprised you? Do you use it now, and for what? What would you tell a friend who's thinking of trying it? Messy answers are good. They're the spine of the post, and their wording stays. If the author isn't around, collect what they've already said about it in notes or chats, prepare the brief with the gaps marked, and wait.
 2. **Write a one-page brief.** The point of the post in a sentence, what happened in plain words, the author's answers, any caveat that changes the conclusion, and only the few numbers that carry the story. Everything else stays in the repo or logs, behind a link.
 3. **Draft from the brief alone,** plus a post or two the author wrote. Use a fresh session, or a subagent if the author is fine with that, so the logs aren't in view.
 4. **Have someone read it cold.** Someone, or a fresh session, that hasn't seen the work says what the post is about and where they got lost. If they can't retell it, fix the brief before the sentences.

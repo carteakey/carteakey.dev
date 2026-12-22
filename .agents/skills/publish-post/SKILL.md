@@ -52,17 +52,18 @@ Use the two workflows in `human-writer` (`Workflow 1: Writing, Fine-Tuning & Rew
    ```sh
    node utils/snapshot-post.mjs <path-to-post.md>
    ```
-2. **Choose the editing mode from the table in `human-writer` (`Workflow 1`).** The first matching row wins, and a direct request from the owner comes first:
+2. **For a new or rebuilt post, check the author's input came first.** If they haven't said anything about it in their own words, stop and ask (see "Start from the story" in `human-writer`).
+3. **Choose the editing mode from the table in `human-writer` (`Workflow 1`).** The first matching row wins, and a direct request from the owner comes first:
    - **Mode A — Light Fine-Tuning (Default for new posts & clean updates):** Keep raw numbers in tables, keep git SHAs/CLI flags in code blocks, eliminate AI tells (Part 2), and read it against the voice in Part 1 (**0 em dashes** is the only hard number).
    - **Mode B — Full De-Stuffing & Rewriting (For bloated `ai-assisted` / `ai-generated` posts):** Delete bullet lists that repeat benchmark tables, evict commit-hash/PR soup from narrative prose, collapse stacked `{% update %}` boxes into one, and un-backtick model/quant names in prose before polishing voice.
    - **Mode C — Human Post Proofread (`authored_by: human`):** Typo and grammar fixes only — never rewrite voice or cut sections unless explicitly requested.
    - **Mode D — Flag Only (story, project and build-log posts):** Make the allowed deletions, then hand the owner the lines that read like a model. Rewrite only if they ask.
-3. **Read it for shape ("Read for the shape first" in `human-writer`), then look at the scorecard & review in browser (`Workflow 2` in `human-writer`):**
+4. **Read it for shape ("Read for the shape first" in `human-writer`), then look at the scorecard & review in browser (`Workflow 2` in `human-writer`):**
    ```sh
    node utils/snapshot-post.mjs --diff <path-to-post.md>
    ```
    Review in the browser's `[READABILITY WORKBENCH]` (`Split (Aligned)`, `Word Diff`, `After (Clean)`). Once approved by the owner, clear the local snapshot (`node utils/snapshot-post.mjs --clear <slug>` or `--clear-all`).
-4. Deliberate voice stays (rare, earned swearing is not edited out), and the no-fabrication rule applies to all edits: never change a fact, and keep reproduction commands. Modes A, C and D also keep all facts and tables unless they repeat each other. Mode B may cut detail under "What may be cut" in `human-writer`; report what went.
+5. Deliberate voice stays (rare, earned swearing is not edited out), and the no-fabrication rule applies to all edits: never change a fact, and keep reproduction commands. Modes A, C and D also keep all facts and tables unless they repeat each other. Mode B may cut detail under "What may be cut" in `human-writer`; report what went.
 
 ## 4. Fact-check
 
