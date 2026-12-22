@@ -88,7 +88,7 @@ I started with llama.cpp. With every expert on the CPU I got 6 to 10 tok/s. Givi
 
 Strata runs my other big models, so I tried [RubenTorney's NemoChonk engine](https://github.com/Niko1221/Strata/pull/10138) for it next. My first build also managed 19 tok/s, but it took 159 seconds to start and wrote 35 GiB of temporary files to my SSD. It was making a second, rearranged copy of the experts, and that didn't fit in RAM.
 
-So we stopped making the copy. The CPU now reads the weights straight from the model file, and the GPU rearranges an expert only when it needs one. Startup dropped to 7 seconds and the temporary files went away.
+So we stopped making the copy. Startup dropped to 7 seconds and the temporary files went away.
 
 After that it was mostly about fitting more experts on the card, and picking the right ones. The funniest bug was in my calibration script. I'd spent all this time working out which experts to keep on the GPU, and the script had never saved the list. My benchmark killed the server before it got around to writing the file.
 
@@ -101,8 +101,6 @@ With that fixed, only about 15% of the experts fit on the GPU, but the one it ne
   points: [
     { val: 19.36, lbl: "llama.cpp", sub: "GPU cache" },
     { val: 19.05, lbl: "First Strata", sub: "35 GiB on SSD" },
-    { val: 24.38, lbl: "Tuned", sub: "First run" },
-    { val: 21.72, lbl: "Tuned", sub: "Same settings again" },
     { val: 42.43, lbl: "Final Strata", sub: "More experts on GPU", highlight: true }
   ],
   caption: "Median writing speed after one warmup. Longer replies averaged about 50 tok/s on the final build."
@@ -114,11 +112,11 @@ But the model also has to read your prompt before it can answer, and there Strat
 
 [chonk.cpp](https://github.com/V3sr/chonk.cpp) is V3sr's version of llama.cpp, tuned for this model. It wrote at about the same speed as Strata and read a similar prompt in about 5 seconds. Its answers also stayed closer to plain llama.cpp, so it's now my preferred engine for NemoChonk.
 
-The catch is RAM. To go that fast it pins the experts, which means Linux can't move them and the GPU can fetch them directly. That takes 44.6 GiB, and at one point I had 1.52 GiB left. With pinning off I had plenty of RAM, but writing dropped to under 30 tok/s.
+The catch is RAM. To go that fast it locks the experts in place so the GPU can fetch them directly. That's called pinning, it takes 44.6 GiB, and at one point I had 1.52 GiB left. With pinning off I had plenty of RAM, but writing dropped to under 30 tok/s.
 
 My patch pins as many layers as will safely fit and leaves the rest to Linux. With 16 of the 28 layers pinned, I still got 39 tok/s and had about 26 GiB of RAM free. If you have 64 GB, this is the change that matters most.
 
-It lives in my fork, [MegaChonk](https://github.com/carteakey/megachonk), along with [Oliver King's patch](https://github.com/ggml-org/llama.cpp/pull/35314) for some small calculations NemoChonk does a lot of, and a few others. I've been sending my own changes back too. Two of my pull requests are in chonk.cpp already, and [the pinning one](https://github.com/V3sr/chonk.cpp/pull/15) is still in review.
+I keep it in a fork called [MegaChonk](https://github.com/carteakey/megachonk), because at 50 GiB on a 12 GB card, regular chonk didn't quite cover it. I've been sending my changes back to chonk.cpp too, and [this one](https://github.com/V3sr/chonk.cpp/pull/15) is still in review.
 
 {% progression_chart {
   kicker: "Reading a 4,325-token prompt · RTX 4070",
@@ -127,7 +125,6 @@ It lives in my fork, [MegaChonk](https://github.com/carteakey/megachonk), along 
   points: [
     { val: 656.4, lbl: "chonk.cpp", sub: "Not pinned" },
     { val: 854.4, lbl: "chonk.cpp", sub: "Pinned" },
-    { val: 919.6, lbl: "PR #35314", sub: "Pinned" },
     { val: 1209.8, lbl: "MegaChonk", sub: "Pinned", highlight: true }
   ],
   caption: "Same prompt and model files, with a context of about 6K tokens."
