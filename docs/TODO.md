@@ -53,6 +53,43 @@ A second, separate post, not a rewrite of `2026-05-17-battle-of-the-image-genera
 - Deliverables: prompt list, per-model score table, the winner by capability, and a short "what actually improved" note with measured deltas against the 2026-05 numbers where they exist.
 - Publishing: preflight with `publish-post`, voice pass with `human-writer`, distribution copy via `cross-platform-distribution`. Needs a Notion `Publishing Pipeline` row (Idea → Outline) — no Notion access from the agent session, so add it by hand or supply an integration token.
 
+## Backlog: trim the long posts (editorial, 2026-12-22)
+
+Parked by the owner. The goal is smaller posts by **cutting, not rewriting**. These are suggestions from reading 15 of the longest posts; the owner picks what goes. Percentages are rough guesses. Shorter posts haven't been reviewed.
+
+Usual fat: update boxes above the intro, the same result in the intro, chart, table and changelog, changelogs that retell the post, settings that made no difference, and other people's benchmarks copied in full.
+
+Start with Qwen4. It had uncommitted edits from another session on 2026-12-22, as did Strata on a 4070 and Inkling 2 Mini (both staged), so sort those out first.
+
+AI-assisted posts:
+
+- [ ] **Qwen4 35B** (~50%): top update box, Qwen's 12-row benchmark table, Loop section, draft window tests, K-quant and BF16 detail, one of the two quality tables.
+- [ ] **Inkling 2 Mini** (~50%): "What early testers are running into", the section Inkling wrote about itself, published benchmarks, hardware ceiling, the Qwen3.8 asides.
+- [ ] **Local LLM optimization guide** (~40%): preface, glossary, "why run locally", multi-GPU (untested here), custom engines section, and either the 20-step checklist or the TL;DR.
+- [ ] **Strata on an RTX 4070**, draft (~45%): four-part update box, most of the 10-row speed table, half the 60K table.
+- [ ] **Running Qwen3.8-Flash-Next**, draft (~50%): 15-row quant list, prefill table, anything the Strata post already covers.
+- [ ] **Strata vs llama.cpp** (~30%): the two settings tables, half the list of rejected settings.
+- [ ] **Alvidaa** (~30%): timeline, partition table, telemetry (has its own post), late launcher detail.
+- [ ] **Overfit inference engines** (~30%): the owner's model list, "How general engines could win back the lead", the speculative communities part.
+- [ ] **SSD wear** (~30%): Hermes and Muse detail, the before/after table with two "No matching run" rows.
+- [ ] **AIDAR** (~40%): the 26-item pattern list (keep about five), "What's coming".
+- [ ] **Four phases of a builder** (~25%): the general advice in each phase; keep the owner's own projects.
+- [ ] **When computers finally speak human** (~15%): "Closing Thoughts", old drafts hidden in comments.
+
+Posts marked `human` (flag only, the owner decides):
+
+- [ ] **gpt-oss-120b**: keep the RAM speed story; cut the pre-XMP benchmarks, the two GPU printouts and the long changelog.
+- [ ] **What Obsidian shouldn't be**: makes its point about four times and uses the "fake moustache" joke twice.
+- [ ] **In search of the agent IDE**: ranks the same tools in three tables, then in prose. Keep one table.
+
+Mistakes to fix along the way:
+
+- [ ] Alvidaa says both "over 20 models" and "16 models".
+- [ ] Qwen3-Coder-Next gives gpt-oss-120b 5.1B active parameters in the table and 13B in the text.
+- [ ] Qwen3.8-Flash-Next is 125B, 176B or 180B depending on the post.
+
+Anything that needs a rebuild rather than a cut needs the owner's own words first (`human-writer`, "Start from the story").
+
 ## Content & Editorial Pipeline
 
 Tracked in Notion (`carteakey.dev` → **Publishing Pipeline**), not here. Keep `docs/TODO.md` for parked site ideas and owner-decision notes; committed site engineering tasks live in GitHub Issues.
