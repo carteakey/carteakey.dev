@@ -19,13 +19,14 @@ sources:
     name: blader/humanizer
     kind: git-tag
     repo: blader/humanizer
-    pinned: v5.0.0
+    pinned: v5.0.2
     license: MIT
     use: adapted
     used_in: .agents/skills/human-writer/SKILL.md (Part 2)
     local_overrides:
       - Keeps the v3.1.0 no-invention rule. 4.0.0 and 5.0.0 let rewrites add facts; we don't.
       - Keeps Part 1's strict zero em-dash rule (overriding v5.0.0 §8's "deliberate pause" em dash; en dashes allowed only in numeric ranges/notation).
+      - 5.0.1 and 5.0.2 only reworded prose and examples (all 26 pattern headings unchanged), so nothing was merged.
       - §14 and §17 examples from 4.0.0 not merged (they add facts not in the source).
     refresh: git diff <pinned> <new> -- SKILL.md, merge into Part 2 by hand
 
@@ -34,13 +35,14 @@ sources:
     kind: git-tag
     repo: oaustegard/claude-skills
     tag_prefix: declauding-v
-    pinned: declauding-v0.20.0
+    pinned: declauding-v0.22.3
     license: MIT
     use: vendored
     used_in: .agents/skills/declauding/ (called by human-writer Part 3)
     local_overrides:
       - Stop hook (hooks/hooks.json) intentionally inert; not installed as a plugin.
-      - Linter is advisory; category table in human-writer Part 3 (re-measured 2026-12-14).
+      - Linter is advisory; category table in human-writer Part 3 (re-measured 2026-12-22).
+      - references/work-order.md (added after 0.20.0) is used by human-writer Mode B, but bug stories the author lived may stay.
       - Step 7 HTML design pass (references/design.md, D1–D18) is unused for plain Markdown posts.
     refresh: replace directory wholesale, then re-check entry numbers named in Part 3
 
@@ -49,7 +51,7 @@ sources:
     kind: gist
     gist: f3baa9d25154c33095e22272c631f5a1
     homepage: https://tropes.fyi
-    pinned: 2026-12-11T22:35:14Z
+    pinned: 2026-12-19T19:54:12Z
     license: CC BY 4.0
     use: partial
     used_in: .agents/skills/human-writer/SKILL.md (Part 2, section H)

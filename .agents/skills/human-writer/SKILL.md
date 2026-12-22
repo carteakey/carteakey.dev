@@ -1,9 +1,11 @@
 ---
 name: human-writer
 description: >
+  Use for any post or note on carteakey.dev, before drafting as well as when editing. Start from
+  the author's story and a short brief instead of the logs, and keep technical dumps out of prose.
   The author's measured writing fingerprint (calibrated against human-authored posts,
-  zero em dashes, high contraction rate) combined with the upstream humanizer engine (v5.0.0),
-  a scoped declauding second pass (vendored skill, v0.20.0), and optional local Humanizer-12B
+  zero em dashes, high contraction rate) combined with the upstream humanizer engine (v5.0.2),
+  a scoped declauding second pass (vendored skill, v0.22.3), and optional local Humanizer-12B
   weight-level acceleration (via l3ms) to remove AI writing tropes, synthetic framing, and
   formulaic patterns. Models own technical detail, tables, and formatting; the author owns the
   voice. On story posts, point at model-sounding prose and hand it back instead of rewriting it.
@@ -14,9 +16,9 @@ description: >
 > **Guidelines, not scripts:** Every convention in this skill is a reading and editing lens, never a mechanical checklist or regex target. When a rule becomes a script, a model optimizes for the checker and the author's voice gets lost.
 
 This skill governs all written prose on `carteakey.dev`. It combines four complementary capabilities:
-1. **Part 1: The Author's Voice & Fingerprint (`carteakey.dev`)**: The author's measured style, hard metrics, cadence, and personal conventions.
-2. **Part 2: The General Humanizer Engine (Upstream v5.0.0, with local no-invention and zero-em-dash overrides)**: The 26 upstream patterns plus 5 measured local ones (section H) for stripping synthetic AI framing, formulaic staging, and chatbot residue.
-3. **Part 3: Declauding Second Pass (vendored `.agents/skills/declauding/`, v0.20.0)**: Run after Part 2, scoped to the families humanizer does not cover (flat certainty, confiding essayist, compressed syntax, entries 43–61), plus its linter and fact-check steps.
+1. **Part 1: The Author's Voice & Fingerprint (`carteakey.dev`)**: The author's measured style, typical numbers, cadence, and personal conventions.
+2. **Part 2: The General Humanizer Engine (Upstream v5.0.2, with local no-invention and zero-em-dash overrides)**: The 26 upstream patterns plus 5 measured local ones (section H) for stripping synthetic AI framing, formulaic staging, and chatbot residue.
+3. **Part 3: Declauding Second Pass (vendored `.agents/skills/declauding/`, v0.22.3)**: Run after Part 2, scoped to the families humanizer does not cover (flat certainty, confiding essayist, compressed syntax, entries 43–61), plus its linter and fact-check steps.
 4. **Optional Substrate: Local Humanizer-12B Acceleration (`l3ms`)**: Weight-level rewrite pass to break robotic syntax and uniform cadence before applying the author's fingerprint (active only when the local endpoint is up and output passes quality comparison).
 
 **Precedence when they disagree:** Part 1 (the author) > the no-invention rule > Part 2 > Part 3. Declauding states the same order itself: an author's writing sample "wins over every rule here."
@@ -41,47 +43,49 @@ In practice:
 - **A model may still delete.** Cutting a setup sentence, a duplicated fact, a second metaphor, or a punchline caption is allowed, because deleting adds no voice. Adding words is the author's job.
 - **The author's raw words outrank polish.** Pasted chat quotes, typos-in-quotes, "bruv", slang at real peaks: keep them verbatim. They are the most human thing in a model-assisted post, and the first thing a polish pass wrecks.
 - **Say who did what.** In `ai-assisted` posts, "we" usually means "the author and a model". Use "I" for what the author wanted, decided, or did by hand, and name the model for what it did ("GLM found…"). Honesty about the split *is* the voice.
-- **Draft from facts in a fresh session, not at the tail of a long debugging chat.** After 150k+ tokens of debugging, models drop style constraints and repeat their own scratchpad jargon. Hand the `git diff`, measured numbers, and raw notes to a fresh session to draft (and still keep Part 3 out of the drafting prompt).
+- **Don't draft at the tail of a long working session.** By then everything in the logs looks important, and it all ends up in the post. Start from a brief, as below.
 
 ---
 
-## Maintenance & Refresh Instructions
+## Start from the story, not the logs
 
-- **To see which upstreams have moved:** `npm run check:upstreams`. It reads `.agents/sources.yaml` (every external source these skills use, with pinned version, licence, local overrides, and rejected parts) and reports drift. It never edits anything. Bump `pinned` only after merging.
+Models dump technical prose because they write with the logs, flags and benchmarks in front of them. Asking for "less technical" afterwards only trims it. So change what the draft is written from. For a new post or a rebuild:
 
-- **To check / probe the local Humanizer-12B substrate:**
-  ```bash
-  python3 .agents/skills/human-writer/scripts/probe_humanizer.py --check-only
-  ```
-  Returns exit code 0 if `http://127.0.0.1:8080` is online and ready, or exit code 2 if offline (triggering graceful fallback).
+A post can lead with the story or with the technical finding, whichever mattered more to the author. Some technical posts only have a little story in them, and that's fine. Don't stretch it.
 
-- **To refresh Part 1 (Author Calibration):**
-  Run the calibration script from the repo root to re-measure recent posts against the corpus:
-  ```bash
-  python3 .agents/skills/human-writer/scripts/calibrate.py
-  ```
-  Update the baseline table and observations in Part 1 with any newly shifted metrics.
-- **Periodic rule pruning:** When switching primary drafting models or running a fresh `calibrate.py` pass, test removing accumulated output-style overrides and keep only rules that still measurably change output over the model's baseline.
+1. **Ask the author first.** Why did you bother? What was annoying, and what was the best moment? What surprised you? Do you use it now, and for what? What would you tell a friend who's thinking of trying it? Messy answers are good. They're the spine of the post, and their wording stays. If the author isn't around, use what they've already said in notes or chats, and mark the gaps instead of filling them.
+2. **Write a one-page brief.** The point of the post in a sentence, what happened in plain words, the author's answers, any caveat that changes the conclusion, and only the few numbers that carry the story. Everything else stays in the repo or logs, behind a link.
+3. **Draft from the brief alone,** plus a post or two the author wrote. Use a fresh session, or a subagent if the author is fine with that, so the logs aren't in view.
+4. **Have someone read it cold.** Someone, or a fresh session, that hasn't seen the work says what the post is about and where they got lost. If they can't retell it, fix the brief before the sentences.
+5. **Check the facts against the logs, then hand it over.** The opening, the ending and the jokes are the author's.
 
-- **To refresh Part 2 (Humanizer Engine):**
-  Check the upstream [blader/humanizer](https://github.com/blader/humanizer) repository for releases:
-  ```bash
-  git clone --depth 1 https://github.com/blader/humanizer.git /tmp/humanizer-up
-  git -C /tmp/humanizer-up log -1 --format='%h %ad %s'
-  # Compare /tmp/humanizer-up/SKILL.md with Part 2 below and merge any new patterns
-  rm -rf /tmp/humanizer-up
-  ```
-  Diff tag to tag (`git diff v5.0.0 vX.Y.Z -- SKILL.md`) rather than reading the whole file. Do not merge any change that lets the rewrite add facts or em dashes (see the overrides at the top of Part 2).
+A small update to a clean post doesn't need all this.
 
-- **To refresh Part 3 (Declauding):**
-  Declauding lives in the [oaustegard/claude-skills](https://github.com/oaustegard/claude-skills) monorepo under `declauding/`, tagged `declauding-vX.Y.Z`. It is vendored pristine (MIT, `LICENSE` copied from the repo root), so replace the directory wholesale and keep local wiring in this file only:
-  ```bash
-  gh release list -R oaustegard/claude-skills | grep declauding | head -3
-  git clone -q --depth 1 --branch declauding-vX.Y.Z https://github.com/oaustegard/claude-skills.git /tmp/cs-up
-  rm -rf .agents/skills/declauding && cp -R /tmp/cs-up/declauding .agents/skills/declauding && cp /tmp/cs-up/LICENSE .agents/skills/declauding/
-  rm -rf /tmp/cs-up
-  ```
-  Then check that the entry numbers Part 3 names (43–61) and the model profile filenames still match, and bump the version in this file's description.
+### Does this technical detail belong?
+
+Ask whether the reader would understand or do anything differently without it. If not, link to it. If it stays:
+
+- Say what it does before what it's called, and often you won't need the name. "It only loads the image part when there's an image" beats `--mmproj-on-demand`.
+- Put settings in one block near the end and comparisons in one table. Prose says why it mattered.
+- Explain how something was tested only if that changes whether to believe the result.
+- Being hard to work out doesn't earn a detail its place. A good bug story does, told as a story.
+
+A how-to or reference post needs more detail than a story does, because there the detail is what the reader came for.
+
+---
+
+## Read for the shape first
+
+Most bad drafts here fail as a whole piece, while each sentence is fine. No count finds that. The NemoChonk post (Dec 2026) had zero em dashes and normal bold, and the author still found it too technical and not very human. So before touching a sentence, read the post once as someone who wasn't there, and think about:
+
+- **What is this post about?** Say it in one plain sentence. If you can't, sentence edits won't help. Ask the author.
+- **Is it in the reader's order or the work's order?** The reader wants what happened and what's true now. A post built up over several sessions usually gives them each session in turn.
+- **Where would a friend stop reading?** Usually where a term arrives unexplained, or the third number in a row. Explain it, move it to a table or link, or cut it.
+- **What did the author find funny, annoying or surprising?** Those moments hold the post together. Keep them and build around them. If there are none, ask, and don't invent any.
+
+These are questions to think with. There's no score for them, and a post can answer all of them oddly and still be good.
+
+**When you update a post, replace, don't append.** A new result takes the place of the old one in the text, the intro and the chart. Keep the old one only when the change is part of the story. The run history belongs in the `l3ms` logs, plus one line in the post's changelog. If an update would need its own section on top of the last update's section, rework the post or suggest a new one.
 
 ---
 
@@ -89,9 +93,11 @@ In practice:
 
 Calibrated against 45 `authored_by: human` posts and notes (2021 to 2026), compared with 32 `ai-assisted` and 7 `ai-generated` ones. Numbers are per 1,000 words after stripping code, shortcodes, tables, and headings. Re-measure with `python3 .agents/skills/human-writer/scripts/calibrate.py` after writing new posts.
 
-### Measured Baseline (Hard Targets)
+### Measured Baseline (a description, not targets)
 
-| Signal | Human | AI-assisted | Rule for new text |
+This is what the author's writing happens to look like. Use it to notice when a draft sounds unlike the author, then go and read the passage. Don't edit a sentence to move a number. The only hard rule in the table is no em dashes.
+
+| Signal | Human | AI-assisted | What it tells you |
 |---|---:|---:|---|
 | Em dashes (—) | **0.0** | 1.5 | **Never.** Use a comma, a period, parentheses, or a spaced hyphen ` - `. |
 | Spaced hyphen as a dash (` - `) | 18.8 | 15.9 | The author's dash. Normal, not a tell. |
@@ -153,7 +159,7 @@ What does NOT discriminate (so don't over-correct for it): parentheses (about 10
 
 ---
 
-# Part 2: General Humanizer Engine (Upstream v5.0.0)
+# Part 2: General Humanizer Engine (Upstream v5.0.2)
 
 Rewrite AI-sounding text so it reads like the writer, not a chatbot. Keep what it says. Do not make anything up.
 
@@ -195,27 +201,41 @@ This skill separates two distinct workflows that work together:
 
 ### Workflow 1: Writing, Fine-Tuning & Rewriting Practices
 
-Pick the pass that matches the post's authorship and current state:
+Take the **first** row that matches. A post can fit several.
+
+| # | If | Use |
+|---|---|---|
+| 1 | The author asks for a specific pass ("rewrite this", "just flag it", "typos only") | What they asked for. A rewrite is Mode B, including on a story or build log. |
+| 2 | `authored_by: human` | Mode C |
+| 3 | It's a story, project or build log (something happened and the author was there) | Mode D, even if it's bloated. Say if you think it needs Mode B, and let the author choose. |
+| 4 | It's an `ai-assisted` or `ai-generated` guide or reference, and it's bloated | Mode B |
+| 5 | Anything else | Mode A |
+
+When row 1 puts a story or build log in Mode B, keep the author's own lines (jokes, reactions, opinions, headings that work) and list every opinion or motive you had to word yourself, so they can correct it.
 
 #### Mode A — Light Fine-Tuning (Default for new posts & routine updates)
 When writing a new post or making a targeted update to an already clean post, write cleanly from the start so a heavy rewrite is never needed:
 - **Tables vs Prose**: Put benchmark numbers, VRAM/RAM footprints, and flag matrices inside a Markdown table; use the prose below to explain *why* the numbers moved in 2–4 plain sentences instead of repeating the table cells in bullets.
 - **Keep Identifiers in Code Blocks / References**: Link PRs or tools as natural prose phrases (`[Aman Gupta's NVMe row prefetch](url)`) and keep raw git SHAs, build numbers, and long CLI invocations inside the `Run` code block or `References`.
-- **Voice Fingerprint Check**: Zero em dashes (`—` → spaced hyphen ` - `, colon, or period), natural contractions (`~15–20/1k` words), first-person `I`/`my` (`~15–20/1k` words), `< 18` inline code spans per 1k prose words, and `~8–13` bold spans per 1k prose words.
+- **Voice Check**: Zero em dashes (`—` → spaced hyphen ` - `, colon, or period). Then read it aloud: does it use contractions and "I" the way the author does, and is code or bold getting in the way of the sentence? Part 1 describes what's normal.
 
 #### Mode B — Full De-Stuffing & Rewriting (For bloated `ai-assisted` / `ai-generated` posts)
+**What may be cut.** Repeats, dead-end measurements, and detail that doesn't help the reader. Never change a fact that stays, and never cut a caveat that limits a claim. Keep the commands and settings needed to reproduce the result. If a cut detail exists nowhere else, say so and ask first. Tell the author what you cut.
+
+**Check the order first.** Posts written during the work tend to retell it session by session, with each day's numbers stacked on the last. Read `.agents/skills/declauding/references/work-order.md` before touching sentences, and rebuild around the finding if the post has that shape. Local override: that file cuts bug stories and attempts, but here they stay when the author lived them and they're worth reading. Cut the ones that are only a receipt.
+
 When overhauling an older AI-assisted technical post that is stuffed with specs, **always de-stuff before running any model or prose polish** (because weight-level paraphrasers are forced to preserve every number and identifier in a bloated sentence):
 1. **Delete Table-Restatement Bullets**: Remove bullet lists that repeat benchmark tables line-for-line in bolded prose.
 2. **Evict Commit-Hash, Build-Tag, and PR-Number Soup from Narrative Sentences**: Move git SHAs (`b11241`), build tags (`build 11268`), local worktree paths, and raw sampling strings out of narrative paragraphs and into the setup table or `Run` block.
 3. **Collapse Stacked `{% update %}` Towers & Bloated Changelogs**: Fold older updates into the body or collapse into **at most one** concise `{% update %}` callout at the top (noting clearly if the post's scope shifted, e.g. originally written for `llama.cpp` with a link to the newer Strata guide). Keep the bottom `## Changelog` to one-line milestone rows.
 4. **Un-backtick & Un-bold Prose**: Reserve `` `...` `` for CLI flags, file paths, and code identifiers (`--fit on`, `-ub 2048`), not every mention of a model or quant in prose.
-5. **Sanity-Check Fleet Hardware Against Autocomplete Drift**: Models casually upgrade local hardware in examples (e.g. writing `RTX 4090` when the author's rig is an `RTX 4070` 12 GB + `Ryzen 7 5700X` 64 GB DDR4). Verify hardware mentions against actual homelab specs.
+5. **Sanity-Check Fleet Hardware Against Autocomplete Drift**: Models casually change local hardware in examples (e.g. `RTX 4090` for an `RTX 4070`). Check every hardware mention against the device sheets in `src/devices/` (`yeti.md` is the GPU box). They are the only source of truth, so don't copy specs into this skill.
 
 #### Mode C — Human Post Proofread (`authored_by: human`)
 - **Strictly typo and grammar fixes only.** Never rewrite the author's voice, cut sections, or run de-stuffing/humanizer passes unless explicitly asked.
 - **Mislabeled Frontmatter Check**: If a post marked `authored_by: human` reads like an AI draft (e.g. startup `"we"` on a solo project, `Not X, but Y` openers, trailing `## Why this matters` essay sections, and very low contraction/first-person rates), do not silently skip or rewrite it — ask the author whether `authored_by` should be `ai-assisted` first.
 
-#### Mode D — Flag Only (Default for story, project, and build-log posts)
+#### Mode D — Flag Only (Default for story, project, and build-log posts, unless the author asks for a rewrite)
 Use this when the post is a narrative (something happened, the author was there), even if it is `ai-assisted`. The fingerprint metrics in Part 1 can all pass while the post still reads like a report, because the tells here are structural (§27–§34), not lexical.
 1. Read the whole post once as a reader would, then again against §27–§34.
 2. Do the deletions yourself: duplicated facts, setup sentences, second metaphors, most punchline captions.
@@ -297,329 +317,33 @@ Once unnecessary technicalities are pruned from a prose paragraph, you may optio
 
 Not for Mode C. Human posts get typo and grammar fixes only, and neither Part 2 nor Part 3 runs on them.
 
-0. **Read for narrative tells.** The scorecard misses §27–§34; only reading finds them. On story posts, stop here and switch to Mode D.
-1. **Mark the tells.** Read the whole text once and mark every pattern below, strongest first. Look at paragraph shape as well as sentences: a contrast split across two sentences, three parallel examples, or the same closer after every section is the same tell at a larger scale.
-2. **Edit or rewrite.** Keep every supported claim and measured fact. Do not invent numbers, dates, quotes, or citations (see the override above).
-3. **Check for dropped or changed claims first.** Ask whether the rewrite dropped or changed any fact, name, number, date, quote, citation, ranking, or claim that two things happen at the same time; edits under §6, §9, and §19 drop those most often. Treat a lost or changed claim as an error unless a pattern calls for cutting it. Then read it aloud and search again for the tells that most often survive: §1 contrasts, §2 closers, §6 triads, §8 dashes, §19 bold labels.
+0. **Read for the shape first** (the section near the top), then for narrative tells. The scorecard misses §27–§34; only reading finds them. On story posts, stop here and switch to Mode D, unless the author asked for a rewrite.
+1. **Mark the tells.** Read the whole text once and mark every pattern in `references/patterns.md`, strongest first. Look at paragraph shape as well as sentences: a contrast split across two sentences, three parallel examples, or the same closer after every section is the same tell at a larger scale.
+2. **Edit or rewrite.** In Mode A, keep every supported claim and measured fact. In Mode B, follow "What may be cut". Do not invent numbers, dates, quotes, or citations (see the override above).
+3. **Check for dropped or changed claims first.** Ask whether the rewrite dropped or changed any fact, name, number, date, quote, citation, ranking, or claim that two things happen at the same time; edits under §6, §9, and §19 drop those most often. A changed claim is always an error. A lost one is an error unless a pattern or Mode B's cutting rule covers it. Then read it aloud and search again for the tells that most often survive: §1 contrasts, §2 closers, §6 triads, §8 dashes, §19 bold labels.
 4. **Run Part 3 (declauding second pass).** See Part 3 below. It catches what this pass tends to leave behind.
-5. **Verify voice & scorecard.** Run `node utils/snapshot-post.mjs --diff <post.md>` and confirm zero em dashes, lower `numbersPer1k` / `boldPer1k` / `codePer1k`, and natural contractions. If the two passes pulled the post below Part 1's targets for contractions, first person, or sentence-length spread, put the voice back: that is overcorrection, not cleanup.
+5. **Read it once more, start to finish.** Would the reader follow it, and does it still sound like the author? Then look at `node utils/snapshot-post.mjs --diff <post.md>` for surprises. The numbers can point at a passage to reread, but good numbers don't mean the post is done. If the passes flattened the voice, put it back.
 
 ---
 
-## A. Staging Instead of Stating
+## The pattern catalogue (§1 to §39)
 
-These are the strongest and most frequent tells in current model prose. Act on one sighting.
+The patterns are in `references/patterns.md`, strongest first, with before and after examples. **Read that whole file before editing or flagging a draft (Modes A, B and D).** Don't load it while drafting something new, or for Mode C: a list of banned phrases helps an edit and does little for a first draft.
 
-### 1. Not X but Y
-
-**Watch for:** not X but Y; not just, not only, or not merely X, but Y; it's not X, it's Y; the reversed form X rather than Y; the same contrast split across sentences ("This does not mean X. It means Y."); a clipped negative tail ("..., no guessing").
-**Problem:** The negative half names something no one claimed, so the positive half sounds larger. It adds weight without adding a claim. State the point directly. Keep a contrast only when the negative half corrects a belief the reader actually holds, or when both halves carry information.
-**Before:**
-> It's not just about the beat riding under the vocals; it's part of the aggression and atmosphere. It's not merely a song, it's a statement.
-**After:**
-> The heavy beat makes the song sound more aggressive.
-**Before (split across sentences):**
-> This does not mean every choice is equal. It means there is no external system that confirms which choice is right.
-**After:**
-> The choices differ, but no outside system will tell you which one is right.
-**Before (clipped tail):**
-> The options come from the selected item, no guessing.
-**After:**
-> The options come from the selected item, so the user does not have to guess.
-
-### 2. One-Line Closers and Dramatic Fragments
-
-**Watch for:** a one-sentence paragraph that restates the paragraph before it; "That is the real win."; "That distinction matters."; "Read that again."; "Let that sink in."; a closing "Overall" or "Ultimately" verdict that restates the paragraph; the same closer after several sections; a sentence after an example, scene, or number that names what it showed ("This shows the importance of...", "The message was clear:", "It was a lesson in patience."); a row of fragments ("No aesthetic prior. No nostalgia."); counting-repetition fragments ("jammed. Then it jammed again. And again."); one word in ALL CAPS or with periods between words (every. single. day.).
-**Problem:** The line asks the reader to pause on a claim instead of adding to it. One short sentence can carry emphasis when it carries a new fact. Cut a closer that repeats, including one that explains an example the reader just saw, and stop there without inventing another moral to fill its place. Keep it when it adds a fact or consequence the example does not show. Merge a row of fragments into a sentence with a specific claim (e.g. "jammed three times").
-**Before:**
-> Then AlphaEvolve arrived. It had no preference for symmetry. No aesthetic prior. No nostalgia for human taste. The old rules were gone.
-**After:**
-> AlphaEvolve had no preference for symmetry or for designs that look human-made, so the old rules stopped applying.
-**Before (repeated closer):**
-> Caching cuts repeat work.
->
-> That is the real win.
->
-> Retries hide brief outages.
->
-> That is the real win.
-**After:**
-> Caching cuts repeat work.
->
-> Retries hide brief outages.
-
-### 3. Sayings That Sound Deep
-
-**Watch for:** the real question is, at its core, in reality, what really matters, fundamentally, the deeper issue, the heart of the matter, X is the Y of Z, X becomes a trap, X is not a tool but a mirror, the language of, the currency of, the architecture of
-**Problem:** An ordinary point is dressed as a hidden truth or an aphorism, and the dressing adds no detail. Replace the saying with the specific claim.
-**Before:**
-> The real question is whether teams can adapt. At its core, what really matters is organizational readiness.
-**After:**
-> The question is whether teams can adapt. That mostly depends on whether the organization is ready to change its habits.
-**Before (aphorism):**
-> Symmetry is the language of trust. Efficiency becomes a trap when teams forget the human layer.
-**After:**
-> Symmetric layouts often feel more predictable to users. Teams can over-optimize workflows and miss how people use them.
-
-### 4. Staged Run-Up Before the Point
-
-**Watch for:** Worth saying plainly:, Worth noting:, To state it plainly:, To put it plainly:, Let's dive in, let's explore, let's break this down, here's what you need to know, now let's look at, without further ado, heads up, quick note, Honestly?, Look, Here's the thing, The thing is, Let's be honest, Real talk, vague "the part" stand-ins ("the hard part is X", "the part nobody tells you about", "the part worth sharing"), and casual versions such as "one thing that bit me, so pay attention"
-**Problem:** The writer announces the point or stages a moment of candor instead of making the point. Remove the run-up, not just its tone, and name the actual thing a vague "the part" points to. "Honestly" or "look" inside a casual sentence is ordinary (and fits this author's voice); the tell is the standalone opener before a routine claim.
-**Before:**
-> Let's dive into how caching works in Next.js. Here's what you need to know.
-**After:**
-> Next.js caches data at multiple layers, including request memoization, the data cache, and the router cache.
-**Before (staged candor):**
-> Worth saying plainly: they responded with a ticket number, an assessment of each finding, and a plan.
-**After:**
-> They responded with a ticket number, an assessment of each finding, and a plan.
-
-### 5. Arguing with No One
-
-**Watch for:** This isn't (mainly) about, I'm not saying, To be clear, Don't get me wrong, This is not to say, Some might say... but, A tempting approach would be, One might be tempted to, An obvious approach would be, You might think... but, It would be easy to just
-**Problem:** The text answers an objection or rejects an option that appears nowhere else, usually a leftover from an earlier draft. Remove the defense; if it holds a real claim, state the claim. Keep an objection the text attributes or answers in full, and keep an option a reader would actually weigh. Several unrelated rejections in a row are a stronger sign than one.
-**Before:**
-> This isn't mainly about prompt length, and I'm not arguing that documentation doesn't matter. You could categorize the problem another way, but the issue is whether the agent can use the instruction when it acts.
-**After:**
-> The issue is whether the agent can use the instruction when it acts.
-**Before (fake alternative):**
-> Session tokens are rotated every 24 hours. A tempting approach would be to rotate them by restarting the auth service on a cron job, but that would drop every active session. Rotation happens in place, and clients refresh transparently.
-**After:**
-> Session tokens rotate in place every 24 hours, and clients refresh transparently.
+| Section | Patterns |
+|---|---|
+| A. Staging instead of stating | §1 to §5 |
+| B. Rhythm by rule | §6 to §11 |
+| C. Inflation and borrowed authority | §12 to §18 |
+| D. Formatting by rule | §19 to §21 |
+| E. Leftovers from the chat and draft | §22 to §25 |
+| F. Writing for the wrong reader | §26 |
+| G. Narrative tells (local) | §27 to §34 |
+| H. Measured phrase tells (local) | §35 to §39 |
 
 ---
 
-## B. Rhythm by Rule
-
-Shapes and punctuation applied everywhere, whether or not the meaning asks for them.
-
-### 6. Forced Triads
-
-**Problem:** Ideas arrive in threes to sound complete, whether the meaning has three parts or not. The tell can be one sentence ("innovation, inspiration, and insights"), three parallel examples, or three short facts followed by a lesson. Check that each item adds a distinct idea. Merge examples, develop the strongest one, or vary the structure. Keep three real items when the meaning actually needs three.
-**Before:**
-> The event features keynote sessions, panel discussions, and networking opportunities. Attendees can expect innovation, inspiration, and industry insights.
-**After:**
-> The event includes talks and panels. There's also time for informal networking between sessions.
-
-### 7. Repeated Sentence Openings
-
-**Problem:** Several sentences in a row start with the same subject, often *she*, *he*, or *this*. Merge the sentences, change the subject, or begin with the action. Do not ban the repeated word; a remaining sentence may still start with "She." Writers also repeat an opening on purpose for rhythm.
-**Before:**
-> She noted the door. She noted the lock on it. She filed both away.
-**After:**
-> She noted the door and its lock, then filed both away.
-
-### 8. Dashes as the Universal Connector
-
-**Rule:** Zero em dashes (—) per Part 1 rules, and no en dashes (–) or double hyphens (` -- `) used as clause connectors. Replace with commas, periods, parentheses, or the author's spaced hyphen ` - `. Keep hyphens and en dashes inside code blocks, inline code, commands, paths, URLs, numeric ranges, and established notation (`20–25 °C`, `7–2`, `pp. 12–18`).
-**Before:**
-> The new policy — announced without warning — affects thousands of workers. The changes -- long overdue according to critics -- will take effect immediately.
-**After:**
-> The new policy, announced without warning, affects thousands of workers. The changes, long overdue according to critics, will take effect immediately.
-
-### 9. Stacked Qualifiers
-
-**Watch for:** to be fair, it's also possible, could potentially, might arguably, in some cases it may, this is an inference
-**Problem:** Repeated hedging until every claim sounds uncertain. Keep qualifiers only when the source supports them and the meaning needs them. Keep scope statements, safety notices, and real corrections. Ordinary hedges such as *perhaps* or *tends to* are human habits and not tells. *Weak alone.*
-**Before:**
-> It could potentially possibly be argued that the policy might have some effect on outcomes.
-**After:**
-> The policy may affect outcomes.
-
-### 10. Hyphenated Pairs Everywhere
-
-**Watch for:** high-quality, well-known, well-documented, long-term, real-time, client-facing after the noun they describe
-**Problem:** Compound modifiers keep their hyphen before a noun (`a high-quality report`), but drop it after the noun (`the report is high quality`). Words the dictionary always hyphenates, such as third-party and cross-functional, keep it everywhere. *Weak alone.*
-
-### 11. Passive Voice and Missing Subjects
-
-**Problem:** The text hides who acts or drops the subject. Use active voice when it makes the actor and action clearer. *Weak alone.*
-**Before:**
-> No configuration file needed. The results are preserved automatically.
-**After:**
-> You do not need a configuration file. The system preserves the results automatically.
-
----
-
-## C. Inflation and Borrowed Authority
-
-The fact underneath is usually sound. Keep it and remove the dressing.
-
-### 12. Overused AI Words
-
-**Watch for:** Actually, additionally, align with, bolstered, crucial, deep dive, delve, enduring, enhance, garner, gate/gated/gating (figurative; keep technical uses), highlight (verb), interplay, intricate/intricacies, key (adjective), landscape (abstract noun), meaningful, meticulous/meticulously, pivotal, quietly, robust (figurative; keep technical uses), showcase, tapestry (abstract noun), testament, underscore (verb), valuable, vibrant.
-**Problem:** Models use these words in clusters far more often than people do. Replace empty praise with direct verbs, plain nouns, and detail. A precise technical term, a literal use, or a formal word outside this list is not a tell by itself. *Weak alone.*
-**Before:**
-> Additionally, a distinctive feature of Somali cuisine is the incorporation of camel meat. An enduring testament to Italian colonial influence is the widespread adoption of pasta in the local culinary landscape, showcasing how these dishes have integrated into the traditional diet.
-**After:**
-> Somali cuisine also includes camel meat, which is considered a delicacy. Pasta dishes, introduced during Italian colonization, remain common, especially in the south.
-
-### 13. Inflated Significance
-
-**Watch for:** stands as a testament, a pivotal or crucial moment, plays a key role, marking or shaping the, underscores its importance, reflects a broader, enduring or lasting legacy, setting the stage for, evolving landscape, indelible mark; Despite these challenges... continues to thrive; the future looks bright, exciting times ahead; an imagined stranger scene dramatizing a routine speedup ("You feel it on a Tuesday afternoon when someone's waiting for a file").
-**Problem:** An ordinary detail is said to mark an era, prove a legacy, or invent a generic scene. Keep the fact, real plans, and specific experiences the writer actually recounts; cut the grandiosity and imagined filler, and end on the last concrete fact.
-
-### 14. Vague Connection or Association
-
-**Watch for:** associated with, in association with, connected to, in connection with, linked to, tied to
-**Problem:** Says two things are connected without saying how. Name the relationship the source gives. If the source does not say, keep the vague wording rather than inventing a role. (Upstream 4.0.0 loosened this to "if you do not know it"; the local override keeps it to the source.)
-
-### 15. Shallow -ing Phrases
-
-**Watch for:** highlighting, underscoring, emphasizing, ensuring, reflecting, symbolizing, contributing to, cultivating, fostering, encompassing, showcasing
-**Problem:** An -ing phrase is bolted onto a simple fact to make it sound deeper. Keep the fact; keep the -ing phrase only when the source supports what it claims.
-**Before:**
-> The temple's color palette of blue, green, and gold resonates with the region's natural beauty, symbolizing Texas bluebonnets and reflecting the community's deep connection to the land.
-**After:**
-> The temple is painted blue, green, and gold, colors meant to evoke Texas bluebonnets.
-
-### 16. Sales Language
-
-**Watch for:** rich (figurative), profound, exemplifies, commitment to, natural beauty, nestled, in the heart of, groundbreaking, renowned, featuring, diverse array, breathtaking, must-visit, stunning.
-**Problem:** The text reads like marketing copy. State what the thing is plainly.
-
-### 17. Borrowed Authority
-
-**Watch for:** experts argue, observers have cited, industry reports, some critics; cited, featured, or profiled in [a list of prestige outlets]; active social media presence.
-**Problem:** Unnamed experts or lists of outlets prop up a claim. When the source names who said what, use that. Otherwise cut the claim or the list. A missing citation alone is not a tell; most writing is unsourced. (Upstream 4.0.0's new examples here add facts that aren't in the source; they are deliberately not merged.)
-
-### 18. Avoiding is, are, and has
-
-**Watch for:** serves as, stands as, functions as, operates as, marks, represents [a]; boasts, features, offers, maintains [a]; refers to.
-**Problem:** Simple verbs replaced with stiff substitutes. Use *is*, *are*, and *has*.
-**Before:**
-> Gallery 825 serves as the exhibition space. The gallery features four separate spaces and boasts over 3,000 square feet.
-**After:**
-> Gallery 825 is the exhibition space. It has four separate spaces and more than 3,000 square feet.
-
----
-
-## D. Formatting by Rule
-
-### 19. Bold as Decoration
-
-**Problem:** Words are bolded without reason, and every bullet gets a bold label and a colon. Remove the bold unless it is a key term being defined. Turn labeled bullet lists into prose when possible.
-
-### 20. Decorative Headings
-
-**Problem:** Headings capitalize every main word, use emojis/arrows (🚀, 💡, →), or repeat the document title. Use sentence case, remove emojis and decorative horizontal rules.
-
-### 21. Curly Quotation Marks
-
-**Problem:** Curly quotes (“...”) where straight quotes ("...") belong. *Weak alone.*
-
----
-
-## E. Leftovers from the Chat and Draft
-
-### 22. Chatbot Residue
-
-**Watch for:** I hope this helps, Of course!, Certainly!, Great question!, You're absolutely right, Would you like..., Want me to...?, Should I continue?, let me know, here is a...
-**Problem:** Chat wrapper lines left in text that should stand on its own. Cut completely. A plain "let me know" in real correspondence predates chatbots and stays when genuine.
-
-### 23. Knowledge-Limit Disclaimers and Guesses
-
-**Watch for:** as of [date], up to my last training update, while specific details are limited, based on available information, not publicly available, likely [grew up, studied].
-**Problem:** Mentioning the model's cutoff date or filling gaps with plausible speculation. Cut the disclaimer or omit the gap.
-
-### 24. Heading Repeated in First Sentence
-
-**Problem:** A heading is immediately followed by a one-line sentence that repeats the heading. Cut the repeated line.
-
-### 25. Writing About the Document Instead of Its Subject
-
-**Watch for:** what the text replaced ("was added to replace"); how it was compiled ("compiled from published pricing"); legends the reader can already see ("the table below compares"); negative or ghost descriptions explaining what was removed or what the software *does not* do ("not the plain text version, which the caller does not keep").
-**Problem:** The text narrates its own creation or describes non-behavior instead of current behavior, a frequent tell in DeepSeek, GLM, and early Claude drafts. Talk about the subject, not the document or deleted code. Keep provenance, methods needed to reproduce results, conventions readers cannot infer, and source credits the reader can follow (AGENTS.md requires keeping source URLs and author names); cut only the account of how you worked. Keep a caveat that changes what the reader should do. *Weak alone.*
-
----
-
-## F. Writing for the Wrong Reader
-
-### 26. Re-explaining What the Reader Knows
-
-**Watch for:** A reply that walks through the entire background, diagnosis, and evidence before stating the decision.
-**Problem:** The reader already has the context. Lead with the decision and state only the new information needed to act.
-
----
-
-## G. Narrative Tells (carteakey.dev conventions, not upstream)
-
-These show up in long `ai-assisted` story posts and pass every per-1k metric in Part 1. They are conventions for reading, not rules to satisfy: there is deliberately no script for them, because a model told to pass a checker learns the checker, not the voice. The examples come from the alvidaa post (Nov 2026); the next post will fail in its own way, so read for the *kind* of problem, not these exact words. When the author spots a new kind while reading, add it here with the post it came from.
-
-### 27. Stacked Metaphors
-A hotel phone, then a bouncer, then a security guard, then a cage, all in one post. Each one alone is fine. Stacked, they read as a model explaining. Keep the single best comparison in the post.
-
-### 28. Punchline Captions
-Every image caption ends on a quip. The author's captions are mostly plain, and a joke lands because it's rare. Two or three per post at most; the rest describe the image.
-
-### 29. Mic-Drop Section Endings and Essay Closers
-Every section closes on a short, quotable line after the facts are done, or the post tacks on a whole trailing `## Why this matters` / `## What This Proves` section lecturing about "the AI industry" after the build log is already finished. End each section on the last fact, and end the post on the last benchmark, roadmap item, or `Run` block.
-
-### 30. Setup Sentences and Staged-Candor Prefixes
-Sentences or prefixes that announce the next sentence or stage candor ("Then came the comedy.", "Here's how it worked.", "Worth saying plainly:", "To put it plainly:") instead of saying something. Delete the prefix and start with the fact.
-
-### 31. Same Fact, Three Homes
-The same steps told in prose, again in a table, again in a timeline. Pick one home for each fact: tables hold detail, prose holds why, timelines hold order.
-
-### 32. Cryptic Headings (Without Flattening Personality Into Changelog Labels)
-Only fix a heading when a reader has no idea what the section is about ("The same door, walked further", "Close"). **Never** flatten lively, natural headings that already have personality and a clear hook ("Of course we ran Doom", "What if it breaks?", "The Temptation of 'Cheating' Benchmarks", "The firmware is more legible than it should be") into dry, over-literal index labels ("Doom on the framebuffer", "Rollback and brick risk", "Sweep 1: catching `STRATA_ROUTE_PRIOR`").
-
-### 33. "We" Hiding Who Did What (or Startup "We" on Solo Projects)
-In model-assisted posts "we" blurs the author's decisions with the model's execution, or slips into launch-post press-release voice ("When we designed Herding", "Our roadmap focuses on") on a solo tool. Use "I" / "my" for solo projects and what the author decided, and name the model/agent for what it did. In human tutorials "we" (author and reader) is fine.
-
-### 34. The Frictionless Arc
-Every obstacle falls on the next try, nobody gets bored or annoyed, and there's no doubt anywhere. Real build logs have dead ends. Point to where the author was probably stuck and ask him what it was like. Never invent the frustration.
-
----
-
-## H. Measured Phrase Tells (tropes.fyi, carteakey.dev conventions)
-
-From the tropes.fyi list and the writing-whip skill (Ossama Chaib, CC BY 4.0, tracked in `.agents/sources.yaml`). Only the entries that never appear in this author's `authored_by: human` posts are adopted (measured 2026-11-10, per 1k words). The rest of writing-whip was rejected because it bans things the author does on purpose; `sources.yaml` lists what and why.
-
-### 35. Unicode Arrows in Prose
-
-**Watch for:** → ⇒ ➜ ← used as connectors in sentences or lists ("Input → Processing → Output", "this leads to X → which means Y").
-**Problem:** Human 0.04, AI-assisted 0.48: the strongest single separator measured on this blog. Rewrite as a sentence, or type `->` inside a code span when it really is a pipeline. Leave arrows inside code blocks, UI labels, and templates alone.
-
-### 36. Counting Before Listing
-
-**Watch for:** "for two reasons", "three things", "four lessons", "five ways" before the list arrives.
-**Problem:** Human 0, AI-assisted 0.16. The count is a run-up (§4) that the list already states. Drop the number and give the items.
-**Before:**
-> There are two reasons I switched. First, the price. Second, the context window.
-**After:**
-> I switched for the price and the context window.
-
-### 37. A List Written as Prose
-
-**Watch for:** successive paragraphs opening "The first…", "The second…", "The third…".
-**Problem:** Human 0, AI-assisted 0.16. It's a list pretending not to be one. Write the list, or write real prose where each paragraph follows from the last.
-
-### 38. Asking and Answering Your Own Question
-
-**Watch for:** "The result? Devastating." "The catch? It only works on Linux." A short question nobody asked, answered in a fragment.
-**Problem:** Human 0, AI-generated 0.51. State the result. Real questions to the reader are fine and are part of the author's voice (2.4 per 1k); the tell is the question the writer answers in the next breath.
-
-### 39. Signposted Conclusion
-
-**Watch for:** In conclusion, To sum up, In summary, To summarize.
-**Problem:** Human 0. Part 1 already says the author cuts off cleanly without a recap; this is the phrase-level version. Delete the signpost, and usually the recap with it.
-
----
-
-## When Not to Act
-
-Leave a watched phrase alone inside a direct quotation, a title, a proper name, or a passage that discusses the phrase. 
-
-Keep the details that carry the writer's authentic voice:
-- Specific, unusual details ("the lawyer who used to work upstairs from my dentist").
-- Mixed feelings and unresolved tension ("I think this is mostly good, but it bothers me").
-- Natural era-bound references and in-jokes.
-- Genuine asides, parentheticals, and earned reactions (e.g. the author's real surprise reaction in Part 1).
-
----
-
-# Part 3: Declauding Second Pass (Vendored v0.20.0)
+# Part 3: Declauding Second Pass (Vendored v0.22.3)
 
 The full skill lives at `.agents/skills/declauding/` and is vendored unmodified. This section is the only local wiring: it says which parts of it to run, in what mode, and with what overrides. Run it after Part 2 on Mode A and Mode B posts, never on Mode C.
 
@@ -652,16 +376,17 @@ Plus the model profile, the linter, and declauding's verification steps, below.
    ```
    It strips fenced code; `--skip-quoted` also ignores blockquotes, italics, and table cells, which keeps quoted specimens and benchmark tables out of the report. A clean report says nothing about staged structure.
 
-   **The linter is advisory on this corpus. Never edit on a hit alone.** Measured 2026-12-14 across every `src/posts/**/*.md` and `src/notes/*.md` with frontmatter and shortcodes stripped (`declaude_lint.py` v0.20.0): `human` 14.81 hits/1k words (41 docs, 27,554 words), `ai-assisted` 9.78 (54 docs, 88,442 words), `ai-generated` 22.03 (6 docs, 4,130 words). Overall it flags the author more than the AI-assisted posts, so read hits by category:
+   **The linter is advisory on this corpus. Never edit on a hit alone.** Measured 2026-12-22 across every `src/posts/**/*.md` and `src/notes/*.md` with frontmatter and shortcodes stripped (`declaude_lint.py` v0.22.3): `human` 13.75 hits/1k words (44 docs, 29,664 words), `ai-assisted` 9.34 (58 docs, 94,308 words), `ai-generated` 17.80 (7 docs, 5,224 words). Overall it flags the author more than the AI-assisted posts, so read hits by category:
 
    | Category | Human /1k | AI-assisted /1k | What to do |
    |---|---:|---:|---|
-   | `cadence`, `density` | 3.19, 1.27 | 0.84, 0.78 | **Ignore.** These fire on the author's own short sentences and one-line asides ("Not usable if you're tight on RAM."). Exception: still check `density` hits matching `sentence-relative density` (entry 61) by eye. |
-   | `triad`, `list-shape`, `negation-first`, `typography`, `significance` | 2.21, 1.49, 0.47, 1.60, 0.36 | 2.00, 1.14, 0.47, 0.76, 0.21 | Ignore as linter hits. Human rates match or exceed AI-assisted; Part 2 §1/§6 cover the real cases. |
-   | `flat-certainty` | 0.33 | 0.23 | Lexical hits are mostly the author's "genuinely". Keep entries 43–47 in the sentence pass, but don't count a linter hit as evidence. |
-   | `header`, `participle`, `promo`, `proofread` | 1.13, 1.02, 0.15, 0.04 | 1.21, 1.09, 0.02, 0.03 | Weak signal. Check `participle` against Part 2 §15, `promo` against §16, `proofread` for real typos/mixed spelling, and `header` against §20 **and §32** (never flatten an existing heading that already has a clear hook, even when `declaude_lint` labels it `coy header`). |
-   | `compressed`, `juridical`, `verification`, `aphorism`, `retroactive`, `exhaustive`, `self-grading`, `rhetorical-q`, `agency`, `dev-context`, `spec-ese` | **0.00** | present (0.00–0.25) | **Act on these.** None fired on a human post (`dev-context` and `spec-ese` were 0 across the corpus; `compressed` fired at 0.25/1k on `ai-assisted`). Check the row in `references/exceptions.md`, then fix. |
-   | `em-dash` | **0.00** | 0.10 | Always fix (Part 1). |
+   | `density` hit reading `number-heavy paragraphs` | **0.00** | 0.07 | A cue to read those paragraphs, and on a guide or build log to run the `work-order.md` check. On the raw file it counts chart data too, and it fires on one benchmark-heavy human post, so it isn't proof. |
+   | `cadence`, other `density` | 2.97, 1.18 | 0.72, 0.68 | **Ignore.** These fire on the author's own short sentences and one-line asides ("Not usable if you're tight on RAM."). Exception: still check `density` hits matching `sentence-relative density` (entry 61) by eye. |
+   | `triad`, `list-shape`, `negation-first`, `typography`, `significance` | 2.06, 1.38, 0.44, 1.48, 0.34 | 1.94, 1.07, 0.41, 0.70, 0.20 | Ignore as linter hits. Human rates match or exceed AI-assisted; Part 2 §1/§6 cover the real cases. |
+   | `flat-certainty` | 0.30 | 0.20 | Lexical hits are mostly the author's "genuinely". Keep entries 43–47 in the sentence pass, but don't count a linter hit as evidence. |
+   | `header`, `participle`, `promo`, `proofread` | 1.05, 0.94, 0.13, 0.03 | 1.24, 1.06, 0.02, 0.03 | Weak signal. Check `participle` against Part 2 §15, `promo` against §16, `proofread` for real typos/mixed spelling, and `header` against §20 **and §32** (never flatten an existing heading that already has a clear hook, even when `declaude_lint` labels it `coy header`). |
+   | `compressed`, `juridical`, `verification`, `aphorism`, `retroactive`, `exhaustive`, `self-grading`, `rhetorical-q`, `agency`, `dev-context`, `spec-ese` | **0.00** | present (0.00–0.23) | **Act on these.** None fired on a human post (`dev-context` and `spec-ese` were 0 across the corpus; `compressed` fired at 0.23/1k on `ai-assisted`). Check the row in `references/exceptions.md`, then fix. |
+   | `em-dash` | **0.00** | 0.08 | Always fix (Part 1). |
 
    Re-measure after a recalibration of Part 1 or a declauding upgrade: run the linter with `--json -` over each post body, grouped by `authored_by`.
 4. **Edit in embedded mode (Mode A/B only; on Mode D, list the findings instead).** Apply only the entries in the table above (plus 7, 12, and 61 from the profile). Make the edits in the file and report nothing about the tics themselves. The Part 2 file-mode rules apply.
@@ -671,18 +396,4 @@ Plus the model profile, the linter, and declauding's verification steps, below.
 
 For a Mode B rewrite where the author wants to see why each edit was made, declauding's annotated mode (`references/annotating.md`) produces one self-contained HTML file with the original text and the reason for every changed passage. It complements Workflow 2's side-by-side diff: the snapshot diff shows what changed, the annotated file shows why. Use it only when asked; Workflow 2 stays the default review.
 
-### Not used here
-
-- **The Stop hook** (`declauding/hooks/hooks.json`). It runs `fresh_eyes.py` at the end of every session, including all the non-writing work in this repo, and it depends on `CLAUDE_PLUGIN_ROOT`, so it only fires when declauding is installed as a plugin. It is inert in this vendored copy; leave it that way.
-- **Declauding's description trigger** ("load at the start of any task whose deliverable is prose"). For posts and notes, human-writer is the entry point and calls declauding as Part 3. For commit messages and PR descriptions, declauding can be used on its own.
-- **Step 7 Design pass (`declauding/references/design.md`, D1–D18).** Applies only to standalone HTML pages, interactive demos, slide decks, or UI mocks, never to plain Markdown blog posts.
-- **ASD-STE100 (`ste-writing`) is intentionally kept separate:** It strips personal voice on purpose, so it belongs in the global `ste-writing` skill for READMEs, CLI help, PRs, and worker reports, never on `carteakey.dev` blog prose.
-
----
-
-## Upstream License & Attribution
-
-Part 3 calls [oaustegard/claude-skills `declauding`](https://github.com/oaustegard/claude-skills/tree/main/declauding) (v0.20.0, MIT, Copyright (c) 2025 Oskar Austegard), vendored unmodified with its license at `.agents/skills/declauding/LICENSE`.
-
-Part 2 is adapted from [blader/humanizer](https://github.com/blader/humanizer) (v5.0.0, keeping the v3.1.0 no-invention rule and Part 1's zero em-dash rule), released under the MIT License:
-Copyright (c) 2025 Siqi Chen. Based on Wikipedia's ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) maintained by WikiProject AI Cleanup, plus signal variation findings from [El Attar et al.](https://arxiv.org/abs/2606.04177) and [Rallapalli et al.](https://aclanthology.org/2026.findings-emnlp.1375/). Full license text preserved in `.agents/skills/human-writer/LICENSE`.
+Upgrades, recalibration, the declauding parts this repo leaves out, and upstream credits are in `references/maintenance.md`. You don't need that file to edit a post.

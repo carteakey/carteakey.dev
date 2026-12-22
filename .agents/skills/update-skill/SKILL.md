@@ -17,13 +17,13 @@ Skills in `.agents/skills/` fall into three categories:
 | **Author voice & baseline** | `human-writer` (Part 1) | Run `python3 .agents/skills/human-writer/scripts/calibrate.py` to re-measure posts (`authored_by: human`). |
 | **Upstream humanizer engine** | `human-writer` (Part 2) | Clone `blader/humanizer` upstream, review changelog, and merge new patterns into Part 2. |
 | **Vendored skills** | Upstream repos (MIT) | Clone upstream into scratchpad, copy in pristine with `LICENSE`. |
-| **Declauding (vendored, called by human-writer)** | `declauding` (human-writer Part 3) | Monorepo subdirectory with `declauding-vX.Y.Z` tags. Follow "To refresh Part 3" in `human-writer/SKILL.md`, then re-check the entry numbers Part 3 names. |
+| **Declauding (vendored, called by human-writer)** | `declauding` (human-writer Part 3) | Monorepo subdirectory with `declauding-vX.Y.Z` tags. Follow "To refresh Part 3" in `human-writer/references/maintenance.md`, then re-check the entry numbers Part 3 names. |
 
 ---
 
 ## A. Unified Writing Skill (`human-writer`)
 
-The `human-writer` skill is composed of two parts:
+Refresh steps live in `human-writer/references/maintenance.md`. The parts that need them:
 
 ### Part 1: Author Voice & Baseline (carteakey.dev)
 1. **Measure from repo root:**
@@ -32,7 +32,7 @@ The `human-writer` skill is composed of two parts:
    ```
    It compares posts and notes by `authored_by` (human vs ai-assisted vs ai-generated) on sentence rhythm, dashes, contractions, pronouns, bold, numbers, bullets, and tell words.
 2. **Check each existing claim against the table.** Keep what the data supports. Correct what it contradicts.
-3. **Write hard targets** (numbers per 1k words) plus a "what does NOT discriminate" list.
+3. **Write down what the numbers describe** (per 1k words), never as targets to hit, plus a "what does NOT discriminate" list.
 4. **Deliberate choices stay.** Rare, earned things like the swearing in "what in the fuck?" are voice. Record them as intentional.
 5. **Re-run `calibrate.py` after editing a post** to confirm the draft moved toward the baseline.
 
@@ -42,7 +42,7 @@ The `human-writer` skill is composed of two parts:
    git clone --depth 1 https://github.com/blader/humanizer.git /tmp/humanizer-up
    git -C /tmp/humanizer-up log -1 --format='%h %ad %s'
    ```
-2. **Inspect changes:** Check `CHANGELOG.md` or diff `SKILL.md` tag to tag upstream (`git diff v4.0.0 vX.Y.Z -- SKILL.md`). Do not merge changes that let the rewrite add facts; Part 2 keeps a local no-invention override.
+2. **Inspect changes:** Check `CHANGELOG.md` or diff `SKILL.md` tag to tag upstream (`git diff <pinned> vX.Y.Z -- SKILL.md`, with `pinned` from `.agents/sources.yaml`). Do not merge changes that let the rewrite add facts; Part 2 keeps a local no-invention override.
 3. **Merge new patterns** into Part 2 while keeping Part 1's author-specific overrides (zero em dashes, Indian context, local style).
 4. **Clean up:** `rm -rf /tmp/humanizer-up`.
 

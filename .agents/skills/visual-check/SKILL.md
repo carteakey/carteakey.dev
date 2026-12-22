@@ -16,7 +16,9 @@ shipped without anyone seeing them. Look at the page.
 ## Run it
 
 Needs the dev server up (see the `dev-server` skill; it is on `:8081` when
-`llama-swap` holds `:8080`). Firefox is `/usr/bin/firefox`.
+`llama-swap` holds `:8080`). `shoot.sh` uses the first of
+`firefox`, `zen-browser` or `librewolf` it finds; set `VC_BROWSER` to pick another
+Firefox build.
 
 ```sh
 S=$SCRATCHPAD/vc            # always the session scratchpad, never the repo
