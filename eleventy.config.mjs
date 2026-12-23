@@ -10,7 +10,6 @@ import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import pluginNavigation from "@11ty/eleventy-navigation";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import eleventyPluginFeathericons from "eleventy-plugin-feathericons";
-import pluginTOC from "eleventy-plugin-toc";
 
 import { createBacklinks } from "./utils/backlinks.mjs";
 import {
@@ -19,6 +18,7 @@ import {
   startBuildTracking,
   updateLatestBuildSnapshot,
 } from "./src/_utils/statusLog.js";
+import { registerToc } from "./config/toc.mjs";
 import { registerCollectionEngineFilters } from "./config/collection-engine.mjs";
 import { registerCollections } from "./config/collections.mjs";
 import { registerDateFilters } from "./config/dates.mjs";
@@ -153,10 +153,7 @@ export default function (eleventyConfig) {
   });
 
   //Table of Contents
-  eleventyConfig.addPlugin(pluginTOC, {
-    ul: true,
-    wrapperLabel: "Table of contents",
-  });
+  registerToc(eleventyConfig, { ul: true, label: "Table of contents" });
 
   registerShortcodes(eleventyConfig, { markdownLibrary });
   registerDevices(eleventyConfig);
