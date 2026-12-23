@@ -2,7 +2,7 @@
 title: "Auditing Coding Harnesses and Desktop Apps for SSD Wear"
 description: "One Antigravity session wrote 471 GiB on my Mac. How to check your own drive and find the process doing the writes."
 date: 2026-12-14
-updated: 2026-12-19
+updated: 2026-12-23
 giscusTerm: "/blog/auditing-my-fleet-for-ssd-wear/"
 image: /img/blog-sketches/unique/auditing-my-fleet-for-ssd-wear-stamp-trim.png
 imageAlt: "Monochrome ink sketch of an M.2 NVMe SSD under a magnifying glass beside a dial gauge and stacked machines"
@@ -150,13 +150,11 @@ I divided each process's cumulative disk writes by its uptime. These are average
   range: "2026-12-14"
 } %}
 
-On the Mac, Codex 0.177.4 wrote only 83.5 MiB in 40 hours. Claude Code CLI, ZCode, Zed and [Orcherd](https://github.com/carteakey/orcherd) were quiet when I checked. Unsnooze on Linux wrote 1.17 GiB with a 4.56× ratio. That's a separate process from the Mac one in the chart.
+On the Mac, Codex 0.177.4 wrote only 83.5 MiB in 40 hours. Claude Code CLI, ZCode, Zed and [Orcherd](https://github.com/carteakey/orcherd) were quiet when I checked.
 
 ### Hermes on Linux
 
-On {% device "fx505" %}, Hermes showed 5.17 GiB of disk writes against 236 MiB of logical writes. That's a ratio of about 22.4×, but less than 2 GiB/day.
-
-On Linux the script divides [`write_bytes` by `wchar`](https://man7.org/linux/man-pages/man5/proc_pid_io.5.html). The first counts writes attributed to the process at the storage layer. The second includes writes to pipes and sockets. Neither counter measures what the SSD writes internally to NAND. A process can rewrite a whole log every second and still have a ratio close to 1×.
+On {% device "fx505" %}, Hermes showed 5.17 GiB of disk writes against 236 MiB of logical writes. That's still less than 2 GiB/day.
 
 Hermes polls `state.db`, `kanban.db` and `shared-state.db`. I changed these settings in `~/.hermes/config.yaml` on Linux and left the Mac on `FULL`.
 
@@ -233,14 +231,6 @@ npx skills add carteakey/skillrex --skill ssd-wear-audit
 
 For OpenCode I could check the file size right away. For Hermes I'd run the same workload twice and compare how many bytes it wrote each time. The drive's 84% wear reading won't go down either way.
 
-{% wide %}
-| What I checked | Before | What I'd expect after | What I measured |
-| :--- | :--- | :--- | :--- |
-| OpenCode after `VACUUM` | 13.83 GB | Roughly 112 MB of occupied pages | 110 MB on disk |
-| Hermes after the SQLite changes | 1.91 GiB/day on Linux | Fewer bytes for the same work | No matching run |
-| Muse after quitting the app | 620 KB plist rewritten every few seconds | Rewrites stop and `cfprefsd` writes less | No matching run |
-{% endwide %}
-
 To check your own fix, take three readings of **Data Units Written**. Take one at the start, one after 30 minutes of normal work and one after repeating that work for another 30 minutes with the change in place. Subtract the first reading from the second, then the second from the third. If the raw count climbed by 20,000 units before and 5,000 after, that's 75% fewer writes for the same work.
 
 My local copy of `ssd-wear-audit` (v1.3) does that comparison automatically. Check `python3 audit_ssd_wear.py --help` for the line about chaining two `--since` runs. If it's missing, use the SMART readings above. Keep the JSON files private because they can contain command-line arguments.
@@ -260,6 +250,7 @@ The second interval includes the cost of the fix itself. If you just rebuilt a d
 
 | Date | Note |
 | :--- | :--- |
-| 2026-12-19 | Added the 24-hour check, Antigravity retest and instructions for comparing writes before and after a change. Corrected the endurance estimate, process comparisons and SQLite advice after the Reddit discussion. |
-| 2026-12-15 | Corrected macOS Spotlight exclusion guidance (`.metadata_never_index` is ignored in subdirectories on modern macOS), clarified Spotlight index writes vs. reads, added Linux `tmpfs`/Btrfs and Apple Silicon/Windows SMART notes, and linked the standalone Python script directly. |
+| 2026-12-23 | Shortened the post and removed two results I never finished measuring. |
+| 2026-12-19 | Added the 24-hour check and the before-and-after comparison. Corrected the endurance estimate, process comparisons and SQLite advice after the Reddit discussion. |
+| 2026-12-15 | Corrected the Spotlight advice and linked the Python script. |
 | 2026-12-14 | Initial post. |
