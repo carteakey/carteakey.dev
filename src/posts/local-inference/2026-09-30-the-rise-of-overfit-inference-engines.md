@@ -4,7 +4,7 @@ description: "Napkin runtimes: why disposable, overfit inference engines are com
 image: /img/blog-sketches/unique/the-rise-of-overfit-inference-engines-stamp-trim.png
 imageAlt: "Monochrome pencil sketch of a graphics card with a small hand-built engine block bolted on, a crumpled napkin blueprint, and a wrench, beside a bulky unused universal engine"
 date: 2026-09-30
-updated: 2026-10-05
+updated: 2026-12-23
 authored_by: ai-assisted
 draft: false
 giscusTerm: "/blog/the-rise-of-overfit-inference-engines/"
@@ -96,6 +96,10 @@ Most of these will be abandoned soon, and that's fine.
 When the next model generation changes its routing scheme or attention layout, an engine built around the old one won't refactor. It'll stall, and a new one-off will show up for the new model within days or weeks.
 
 To make that testable: **by April 2027, at least four of the six engines above will have gone 60 days without a commit to their default branch**. I'll count upstream commits, not activity in forks, and I'll check back and report either way.
+
+{% update "2026-12-23", "December 23 update: not going my way so far" %}
+All six engines are still active. Every one of them has had an upstream commit since December 16, so none is close to going 60 days without one. I said most of these would be abandoned soon, and almost three months in, that hasn't happened. The April 2027 check still stands.
+{% endupdate %}
 
 ## Why now: three reasons
 
@@ -204,6 +208,7 @@ One model and one machine that I measured myself, with a missing ablation and no
 
 | Date | Note |
 | --- | --- |
+| 2026-12-23 | Added a progress update to the prediction: all six engines are still active. |
 | 2026-10-05 | Corrected the missing attribution to u/netherreddit for the central argument and structure. Added prominent credit, section-level acknowledgements, and sources for community contributions and the meme. |
 | 2026-10-03 | Moved the benchmarks, memory layout and reproduction details to a separate [Strata post](/blog/local-inference/strata-on-an-rtx-4070/). Reframed the headline speedup against the best llama.cpp setup (about 2×), added a checkable prediction, the parts-bin section and a trust section, softened the objective-function claim, trimmed the console analogy, updated the DwarfStar description, and dropped an unverified reference. |
 | 2026-10-01 | Corrected the bandwidth arithmetic and removed the double-counted cache and MTP gain, aligned the hardware specs, linked all six engines, hedged the unsourced claims, moved the IQ3_S and NAS-archive notes to the Flash-Next post, and tightened the prose. |
