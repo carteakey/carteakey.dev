@@ -2,13 +2,24 @@
 layout: false
 permalink: /folio/model-tier-list/
 title: "AI Coding Tier Lists"
-description: "An editable tier list for coding models, subscriptions, and value for money."
+description: "An editable tier list for coding models, local models, subscriptions, and value for money."
 date: 2026-07-11
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
+  <script>
+    (() => {
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+      let saved = null;
+      try { saved = localStorage.getItem("model-tier-theme"); } catch (error) {}
+      document.documentElement.dataset.theme =
+        saved === "dark" || saved === "light"
+          ? saved
+          : (media.matches ? "dark" : "light");
+    })();
+  </script>
 
   <meta
     name="viewport"
@@ -19,7 +30,7 @@ date: 2026-07-11
 
   <meta
     name="description"
-    content="An editable tier list for coding models, subscriptions, and value for money."
+    content="An editable tier list for coding models, local models, subscriptions, and value for money."
   >
 
   <link
@@ -35,6 +46,8 @@ date: 2026-07-11
     );
 
     :root {
+      color-scheme: light;
+
       --page: #f5f2ec;
       --paper: #fffdfa;
       --paper-2: #fbf8f2;
@@ -43,6 +56,21 @@ date: 2026-07-11
       --line: #d8d2c8;
       --line-strong: #bdb6aa;
       --blue: #1769aa;
+      --soft-line: var(--line);
+      --secondary-ink: #4f5351;
+      --eyebrow-bg: #253640;
+      --eyebrow-ink: #ffffff;
+      --board-bg: #292929;
+      --tile-bg: #f4f3ee;
+      --tile-border: #555555;
+      --icon-bg: #ffffff;
+      --header-bg: #f1eee8;
+      --hover-bg: #fffcf7;
+      --warning: #b45309;
+      --warning-star: #d97706;
+      --drop-bg: #384d5e;
+      --calc-bg: #292b2d;
+      --calc-ink: #ffffff;
 
       --shadow: 0 1px 2px rgba(39, 35, 29, 0.08);
       --radius: 8px;
@@ -55,6 +83,41 @@ date: 2026-07-11
       --a: #f7d65d;
       --b: #eee667;
       --c: #add56f;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+
+      --page: #141719;
+      --paper: #1e2428;
+      --paper-2: #272e33;
+      --ink: #e8e6de;
+      --muted: #aab0ac;
+      --line: #3c4548;
+      --line-strong: #65717a;
+      --blue: #7bbde8;
+      --secondary-ink: #c0c5c1;
+      --eyebrow-bg: #334b5c;
+      --eyebrow-ink: #f4f7f9;
+      --board-bg: #101214;
+      --tile-bg: #e4e7e5;
+      --tile-border: #78838a;
+      --icon-bg: #e4e7e5;
+      --header-bg: #2a3136;
+      --hover-bg: #273037;
+      --warning: #e2aa5f;
+      --warning-star: #efbd76;
+      --drop-bg: #24485f;
+      --calc-bg: #101214;
+      --calc-ink: #f4f7f9;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+      --s-plus: #8f4f55;
+      --s: #875b35;
+      --a: #75652d;
+      --b: #686c32;
+      --c: #405f37;
     }
 
     * {
@@ -139,8 +202,8 @@ date: 2026-07-11
       place-items: center;
 
       border-radius: 4px;
-      background: #253640;
-      color: #ffffff;
+      background: var(--eyebrow-bg);
+      color: var(--eyebrow-ink);
 
       font-size: 11px;
     }
@@ -157,7 +220,7 @@ date: 2026-07-11
     .intro {
       margin: 14px 0 0;
 
-      color: #595d5c;
+      color: var(--muted);
       font-size: 12px;
       line-height: 1.55;
     }
@@ -179,14 +242,14 @@ date: 2026-07-11
 
       border-bottom: 1px solid var(--line);
 
-      color: #626664;
+      color: var(--muted);
       font-size: 10px;
     }
 
     .meta span + span::before {
       content: "•";
       margin-right: 15px;
-      color: #b2ada4;
+      color: var(--line-strong);
     }
 
     /*
@@ -216,13 +279,13 @@ date: 2026-07-11
       gap: 5px;
       margin-bottom: 12px;
 
-      color: #b45309;
+      color: var(--warning);
       font-size: 13px;
       font-weight: 700;
     }
 
     .quick-answer-header .star {
-      color: #d97706;
+      color: var(--warning-star);
       font-size: 14px;
     }
 
@@ -250,12 +313,21 @@ date: 2026-07-11
       font-weight: 700;
     }
 
+    .quick-jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
     .quick-answer-link {
       display: inline-block;
       margin-top: 2px;
       font-size: 12px;
       font-weight: 600;
-      color: var(--link);
+      color: var(--blue);
       text-decoration: none;
     }
 
@@ -296,7 +368,7 @@ date: 2026-07-11
     }
 
     .control:focus {
-      border-color: #7f9cb5;
+      border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.1);
     }
 
@@ -391,7 +463,7 @@ date: 2026-07-11
 
       padding: 10px;
 
-      background: #fffdfa;
+      background: var(--paper);
     }
 
     /*
@@ -422,12 +494,12 @@ date: 2026-07-11
     .model-card:hover {
       transform: translateY(-1px);
 
-      border-color: #bcb4a8;
+      border-color: var(--line-strong);
       box-shadow: 0 3px 8px rgba(50, 42, 32, 0.08);
     }
 
     .model-card:focus-visible {
-      outline: 3px solid rgba(23, 105, 170, 0.16);
+      outline: 3px solid var(--blue);
       outline-offset: 2px;
     }
 
@@ -454,10 +526,10 @@ date: 2026-07-11
 
       overflow: hidden;
 
-      border: 1px solid #ddd7ce;
+      border: 1px solid var(--tile-border);
       border-radius: 6px;
 
-      background: #f8f4ee;
+      background: var(--tile-bg);
 
       font-size: 12px;
       font-weight: 800;
@@ -485,7 +557,7 @@ date: 2026-07-11
       top: 8px;
       right: 9px;
 
-      color: #737775;
+      color: var(--muted);
 
       font-family: var(--font-data);
       font-size: 9px;
@@ -496,7 +568,7 @@ date: 2026-07-11
 
       overflow: hidden;
 
-      color: #777a78;
+      color: var(--muted);
       font-size: 9px;
       text-overflow: ellipsis;
       text-transform: capitalize;
@@ -512,7 +584,7 @@ date: 2026-07-11
     .model-verdict {
       margin: 8px 0 0;
 
-      color: #4f5351;
+      color: var(--secondary-ink);
       font-size: 10px;
       line-height: 1.35;
     }
@@ -560,7 +632,7 @@ date: 2026-07-11
 
       border-top: 1px solid var(--line);
 
-      color: #555a57;
+      color: var(--secondary-ink);
       font-size: 10px;
     }
 
@@ -648,7 +720,7 @@ date: 2026-07-11
 
       border-bottom: 1px solid var(--line);
 
-      background: #f1eee8;
+      background: var(--header-bg);
 
       font-size: 8px;
       letter-spacing: 0.02em;
@@ -659,7 +731,7 @@ date: 2026-07-11
     td {
       padding: 7px 8px;
 
-      border-bottom: 1px solid #ebe7df;
+      border-bottom: 1px solid var(--line);
 
       vertical-align: top;
     }
@@ -669,7 +741,7 @@ date: 2026-07-11
     }
 
     tr:hover td {
-      background: #fffcf7;
+      background: var(--hover-bg);
     }
 
     .service-name-cell {
@@ -692,10 +764,10 @@ date: 2026-07-11
 
       overflow: hidden;
 
-      border: 1px solid #d7d1c8;
+      border: 1px solid var(--tile-border);
       border-radius: 5px;
 
-      background: #ffffff;
+      background: var(--icon-bg);
 
       font-size: 8px;
       font-weight: 800;
@@ -820,8 +892,8 @@ date: 2026-07-11
 
       border-radius: 6px;
 
-      background: #292b2d;
-      color: #ffffff;
+      background: var(--calc-bg);
+      color: var(--calc-ink);
 
       font-family: var(--font-data);
       font-size: 15px;
@@ -855,7 +927,7 @@ date: 2026-07-11
 
     .model-card { touch-action: none; user-select: none; }
     .model-card.dragging { opacity: .35; }
-    .tier-row.drop-target .tier-models { outline: 3px solid #1769aa; outline-offset: -3px; background: #384d5e; }
+    .tier-row.drop-target .tier-models { outline: 3px solid var(--blue); outline-offset: -3px; background: var(--drop-bg); }
     .drag-ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: .88; transform: translate(-50%, -50%) rotate(3deg); }
     .table-wrap, .calculator, .control, .service-icon, .quick-answer { border-radius: 0; box-shadow: none; }
     table { font-size: 12px; }
@@ -863,29 +935,28 @@ date: 2026-07-11
     td { padding: 10px; }
     .section-heading p, .disclaimer { font-size: 12px; }
     .subscription-note { font-size: 12px; line-height: 1.5; }
-    .service-tile { position: relative; width: 100px; height: 100px; padding: 0; border: 1px solid #555; background: #f4f3ee; cursor: grab; touch-action: none; user-select: none; overflow: hidden; }
+    .service-tile { position: relative; width: 100px; height: 100px; padding: 0; border: 1px solid var(--tile-border); background: var(--tile-bg); cursor: grab; touch-action: none; user-select: none; overflow: hidden; }
     .service-tile img { width: 100%; height: 100%; object-fit: contain; padding: 16px; }
     .service-tile > span { position: absolute; inset: auto 0 0; padding: 4px; color: white; background: rgba(0,0,0,.82); font-size: 11px; line-height: 1.15; }
     .service-tile.dragging { opacity: .35; }
     .service-tile.drag-ghost { position: fixed; }
-    .service-tile:focus-visible { outline: 3px solid #1769aa; outline-offset: -3px; }
+    .service-tile:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
     @media (max-width: 720px) { .service-tile { width: 82px; height: 82px; } }
     .board-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; }
-    .board-controls button { padding: 6px 10px; cursor: pointer; }
     #model-tier-select { margin: 16px 0 0 8px; }
     /* Compact tier-list tiles and model detail dialog. */
     .tier-board { border-radius: 0; box-shadow: none; }
     .tier-row { min-height: 110px; }
     .tier-label span { display: none; }
-    .tier-models { gap: 4px; padding: 5px; background: #292929; }
+    .tier-models { gap: 4px; padding: 5px; background: var(--board-bg); }
     .model-card, .model-card.expanded {
       width: 100px; height: 100px; min-height: 0; padding: 0;
-      border: 1px solid #555; border-radius: 0; box-shadow: none;
-      background: #f4f3ee; overflow: hidden;
+      border: 1px solid var(--tile-border); border-radius: 0; box-shadow: none;
+      background: var(--tile-bg); overflow: hidden;
     }
-    .model-card:hover { transform: none; border-color: #1769aa; box-shadow: none; }
+    .model-card:hover { transform: none; border-color: var(--blue); box-shadow: none; }
     .model-head { display: block; height: 100%; }
-    .model-icon { width: 100%; height: 100%; border: 0; border-radius: 0; background: #f4f3ee; }
+    .model-icon { width: 100%; height: 100%; border: 0; border-radius: 0; background: var(--tile-bg); }
     .model-icon img { padding: 16px; }
     .model-card .model-name {
       position: absolute; bottom: 0; left: 0; right: 0;
@@ -894,14 +965,79 @@ date: 2026-07-11
     }
     .model-card .rank, .model-card .model-provider, .model-card .model-verdict,
     .model-card .mini-meta, .model-card .model-details { display: none; }
-    #value-dialog, #service-dialog, #model-dialog { width: min(520px, calc(100% - 32px)); max-height: 85vh; border: 1px solid var(--line-strong); padding: 24px; background: var(--paper); color: #242424; }
-    #value-dialog::backdrop, #service-dialog::backdrop, #model-dialog::backdrop { background: rgba(0, 0, 0, .65); }
+    #local-dialog, #value-dialog, #service-dialog, #model-dialog { width: min(520px, calc(100% - 32px)); max-height: 85vh; border: 1px solid var(--line-strong); padding: 24px; background: var(--paper); color: var(--ink); }
+    #local-dialog::backdrop, #value-dialog::backdrop, #service-dialog::backdrop, #model-dialog::backdrop { background: rgba(0, 0, 0, .65); }
     .dialog-close { float: right; border: 0; background: transparent; font-size: 28px; cursor: pointer; }
     .dialog-title { margin: 0 36px 12px 0; }
     .dialog-content { font-size: 14px; line-height: 1.5; }
     .dialog-content .model-verdict { font-size: 14px; }
     .dialog-content .detail-row { margin: 12px 0; }
     .dialog-content .sources a { display: block; margin-top: 8px; }
+
+    .theme-toggle {
+      margin-top: 14px;
+      font-family: var(--font-data);
+      font-size: 11px;
+    }
+
+    .theme-toggle:focus-visible,
+    .board-controls button:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .control::placeholder {
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
+    .dialog-close {
+      color: var(--ink);
+    }
+
+    dialog select {
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    html[data-theme="dark"] .tier-label {
+      color: #f4f1e8;
+    }
+
+    html[data-theme="dark"] .control:focus {
+      box-shadow: 0 0 0 3px rgba(123, 189, 232, 0.2);
+    }
+
+    html[data-theme="dark"] .pill {
+      background: #263c4a;
+      color: #b7dcf2;
+    }
+
+    html[data-theme="dark"] .pill:nth-child(2) {
+      background: #363b3d;
+      color: #d4d7d4;
+    }
+
+    html[data-theme="dark"] .pill:nth-child(3) {
+      background: #2c4532;
+      color: #b5d9bd;
+    }
+
+    html[data-theme="dark"] .pill:nth-child(4) {
+      background: #4a3826;
+      color: #edca9e;
+    }
+
+    .board-controls button,
+    .theme-toggle {
+      padding: 6px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 0;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
 
     /*
       Responsive
@@ -1012,10 +1148,13 @@ date: 2026-07-11
         </h1>
 
         <p class="intro">
-          An opinionated ranking based on real coding quality,
-          repository work, tool use, reliability, speed, cost,
-          and availability.
+          An opinionated ranking across cloud coding models,
+          local consumer-GPU models, subscriptions, and API value.
         </p>
+
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">
+          Dark mode
+        </button>
       </div>
 
       <div class="meta">
@@ -1025,6 +1164,10 @@ date: 2026-07-11
 
         <span>
           {{ models.models | length }} models
+        </span>
+
+        <span>
+          {{ models.local_models | length }} local · {{ models.meta.local_profile_count }} L3MS measured
         </span>
 
         <span>
@@ -1047,7 +1190,12 @@ date: 2026-07-11
         {% endfor %}
       </ul>
 
-      <a href="#tier-board" class="quick-answer-link">See full list →</a>
+      <div class="quick-jump">
+        <a href="#tier-board" class="quick-answer-link">Cloud models →</a>
+        <a href="#local" class="quick-answer-link">Local models →</a>
+        <a href="#services" class="quick-answer-link">Subscriptions →</a>
+        <a href="#value" class="quick-answer-link">Value →</a>
+      </div>
     </div>
 
     <div
@@ -1316,6 +1464,102 @@ date: 2026-07-11
 
       <section
         class="section"
+        id="local"
+      >
+        <div class="section-heading">
+          <h2>
+            Local models
+          </h2>
+
+          <p>
+            Open-weight local models ranked for coding, agent loops, and daily use. Current L3MS
+            profiles are joined by earlier setups, larger-hardware options, and provisional
+            watchlist entries. Vision and baseline profiles are grouped under their base model.
+          </p>
+        </div>
+
+        <p class="subscription-note">
+          Speeds and quants come from the
+          <a href="{{ models.meta.local_source }}">live L3MS dashboard</a>
+          (generated {{ models.meta.local_generated_at }}; {{ models.meta.local_profile_count }} measured language profiles),
+          with benchmark links in each dialog. Restored entries without a current measurement are labeled.
+          Drag tiles or open one for details; your changes stay in this browser.
+        </p>
+
+        <div class="board-controls">
+          <span>Local model tiers</span>
+          <button type="button" id="reset-local">Reset local rankings</button>
+        </div>
+
+        <div class="tier-board" id="local-board">
+          {% for tier in models.tiers %}
+          <section class="tier-row local-row" data-tier="{{ tier.id }}">
+            <div class="tier-label"><strong>{{ tier.label }}</strong></div>
+            <div class="tier-models">
+              {% for lm in models.local_models %}{% if lm.tier == tier.id %}
+              <button
+                class="service-tile local-tile"
+                type="button"
+                draggable="true"
+                data-id="{{ lm.id }}"
+                data-original-tier="{{ lm.tier }}"
+                aria-haspopup="dialog"
+              >
+                <img src="/assets/providers/{{ lm.provider_id }}.svg" alt="" onerror="this.style.display='none'">
+                <span>{{ lm.name }}</span>
+                <template>
+                  <p class="model-verdict">{{ lm.verdict }}</p>
+                  {% if lm.l3ms_id %}<div class="detail-row"><strong>L3MS profile:</strong> <code>{{ lm.l3ms_id }}</code></div>{% else %}<div class="detail-row"><strong>L3MS profile:</strong> Not in the current feed</div>{% endif %}
+                  <div class="detail-row"><strong>Size:</strong> {{ lm.params }}</div>
+                  <div class="detail-row"><strong>Hardware:</strong> {{ lm.vram_class }}</div>
+                  <div class="detail-row"><strong>Quant / Engine:</strong> {{ lm.quant }}</div>
+                  {% if lm.measured_speed %}<div class="detail-row"><strong>Measured (RTX 4070 12 GB):</strong> {{ lm.measured_speed }}</div>{% else %}<div class="detail-row"><strong>Measured:</strong> Not measured in the current L3MS feed</div>{% endif %}
+                  <div class="detail-row"><strong>Context:</strong> {{ lm.context_note if lm.context_note else "Unknown" }}</div>
+                  <div class="detail-row"><strong>License:</strong> {{ lm.license }}{% if lm.multimodal %} · Multimodal{% endif %}</div>
+                  {% if lm.profile_note %}<div class="detail-row"><strong>Profile note:</strong> {{ lm.profile_note }}</div>{% endif %}
+                  <div class="detail-row"><strong>Best for:</strong> {{ lm.best_for | join(", ") }}</div>
+                  <div class="detail-row"><strong>Strengths:</strong> {{ lm.strengths | join(", ") }}</div>
+                  <div class="detail-row"><strong>Trade-offs:</strong> {{ lm.weaknesses | join(", ") }}</div>
+                  {% if lm.variants %}
+                    <div class="detail-row"><strong>Also measured:</strong></div>
+                    {% for variant in lm.variants %}
+                      <div class="detail-row local-variant">
+                        <strong>{{ variant.name }}</strong> (<code>{{ variant.l3ms_id }}</code>)<br>
+                        {{ variant.quant }}<br>
+                        {{ variant.measured_speed }}
+                        {% if variant.note %}<br>{{ variant.note }}{% endif %}
+                        {% if variant.source_url %}<br><a href="{{ variant.source_url }}" target="_blank" rel="noopener">Variant benchmark →</a>{% endif %}
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                  {% if lm.guide_url %}<div class="detail-row"><a href="{{ lm.guide_url }}">Setup / benchmark guide →</a></div>{% endif %}
+                  {% if lm.sources %}
+                    <div class="sources">
+                      {% for s in lm.sources %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% endfor %}
+                    </div>
+                  {% endif %}
+                </template>
+              </button>
+              {% endif %}{% endfor %}
+            </div>
+          </section>
+          {% endfor %}
+        </div>
+
+        <p class="subscription-note">
+          The {{ models.meta.local_profile_count }} measured profiles have L3MS IDs and speeds.
+          Other restored entries are labeled as unmeasured rather than assigned inferred benchmarks.
+        </p>
+        {% for lm in models.local_models %}{% if lm.watchlist %}
+        <p class="subscription-note"><strong>{{ lm.name }} watchlist:</strong> {{ lm.profile_note }}</p>
+        {% endif %}{% endfor %}
+        <p class="subscription-note">
+          L3MS also runs embedding, speech, image, music, and decision profiles; those are intentionally not mixed into this coding ranking.
+        </p>
+      </section>
+
+      <section
+        class="section"
         id="services"
       >
         <div class="section-heading">
@@ -1373,6 +1617,7 @@ date: 2026-07-11
           {% endfor %}
         </div>
       </section>
+
     </main>
 
     <div class="disclaimer">
@@ -1397,6 +1642,13 @@ date: 2026-07-11
     </select>
   </dialog>
 
+  <dialog id="local-dialog" aria-labelledby="local-dialog-title">
+    <button class="dialog-close" type="button" aria-label="Close details" onclick="this.closest('dialog').close()">×</button>
+    <h2 class="dialog-title" id="local-dialog-title"></h2><div class="dialog-content local-dialog-content"></div>
+    <label for="local-tier-select">Move to tier</label>
+    <select id="local-tier-select">{% for tier in models.tiers %}<option value="{{ tier.id }}">{{ tier.label }}</option>{% endfor %}</select>
+  </dialog>
+
   <dialog id="service-dialog" aria-labelledby="service-dialog-title">
     <button class="dialog-close" type="button" aria-label="Close details" onclick="this.closest('dialog').close()">×</button>
     <h2 id="service-dialog-title"></h2><div class="service-dialog-content"></div>
@@ -1410,6 +1662,33 @@ date: 2026-07-11
     <select id="value-tier-select">{% for tier in models.tiers %}<option value="{{ tier.id }}">{{ tier.label }}</option>{% endfor %}</select>
   </dialog>
   <script>
+    const themeStorageKey = "model-tier-theme";
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function syncThemeToggle() {
+      const dark = document.documentElement.dataset.theme === "dark";
+      themeToggle.textContent = dark ? "Light mode" : "Dark mode";
+      themeToggle.setAttribute("aria-pressed", String(dark));
+      themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(themeStorageKey, next); } catch (error) {}
+      syncThemeToggle();
+    });
+    themeMedia.addEventListener("change", (event) => {
+      let saved = null;
+      try { saved = localStorage.getItem(themeStorageKey); } catch (error) {}
+      if (saved !== "dark" && saved !== "light") {
+        document.documentElement.dataset.theme = event.matches ? "dark" : "light";
+        syncThemeToggle();
+      }
+    });
+    syncThemeToggle();
+
     const tierStorageKey = "model-tier-list-rankings";
     let activeCard = null;
     let draggedCard = null;
@@ -1508,6 +1787,61 @@ date: 2026-07-11
       document.getElementById("model-tier-select").value = card.closest(".tier-row").dataset.tier;
       dialog.showModal();
     }
+
+    const localBoard = document.getElementById("local-board");
+    const localDialog = document.getElementById("local-dialog");
+    const localSelect = document.getElementById("local-tier-select");
+    let activeLocal = null, draggedLocal = null, suppressLocalClick = false;
+    function moveLocal(tile, tier, save = true) {
+      const row = Array.from(localBoard.querySelectorAll(".local-row")).find(item => item.dataset.tier === tier);
+      if (!row) return;
+      row.querySelector(".tier-models").appendChild(tile);
+      if (save) {
+        const placements = {};
+        localBoard.querySelectorAll(".local-tile").forEach(item => { placements[item.dataset.id] = item.closest(".local-row").dataset.tier; });
+        try { localStorage.setItem("local-tier-rankings", JSON.stringify(placements)); } catch (error) {}
+      }
+    }
+    localBoard.querySelectorAll(".local-tile").forEach((tile, index) => {
+      tile.dataset.originalOrder = index;
+      tile.addEventListener("click", () => {
+        if (suppressLocalClick) return;
+        activeLocal = tile;
+        localDialog.querySelector("h2").textContent = tile.querySelector("span").textContent;
+        localDialog.querySelector(".local-dialog-content").innerHTML = tile.querySelector("template").innerHTML;
+        localSelect.value = tile.closest(".local-row").dataset.tier;
+        localDialog.showModal();
+      });
+      tile.addEventListener("dragstart", e => { draggedLocal = tile; e.dataTransfer.setData("text/plain", tile.dataset.id); requestAnimationFrame(() => tile.classList.add("dragging")); });
+      tile.addEventListener("dragend", () => { tile.classList.remove("dragging"); draggedLocal = null; clearDropTargets(); });
+      tile.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "touch") return;
+        const x = e.clientX, y = e.clientY; let ghost = null, target = null;
+        tile.setPointerCapture(e.pointerId);
+        const move = ev => {
+          if (!ghost && Math.hypot(ev.clientX - x, ev.clientY - y) > 8) { ghost = tile.cloneNode(true); ghost.classList.add("drag-ghost"); document.body.appendChild(ghost); tile.classList.add("dragging"); }
+          if (!ghost) return;
+          ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px";
+          clearDropTargets(); target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".local-row"); if (target) target.classList.add("drop-target");
+        };
+        const end = ev => {
+          tile.removeEventListener("pointermove", move); tile.removeEventListener("pointerup", end); tile.removeEventListener("pointercancel", end);
+          if (ghost) { suppressLocalClick = true; setTimeout(() => { suppressLocalClick = false; }, 300); if (target && ev.type !== "pointercancel") moveLocal(tile, target.dataset.tier); ghost.remove(); tile.classList.remove("dragging"); clearDropTargets(); }
+        };
+        tile.addEventListener("pointermove", move); tile.addEventListener("pointerup", end); tile.addEventListener("pointercancel", end);
+      });
+    });
+    localBoard.querySelectorAll(".local-row").forEach(row => {
+      row.addEventListener("dragover", e => { if (draggedLocal) { e.preventDefault(); clearDropTargets(); row.classList.add("drop-target"); } });
+      row.addEventListener("drop", e => { e.preventDefault(); if (draggedLocal) moveLocal(draggedLocal, row.dataset.tier); clearDropTargets(); });
+    });
+    localSelect.addEventListener("change", () => { if (activeLocal) moveLocal(activeLocal, localSelect.value); });
+    document.getElementById("reset-local").addEventListener("click", () => {
+      localBoard.querySelectorAll(".local-tile").forEach(tile => moveLocal(tile, tile.dataset.originalTier, false));
+      localBoard.querySelectorAll(".tier-models").forEach(row => Array.from(row.children).sort((a,b) => Number(a.dataset.originalOrder) - Number(b.dataset.originalOrder)).forEach(tile => row.appendChild(tile)));
+      try { localStorage.removeItem("local-tier-rankings"); } catch (error) {}
+    });
+    try { const saved = JSON.parse(localStorage.getItem("local-tier-rankings") || "{}"); localBoard.querySelectorAll(".local-tile").forEach(tile => { if (saved[tile.dataset.id]) moveLocal(tile, saved[tile.dataset.id], false); }); } catch (error) {}
 
     const serviceBoard = document.getElementById("service-board");
     const serviceDialog = document.getElementById("service-dialog");

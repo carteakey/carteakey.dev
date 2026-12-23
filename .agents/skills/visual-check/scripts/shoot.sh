@@ -1,5 +1,6 @@
 #!/bin/sh
-# Screenshot a page in light, dark, and mobile with headless Firefox.
+# Fallback: screenshot a page in light, dark, and mobile with headless Firefox.
+# Prefer Browse MCP for screenshots, console checks, and interaction tests; see ../SKILL.md.
 #   shoot.sh <outdir> <name> <path-or-url> [more paths...]
 # Example: shoot.sh "$SCRATCHPAD/vc" newsletter /newsletter/ /now/
 # Env: VC_BROWSER (default: first of firefox, zen-browser, librewolf), VC_BASE (default http://localhost:8081), VC_WIDTH (1280), VC_HEIGHT (900; raise for long pages)

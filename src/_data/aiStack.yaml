@@ -1,7 +1,7 @@
 # Rows for /ai/ (src/ai.njk). Three tiers by cost and capability:
 # S is a frontier (SOTA) subscription, A is cheap or free hosted usage, B is local.
-# `rank` is the model's grade, matching /folio/model-tier-list/ where the
-# model is on it. Supports `enabled: false`.
+# `rank` is the model's grade, matching the cloud or local board on
+# /folio/model-tier-list/ where the model appears. Supports `enabled: false`.
 #
 # Access is deliberately qualitative: plan prices and discount eligibility are
 # not published here. Keep them in the private agentdex inventory instead.
@@ -27,7 +27,7 @@ tiers:
     models:
       - name: GPT-6.3 Astra
         rank: S+
-      - name: GPT-6.1 Sol
+      - name: GPT-6.2 Sol
         rank: S
     harness: Codex CLI
 
@@ -68,7 +68,7 @@ tiers:
     role: Fallback for grunt work and for both Hermes agents. Covers running out of usage everywhere, insurance against price increases, and the things hosted models refuse.
     models:
       - name: Qwen3.8-Flash-Next
-        rank: A
+        rank: S
     harness: pi on llama-swap
 
 # Hermes agents: one per machine, each with its own fallback chain.

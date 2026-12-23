@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.8] - 2026-12-23
+### Added
+- Added an editable local-model board to `/folio/model-tier-list/`, covering 13 local entries and ten measured L3MS language profiles. Each tile links to its setup and benchmark sources, with vision and baseline variants grouped under their base model.
+- Added dark mode to the tier-list folio. It follows the system theme initially and offers a manual light/dark toggle saved in the browser.
+- Added a chat-based new-model intake questionnaire to the `update-model-list` skill. `AGENTS.md` links to those questions; no public form or worksheet was added.
+
+### Changed
+- Refreshed the December 2026 cloud model and subscription data, including API prices, and aligned the `/ai/` stack references.
+- Reconciled the local board with the live L3MS feed and official model cards. Restored six earlier local entries with explicit unmeasured labels, two of which (Qwen4-27B and Qwen4-9B) remain provisional watchlist entries because official weights and specifications could not be verified. Hosted Nemotron remains a separate cloud entry.
+- Made Browse MCP the default for visual checks, console checks, and interaction tests. The `visual-check` skill retains headless Firefox as the fallback.
+
 ## [2.28.7] - 2026-12-23
 ### Changed
 - Updated the NemoChonk 95B guide for MegaChonk v2.1.0: current speeds and settings, how much free RAM it needs, and the DFlash 2 result.

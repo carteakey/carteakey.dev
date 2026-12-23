@@ -20,6 +20,20 @@ Research the latest coding and agentic AI models, subscriptions, and API pricing
 - Regenerate `data/models.yaml`
 - Check whether the current model list is outdated
 
+## New-model intake (ask in chat)
+
+When a new model needs an editorial placement, ask the owner these questions before assigning its board or tier. Use structured question prompts when available; otherwise ask in plain chat. Do not build a form or add public UI.
+
+1. **Model name (required):** What is the exact public model name?
+2. **Board (required):** Should it go on **Cloud models** or **Local models**?
+3. **Proposed tier (required):** Which tier fits: **S+**, **S**, **A**, **B**, or **C**? Use the Tier Guidance below when explaining the choices.
+4. **Source URL (optional):** Which official model card, pricing page, or benchmark URL should I use?
+5. **Reasoning (optional):** Why that tier? Useful context includes firsthand coding experience, measured speed, price, hardware, and the intended workload.
+
+Ask about each new model separately and wait for the owner's answers before producing YAML. The YAML-only Output Rule below applies to that final response, not to these questions or a no-response note.
+
+If the owner does not know the tier, offer a recommendation with evidence instead of inventing a preference. Treat the answers as editorial input and verify factual claims independently. If no owner response is available, leave the placement provisional and report the unanswered questions in chat rather than claiming the owner chose a tier.
+
 ## Primary Output
 
 Return one complete YAML document suitable for saving as `src/_data/models.yaml`.

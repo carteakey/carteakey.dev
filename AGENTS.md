@@ -39,6 +39,8 @@ The branch is `main`. This is where you should make all your changes.
    - Before finishing any post edit, check it against the Migration Checklist in `docs/DESIGN_LANGUAGE.md`, and run `npm run check:content`.
 7. **Protect the Personality**: the elements listed under "Protected Personality" in `docs/DESIGN_LANGUAGE.md` (pixel name and typewriter, halftone avatar, footer scene, masonry home feed, sketches, post toys, grain, the type trio, the jokes in the copy, the breadth of slashpages) are not clutter. Simplify around them. Removing or replacing one needs the owner's explicit request in the current task; when unsure, ask. "Make it simpler" never means "make it generic".
 8. **Design Guard (ratchet)**: `npm run check:design` fails on any *new* design drift (soft radii/shadows, gradients, off-palette colours, utility text stacks, inline styles, raw HTML in posts), invalid `authored_by`, an oldest-first or stale changelog, or an unregistered tag. Existing debt lives in `utils/design-baseline.json` and may only shrink. When you remove debt, run `node utils/check-design.mjs --update-baseline` to lock the gain in. Never raise the baseline to make a check pass: fix the markup, or use `--force` only with a stated reason in the commit message. Adding a tag deliberately means `--update-baseline --force`; first check whether an existing tag fits.
+9. **Model-tier intake**: When a new model needs a board or tier placement, ask the owner the chat questions in `.agents/skills/update-model-list/SKILL.md` under “New-model intake”; do not create a public form or worksheet.
+
 ---
 
 ## Research and Attribution
@@ -74,7 +76,7 @@ This project uses a manual versioning process. It is your responsibility to keep
 **Manual Workflow:**
 
 1. **Code**: Make your changes following all guidelines.
-2. **Test**: Thoroughly test your changes in-browser. Check for console errors and verify all functionality. 
+2. **Test**: Use Browse MCP for in-browser screenshots, console checks, and interaction tests when it is available; the `visual-check` skill keeps headless Firefox as the fallback. Verify all functionality.
 
 3. **Update `docs/CHANGELOG.md`**:
 

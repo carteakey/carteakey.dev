@@ -1,53 +1,57 @@
 meta:
   title: AI Coding Tier Lists
-  updated_at: "2026-10-28"
+  updated_at: "2026-12-23"
+  local_source: https://l3ms.carteakey.dev/generated-models.js
+  local_generated_at: "2026-12-23"
+  local_profile_count: 10
   currency: USD
   methodology: >
     Editorial ranking triangulated across public benchmarks (Artificial Analysis Intelligence Index
-    v4.3.2, CursorBench 3.2), original long-horizon repository tasks, ambiguous multi-file work,
-    terminal execution, practical harness quality, real developer throughput (TPS), and standard API
-    pricing.
+    v5.1 and Coding Agent Index, CursorBench 3.2), long-horizon repository work, ambiguous
+    multi-file tasks, terminal execution, practical harness quality, real developer throughput
+    (TPS), standard API pricing, and firsthand RTX 4070 12 GB local benchmarks.
   benchmark_caveat: >
     Coding results belong to model-harness configurations, not base models alone. Harness choice can
     change task success materially, so no single leaderboard determines the tiers. We
-    cross-reference public evaluations like the Artificial Analysis Intelligence Index v4.3.2 while
-    adjusting for unreleased checkpoints, reasoning latency, and daily developer ergonomics.
+    cross-reference Artificial Analysis Intelligence Index v5.1 and Coding Agent Index while
+    adjusting for reasoning latency, token efficiency, and daily developer ergonomics.
   disclaimer: >-
     Prices are standard public list prices per 1M tokens unless a service is subscription-based.
-    Entries were verified on their individual dates; check provider links for current prices. Gemini
-    4 Argon introductory pricing is excluded from the API table.
+    Entries were verified on their individual dates; check provider links for current prices.
   benchmark_sources:
     - title: >-
-        Artificial Analysis Intelligence Index v4.3.2 (10-eval composite: Terminal-Bench 4.0,
-        AA-Briefcase, GDPval)
+        Artificial Analysis Intelligence Index v5.1 (9-eval composite: Terminal-Bench,
+        AutomationBench-AA, AA-Briefcase, FrontierPhysics)
       url: https://artificialanalysis.ai/intelligence-index
-    - title: CursorBench 3.2 - ambiguous multi-file tasks from real sessions
-      url: https://cursor.com/evals
     - title: Artificial Analysis Coding Agent Index methodology
       url: https://artificialanalysis.ai/methodology/coding-agents-benchmarking
+    - title: CursorBench 3.2 - ambiguous multi-file tasks from real sessions
+      url: https://cursor.com/evals
     - title: DeepSWE - original long-horizon software engineering tasks
       url: https://arxiv.org/abs/2607.07946
     - title: SWE-Bench Pro
       url: https://arxiv.org/abs/2509.16941
     - title: Harness-Bench
       url: https://arxiv.org/abs/2605.27922
-    - title: Claw-SWE-Bench
-      url: https://arxiv.org/abs/2606.12344
+    - title: Local AI on a 12 GB GPU (measured RTX 4070 benchmarks)
+      url: https://carteakey.dev/blog/local-inference/
 blunt_winners:
   - title: Best overall
-    model: GPT-6 Astra
-  - title: Best for hardest long-horizon tasks
-    model: Claude Opus 5.5
+    model: Claude Opus 5.6
+  - title: Best OpenAI flagship
+    model: GPT-6.3 Astra
   - title: Best daily driver
-    model: Claude Sonnet 5.5
+    model: Claude Sonnet 5.6
+  - title: Best fast high-TPS driver
+    model: Gemini 4 Neon
   - title: Best open-weight frontier
-    model: Kimi K3
-  - title: Best cheap API
-    model: DeepSeek V4 Flash
-  - title: Best affordable high-end
-    model: DeepSeek V4 Pro
-  - title: Best lightweight subagent
-    model: GPT-6 Luna
+    model: Kimi K3.1 Pro
+  - title: Best cheap API builder
+    model: DeepSeek V4.1 Flash
+  - title: Best local all-rounder (12 GB GPU)
+    model: Qwen4-35B-A3B
+  - title: Best native 4-bit local (12 GB + 64 GB RAM)
+    model: NemoChonk 95B
 tiers:
   - id: s-plus
     label: S+
@@ -68,93 +72,58 @@ tiers:
       Excellent workhorses for high-volume, parallel, local, or cost-sensitive coding, with lower
       peak reliability.
 providers:
-  - id: openai
-    name: OpenAI
   - id: anthropic
     name: Anthropic
-  - id: moonshot
-    name: Moonshot AI
-  - id: spacexai
-    name: SpaceXAI
-  - id: zhipu
-    name: Z.ai
-  - id: deepseek
-    name: DeepSeek
-  - id: alibaba
-    name: Alibaba Cloud
-  - id: minimax
-    name: MiniMax
-  - id: meta
-    name: Meta
+  - id: openai
+    name: OpenAI
   - id: google
     name: Google DeepMind
+  - id: moonshot
+    name: Moonshot AI
+  - id: minimax
+    name: MiniMax
+  - id: zhipu
+    name: Z.ai
+  - id: alibaba
+    name: Alibaba Cloud
+  - id: deepseek
+    name: DeepSeek
+  - id: mistral
+    name: Mistral AI
+  - id: spacexai
+    name: xAI
+  - id: meta
+    name: Meta
+  - id: nvidia
+    name: NVIDIA
+  - id: thinkingmachines
+    name: Thinking Machines Lab
+  - id: jialinyyzz
+    name: jialinyyzz
 models:
-  - id: gpt-6-astra
-    value_tier: b
-    value_reason: High capability, but premium API cost makes it a deliberate choice for difficult tasks.
-    name: GPT-6 Astra
-    provider_id: openai
+  - id: claude-opus-5-6
+    value_tier: a
+    value_reason: Peak frontier coding capability at half the listed price of Astra and Fable.
+    name: Claude Opus 5.6
+    provider_id: anthropic
     tier: s-plus
     rank: 1
     verdict: >-
-      OpenAI flagship frontier reasoning model with unmatched autonomous capability on complex,
-      long-horizon repository architectures.
+      Anthropic's flagship hybrid-reasoning coding model, leading public coding-agent benchmarks at
+      half the API rate of rival top tiers.
     best_for:
       - Autonomous repository work
-      - Complex multi-agent architecture
-      - Terminal-heavy implementation
-      - Deep multi-file refactoring
-    strengths:
-      - Score of 53 on Artificial Analysis Intelligence Index v4.3.2 (leading OpenAI models)
-      - Exceptional verifier-guided multi-file reasoning
-      - Superb tool and terminal orchestration
-      - Mature Codex harness
-    weaknesses:
-      - Expensive output tokens
-      - High-reasoning calls require execution patience
-      - Closed weights
-    context_window: 1050000
-    api_available: true
-    open_weights: false
-    speed: medium
-    price_level: high
-    api_pricing:
-      currency: USD
-      input_per_million: 10
-      cached_input_per_million: 1
-      output_per_million: 50
-      effective_date: "2026-10-28"
-    last_verified: "2026-10-28"
-    sources:
-      - title: OpenAI GPT-6 Astra documentation
-        url: https://developers.openai.com/api/docs/models/gpt-6-astra
-      - title: Artificial Analysis Intelligence Index v4.3.2
-        url: https://artificialanalysis.ai/intelligence-index
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: claude-opus-5-5
-    value_tier: a
-    value_reason: Strong coding capability at a lower listed price than Astra; still a premium model.
-    name: Claude Opus 5.5
-    provider_id: anthropic
-    tier: s-plus
-    rank: 2
-    verdict: >-
-      Anthropic flagship coding model that fixes chronic verbosity while delivering peak
-      long-horizon reasoning.
-    best_for:
-      - Autonomous repository work
+      - Multi-agent orchestration and code review
       - Complex multi-file refactoring
       - Deep bug investigation
-      - Architecture and API design
     strengths:
-      - "#1 on Artificial Analysis Intelligence Index v4.3.2 with peak score of 58 (max effort)"
-      - Concise, direct implementation without pedagogical filler
-      - One-million-token context window
-      - Exceptional multi-agent coordination
+      - Leads Artificial Analysis Intelligence Index v5.1 (~65 at max effort) and Coding Agent Index
+      - One-million-token context window with no long-context surcharge
+      - Direct, concise engineering responses in Claude Code
+      - Competitive $4/$20 flagship pricing with optional 2.5x fast mode
     weaknesses:
-      - High token cost
-      - Slower execution at maximum reasoning effort
+      - Slower at maximum reasoning effort
+      - Still expensive for high-volume grunt loops compared to Flash tiers
       - Closed weights
     context_window: 1000000
     api_available: true
@@ -166,41 +135,82 @@ models:
       input_per_million: 4
       cached_input_per_million: 0.2
       output_per_million: 20
-      effective_date: "2026-10-28"
-    last_verified: "2026-10-28"
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: Anthropic Opus 5.5 pricing
-        url: https://www.anthropic.com/claude-opus-5-5
-      - title: Anthropic Claude Opus 5.5 documentation
-        url: https://platform.claude.com/docs/en/about-claude/models/whats-new-opus-5-5
-      - title: Artificial Analysis Intelligence Index v4.3.2
+      - title: Anthropic Claude models overview and pricing
+        url: https://platform.claude.com/docs/en/about-claude/models/overview
+      - title: Anthropic pricing documentation
+        url: https://platform.claude.com/docs/en/about-claude/pricing
+      - title: Artificial Analysis Intelligence Index v5.1
         url: https://artificialanalysis.ai/intelligence-index
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: claude-fable-5-1
+  - id: gpt-6-3-astra
     value_tier: b
-    value_reason: Strong reasoning, with premium input and output costs.
-    name: Claude Fable 5.1
+    value_reason: Top-end autonomous capability, but $8/$40 pricing and the 272K cliff reserve it for hard tasks.
+    name: GPT-6.3 Astra
+    provider_id: openai
+    tier: s-plus
+    rank: 2
+    verdict: >-
+      OpenAI's flagship frontier reasoning model with strong verifier-guided reliability across
+      ambiguous, long-horizon Codex runs.
+    best_for:
+      - Autonomous repository work
+      - Hard architecture and debugging
+      - Terminal-heavy implementation
+      - Second-opinion code review
+    strengths:
+      - Scores ~61 on Artificial Analysis Intelligence Index v5.1 (max effort)
+      - Cut standard pricing to $8/$40 from GPT-6 Astra's $10/$50
+      - Dependable tool orchestration in Codex CLI
+      - 1.05M-token context window
+    weaknesses:
+      - Expensive output tokens
+      - Requests over 272K input tokens reprice the full call at 2x input and 1.5x output
+      - Closed weights
+    context_window: 1050000
+    api_available: true
+    open_weights: false
+    speed: medium
+    price_level: high
+    api_pricing:
+      currency: USD
+      input_per_million: 8
+      cached_input_per_million: 0.4
+      output_per_million: 40
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: OpenAI API models documentation
+        url: https://developers.openai.com/api/docs/models
+      - title: OpenAI API pricing
+        url: https://developers.openai.com/api/docs/pricing
+      - title: Artificial Analysis Intelligence Index v5.1
+        url: https://artificialanalysis.ai/intelligence-index
+  - id: claude-fable-5-2
+    value_tier: b
+    value_reason: Deep long-horizon reasoning, though $8/$40 pricing makes Opus 5.6 the better default.
+    name: Claude Fable 5.2
     provider_id: anthropic
     tier: s-plus
     rank: 3
     verdict: >-
-      Choose it for the hardest long-horizon tasks where raw reasoning and repository comprehension
-      justify the cost.
+      Choose it for the gnarliest unfamiliar codebases and deepest reasoning passes when Opus 5.6
+      needs a heavier specialist.
     best_for:
-      - Complex architecture
-      - Unfamiliar codebases
-      - Long-running investigations
-      - High-stakes code review
+      - High-stakes architecture review
+      - Unfamiliar legacy codebases
+      - Long-running root-cause investigations
+      - Difficult verification tasks
     strengths:
-      - Scores 53 on Artificial Analysis Intelligence Index v4.3.2 with verifier-grade reasoning
-      - Top CursorBench 3.2 result
-      - Exceptional SWE-Bench Pro performance
-      - One-million-token context
+      - Scores ~62 on Artificial Analysis Intelligence Index v5.1 (max effort)
+      - Reduced from $10/$50 on Fable 5.1 to $8/$40 with $0.20 cache reads
+      - Full 1M-token context with no long-context surcharge
+      - Strong long-horizon reasoning discipline
     weaknesses:
-      - Highest standard price in the list
+      - Double Opus 5.6's token price for marginal gain on routine coding
       - Slow at high effort
-      - Safety fallback or refusal can disrupt some technical tasks
+      - Closed weights
     context_window: 1000000
     api_available: true
     open_weights: false
@@ -208,127 +218,169 @@ models:
     price_level: very-high
     api_pricing:
       currency: USD
-      input_per_million: 10
-      cached_input_per_million: 0.25
-      output_per_million: 50
-      effective_date: "2026-10-28"
-    last_verified: "2026-10-28"
+      input_per_million: 8
+      cached_input_per_million: 0.2
+      output_per_million: 40
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: Anthropic Claude Fable 5.1 model documentation
-        url: https://platform.claude.com/docs/en/about-claude/models/introducing-claude-fable-5-1
-      - title: Artificial Analysis Intelligence Index v4.3.2
+      - title: Anthropic Claude models overview
+        url: https://platform.claude.com/docs/en/about-claude/models/overview
+      - title: Anthropic pricing documentation
+        url: https://platform.claude.com/docs/en/about-claude/pricing
+      - title: Artificial Analysis Intelligence Index v5.1
         url: https://artificialanalysis.ai/intelligence-index
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: claude-sonnet-5-5
-    value_tier: a
-    value_reason: A daily driver balancing coding ability and cost.
-    name: Claude Sonnet 5.5
+  - id: claude-sonnet-5-6
+    value_tier: s
+    value_reason: Near-Opus coding intelligence at $2/$10 with $0.10 cache reads and no context surcharge.
+    name: Claude Sonnet 5.6
     provider_id: anthropic
     tier: s
     rank: 1
     verdict: >-
-      The benchmark daily driver for serious software development, combining frontier coding speed
-      with reliable tool execution.
+      The standout daily driver for interactive engineering: near-frontier scores, faster turns, and
+      a meaningful price cut to $2/$10.
     best_for:
-      - Daily repository work
-      - Interactive agent loops
-      - Complex feature development
+      - Daily repository development
+      - Interactive IDE and CLI agent loops
+      - Feature implementation
       - Code review
     strengths:
-      - "#2 on Artificial Analysis Intelligence Index v4.3.2 (score 56), rivaling Opus at lower cost"
-      - Exceptional speed-to-intelligence ratio
-      - Rock-solid tool use and terminal execution
-      - One-million-token context window
+      - Scores 59 on Artificial Analysis Intelligence Index v5.1 (max effort)
+      - Dropped from $3/$15 (Sonnet 5.5) to $2/$10 with $0.10 cached input
+      - Full 1M-token context window without length surcharges
+      - Reliable tool calling and diff editing
     weaknesses:
-      - Premium output price compared to Luna and open models
-      - Can occasionally defer on ambiguous high-level system decisions
+      - Trails Opus 5.6 on the most ambiguous multi-system architecture calls
       - Closed weights
     context_window: 1000000
     api_available: true
     open_weights: false
     speed: fast
-    price_level: high
+    price_level: medium
     api_pricing:
       currency: USD
-      input_per_million: 3
-      cached_input_per_million: 0.3
-      output_per_million: 15
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+      input_per_million: 2
+      cached_input_per_million: 0.1
+      output_per_million: 10
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: Anthropic Claude Sonnet 5.5 documentation
-        url: https://platform.claude.com/docs/en/about-claude/models/whats-new-sonnet-5-5
-      - title: Artificial Analysis Intelligence Index v4.3.2
+      - title: Anthropic Claude models overview
+        url: https://platform.claude.com/docs/en/about-claude/models/overview
+      - title: Anthropic pricing documentation
+        url: https://platform.claude.com/docs/en/about-claude/pricing
+      - title: Artificial Analysis Intelligence Index v5.1
         url: https://artificialanalysis.ai/intelligence-index
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: gemini-3-8-flash
-    value_tier: s
-    value_reason: Fast, inexpensive agent loops with a large context.
-    name: Gemini 3.8 Flash
+  - id: gemini-4-neon
+    value_tier: a
+    value_reason: Fast, pleasant daily coding model in Antigravity and AI Studio, though $3/$15 API is pricier than Sonnet 5.6.
+    name: Gemini 4 Neon
     provider_id: google
     tier: s
     rank: 2
     verdict: >-
-      A beloved high-TPS daily driver with one-million-token context, unmatched speed for repeated
-      skills, refactoring, and agent loops.
+      Google's high-velocity daily driver that takes the baton from Gemini 3.8 Flash, pairing strong
+      reasoning with fast agent iteration and a 1M multimodal context.
     best_for:
-      - High-frequency agent loops
-      - Repeated skill execution
-      - Fast refactoring
-      - Antigravity and Gemini CLI tooling
+      - High-velocity agent loops
+      - Antigravity and AI Studio workflows
+      - Large-context refactoring and technical editing
+      - Multimodal UI and document work
     strengths:
-      - Extremely high generation speed with 41 score on AA Intelligence Index v4.3.2
-      - One-million-token context window
-      - Generous rate limits and low token latency
-      - Strong multimodal capabilities
+      - Strong upper-tier v5.1 reasoning with fast interactive turnaround
+      - Unified 1M-token multimodal context window
+      - Clean instruction following without excessive filler
+      - Excellent fit inside Google AI Pro quotas
     weaknesses:
-      - Trails frontier models on ambiguous architectural design
-      - Can truncate reasoning on deeply nested logic errors
+      - Direct API pricing ($3/$15) costs more than Sonnet 5.6 and GPT-6.2 Sol
+      - Thinking tokens are billed at the full output rate
       - Closed weights
     context_window: 1048576
     api_available: true
     open_weights: false
-    speed: very-fast
-    price_level: very-low
+    speed: fast
+    price_level: medium
     api_pricing:
       currency: USD
-      input_per_million: 0.35
-      cached_input_per_million: 0.035
-      output_per_million: 1.05
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+      input_per_million: 3
+      cached_input_per_million: null
+      output_per_million: 15
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: Google Gemini 3.8 Flash documentation
-        url: https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash
-      - title: Artificial Analysis Intelligence Index v4.3.2
+      - title: Google Gemini API models documentation
+        url: https://ai.google.dev/gemini-api/docs/models
+      - title: Google Gemini API pricing
+        url: https://ai.google.dev/gemini-api/docs/pricing
+      - title: Artificial Analysis Intelligence Index v5.1
         url: https://artificialanalysis.ai/intelligence-index
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: gpt-6-1-sol
-    value_tier: s
-    value_reason: Strong coding capability at a lower API price than the flagship.
-    name: GPT-6.1 Sol
-    provider_id: openai
+  - id: gemini-4-carbon
+    value_tier: b
+    value_reason: Capable flagship reasoning, but post-intro $4/$20 pricing puts it head-to-head with Opus 5.6.
+    name: Gemini 4 Carbon
+    provider_id: google
     tier: s
     rank: 3
     verdict: >-
-      OpenAI high-velocity workhorse setting dependable completion rates across standard and large
-      repository tasks.
+      Google's deepest reasoning model (replacing retired Argon) for complex multimodal software
+      engineering and long-context repository synthesis.
+    best_for:
+      - Complex software engineering
+      - Million-token repo and document comprehension
+      - Multi-step agent planning
+      - Multimodal debugging
+    strengths:
+      - Top Google score on Artificial Analysis Intelligence Index v5.1 (~59)
+      - Unified 1M-token context with long-decode support
+      - Replaces deprecated Gemini 4 Argon seamlessly
+      - Strong across Google Cloud and Antigravity tooling
+    weaknesses:
+      - Introductory $2/$10 pricing ended Nov 30, doubling to $4/$20
+      - Thinking tokens bill at the $20/M output rate
+      - Closed weights
+    context_window: 1048576
+    api_available: true
+    open_weights: false
+    speed: medium
+    price_level: high
+    api_pricing:
+      currency: USD
+      input_per_million: 4
+      cached_input_per_million: null
+      output_per_million: 20
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: Google Gemini API models documentation
+        url: https://ai.google.dev/gemini-api/docs/models
+      - title: Google Gemini API pricing
+        url: https://ai.google.dev/gemini-api/docs/pricing
+      - title: Artificial Analysis Intelligence Index v5.1
+        url: https://artificialanalysis.ai/intelligence-index
+  - id: gpt-6-2-sol
+    value_tier: a
+    value_reason: Dependable $2/$10 Codex workhorse with strong caching, though Sonnet 5.6 edges it out at the same price.
+    name: GPT-6.2 Sol
+    provider_id: openai
+    tier: s
+    rank: 4
+    verdict: >-
+      OpenAI's fast mid-tier workhorse that replaces GPT-6.1 Sol with stronger repository completion
+      rates at a quarter of Astra's API cost.
     best_for:
       - Daily repository work
       - Terminal execution
-      - Difficult debugging
-      - Multi-agent planning
+      - Debugging and test iteration
+      - Multi-agent Codex sub-tasks
     strengths:
-      - Solid 52 score on Artificial Analysis Intelligence Index v4.3.2 at high velocity
-      - Strong across DeepSWE and Terminal-Bench
-      - Fast and materially cheaper than Astra
-      - Excellent Codex integration
+      - Scores 54 on Artificial Analysis Intelligence Index v5.1 (max effort)
+      - Fast and 4x cheaper than GPT-6.3 Astra ($2/$10, $0.10 cached)
+      - Reliable Codex CLI integration
+      - 1.05M-token context window
     weaknesses:
-      - Below Astra on the hardest architectural tasks
-      - Long prompts above 272K use higher API rates
+      - Trails Sonnet 5.6 on v5.1 at the same $2/$10 price point
+      - Prompts over 272K tokens trigger higher long-context rates
       - Closed weights
     context_window: 1050000
     api_available: true
@@ -340,80 +392,330 @@ models:
       input_per_million: 2
       cached_input_per_million: 0.1
       output_per_million: 10
-      effective_date: "2026-10-28"
-    last_verified: "2026-10-28"
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: OpenAI GPT-6.1 Sol documentation
-        url: https://developers.openai.com/api/docs/models/gpt-6.1-sol
-      - title: Artificial Analysis Intelligence Index v4.3.2
+      - title: OpenAI API models documentation
+        url: https://developers.openai.com/api/docs/models
+      - title: OpenAI API pricing
+        url: https://developers.openai.com/api/docs/pricing
+      - title: Artificial Analysis Intelligence Index v5.1
         url: https://artificialanalysis.ai/intelligence-index
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: kimi-k3
+  - id: kimi-k3-1-pro
     value_tier: a
-    value_reason: Open-weight frontier capability, though hosted pricing remains substantial.
-    name: Kimi K3
+    value_reason: Top open-weight coding capability with lower $2/$10 pricing than K3, though still mid-priced.
+    name: Kimi K3.1 Pro
     provider_id: moonshot
-    tier: s
-    rank: 4
-    verdict: The leading open-weight frontier coding model with unusually broad long-horizon strength.
+    tier: a
+    rank: 1
+    verdict: >-
+      The strongest open-weight coding flagship, advancing Kimi K3 on coding and long-horizon tasks
+      while cutting standard API pricing to $2/$10.
     best_for:
-      - Open-weight agent stacks
-      - Long-horizon coding
-      - Terminal automation
+      - Open-weight frontier agent stacks
+      - Long-horizon repository coding
+      - Multimodal technical tasks
       - Large-codebase analysis
     strengths:
-      - Excellent DeepSWE and Terminal-Bench results
-      - Strong FrontierSWE and SWE-Marathon performance
-      - One-million-token context
-      - Downloadable weights
+      - Leading open-weight score (~43) on Artificial Analysis Intelligence Index v5.1
+      - Standard API dropped to $2/$10 with $0.20 cached reads
+      - One-million-token context with native vision and video
+      - Downloadable weights hosted across multiple inference providers
     weaknesses:
-      - Very large deployment footprint
-      - Official results use a strong Kimi Code harness
-      - API output pricing is premium for an open model
+      - Massive 2.8T total / 104B active footprint requires cluster-scale self-hosting
+      - High-speed serving tier doubles cost to $4/$20
+      - Trails closed S/S+ flagships on the hardest multi-file work
     context_window: 1048576
     api_available: true
     open_weights: true
     speed: medium
-    price_level: high
+    price_level: medium
     api_pricing:
       currency: USD
-      input_per_million: 3
-      cached_input_per_million: 0.3
-      output_per_million: 15
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+      input_per_million: 2
+      cached_input_per_million: 0.2
+      output_per_million: 10
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: Kimi K3 official repository and evaluation table
+      - title: Moonshot AI Kimi platform documentation
+        url: https://platform.moonshot.ai/docs/overview
+      - title: Kimi K3 repository
         url: https://github.com/MoonshotAI/Kimi-K3
-      - title: Kimi K3 official pricing
-        url: https://www.kimi.com/resources/kimi-k3-pricing
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: grok-4-5
+      - title: Artificial Analysis Intelligence Index v5.1
+        url: https://artificialanalysis.ai/intelligence-index
+  - id: minimax-m4
+    value_tier: s
+    value_reason: Matches Kimi K3.1 Pro on v5.1 at less than a third of the API price ($0.80/$3.10).
+    name: MiniMax M4
+    provider_id: minimax
+    tier: a
+    rank: 2
+    verdict: >-
+      A high-value 1M-context multimodal agent model that matches top open-weight benchmarks at
+      sub-$1 input pricing.
+    best_for:
+      - Cost-sensitive frontier coding agents
+      - Long-context repository workflows
+      - Multimodal debugging
+      - End-to-end project builds
+    strengths:
+      - Scores 43 on Artificial Analysis Intelligence Index v5.1 (max effort)
+      - Aggressive $0.80/$3.10 API pricing with $0.05 cache reads
+      - One-million-token multimodal context window
+      - Fast throughput across MiniMax API and hosted routers
+    weaknesses:
+      - Public weight download and license remained pending at launch (API-only for now)
+      - Smaller independent harness track record than Claude or OpenAI
+      - High-speed and US-hosted tiers cost roughly 2x base rates
+    context_window: 1000000
+    api_available: true
+    open_weights: false
+    speed: fast
+    price_level: low
+    api_pricing:
+      currency: USD
+      input_per_million: 0.8
+      cached_input_per_million: 0.05
+      output_per_million: 3.1
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: MiniMax pay-as-you-go API pricing
+        url: https://platform.minimax.io/docs/guides/pricing-paygo
+      - title: Artificial Analysis Intelligence Index v5.1
+        url: https://artificialanalysis.ai/intelligence-index
+  - id: glm-5-4
     value_tier: a
-    value_reason: A mid-priced option for terminal and repository work.
-    name: Grok 4.5
-    provider_id: spacexai
-    tier: s
+    value_reason: Freshly open-weighted Loop Transformer with native vision and 1M context at $1.40/$4.40.
+    name: GLM-5.4
+    provider_id: zhipu
+    tier: a
+    rank: 3
+    verdict: >-
+      Z.ai's Loop Transformer flagship (open weights released Dec 23), pairing 1M-token multimodal
+      coding with iterative layer reuse.
+    best_for:
+      - Open-weight multimodal coding agents
+      - UI screenshot and diagram-to-code work
+      - Terminal automation
+      - Long-context repository tasks
+    strengths:
+      - 754B MoE Loop Transformer expands 78 physical layers to 106 effective passes
+      - Open weights published on Hugging Face (Dec 23, 2026) with 1M context and native vision
+      - Broad cloud availability (Z.ai, Bedrock, Mistral Cloud, OpenRouter)
+      - Competitive $1.40/$4.40 API pricing with $0.26 cache reads
+    weaknesses:
+      - Uses a custom GLM-5.4 license rather than permissive MIT
+      - ~780 GB checkpoint requires multi-GPU server hardware to self-host
+      - Trails top closed frontier models on ambiguous architectural design
+    context_window: 1000000
+    api_available: true
+    open_weights: true
+    speed: fast
+    price_level: low
+    api_pricing:
+      currency: USD
+      input_per_million: 1.4
+      cached_input_per_million: 0.26
+      output_per_million: 4.4
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: Z.ai GLM-5.4 model card on Hugging Face
+        url: https://huggingface.co/zai-org/GLM-5.4
+      - title: Z.ai blog and developer platform
+        url: https://z.ai/blog
+      - title: Artificial Analysis Intelligence Index v5.1
+        url: https://artificialanalysis.ai/intelligence-index
+  - id: qwen4-max
+    value_tier: a
+    value_reason: Capable 1M-context multimodal flagship at $1.50/$4.50, though MiniMax M4 undercuts it on price and score.
+    name: Qwen4-Max
+    provider_id: alibaba
+    tier: a
+    rank: 4
+    verdict: >-
+      Alibaba's proprietary Qwen4 flagship (2.4T/71B MoE) delivering solid 1M-token multimodal
+      coding at mid-low API pricing.
+    best_for:
+      - Large-context coding and analysis
+      - Multimodal engineering workflows
+      - Multilingual repositories
+      - Batch processing jobs
+    strengths:
+      - Scores 39 on Artificial Analysis Intelligence Index v5.1
+      - 1M-token context with text, image, and video inputs
+      - Low $0.075/M cache-hit pricing and 50% batch API discounts
+      - Broad Model Studio availability
+    weaknesses:
+      - Closed weights (unlike Qwen4-35B-A3B)
+      - Chain-of-thought reasoning tokens bill at the full output rate
+      - Pricier and slightly behind MiniMax M4 on v5.1
+    context_window: 1000000
+    api_available: true
+    open_weights: false
+    speed: fast
+    price_level: low
+    api_pricing:
+      currency: USD
+      input_per_million: 1.5
+      cached_input_per_million: 0.075
+      output_per_million: 4.5
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: Alibaba Cloud Model Studio pricing
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+      - title: Artificial Analysis Intelligence Index v5.1
+        url: https://artificialanalysis.ai/intelligence-index
+  - id: deepseek-v4-1-flash
+    value_tier: s-plus
+    value_reason: Workhorse builder quality with MIT open weights, 1M context, vision, and $0.15/$0.60 off-peak pricing.
+    name: DeepSeek V4.1 Flash
+    provider_id: deepseek
+    tier: a
     rank: 5
     verdict: >-
-      A fast and cost-efficient frontier coding model with strong terminal and repository
-      performance.
+      The go-to cheap builder model for multi-agent coding loops, pairing 1M context and native
+      vision with ultra-low token costs and MIT weights.
     best_for:
-      - Fast agent loops
-      - Terminal work
-      - SWE tasks
-      - Cost-sensitive frontier use
+      - Parallel builder agents (Orcherd / Vibe / OpenCode)
+      - High-volume implementation and refactoring
+      - Routine bug fixes and test generation
+      - Budget long-context coding
     strengths:
-      - Strong SWE-Bench Pro and Terminal-Bench results
-      - High token efficiency
-      - Fast serving
-      - Competitive API price
+      - Dirt-cheap off-peak pricing ($0.15/$0.60, $0.003 cache hits)
+      - 1M-token context with 384K max output and vision support
+      - MIT-licensed open weights on Hugging Face
+      - Battle-tested as a daily worker under frontier orchestrators
     weaknesses:
-      - DeepSWE 1.1 trails the top agents
-      - CursorBench result carries a contamination caveat
-      - Long-context requests above 200K cost more
+      - Weekday peak hours double API rates ($0.30/$1.20)
+      - Needs strict task scoping and a stronger reviewer for architecture changes
+      - Third-party hosted uptime can fluctuate
+    context_window: 1000000
+    api_available: true
+    open_weights: true
+    speed: very-fast
+    price_level: very-low
+    api_pricing:
+      currency: USD
+      input_per_million: 0.15
+      cached_input_per_million: 0.003
+      output_per_million: 0.6
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: DeepSeek V4.1 Flash official model card
+        url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash
+      - title: DeepSeek API pricing
+        url: https://api-docs.deepseek.com/quick_start/pricing
+  - id: mistral-5-flash
+    value_tier: s
+    value_reason: Strong 422B open-weight MoE with 1M context and native MTP at $0.21/$0.60.
+    name: Mistral 5 Flash
+    provider_id: mistral
+    tier: a
+    rank: 6
+    verdict: >-
+      Mistral and NVIDIA's 422B/24B open-weight MoE built for monorepo agent loops and fast,
+      low-cost coding via Vibe and API.
+    best_for:
+      - Cost-sensitive agentic coding
+      - Monorepo code generation
+      - Mistral Vibe CLI workflows
+      - Self-hosted enterprise clusters
+    strengths:
+      - Very low $0.21/$0.60 API list pricing for a 422B-class model
+      - One-million-token context with vision and bundled MTP
+      - Downloadable open weights jointly pretrained with NVIDIA
+      - Configurable reasoning effort tiers
+    weaknesses:
+      - Custom Mistral 5 Ecosystem Open-Weight License is less permissive than Apache/MIT
+      - Slightly trails DeepSeek V4.1 Flash on some autonomous coding harnesses
+      - Too large for consumer GPUs (use NemoChonk 95B locally instead)
+    context_window: 1000000
+    api_available: true
+    open_weights: true
+    speed: very-fast
+    price_level: very-low
+    api_pricing:
+      currency: USD
+      input_per_million: 0.21
+      cached_input_per_million: null
+      output_per_million: 0.6
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: Mistral 5 Flash (NemoChonk-Flash-422B-A24B) model card
+        url: https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview
+      - title: Mistral AI documentation and pricing
+        url: https://mistral.ai/pricing
+  - id: deepseek-v4-pro
+    value_tier: s
+    value_reason: Strong reasoning and 1M context with MIT weights at $0.66/$1.98 off-peak.
+    name: DeepSeek V4 Pro
+    provider_id: deepseek
+    tier: a
+    rank: 7
+    verdict: >-
+      A low-cost open-weight reasoning model for text-only large-context coding workloads that want
+      more depth than Flash.
+    best_for:
+      - High-volume reasoning loops
+      - Large-context text coding
+      - Parallel workers
+      - Self-hosted clusters
+    strengths:
+      - Low off-peak API price ($0.66/$1.98, $0.022 cache hits)
+      - One-million-token context with 384K max output
+      - MIT-licensed open weights
+      - Strong multilingual coding and math performance
+    weaknesses:
+      - No vision support (unlike V4.1 Flash)
+      - Peak-hour pricing doubles to $1.32/$3.96
+      - Terminal and long-horizon reliability trail frontier closed models
+    context_window: 1000000
+    api_available: true
+    open_weights: true
+    speed: medium
+    price_level: very-low
+    api_pricing:
+      currency: USD
+      input_per_million: 0.66
+      cached_input_per_million: 0.022
+      output_per_million: 1.98
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: DeepSeek V4 Pro official model card
+        url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+      - title: DeepSeek API pricing
+        url: https://api-docs.deepseek.com/quick_start/pricing
+  - id: grok-4-7
+    value_tier: b
+    value_reason: Fast tool execution, but $2/$6 pricing is tough to justify against Sonnet 5.6 and MiniMax M4.
+    name: Grok 4.7
+    provider_id: spacexai
+    tier: a
+    rank: 8
+    verdict: >-
+      xAI's current production coding model for fast tool execution inside Cursor and Grok Build,
+      though newer rivals have pulled ahead on reasoning benchmarks.
+    best_for:
+      - Fast IDE agent loops
+      - Terminal tool execution
+      - Cursor first-party workflows
+      - Rapid prototyping
+    strengths:
+      - Fast serving with tight Cursor / Grok Build integration
+      - 500K-token context window
+      - Competitive $6/M output rate under 200K tokens
+      - Dependable multi-step tool execution
+    weaknesses:
+      - Scores 34 on Artificial Analysis Intelligence Index v5.1, trailing newer $2 peers
+      - Prompts over 200K tokens double the entire request to $4/$12
+      - Closed weights
     context_window: 500000
     api_available: true
     open_weights: false
@@ -422,248 +724,108 @@ models:
     api_pricing:
       currency: USD
       input_per_million: 2
-      cached_input_per_million: 0.3
+      cached_input_per_million: 0.5
       output_per_million: 6
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: SpaceXAI Grok 4.5 model documentation
-        url: https://docs.x.ai/developers/models/grok-4.5
-      - title: SpaceXAI Grok 4.5 launch and coding evaluations
-        url: https://x.ai/news/grok-4-5
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: glm-5-3
-    name: GLM-5.3
-    provider_id: zhipu
+      - title: xAI API models documentation
+        url: https://docs.x.ai/developers/models
+      - title: Artificial Analysis Intelligence Index v5.1
+        url: https://artificialanalysis.ai/intelligence-index
+  - id: gpt-6-1-terra
+    value_tier: a
+    value_reason: Solid $1/$5 mid-budget OpenAI option for scoped fixes, vision, and computer use.
+    name: GPT-6.1 Terra
+    provider_id: openai
     tier: a
-    rank: 1
-    verdict: >-
-      The leading open-weight general agent model for million-token terminal automation and rapid
-      repository loops.
+    rank: 9
+    verdict: A fast mid-tier OpenAI model tuned for scoped code fixes, visual reasoning, and computer-use tasks.
     best_for:
-      - Open-weight coding agents
-      - Terminal automation
-      - Self-hosted long context
-      - Fast agent loops
+      - Scoped code fixes
+      - Visual UI debugging
+      - Computer-use automation
+      - Mid-budget Codex subagents
     strengths:
-      - Exceptional responsiveness and practical coding tone
-      - One-million-token context window
-      - MIT-licensed open weights
-      - Strong tool use across CLI coding harnesses
+      - Tool calling and hosted shell integration
+      - 1.05M-token context window
+      - Half the API cost of GPT-6.2 Sol ($1/$5, $0.05 cached)
     weaknesses:
-      - Trails closed frontier models on subtle ambiguous design
-      - Requires high-end local hardware for million-token inference
-      - Official hosted API list pricing varies by region
-    context_window: 1000000
+      - Less capable on hard architectural coding than Astra or Sol
+      - Prompts over 272K trigger higher rates
+      - Closed weights
+    context_window: 1050000
     api_available: true
-    open_weights: true
+    open_weights: false
     speed: fast
     price_level: low
-    api_pricing: null
-    last_verified: "2026-10-14"
-    sources:
-      - title: Z.ai GLM-5.3 release
-        url: https://z.ai/blog/glm-5.3
-      - title: GLM-5.3 official model card
-        url: https://huggingface.co/zai-org/GLM-5.3
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: glm-5-3-flash
-    value_tier: s
-    value_reason: Low-cost, fast agent work with open weights.
-    name: GLM-5.3 Flash
-    provider_id: zhipu
-    tier: a
-    rank: 2
-    verdict: >-
-      A delightfully responsive open-weight agent model with high token generation speed and
-      dependable practical tool execution.
-    best_for:
-      - High-speed agent loops
-      - Lightweight repository refactoring
-      - Open-weight subagents
-      - Routine coding tasks
-    strengths:
-      - >-
-        Standout score of 42 on Artificial Analysis Intelligence Index v4.3.2 (ahead of Gemini 3.8
-        Flash)
-      - Very fast generation speed
-      - One-million-token context window
-      - MIT-licensed open weights
-    weaknesses:
-      - Trails dense flagship models on complex architectural reasoning
-      - Can take subtle shortcuts on deeply ambiguous tasks
-    context_window: 1000000
-    api_available: true
-    open_weights: true
-    speed: very-fast
-    price_level: very-low
     api_pricing:
       currency: USD
-      input_per_million: 0.1
-      cached_input_per_million: 0.01
-      output_per_million: 0.5
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
-    sources:
-      - title: Z.ai GLM-5.3 Flash release
-        url: https://z.ai/blog/glm-5.3
-      - title: GLM-5.3 Flash official model card
-        url: https://huggingface.co/zai-org/GLM-5.3-Flash
-      - title: Artificial Analysis Intelligence Index v4.3.2
-        url: https://artificialanalysis.ai/intelligence-index
-  - id: deepseek-v4-pro
-    value_tier: s-plus
-    value_reason: Strong agent work for a low listed API price.
-    name: DeepSeek V4 Pro
-    provider_id: deepseek
-    tier: a
-    rank: 3
-    verdict: >-
-      An exceptionally cheap open-weight agent model for large-context workloads that do not require
-      frontier reliability.
-    best_for:
-      - High-volume agent loops
-      - Large-context coding
-      - Parallel workers
-      - Self-hosting
-    strengths:
-      - Extremely low API price
-      - One-million-token context
-      - MIT-licensed weights
-      - Strong tool and multilingual coding results
-    weaknesses:
-      - Terminal and long-horizon reliability trail frontier models
-      - Preview-series evidence is mostly provider-run
-      - Large local deployment requirements
-    context_window: 1000000
-    api_available: true
-    open_weights: true
-    speed: medium
-    price_level: very-low
-    api_pricing:
-      currency: USD
-      input_per_million: 0.435
-      cached_input_per_million: 0.003625
-      output_per_million: 0.87
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
-    sources:
-      - title: DeepSeek V4 Pro official model card
-        url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
-      - title: DeepSeek V4 API pricing
-        url: https://api-docs.deepseek.com/quick_start/pricing
-  - id: qwen3-8-flash-next
-    value_tier: s
-    value_reason: A low-cost open-weight option for agent loops and local use.
-    name: Qwen3.8-Flash-Next
-    provider_id: alibaba
-    tier: a
-    rank: 4
-    verdict: An agile 125B MoE that excels in sparse agent loops, systems programming, and local execution.
-    best_for:
-      - Systems programming and C++
-      - Local and self-hosted agent stacks
-      - Speculative decoding workflows
-      - Fast repository refactoring
-    strengths:
-      - Scores 40 on Artificial Analysis Intelligence Index v4.3.2 on local consumer setups
-      - Runs on consumer GPUs via Strata or llama.cpp sparse offloading
-      - Proven in real-world systems maintenance and upstream PRs
-      - Downloadable open weights
-    weaknesses:
-      - Large total parameter footprint (125B) requires fast storage or RAM
-      - Context scaling past 64K requires careful KV cache quantization
-      - Trails frontier closed models on ambiguous high-level system design
-    context_window: 131072
-    api_available: true
-    open_weights: true
-    speed: fast
-    price_level: very-low
-    api_pricing:
-      currency: USD
-      input_per_million: 0.35
+      input_per_million: 1
       cached_input_per_million: 0.05
-      output_per_million: 1.4
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+      output_per_million: 5
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: Qwen3.8-Flash-Next official model card
-        url: https://huggingface.co/Qwen/Qwen3.8-Flash-Next
-      - title: Alibaba Cloud Model Studio pricing
-        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-      - title: Artificial Analysis Intelligence Index v4.3.2
-        url: https://artificialanalysis.ai/intelligence-index
-  - id: minimax-m2-7
-    value_tier: a
-    value_reason: Low-cost coding and debugging with a smaller evaluation record.
-    name: MiniMax M2.7
-    provider_id: minimax
+      - title: OpenAI GPT-6.1 Terra documentation
+        url: https://developers.openai.com/api/docs/models/gpt-6.1-terra
+      - title: OpenAI model selection guide
+        url: https://developers.openai.com/api/docs/guides/model-selection
+  - id: nemotron-3-5-super-vl-120b
+    name: Nemotron 3.5 Super VL 120B
+    provider_id: nvidia
     tier: a
-    rank: 5
+    rank: 10
     verdict: >-
-      A fast low-cost open-weight model for coding agents, especially debugging and end-to-end
-      project work.
+      A hosted NVIDIA NIM fallback for long-context, multimodal coding when the primary
+      subscriptions rate-limit.
     best_for:
-      - Budget coding agents
-      - Bug investigation
-      - Project generation
-      - Tool-heavy workflows
+      - Hosted fallback during subscription rate limits
+      - Million-token document and codebase ingestion
+      - Vision-language reasoning and tool use
     strengths:
-      - Very low API cost
-      - Strong SWE-Bench Pro result
-      - Fast high-throughput option
-      - Downloadable weights
+      - 120B total / 12B active hybrid Mamba-2 and MoE architecture
+      - Up to 1M tokens of context with a C-RADIO vision encoder
+      - Downloadable BF16 and NVFP4 weights with native MTP support
     weaknesses:
-      - Independent long-horizon evidence is limited
-      - Custom model license is more restrictive than MIT
-      - Context documentation varies by serving route
-    context_window: 204800
+      - NVIDIA labels the hosted endpoint early access; expect rate limits and no SLA
+      - Not benchmarked on Yeti; local deployment needs substantial memory
+      - OpenMDW-1.1 has different terms from Apache-2.0
+    context_window: 1000000
     api_available: true
     open_weights: true
-    speed: fast
-    price_level: very-low
-    api_pricing:
-      currency: USD
-      input_per_million: 0.3
-      cached_input_per_million: 0.06
-      output_per_million: 1.2
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+    speed: unknown
+    price_level: unknown
+    api_pricing: null
+    last_verified: "2026-12-23"
     sources:
-      - title: MiniMax M2.7 official model page
-        url: https://www.minimax.io/models/text/m27
-      - title: MiniMax text generation documentation
-        url: https://platform.minimax.io/docs/guides/text-generation
-      - title: MiniMax pay-as-you-go pricing
-        url: https://platform.minimax.io/docs/guides/pricing-paygo
-      - title: MiniMax M2.7 official repository
-        url: https://github.com/MiniMax-AI/MiniMax-M2.7
+      - title: NVIDIA Nemotron 3.5 Super VL 120B model card
+        url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+      - title: NVIDIA NIM hosted endpoint
+        url: https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b
   - id: gpt-6-luna
     value_tier: s-plus
-    value_reason: Low-cost, fast model suited to focused and parallel tasks.
+    value_reason: Ultra-cheap ($0.10/$0.50), fast 1.05M-context workhorse for parallel subagents and background runs.
     name: GPT-6 Luna
     provider_id: openai
     tier: b
     rank: 1
     verdict: >-
-      The premier ultra-low-cost workhorse for parallel subagents, tests, linting, and high-volume
+      OpenAI's ultra-low-cost workhorse for parallel subagents, tests, linting, and high-volume
       background tasks.
     best_for:
       - Routine implementation
-      - Test generation
+      - Test and lint generation
       - Parallel subagents
       - Background automations
     strengths:
-      - Strong DeepSWE and Terminal-Bench results
-      - Very fast
-      - Exceptional post-cut API pricing
-      - Full Codex tool stack
+      - Very fast generation
+      - $0.10/$0.50 standard pricing with $0.01 cache reads
+      - Full Codex tool stack and 1.05M context
     weaknesses:
-      - Less dependable on ambiguous multi-file design
-      - Lower CursorBench score than frontier models
-      - Long prompts above 272K use higher API rates
+      - Less dependable on ambiguous multi-file architecture
+      - Long prompts over 272K use higher API rates
+      - Closed weights
     context_window: 1050000
     api_available: true
     open_weights: false
@@ -674,39 +836,77 @@ models:
       input_per_million: 0.1
       cached_input_per_million: 0.01
       output_per_million: 0.5
-      effective_date: "2026-10-28"
-    last_verified: "2026-10-28"
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
       - title: OpenAI GPT-6 Luna documentation
         url: https://developers.openai.com/api/docs/models/gpt-6-luna
-      - title: OpenAI pricing and model overview
-        url: https://openai.com/index/gpt-6/
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: deepseek-v4-flash
+      - title: OpenAI API pricing
+        url: https://developers.openai.com/api/docs/pricing
+  - id: claude-haiku-5-5
     value_tier: s-plus
-    value_reason: Very low listed API price for repetitive fixes and parallel work.
-    name: DeepSeek V4 Flash
-    provider_id: deepseek
+    value_reason: Massive price cut to $0.10/$0.50 (<=100K) makes Haiku a top-tier cheap router and subagent.
+    name: Claude Haiku 5.5
+    provider_id: anthropic
     tier: b
     rank: 2
     verdict: >-
-      An excellent ultra-cheap workhorse for repetitive fixes, parallel agents, and high-throughput
-      coding.
+      Anthropic's ultra-fast lightweight agent, now priced at $0.10/$0.50 under 100K tokens for
+      routing, tests, and rapid subagent loops.
     best_for:
-      - Parallel coding agents
-      - Routine fixes
-      - Test and lint work
-      - High-volume API use
+      - Fast subagent loops
+      - Routing and classification
+      - Test generation and lint fixes
+      - Structured tool calling
     strengths:
-      - Extremely low token prices
-      - Very high concurrency
-      - One-million-token context
-      - MIT-licensed weights
+      - Very fast response times
+      - Slashed to $0.10/$0.50 ($0.01 cached) on prompts up to 100K tokens
+      - Reliable structured tool calling in Claude Code
+      - 500K-token context window
     weaknesses:
-      - Lower terminal reliability than top agents
-      - Provider-run evaluations dominate the evidence
-      - Novel architecture work needs stronger oversight
+      - Prompts over 100K jump 5x to $0.50/$2.50
+      - Not built for sustained multi-file architecture refactoring
+      - Closed weights
+    context_window: 500000
+    api_available: true
+    open_weights: false
+    speed: very-fast
+    price_level: very-low
+    api_pricing:
+      currency: USD
+      input_per_million: 0.1
+      cached_input_per_million: 0.01
+      output_per_million: 0.5
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
+    sources:
+      - title: Anthropic Claude models overview
+        url: https://platform.claude.com/docs/en/about-claude/models/overview
+      - title: Anthropic pricing documentation
+        url: https://platform.claude.com/docs/en/about-claude/pricing
+  - id: glm-5-3-flash
+    value_tier: s
+    value_reason: Fast, MIT-licensed 1M-context agent workhorse at $0.10/$0.50.
+    name: GLM-5.3 Flash
+    provider_id: zhipu
+    tier: b
+    rank: 3
+    verdict: >-
+      A responsive, MIT-licensed open-weight flash model for high-volume grunt work, rapid CLI
+      loops, and free-tier fallbacks.
+    best_for:
+      - High-speed agent loops
+      - Bounded grunt tasks
+      - Open-weight subagents
+      - Fallback routing
+    strengths:
+      - Very fast generation speed at $0.10/$0.50 ($0.01 cached)
+      - One-million-token context window
+      - MIT-licensed open weights
+      - Widely available on free/cheap endpoints (OpenCode Zen, Z.ai)
+    weaknesses:
+      - Trails GLM-5.4 and dense flagships on subtle multi-file reasoning
+      - Can take shortcuts on ambiguous specs
     context_window: 1000000
     api_available: true
     open_weights: true
@@ -714,353 +914,817 @@ models:
     price_level: very-low
     api_pricing:
       currency: USD
-      input_per_million: 0.14
-      cached_input_per_million: 0.0028
-      output_per_million: 0.28
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+      input_per_million: 0.1
+      cached_input_per_million: 0.01
+      output_per_million: 0.5
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: DeepSeek V4 Flash official model card and evaluations
-        url: https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash
-      - title: DeepSeek V4 API pricing
-        url: https://api-docs.deepseek.com/quick_start/pricing
-  - id: claude-haiku-5-5
+      - title: GLM-5.3 Flash official model card
+        url: https://huggingface.co/zai-org/GLM-5.3-Flash
+      - title: Z.ai GLM-5.3 release
+        url: https://z.ai/blog/glm-5.3
+  - id: gemini-4-hydrogen
     value_tier: a
-    value_reason: A fast option for routing and smaller coding tasks.
-    name: Claude Haiku 5.5
-    provider_id: anthropic
+    value_reason: Fast 1M-context Gemini 4 tier, though $1.50/$7.50 is pricier than Flash-class rivals.
+    name: Gemini 4 Hydrogen
+    provider_id: google
     tier: b
-    rank: 3
+    rank: 4
     verdict: >-
-      An ultra-fast, capable lightweight agent for routing, tests, linting, and rapid subagent
-      iteration.
+      The lighter, faster Gemini 4 tier for everyday coding and high-frequency multimodal tasks
+      within Google's ecosystem.
     best_for:
-      - Fast subagent loops
-      - Routing and orchestration
-      - Test generation and lint fixes
-      - Cost-sensitive tool calling
+      - Everyday coding loops
+      - Multimodal extraction and triage
+      - Fast Google AI Studio iteration
+      - High-context lightweight agents
     strengths:
-      - Very fast response times
-      - 500K context window
-      - Reliable structured tool calling
-      - Low API cost for Anthropic models
+      - Unified 1M-token multimodal context window
+      - Faster and half the price of Gemini 4 Neon ($1.50/$7.50)
+      - Strong integration with Google Cloud and Antigravity
     weaknesses:
-      - Trails frontier models on sustained multi-file repository refactoring
-      - Not intended for complex architectural decisions
+      - Much pricier per token than DeepSeek V4.1 Flash, GPT-6 Luna, or Haiku 5.5
+      - Thinking tokens count toward output billing
       - Closed weights
-    context_window: 500000
+    context_window: 1048576
     api_available: true
     open_weights: false
     speed: very-fast
     price_level: low
     api_pricing:
       currency: USD
-      input_per_million: 1
-      cached_input_per_million: 0.1
-      output_per_million: 5
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+      input_per_million: 1.5
+      cached_input_per_million: null
+      output_per_million: 7.5
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: Anthropic Claude Haiku 5.5 documentation
-        url: https://platform.claude.com/docs/en/about-claude/models/whats-new-haiku-5-5
-      - title: Anthropic model overview and pricing
-        url: https://platform.claude.com/docs/en/about-claude/models/overview
-  - id: muse-spark-1-2
-    value_tier: b
-    value_reason: Low-cost workhorse with limited independent validation.
-    name: Muse Spark 1.2
-    provider_id: meta
-    tier: b
-    rank: 4
-    verdict: >-
-      A promising low-cost coding workhorse, but its new version needs broader independent
-      long-horizon validation.
-    best_for:
-      - Muse Code workflows
-      - Multi-agent coding
-      - Cost-sensitive API use
-      - Multimodal development tasks
-    strengths:
-      - Aggressive API pricing
-      - Purpose-built coding agent integration
-      - Multi-agent execution
-      - Strong predecessor terminal results
-    weaknesses:
-      - Released too recently for broad independent 1.2 results
-      - API and Muse Code remain beta or preview offerings
-      - Official version-specific documentation is incomplete
-    context_window: null
-    api_available: false
-    open_weights: false
-    speed: fast
-    price_level: low
-    api_pricing:
-      currency: USD
-      input_per_million: 1.25
-      cached_input_per_million: 0.15
-      output_per_million: 4.25
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
-    sources:
-      - title: Meta Model API and Muse Spark benchmarks
-        url: https://ai.meta.com/llama
-      - title: Meta Muse Spark overview
-        url: https://ai.meta.com/blog/introducing-muse-spark-msl/
-      - title: Reuters Muse Spark 1.2 and Muse Code launch report
-        url: https://www.reuters.com/technology/meta-launches-new-ai-coding-tool-powered-by-muse-spark-12-2026-08-05/
-  - id: qwen3-8-27b
-    value_tier: a
-    value_reason: Useful local model when hardware and privacy matter.
-    name: Qwen3.8-27B
-    provider_id: alibaba
+      - title: Google Gemini API models documentation
+        url: https://ai.google.dev/gemini-api/docs/models
+      - title: Google Gemini API pricing
+        url: https://ai.google.dev/gemini-api/docs/pricing
+  - id: minimax-m3-1-flash
+    value_tier: s
+    value_reason: Open-weight 1M-context flash model at $0.15/$0.60 with $0.015 cache reads.
+    name: MiniMax M3.1 Flash
+    provider_id: minimax
     tier: b
     rank: 5
     verdict: >-
-      A practical 27B dense open-weight model for local coding assistants and private repository
-      work.
+      A fast, low-cost open-weight companion to MiniMax M4 built for high-throughput agent runs and
+      routine coding.
     best_for:
-      - Local coding assistants
-      - Private repository work
-      - Single-GPU agent loops
-      - Self-hosted tooling
+      - High-throughput subagents
+      - Budget long-context coding
+      - Routine fixes and scripts
+      - Tool-heavy loops
     strengths:
-      - Scores 34 on Artificial Analysis Intelligence Index v4.3.2 for a dense local model
-      - Manageable 27B dense footprint
-      - 262K context window
-      - Strong community tooling and quant support
+      - Low $0.15/$0.60 API pricing with $0.015 cache reads
+      - One-million-token context window
+      - Downloadable open weights
     weaknesses:
-      - Trails frontier agents on multi-turn long-horizon tasks
-      - Slower than MoE models of equivalent active size
-      - Needs at least 20GB-24GB VRAM for full unquantized weights
-    context_window: 262144
+      - Smaller independent benchmark record than DeepSeek V4.1 Flash
+      - Trails M4 on deep debugging and complex refactors
+    context_window: 1000000
     api_available: true
     open_weights: true
-    speed: medium
-    price_level: low
+    speed: very-fast
+    price_level: very-low
     api_pricing:
       currency: USD
-      input_per_million: 0.6
-      cached_input_per_million: null
-      output_per_million: 3.6
-      effective_date: "2026-10-14"
-    last_verified: "2026-10-14"
+      input_per_million: 0.15
+      cached_input_per_million: 0.015
+      output_per_million: 0.6
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: Qwen3.8-27B official model card
-        url: https://huggingface.co/Qwen/Qwen3.8-27B
-      - title: Alibaba Cloud Qwen3.8-27B documentation
-        url: https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b
-      - title: Alibaba Cloud Model Studio pricing
-        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-      - title: Artificial Analysis Intelligence Index v4.3.2
-        url: https://artificialanalysis.ai/intelligence-index
-  - id: gemini-4-argon
-    name: Gemini 4 Argon
-    provider_id: google
-    tier: s
+      - title: MiniMax pay-as-you-go API pricing
+        url: https://platform.minimax.io/docs/guides/pricing-paygo
+  - id: qwen4-35b-a3b
+    value_tier: s-plus
+    value_reason: Rock-bottom $0.06/$0.36 API pricing plus best-in-class consumer local inference with Apache-2.0 weights.
+    name: Qwen4-35B-A3B
+    provider_id: alibaba
+    tier: b
     rank: 6
-    verdict: Google’s flagship model for complex coding and long-running agent tasks.
+    verdict: >-
+      Apache-2.0 sparse MoE (3B active) that bridges ultra-cheap cloud APIs ($0.06/$0.36) and
+      225+ tok/s local coding on a single 12 GB GPU.
     best_for:
-      - Complex software engineering
-      - Long-context work
-      - Multi-step agents
+      - Local consumer-GPU coding agents
+      - Ultra-cheap hosted subagents
+      - Private repository assistants
+      - Fast multimodal and smart-home loops
     strengths:
-      - Unified 1M-token context
-      - Long output generation
-      - Available in Gemini API
+      - Rock-bottom $0.06/$0.36 Model Studio pricing ($0.003 cache hits)
+      - Apache-2.0 open weights with 1M native context and vision
+      - Runs at 225.1 tok/s sampled on an RTX 4070 12 GB via Strata + NVMe PLE
+      - Configurable reasoning effort per request
     weaknesses:
-      - Closed weights
-      - New release with limited independent track record
-      - Introductory API pricing expires November 30
+      - High output-token verbosity on hard reasoning tasks compared to frontier models
+      - Trails dense flagships on subtle multi-file architecture
     context_window: 1048576
     api_available: true
-    open_weights: false
-    speed: unknown
-    price_level: high
-    api_pricing: null
-    last_verified: "2026-10-28"
-    sources:
-      - title: Google Gemini 4 Argon API documentation and pricing
-        url: https://ai.google.dev/gemini-api/docs/latest-model
-  - id: gpt-6-1-terra
-    value_tier: s
-    value_reason: Low API cost for scoped fixes, visual reasoning and computer use.
-    name: GPT-6.1 Terra
-    provider_id: openai
-    tier: a
-    rank: 6
-    verdict: A fast model for scoped code fixes and visual or computer-use tasks.
-    best_for:
-      - Scoped code fixes
-      - Visual reasoning
-      - Computer use
-    strengths:
-      - Tool calling and hosted shell
-      - 1.05M-token context
-      - Lower API cost than Sol
-    weaknesses:
-      - Less focused on difficult coding than Astra or Sol
-      - Closed weights
-    context_window: 1050000
-    api_available: true
-    open_weights: false
-    speed: fast
-    price_level: medium
+    open_weights: true
+    speed: very-fast
+    price_level: very-low
     api_pricing:
       currency: USD
-      input_per_million: 1
-      cached_input_per_million: 0.05
-      output_per_million: 5
-      effective_date: "2026-10-28"
-    last_verified: "2026-10-28"
+      input_per_million: 0.06
+      cached_input_per_million: 0.003
+      output_per_million: 0.36
+      effective_date: "2026-12-23"
+    last_verified: "2026-12-23"
     sources:
-      - title: OpenAI GPT-6.1 Terra documentation
-        url: https://developers.openai.com/api/docs/models/gpt-6.1-terra
-      - title: OpenAI model selection
-        url: https://developers.openai.com/api/docs/guides/model-selection
-services:
-  - id: chatgpt-plus
+      - title: Qwen4-35B-A3B official model card
+        url: https://huggingface.co/Qwen/Qwen4-35B-A3B
+      - title: L3MS live dashboard data (generated 2026-12-23)
+        url: https://l3ms.carteakey.dev/generated-models.js
+      - title: Alibaba Cloud Model Studio pricing
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+local_models:
+  - id: local-qwen4-35b-a3b
+    l3ms_id: qwen4-35b-a3b
+    name: Qwen4-35B-A3B
+    provider_id: alibaba
+    tier: s-plus
+    rank: 1
+    params: 35B / 3B active MoE (+ 20B n-gram embedding + 2B MTP)
+    vram_class: 12 GB VRAM + ~20 GB RAM + 20.3 GB NVMe PLE
+    quant: ISTA-DASLab GSQ-RCO-IQ3_XXS + Q8_0 PLE + DFlash 2 Q4_0 (Strata 0.1.89)
+    measured_speed: >-
+      225.1 tok/s sampled (246.2 greedy), 3,681/3,742 tok/s prefill at 8K/16K,
+      256K context on RTX 4070 12 GB
+    context_window: 262144
+    context_note: 256K measured profile; 1,048,576 native
+    license: Apache-2.0
+    multimodal: true
+    profile_note: Base model has a vision encoder; the current measured L3MS profile is text-only.
+    verdict: >-
+      Fastest all-round local daily driver on a 12 GB GPU and the current L3MS startup preload,
+      with a full Q8_0 lookup table streaming from NVMe.
+    best_for:
+      - Daily local coding and pi agent sessions
+      - Tool-calling and smart-home loops
+      - Long-context local chat at 256K
+      - 12 GB GPUs with NVMe PLE storage
+    strengths:
+      - 225.1 tok/s sampled (246.2 greedy) in the current L3MS run
+      - 20.3 GB Q8_0 PLE table streams from NVMe; live profile uses ~11 GB VRAM and ~20 GB RAM
+      - Apache-2.0 weights with native vision and a 1M-token native context
+    weaknesses:
+      - Reasoning chains can be verbose, reducing the wall-clock benefit of fast decode
+      - Best 12 GB performance needs Strata, NVMe PLE, and DFlash 2 setup
+      - The 225.1 tok/s measurement is for the text-only profile, not vision
+    guide_url: /blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/
+    last_verified: "2026-12-23"
+    sources:
+      - title: Qwen4-35B-A3B official model card
+        url: https://huggingface.co/Qwen/Qwen4-35B-A3B
+      - title: ISTA-DASLab GSQ-RCO GGUF
+        url: https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF
+      - title: L3MS live dashboard data (generated 2026-12-23)
+        url: https://l3ms.carteakey.dev/generated-models.js
+      - title: L3MS Qwen4 Strata 0.1.89 benchmark
+        url: https://github.com/carteakey/l3ms/blob/main/logs/results/qwen4-strata0189-20261222/README.md
+      - title: RTX 4070 12 GB benchmark guide
+        url: https://carteakey.dev/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/
+  - id: local-nemochonk-95b
+    l3ms_id: nemochonk-95b-a7b
+    name: NemoChonk 95B
+    provider_id: mistral
+    tier: s-plus
+    rank: 2
+    params: 95.2B / 6.7B active MoE
+    vram_class: 12 GB VRAM + ~46 GB RAM (text profile)
+    quant: Native MXFP4_MOE (Q8_0 trunk) on MegaChonk v2.1.0
+    measured_speed: 48.6 tok/s decode, 1,037 tok/s prefill at 128K on RTX 4070 12 GB
+    context_window: 131072
+    context_note: 128K measured profile; 1M native
+    license: Mistral 5 Ecosystem Open-Weight License
+    multimodal: true
+    profile_note: Text profile shown; the on-demand vision profile is listed under variants.
+    verdict: >-
+      Highest-intelligence local option that runs at its native 4-bit release precision on a
+      12 GB GPU with enough system RAM, without an additional lossy re-quantization.
+    best_for:
+      - Deep local reasoning and long-document review
+      - Data analysis and defensive security tasks
+      - 128K-context local sessions
+      - 64 GB RAM desktops and Unified Memory Macs
+    strengths:
+      - Native MXFP4 weights avoid a second aggressive quantization pass
+      - Found 8/8 hidden codes at 122K in the current L3MS run
+      - Vision variant streams its encoder on demand, about 2.18 s per 512×512 PNG
+    weaknesses:
+      - Needs ~46 GB RAM for text and ~49.2 GB for vision; speed depends on free RAM
+      - Slower decode than the 30B-class local options
+      - Preview weights and a commercial-use license that needs review
+    variants:
+      - name: NemoChonk 95B-A7B Vision
+        l3ms_id: nemochonk-95b-a7b-vision
+        quant: MXFP4_MOE + mmproj-BF16 with on-demand GPU vision
+        measured_speed: 39.6 tok/s decode, 671.8 tok/s prefill at 128K on RTX 4070 12 GB
+        note: ~49.2 GB RAM measured; the vision encoder is loaded only while reading an image.
+        source_url: https://github.com/carteakey/l3ms/blob/main/logs/results/megachonk-v20-20261221/README.md
+    guide_url: /blog/local-inference/nemochonk-95b-on-an-rtx-4070/
+    last_verified: "2026-12-23"
+    sources:
+      - title: NemoChonk Nano 95B-A7B Preview model card
+        url: https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview
+      - title: AtomicChat MXFP4_MOE GGUF
+        url: https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-GGUF
+      - title: L3MS live dashboard data (generated 2026-12-23)
+        url: https://l3ms.carteakey.dev/generated-models.js
+      - title: L3MS NemoChonk text benchmark
+        url: https://github.com/carteakey/l3ms/blob/main/logs/results/nemochonk-dflash2-20261222/README.md
+      - title: L3MS NemoChonk vision benchmark
+        url: https://github.com/carteakey/l3ms/blob/main/logs/results/megachonk-v20-20261221/README.md
+      - title: RTX 4070 12 GB MegaChonk guide
+        url: https://carteakey.dev/blog/local-inference/nemochonk-95b-on-an-rtx-4070/
+  - id: local-qwen3-8-flash-next
+    l3ms_id: qwen38-flash-next-plat
+    name: Qwen3.8-Flash-Next
+    provider_id: alibaba
     tier: s
-    name: ChatGPT Plus and Codex
-    provider: OpenAI
-    models:
-      - GPT-6 Astra
-      - GPT-6.1 Sol
-      - GPT-6 Luna
-    monthly_price:
-      amount: 20
-      currency: USD
-    usage_summary: >-
-      Steady day-to-day ChatGPT and Codex usage with access to the GPT-6 family; limits vary by
-      model and effort.
-    interfaces:
-      - Web
-      - Desktop
-      - CLI
-      - IDE
-    byok: false
-    best_for: Developers who want strong Codex access at the standard consumer price.
-    limitation: The author's experience is that base usage has worsened, but frequent resets still make Plus worthwhile.
-    last_verified: "2026-10-14"
+    rank: 1
+    params: 125B / 6B active MoE (+ 51B n-gram embedding + 4B MTP)
+    vram_class: 12 GB VRAM + ~39-41 GB RAM + 54.4 GB NVMe PLE
+    quant: Unsloth UD-IQ2_XS + Q8_0 PLE + native Q2_0 MTP (PolyStrata)
+    measured_speed: 76.7 tok/s decode, 1,784 tok/s prefill at 128K on RTX 4070 12 GB
+    context_window: 131072
+    context_note: 128K measured profile; 262,144 native, extensible to 1M
+    license: Qwen Community 1.0
+    multimodal: true
+    profile_note: Text profile shown; the CPU-vision profile is listed under variants.
+    verdict: >-
+      Slower than Qwen4 and Inkling, but still the thorough local pick for hard debugging,
+      Terminal-Bench-style work, and systems code.
+    best_for:
+      - Hard debugging and systems programming
+      - Terminal-heavy local agent tasks
+      - Long-context local reasoning
+      - 64 GB RAM nodes with NVMe PLE storage
+    strengths:
+      - 76.7 tok/s steady decode with a 54.4 GB Q8_0 PLE table on NVMe
+      - Strong published Terminal-Bench, FrontierCode, GPQA, and AA-Briefcase results
+      - CPU-vision variant keeps image encoding out of VRAM
+    weaknesses:
+      - Uses ~39-41 GB system RAM and roughly 95 GB disk in the live profiles
+      - UD-IQ2_XS is an aggressive 2-bit quant; L3MS reports 93.6% top-1 agreement vs FP16
+      - Slower decode than Qwen4-35B-A3B and Inkling 2 Mini
+    variants:
+      - name: Qwen3.8-Flash-Next Plat Vision
+        l3ms_id: qwen38-flash-next-plat-vision
+        quant: Unsloth UD-IQ2_XS + mmproj-F16 with CPU vision
+        measured_speed: 58.0 tok/s decode, 1,800 tok/s prefill at 128K on RTX 4070 12 GB
+        note: ~41 GB RAM measured; image encoding uses CPU rather than GPU VRAM.
+        source_url: https://github.com/carteakey/l3ms/blob/main/bench-models/bench_strata_long_horizon.py
+    guide_url: /blog/local-inference/strata-on-an-rtx-4070/
+    last_verified: "2026-12-23"
     sources:
-      - title: OpenAI ChatGPT Pro tiers
-        url: https://help.openai.com/en/articles/9793128-about-chatgpt-pro-plans
-      - title: OpenAI model availability
-        url: https://openai.com/index/gpt-6/
-      - title: OpenAI Codex rate card
-        url: https://help.openai.com/en/articles/20001106-codex-rate-card
-  - id: chatgpt-pro-5x
+      - title: Qwen3.8-Flash-Next official model card
+        url: https://huggingface.co/Qwen/Qwen3.8-Flash-Next
+      - title: Unsloth Qwen3.8-Flash-Next GGUF
+        url: https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF
+      - title: L3MS live dashboard data (generated 2026-12-23)
+        url: https://l3ms.carteakey.dev/generated-models.js
+      - title: L3MS Strata tuning matrix
+        url: https://github.com/carteakey/l3ms/blob/main/docs/strata-tuning-matrix.md
+      - title: Strata on an RTX 4070 guide
+        url: https://carteakey.dev/blog/local-inference/strata-on-an-rtx-4070/
+  - id: local-muse-glimmer-1-5-30b
+    l3ms_id: muse-glimmer-1.5-30b
+    name: Muse Glimmer 1.5 30B
+    provider_id: meta
+    tier: s
+    rank: 2
+    params: 29.6B dense (including vision encoder)
+    vram_class: 12 GB VRAM (11.6 GB measured) + ~4 GB RAM in the guide setup
+    quant: GSQ-RCO IQ3_XXS + 887 MiB DFlash 2 (Strata Glimmer 0.1.90)
+    measured_speed: >-
+      50.9 tok/s decode and 1,284 tok/s prefill at 53K on RTX 4070 12 GB;
+      51-84 tok/s on short prompts and 35-45 tok/s at 53K in the L3MS summary
+    context_window: 65536
+    context_note: 53K measured / 64K configured; 1M+ native
+    license: Apache-2.0
+    multimodal: true
+    profile_note: Current L3MS profile is text-only; vision has not been fitted on this setup.
+    verdict: >-
+      A token-efficient dense 30B second opinion that fits inside 12 GB VRAM at 3-bit with
+      DFlash 2, while leaving most host RAM untouched; still an early coding evaluation.
+    best_for:
+      - Local second opinions and token-efficient reasoning
+      - 12 GB GPUs with limited system RAM
+      - Fast wall-clock answers with fewer reasoning tokens
+      - Local prose and coding experiments
+    strengths:
+      - Artificial Analysis reports index 31 with 74.5K tokens/task
+      - Leaves most of a 64 GB machine's RAM free compared with offloaded MoE setups
+      - Current L3MS profile reaches 50.9 tok/s at 53K and 51-84 tok/s on short prompts
+    weaknesses:
+      - Early look only; no real-work coding evaluation yet
+      - Leaves roughly 430 MiB VRAM free and slows to ~20 tok/s at 128K in the guide
+      - Current measured profile is text-only
+    guide_url: /blog/local-inference/muse-glimmer-30b-on-an-rtx-4070/
+    last_verified: "2026-12-23"
+    sources:
+      - title: Muse Glimmer 1.5 30B official model card
+        url: https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B
+      - title: ISTA-DASLab GSQ-RCO GGUF
+        url: https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF
+      - title: L3MS live dashboard data (generated 2026-12-23)
+        url: https://l3ms.carteakey.dev/generated-models.js
+      - title: L3MS Muse Glimmer KLD benchmark
+        url: https://github.com/carteakey/l3ms/blob/main/logs/results/muse-glimmer-kld-20261222/README.md
+      - title: RTX 4070 12 GB early-look guide
+        url: https://carteakey.dev/blog/local-inference/muse-glimmer-30b-on-an-rtx-4070/
+      - title: Artificial Analysis Muse Glimmer 1.5 analysis
+        url: https://artificialanalysis.ai/models/muse-glimmer-1-5
+  - id: local-inkling-2-mini
+    l3ms_id: inkling-2-mini
+    name: Inkling 2 Mini
+    provider_id: thinkingmachines
+    tier: s
+    rank: 3
+    params: 26.4B / 3.4B active (5.4B effective with three loop passes)
+    vram_class: 12 GB VRAM + ~6.9 GB RAM
+    quant: GSQ-RCO IQ3_S + DFlash 2 Q8_0 + mmproj-F16 (PolyStrata)
+    measured_speed: >-
+      113 tok/s decode (112.5 edit), 2,379/2,477 tok/s prefill at 2K/8K,
+      256K context on RTX 4070 12 GB
+    context_window: 262144
+    context_note: 256K measured profile; 1M native
+    license: Apache-2.0
+    multimodal: true
+    profile_note: Current profile includes CPU vision with zero VRAM used by the image encoder.
+    verdict: >-
+      A snappy looped MoE for agentic coding, UI/document grounding, and one-shot builds —
+      a close second to Qwen4 when fast edits and low RAM use matter.
+    best_for:
+      - Fast local coding edits and one-shot builds
+      - Document parsing and UI/screen grounding
+      - High-speed long-prompt ingest
+      - 12 GB GPUs that need RAM left for other work
+    strengths:
+      - 113 tok/s decode and 2,477 tok/s prefill in the current L3MS profile
+      - CPU vision encoder adds zero VRAM overhead
+      - Apache-2.0 weights with 1M native context
+      - Produced clean, syntax-valid one-shot builds in the author's local eval
+    weaknesses:
+      - Weak prose voice in the author's style gates
+      - Can drift on long multi-part system instructions at high effort
+      - Uses 11.7 GB VRAM, leaving little headroom on a 12 GB card
+    guide_url: /blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/
+    last_verified: "2026-12-23"
+    sources:
+      - title: Inkling 2 Mini official model card
+        url: https://huggingface.co/thinkingmachines/Inkling-2-Mini
+      - title: ISTA-DASLab GSQ-RCO GGUF
+        url: https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF
+      - title: L3MS live dashboard data (generated 2026-12-23)
+        url: https://l3ms.carteakey.dev/generated-models.js
+      - title: L3MS Inkling quality benchmark
+        url: https://github.com/carteakey/l3ms/blob/main/logs/results/inkling-quality-20261210/README.md
+      - title: RTX 4070 12 GB optimization guide
+        url: https://carteakey.dev/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/
+  - id: local-gemma-4-26b-a4b
+    l3ms_id: gemma-4-26b-qat-mtp
+    name: Gemma 4 26B QAT + MTP
+    provider_id: google
     tier: a
-    name: ChatGPT Pro 5x and Codex
-    provider: OpenAI
-    models:
-      - GPT-6 Astra
-      - GPT-6.1 Sol
-      - GPT-6 Luna
-    monthly_price:
-      amount: 100
-      currency: USD
-    usage_summary: >-
-      Higher ChatGPT and Codex allowances than Plus, including stronger access to demanding GPT-6
-      modes.
-    interfaces:
-      - Web
-      - Desktop
-      - CLI
-      - IDE
-    byok: false
-    best_for: Frequent Codex users who need more headroom without the highest subscription.
-    limitation: Usage remains metered and is lower than the $200 Pro tier.
-    last_verified: "2026-10-14"
+    rank: 1
+    params: 25.2B / 3.8B active MoE
+    vram_class: 12 GB VRAM + ~6.4 GB RAM
+    quant: UD-Q4_K_XL (QAT) + MTP draft on llama.cpp master
+    measured_speed: 100.6 tok/s decode at 128K on RTX 4070 12 GB
+    context_window: 131072
+    context_note: 128K measured profile; 256K native
+    license: Gemma 4 license (Apache-2.0)
+    multimodal: true
+    profile_note: The llama-swap config includes a BF16 image projector; the reported speed run is a text benchmark.
+    verdict: >-
+      A fast, low-fuss multimodal MoE that clears 100 tok/s on 12 GB VRAM without NVMe
+      lookup tables, though newer Qwen4 and Inkling profiles lead on coding agents.
+    best_for:
+      - Simple drop-in 12-16 GB setups
+      - Fast inline completions and chat refactoring
+      - Multimodal text and image prompts
+      - Low-maintenance llama.cpp serving
+    strengths:
+      - 100.6 tok/s steady decode with QAT + MTP in the current L3MS run
+      - No separate SSD lookup table or custom engine fork required
+      - Native text, image, and video support in the base model
+      - Broad GGUF and QAT quant availability
+    weaknesses:
+      - Trails Qwen4-35B-A3B and Inkling 2 Mini on multi-step agentic coding
+      - The 100.6 tok/s result is text-only; vision has a separate memory cost
+      - Smaller 256K native context than 1M-native rivals
+    variants:
+      - name: Gemma 4 26B QAT (baseline)
+        l3ms_id: gemma-4-26b-qat
+        quant: UD-Q4_K_XL (QAT), without MTP drafting
+        measured_speed: 69.0 tok/s decode at 128K on RTX 4070 12 GB
+        note: Baseline control; ~10.5 GB VRAM and ~6 GB RAM measured.
+        source_url: https://github.com/carteakey/l3ms/blob/main/mtp_bench_gemma.py
+    guide_url: /blog/local-inference/gemma-4-26b-qat-mtp/
+    last_verified: "2026-12-23"
     sources:
-      - title: OpenAI ChatGPT Pro tiers
-        url: https://help.openai.com/en/articles/9793128-about-chatgpt-pro-plans
-      - title: OpenAI model availability
-        url: https://openai.com/index/gpt-6/
-      - title: OpenAI Codex rate card
-        url: https://help.openai.com/en/articles/20001106-codex-rate-card
-  - id: chatgpt-pro-20x
+      - title: Gemma 4 26B-A4B official model card
+        url: https://huggingface.co/google/gemma-4-26B-A4B-it
+      - title: Unsloth Gemma 4 26B QAT GGUF
+        url: https://huggingface.co/unsloth/gemma-4-26B-A4B-it-qat-GGUF
+      - title: L3MS live dashboard data (generated 2026-12-23)
+        url: https://l3ms.carteakey.dev/generated-models.js
+      - title: L3MS Gemma MTP benchmark
+        url: https://github.com/carteakey/l3ms/blob/main/mtp_bench_gemma.py
+      - title: Gemma 4 26B QAT + MTP guide
+        url: https://carteakey.dev/blog/local-inference/gemma-4-26b-qat-mtp/
+  - id: local-nemotron-3-5-super-vl-120b
+    name: Nemotron 3.5 Super VL 120B
+    provider_id: nvidia
     tier: a
-    name: ChatGPT Pro 20x and Codex
-    provider: OpenAI
-    models:
-      - GPT-6 Astra
-      - GPT-6.1 Sol
-      - GPT-6 Luna
-    monthly_price:
-      amount: 200
-      currency: USD
-    usage_summary: >-
-      OpenAI's highest individual usage tier with the largest ChatGPT and Codex allowance and access
-      to Astra and Sol Pro modes.
-    interfaces:
-      - Web
-      - Desktop
-      - CLI
-      - IDE
-    byok: false
-    best_for: Power users running sustained high-effort Codex and ChatGPT workloads.
-    limitation: High fixed monthly cost and still subject to abuse guards and plan limits.
-    last_verified: "2026-10-14"
+    rank: 2
+    params: 120B / 12B active (Mamba-2 + MoE)
+    vram_class: 24 GB+ VRAM + 64-96 GB RAM / 96 GB Mac
+    quant: NVFP4 / BF16 + native MTP
+    measured_speed: null
+    context_window: 1000000
+    context_note: 1M native (Mamba-2 hybrid keeps KV light)
+    license: OpenMDW-1.1
+    multimodal: true
+    profile_note: Not in the current L3MS feed; kept as a larger local option. Also used through NVIDIA NIM.
+    verdict: >-
+      A strong 120B hybrid Mamba-MoE for workstation GPUs and large Unified Memory Macs that want
+      long-context reasoning and vision.
+    best_for:
+      - 64-96 GB Unified Memory Macs and multi-GPU workstations
+      - Million-token document and codebase ingestion
+      - Vision-language reasoning and coding
+      - Local or NVIDIA NIM fallback
+    strengths:
+      - Interleaved Mamba-2 + MoE architecture keeps long-context KV memory flat
+      - Native MTP for speculative decoding and configurable reasoning
+      - 1M-token context window with C-RADIO vision encoder
+    weaknesses:
+      - Heavier active footprint than the 12 GB local options
+      - Not measured in the current L3MS feed
+      - OpenMDW-1.1 has different terms from Apache-2.0
+    guide_url: null
+    last_verified: "2026-12-23"
     sources:
-      - title: OpenAI ChatGPT Pro tiers
-        url: https://help.openai.com/en/articles/9793128-about-chatgpt-pro-plans
-      - title: OpenAI GPT-5.6 availability
-        url: https://openai.com/index/gpt-5-6/
-      - title: OpenAI Codex rate card
-        url: https://help.openai.com/en/articles/20001106-codex-rate-card
+      - title: NVIDIA Nemotron 3.5 Super VL 120B model card
+        url: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+      - title: NVIDIA NIM hosted endpoint
+        url: https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b
+  - id: local-gemma-4-31b
+    name: Gemma 4 31B
+    provider_id: google
+    tier: a
+    rank: 3
+    params: 30.7B dense (multimodal)
+    vram_class: 24 GB VRAM or 32 GB+ Unified Memory
+    quant: Q4_K_M / IQ3_XXS GGUF setup options
+    measured_speed: null
+    context_window: 262144
+    context_note: 256K native (tight on 24 GB VRAM)
+    license: Gemma 4 license (Apache-2.0)
+    multimodal: true
+    profile_note: Not in the current L3MS feed; kept for 24 GB+ hardware. Quant choices are setup options, not current measurements.
+    verdict: >-
+      A dependable dense multimodal generalist for 24 GB cards and 32 GB+ Macs, though vision and
+      long contexts quickly squeeze past 24 GB VRAM.
+    best_for:
+      - 24 GB consumer GPUs
+      - 32-64 GB Apple Silicon Macs
+      - Single-shot reasoning and general coding
+      - Teams preferring a dense model over MoE routing
+    strengths:
+      - Clean dense reasoning without MoE offloading complexity
+      - Native text and image inputs
+      - 256K context window
+    weaknesses:
+      - Vision and long context can exceed 24 GB VRAM
+      - Slower token generation than 3-4B active MoE peers
+      - Not measured in the current L3MS feed
+    guide_url: null
+    last_verified: "2026-12-23"
+    sources:
+      - title: Google Gemma 4 31B official model card
+        url: https://huggingface.co/google/gemma-4-31B-it
+  - id: local-qwen4-27b
+    name: Qwen4-27B
+    provider_id: alibaba
+    tier: a
+    rank: 4
+    watchlist: true
+    params: Unverified - no official model card found
+    vram_class: Unverified
+    quant: Unverified
+    measured_speed: null
+    context_window: null
+    context_note: Unverified
+    license: Unverified
+    multimodal: null
+    profile_note: >-
+      Kept by request as a provisional watchlist entry. No official Qwen weights or model card
+      were verifiable on 2026-12-23.
+    verdict: Watchlist only; revisit the tier when official weights and specifications are available.
+    best_for:
+      - Re-evaluation after an official release
+    strengths:
+      - No verified strengths yet
+    weaknesses:
+      - No official weights or model card verified
+      - Hardware, license, context, and performance claims are unverified
+    guide_url: null
+    last_verified: "2026-12-23"
+    sources:
+      - title: Qwen official model organization (no matching card listed on 2026-12-23)
+        url: https://huggingface.co/Qwen
+  - id: local-qwen4-9b
+    name: Qwen4-9B
+    provider_id: alibaba
+    tier: b
+    rank: 1
+    watchlist: true
+    params: Unverified - no official model card found
+    vram_class: Unverified
+    quant: Unverified
+    measured_speed: null
+    context_window: null
+    context_note: Unverified
+    license: Unverified
+    multimodal: null
+    profile_note: >-
+      Kept by request as a provisional watchlist entry. No official Qwen weights or model card
+      were verifiable on 2026-12-23; community previews are not treated as official releases.
+    verdict: Watchlist only; revisit the tier when official weights and specifications are available.
+    best_for:
+      - Re-evaluation after an official release
+    strengths:
+      - No verified strengths yet
+    weaknesses:
+      - No official weights or model card verified
+      - Hardware, license, context, and performance claims are unverified
+    guide_url: null
+    last_verified: "2026-12-23"
+    sources:
+      - title: Qwen official model organization (no matching card listed on 2026-12-23)
+        url: https://huggingface.co/Qwen
+  - id: local-gemma-4-12b
+    name: Gemma 4 12B
+    provider_id: google
+    tier: b
+    rank: 2
+    params: 11.95B dense (multimodal)
+    vram_class: 8-12 GB VRAM or 16 GB laptop
+    quant: UD-Q4_K_XL (QAT) + MTP (historical Yeti profile)
+    measured_speed: null
+    context_window: 262144
+    context_note: 256K native
+    license: Gemma 4 license (Apache-2.0)
+    multimodal: true
+    profile_note: >-
+      Earlier Yeti QAT + MTP measurement: 120.8 tok/s. Retired from the current L3MS feed in
+      July 2026; kept for smaller hardware.
+    verdict: >-
+      A very fast compact multimodal model for laptops and low-VRAM GPUs where instant answers
+      matter more than deep repository reasoning.
+    best_for:
+      - 8-12 GB GPUs and 16 GB laptops
+      - Ultra-fast local chat and quick edits
+      - Lightweight vision and audio tasks
+      - Offline travel coding
+    strengths:
+      - Historical Yeti QAT + MTP measurement reached 120.8 tok/s
+      - Native multimodal support in a compact dense package
+      - Zero offloading or special engine tuning required
+    weaknesses:
+      - Too small for complex multi-step agent loops
+      - Retired from the current Yeti lineup
+      - Not measured in the current L3MS feed
+    guide_url: /blog/local-inference/ultrafast-gemma-4-12b/
+    last_verified: "2026-12-23"
+    sources:
+      - title: Google Gemma 4 12B official model card
+        url: https://huggingface.co/google/gemma-4-12B-it
+      - title: Ultrafast Gemma 4 12B guide
+        url: https://carteakey.dev/blog/local-inference/ultrafast-gemma-4-12b/
+      - title: L3MS dashboard data with archived profiles
+        url: https://l3ms.carteakey.dev/generated-models.js
+  - id: local-gpt-oss-20b
+    name: gpt-oss-20b
+    provider_id: openai
+    tier: b
+    rank: 3
+    params: 21B / 3.6B active MoE
+    vram_class: 12-16 GB VRAM / Unified Memory
+    quant: Native MXFP4
+    measured_speed: null
+    context_window: 131072
+    context_note: 128K native
+    license: Apache-2.0
+    multimodal: false
+    profile_note: Not in the current L3MS feed; kept as an earlier local option for 16 GB hardware.
+    verdict: >-
+      OpenAI's compact open-weight MoE for offline scripting and tool use, though newer 30B-class
+      models outpace it.
+    best_for:
+      - 16 GB laptops and single-GPU rigs
+      - Offline scripting and structured tool calls
+      - Apache-2.0 OpenAI-style instruction following
+    strengths:
+      - Native MXFP4 quantization fits within 16 GB memory
+      - Permissive Apache-2.0 license
+      - 128K context window
+    weaknesses:
+      - Text-only and behind the current 30B-class local models on coding
+      - Larger sibling gpt-oss-120b requires 80 GB datacenter GPUs or heavy offloading
+      - Not measured in the current L3MS feed
+    guide_url: null
+    last_verified: "2026-12-23"
+    sources:
+      - title: OpenAI gpt-oss-20b model card
+        url: https://huggingface.co/openai/gpt-oss-20b
+      - title: OpenAI gpt-oss-20b model configuration
+        url: https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json
+  - id: local-humanizer-12b
+    l3ms_id: humanizer-12b
+    name: Humanizer 12B
+    provider_id: jialinyyzz
+    tier: b
+    rank: 4
+    params: 12B dense (fine-tuned from Gemma 4 12B)
+    vram_class: 12 GB VRAM (10.5 GB measured, full GPU offload)
+    quant: Q6_K on llama.cpp master
+    measured_speed: 29.4 tok/s decode, 560 tok/s prefill at 8K on RTX 4070 12 GB
+    context_window: 8192
+    context_note: 8K total for instruction, draft, and rewrite
+    license: Apache-2.0
+    multimodal: false
+    verdict: >-
+      A specialized local rewriter for turning AI drafts into natural prose while preserving
+      facts and numbers; it is not a coding or agent model.
+    best_for:
+      - Local prose rewriting and cleanup
+      - Fact-preserving edit passes
+      - English and Chinese drafts
+      - Offline writing workflows
+    strengths:
+      - Fits fully in VRAM at 29.4 tok/s in the current L3MS run
+      - Apache-2.0 weights with Q6_K and smaller GGUF options
+      - Model card provides explicit prompt, sampling, and fact-check guidance
+    weaknesses:
+      - Not a coding model or a general-purpose agent
+      - Only 8K context shared by the instruction, draft, and rewrite
+      - Fact-check flags remain possible; review numbers, dates, and names
+    guide_url: https://huggingface.co/jialinyyzz/humanizer
+    last_verified: "2026-12-23"
+    sources:
+      - title: Humanizer 12B official model card
+        url: https://huggingface.co/jialinyyzz/humanizer
+      - title: L3MS live dashboard data (generated 2026-12-23)
+        url: https://l3ms.carteakey.dev/generated-models.js
+      - title: L3MS Humanizer benchmark script
+        url: https://github.com/carteakey/l3ms/blob/main/bench-models/bench-llama-humanizer.sh
+services:
   - id: claude-pro
     tier: s
     name: Claude Pro with Claude Code
     provider: Anthropic
     models:
-      - Claude Fable 5.1
-      - Claude Opus 5.5
-      - Claude Sonnet 5.5
+      - Claude Opus 5.6
+      - Claude Sonnet 5.6
+      - Claude Fable 5.2
       - Claude Haiku 5.5
     monthly_price:
       amount: 20
       currency: USD
     usage_summary: >-
       Includes Claude Code and the full Claude workspace with a rolling five-hour usage window and
-      additional weekly limits.
+      additional weekly limits ($17/mo billed annually).
     interfaces:
       - Web
       - Desktop
       - CLI
       - IDE
     byok: false
-    best_for: Regular developers who prefer Claude Code and can work within standard limits.
-    limitation: Web, desktop, and Claude Code draw from the same usage pool.
-    last_verified: "2026-10-14"
+    best_for: Developers who want Claude Code with Opus 5.6 and Sonnet 5.6 at the $20 consumer tier.
+    limitation: Web, desktop, and Claude Code draw from the same shared usage pool.
+    last_verified: "2026-12-23"
     sources:
       - title: Claude pricing
         url: https://claude.com/pricing
       - title: Claude Code product
         url: https://claude.com/product/claude-code
-  - id: claude-max-5x
-    tier: a
-    name: Claude Max 5x with Claude Code
-    provider: Anthropic
+  - id: chatgpt-plus
+    tier: s
+    name: ChatGPT Plus and Codex
+    provider: OpenAI
     models:
-      - Claude Fable 5.1
-      - Claude Opus 5.5
-      - Claude Sonnet 5.5
-      - Claude Haiku 5.5
+      - GPT-6.3 Astra
+      - GPT-6.2 Sol
+      - GPT-6 Luna
     monthly_price:
-      amount: 100
+      amount: 20
       currency: USD
     usage_summary: >-
-      Provides five times the Pro capacity per session, higher output limits, and priority access
-      during busy periods.
+      Steady day-to-day ChatGPT and Codex CLI/IDE access across the GPT-6 family with frequent
+      resets; limits vary by model and reasoning effort.
     interfaces:
       - Web
       - Desktop
       - CLI
       - IDE
     byok: false
-    best_for: Frequent Claude Code users who need longer uninterrupted sessions.
-    limitation: Weekly caps still apply and Fable can consume usage credits quickly.
-    last_verified: "2026-10-14"
+    best_for: Developers who want strong Codex access and a second frontier perspective at $20/month.
+    limitation: Base usage allowances have tightened over time, though frequent resets keep Plus worthwhile.
+    last_verified: "2026-12-23"
+    sources:
+      - title: OpenAI ChatGPT pricing
+        url: https://openai.com/chatgpt/pricing/
+      - title: OpenAI Codex rate card
+        url: https://help.openai.com/en/articles/20001106-codex-rate-card
+  - id: google-ai
+    tier: s
+    name: Google AI Pro
+    provider: Google
+    models:
+      - Gemini 4 Neon
+      - Gemini 4 Carbon
+      - Gemini 4 Hydrogen
+    monthly_price:
+      amount: 19.99
+      currency: USD
+    usage_summary: >-
+      Covers Antigravity, AI Studio web quota, Colab compute units, $10/month Google Cloud developer
+      credits, plus 5-10 TB storage and bundled Google perks ($199.99/yr annual).
+    interfaces:
+      - Web
+      - Desktop
+      - CLI
+      - IDE
+    byok: false
+    best_for: Developers running Gemini 4 Neon in Antigravity and AI Studio who value the bundled cloud credits and perks.
+    limitation: Heavy agent weeks hit quota ceilings (some power users run two Pro accounts instead of Ultra).
+    last_verified: "2026-12-23"
+    sources:
+      - title: Google AI plans
+        url: https://one.google.com/about/google-ai-plans/
+      - title: Google Developer Program plans and pricing
+        url: https://developers.google.com/program/plans-and-pricing
+  - id: opencode-go
+    icon: /assets/services/opencode-go.png
+    tier: s
+    name: OpenCode Go
+    provider: OpenCode
+    models:
+      - GLM-5.4
+      - GLM-5.3 Flash
+      - Kimi K3.1 Pro
+      - DeepSeek V4.1 Flash
+    monthly_price:
+      amount: 10
+      currency: USD
+    usage_summary: >-
+      Pooled access to curated open-weight and coding models in OpenCode ($9/mo annual; Go Plus
+      available at $40/mo).
+    interfaces:
+      - CLI
+      - API
+    byok: false
+    best_for: Affordable pooled access to leading open-weight coding models inside OpenCode.
+    limitation: Model-specific usage caps apply and the curated roster can change.
+    last_verified: "2026-12-23"
+    sources:
+      - title: OpenCode Go plans and models
+        url: https://docs.opencode.ai/docs/go/
+  - id: claude-max-5x
+    tier: a
+    name: Claude Max with Claude Code
+    provider: Anthropic
+    models:
+      - Claude Opus 5.6
+      - Claude Sonnet 5.6
+      - Claude Fable 5.2
+      - Claude Haiku 5.5
+    monthly_price:
+      amount: 100
+      currency: USD
+    usage_summary: >-
+      Provides 5x Pro session capacity, higher output limits, and priority access during peak
+      periods across Claude and Claude Code.
+    interfaces:
+      - Web
+      - Desktop
+      - CLI
+      - IDE
+    byok: false
+    best_for: Frequent Claude Code users who regularly hit Pro's rolling five-hour window.
+    limitation: Weekly caps still apply and heavy Fable 5.2 runs drain headroom quickly.
+    last_verified: "2026-12-23"
     sources:
       - title: Claude pricing
         url: https://claude.com/pricing
@@ -1068,162 +1732,222 @@ services:
         url: https://claude.com/product/claude-code
   - id: claude-max-20x
     tier: a
-    name: Claude Max 20x with Claude Code
+    name: Claude Ultra (Max 20x) with Claude Code
     provider: Anthropic
     models:
-      - Claude Fable 5.1
-      - Claude Opus 5.5
-      - Claude Sonnet 5.5
+      - Claude Opus 5.6
+      - Claude Sonnet 5.6
+      - Claude Fable 5.2
       - Claude Haiku 5.5
     monthly_price:
       amount: 200
       currency: USD
     usage_summary: >-
-      Provides twenty times the Pro capacity per session with the highest individual Claude usage
-      allowance.
+      Provides Anthropic's highest individual allowance (20x Pro capacity) for all-day Claude Code
+      and multi-agent orchestration.
     interfaces:
       - Web
       - Desktop
       - CLI
       - IDE
     byok: false
-    best_for: Developers who use Claude Code throughout the workday.
-    limitation: Expensive, and all Claude surfaces still share the same plan pool.
-    last_verified: "2026-10-14"
+    best_for: Full-time developers running Opus 5.6 and Claude Code throughout the workday.
+    limitation: High fixed monthly cost and all Claude surfaces still share one pool.
+    last_verified: "2026-12-23"
     sources:
       - title: Claude pricing
         url: https://claude.com/pricing
       - title: Claude Code product
         url: https://claude.com/product/claude-code
-  - id: cursor-pro
-    tier: s
-    name: Cursor Pro
-    provider: Cursor
-    models:
-      - GPT-6 Astra
-      - GPT-6.1 Sol
-      - GPT-6 Luna
-      - Claude Fable 5.1
-      - Claude Opus 5.5
-      - Claude Sonnet 5.5
-      - Grok 4.5
-      - Gemini 3.8 Flash
-      - Kimi K3
-    monthly_price:
-      amount: 20
-      currency: USD
-    usage_summary: Extended Agent limits, frontier models, cloud agents, MCP support, and usage-based overages.
-    interfaces:
-      - IDE
-      - Desktop
-      - CLI
-    byok: true
-    best_for: Developers who want a polished multi-model agent IDE at the entry paid tier.
-    limitation: Included model usage is limited and expensive agents can trigger overages.
-    last_verified: "2026-10-14"
-    sources:
-      - title: Cursor pricing
-        url: https://cursor.com/pricing
-      - title: Cursor models and pricing documentation
-        url: https://docs.cursor.com/account/pricing
-      - title: Cursor API key settings
-        url: https://docs.cursor.com/settings/api-keys
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: cursor-pro-plus
+  - id: chatgpt-pro-5x
     tier: a
-    name: Cursor Pro+
-    provider: Cursor
+    name: ChatGPT Pro 100 and Codex
+    provider: OpenAI
     models:
-      - GPT-6 Astra
-      - GPT-6.1 Sol
+      - GPT-6.3 Astra
+      - GPT-6.2 Sol
       - GPT-6 Luna
-      - Claude Fable 5.1
-      - Claude Opus 5.5
-      - Claude Sonnet 5.5
-      - Grok 4.5
-      - Gemini 3.8 Flash
-      - Kimi K3
     monthly_price:
-      amount: 60
+      amount: 100
       currency: USD
     usage_summary: >-
-      Includes roughly three times Pro Agent limits plus the same frontier-model and cloud-agent
-      features.
+      Higher ChatGPT and Codex allowances than Plus, with expanded access to high-effort GPT-6.3
+      Astra sessions.
     interfaces:
-      - IDE
+      - Web
       - Desktop
       - CLI
-    byok: true
-    best_for: Daily agent users who regularly exceed Cursor Pro.
-    limitation: The jump in allowance may still be insufficient for sustained high-effort agents.
-    last_verified: "2026-10-14"
+      - IDE
+    byok: false
+    best_for: Frequent Codex users who need more Astra headroom without jumping to $200/month.
+    limitation: Usage remains metered and sits below the $200/$500 Pro tiers.
+    last_verified: "2026-12-23"
     sources:
-      - title: Cursor pricing
-        url: https://cursor.com/pricing
-      - title: Cursor models and pricing documentation
-        url: https://docs.cursor.com/account/pricing
-      - title: Cursor API key settings
-        url: https://docs.cursor.com/settings/api-keys
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
-  - id: cursor-ultra
-    tier: b
-    name: Cursor Ultra
-    provider: Cursor
+      - title: OpenAI ChatGPT Pro plans
+        url: https://help.openai.com/en/articles/9793128-about-chatgpt-pro-plans
+      - title: OpenAI Codex rate card
+        url: https://help.openai.com/en/articles/20001106-codex-rate-card
+  - id: chatgpt-pro-20x
+    tier: a
+    name: ChatGPT Pro 200 and Codex
+    provider: OpenAI
     models:
-      - GPT-6 Astra
-      - GPT-6.1 Sol
+      - GPT-6.3 Astra
+      - GPT-6.2 Sol
       - GPT-6 Luna
-      - Claude Fable 5.1
-      - Claude Opus 5.5
-      - Claude Sonnet 5.5
-      - Grok 4.5
-      - Gemini 3.8 Flash
-      - Kimi K3
     monthly_price:
       amount: 200
       currency: USD
-    usage_summary: Includes roughly twenty times Pro Agent limits and priority access to new features.
+    usage_summary: >-
+      Large ChatGPT and Codex allowance for sustained high-effort Astra and Sol workflows (OpenAI
+      also offers a $500/mo Pro 500 tier).
+    interfaces:
+      - Web
+      - Desktop
+      - CLI
+      - IDE
+    byok: false
+    best_for: Power users running heavy autonomous Codex workloads daily.
+    limitation: Expensive fixed fee and still subject to abuse guards and plan limits.
+    last_verified: "2026-12-23"
+    sources:
+      - title: OpenAI ChatGPT Pro plans
+        url: https://help.openai.com/en/articles/9793128-about-chatgpt-pro-plans
+      - title: OpenAI Codex rate card
+        url: https://help.openai.com/en/articles/20001106-codex-rate-card
+  - id: google-ai-ultra
+    icon: /assets/services/google-ai.svg
+    tier: a
+    name: Google AI Ultra 5x
+    provider: Google
+    models:
+      - Gemini 4 Carbon
+      - Gemini 4 Neon
+      - Gemini 4 Hydrogen
+    monthly_price:
+      amount: 99.99
+      currency: USD
+    usage_summary: >-
+      Expanded Antigravity, Gemini 4 Carbon/Neon, Flow video, and Colab pools alongside 20 TB+
+      storage (20x tier available at $199.99/mo).
+    interfaces:
+      - Web
+      - Desktop
+      - CLI
+      - IDE
+    byok: false
+    best_for: Heavy Antigravity and Colab users who want frontier Gemini 4, video, and GPU compute in one bundle.
+    limitation: Expensive if you only need coding — two $19.99 Pro accounts often beat it on pure dev value.
+    last_verified: "2026-12-23"
+    sources:
+      - title: Google AI plans
+        url: https://one.google.com/about/google-ai-plans/
+  - id: mistral-vibe-pro
+    icon: /assets/providers/mistral.svg
+    tier: a
+    name: Mistral Vibe Pro
+    provider: Mistral AI
+    models:
+      - Mistral 5 Flash
+      - NemoChonk 95B
+      - DeepSeek V4.1 Flash
+    monthly_price:
+      amount: 14.99
+      currency: USD
+    usage_summary: >-
+      All-day Vibe CLI, IDE, and web coding allowance plus bundled API credits (Max 5x tier
+      available at $74.99/mo).
+    interfaces:
+      - Web
+      - CLI
+      - IDE
+    byok: false
+    best_for: High-volume builder seats inside Mistral Vibe CLI at a low $14.99/month entry price.
+    limitation: Third-party harnesses draw from a much smaller separate pool, and service uptime has been rough.
+    last_verified: "2026-12-23"
+    sources:
+      - title: Mistral pricing and Vibe plans
+        url: https://mistral.ai/pricing
+  - id: cursor-plus
+    icon: /assets/services/cursor.svg
+    tier: a
+    name: Cursor Plus
+    provider: Cursor
+    models:
+      - Grok 4.7
+    monthly_price:
+      amount: 8
+      currency: USD
+    usage_summary: >-
+      Entry paid Cursor plan focused on first-party models (Grok and Composer) without heavy
+      third-party frontier allowances.
     interfaces:
       - IDE
       - Desktop
       - CLI
     byok: true
-    best_for: Power users who run Cursor agents for most of their development work.
-    limitation: High fixed price and model-specific usage can still vary substantially.
-    last_verified: "2026-10-14"
+    best_for: Developers who like Cursor's editor UX and are happy sticking to first-party models at $8/month.
+    limitation: Does not include meaningful third-party Claude or OpenAI agent headroom.
+    last_verified: "2026-12-23"
     sources:
       - title: Cursor pricing
         url: https://cursor.com/pricing
       - title: Cursor models and pricing documentation
         url: https://docs.cursor.com/account/pricing
-      - title: Cursor API key settings
-        url: https://docs.cursor.com/settings/api-keys
-      - title: CursorBench 3.2
-        url: https://cursor.com/evals
+  - id: cursor-premium
+    icon: /assets/services/cursor.svg
+    tier: a
+    name: Cursor Premium
+    provider: Cursor
+    models:
+      - Claude Opus 5.6
+      - Claude Sonnet 5.6
+      - GPT-6.3 Astra
+      - GPT-6.2 Sol
+      - Grok 4.7
+      - Gemini 4 Neon
+    monthly_price:
+      amount: 30
+      currency: USD
+    usage_summary: >-
+      Replaced the legacy $20 Pro tier for new subscribers; includes frontier Claude/GPT pools,
+      Cloud Agents, Bugbot, and usage-based overages.
+    interfaces:
+      - IDE
+      - Desktop
+      - CLI
+    byok: true
+    best_for: Developers who want Cursor's multi-model IDE, Cloud Agents, and Bugbot in one package.
+    limitation: Price rose from $20 (grandfathered legacy Pro) to $30, and heavy frontier agents still trigger overages.
+    last_verified: "2026-12-23"
+    sources:
+      - title: Cursor pricing
+        url: https://cursor.com/pricing
+      - title: Cursor models and pricing documentation
+        url: https://docs.cursor.com/account/pricing
   - id: github-copilot-pro
     tier: a
     name: GitHub Copilot Pro
     provider: GitHub
     models:
-      - Claude Fable 5.1
-      - Claude Sonnet 5.5
+      - Claude Sonnet 5.6
       - Claude Haiku 5.5
+      - GPT-6.2 Sol
+      - GPT-6 Luna
     monthly_price:
       amount: 10
       currency: USD
     usage_summary: >-
-      Includes unlimited completions, cloud agent, code review, model selection, and $15 in monthly
-      GitHub AI credits.
+      Unlimited completions and next-edit suggestions plus $15/month in GitHub AI Credits (base +
+      flex pools) for chat and agents.
     interfaces:
       - Web
       - IDE
       - CLI
     byok: false
-    best_for: Developers already working in GitHub and supported editors.
-    limitation: Premium agent use consumes a relatively small monthly credit pool.
-    last_verified: "2026-10-14"
+    best_for: Developers living in GitHub and VS Code who want cheap unlimited completions plus light agent use.
+    limitation: $15 in monthly AI credits drains quickly on heavy multi-file agent sessions.
+    last_verified: "2026-12-23"
     sources:
       - title: GitHub Copilot plans and model availability
         url: https://github.com/features/copilot/plans
@@ -1232,56 +1956,26 @@ services:
     name: GitHub Copilot Pro+
     provider: GitHub
     models:
-      - Claude Fable 5.1
-      - Claude Opus 5.5
-      - Claude Sonnet 5.5
-      - Claude Haiku 5.5
-      - GPT-6 Astra
-      - GPT-6.1 Sol
+      - Claude Opus 5.6
+      - Claude Sonnet 5.6
+      - Claude Fable 5.2
+      - GPT-6.3 Astra
+      - GPT-6.2 Sol
       - GPT-6 Luna
     monthly_price:
       amount: 39
       currency: USD
     usage_summary: >-
-      Adds premium models, third-party coding agents, audit logs, and $70 in monthly GitHub AI
-      credits.
+      Adds flagship Opus and Astra access, delegated coding agents, and $70/month in GitHub AI
+      Credits.
     interfaces:
       - Web
       - IDE
       - CLI
     byok: false
-    best_for: Developers who want broad model choice and delegated agents inside GitHub.
-    limitation: AI-credit accounting makes effective usage less predictable than simple request limits.
-    last_verified: "2026-10-14"
-    sources:
-      - title: GitHub Copilot plans and model availability
-        url: https://github.com/features/copilot/plans
-  - id: github-copilot-max
-    tier: b
-    name: GitHub Copilot Max
-    provider: GitHub
-    models:
-      - Claude Fable 5.1
-      - Claude Opus 5.5
-      - Claude Sonnet 5.5
-      - Claude Haiku 5.5
-      - GPT-6 Astra
-      - GPT-6.1 Sol
-      - GPT-6 Luna
-    monthly_price:
-      amount: 100
-      currency: USD
-    usage_summary: >-
-      Provides priority model access and $200 in monthly GitHub AI credits for sustained agent
-      workflows.
-    interfaces:
-      - Web
-      - IDE
-      - CLI
-    byok: false
-    best_for: Heavy GitHub-native agent users who need substantially more included compute.
-    limitation: Still tied to Copilot's curated models, feature availability, and credit accounting.
-    last_verified: "2026-10-14"
+    best_for: Developers who want broad frontier model choice and delegated PR agents inside GitHub.
+    limitation: Token-backed credit accounting makes effective session length less predictable than flat caps.
+    last_verified: "2026-12-23"
     sources:
       - title: GitHub Copilot plans and model availability
         url: https://github.com/features/copilot/plans
@@ -1295,20 +1989,18 @@ services:
       amount: 20
       currency: USD
     usage_summary: >-
-      Includes increased agent quotas, free use of SWE-1.6 and leading open models, cloud agents,
-      and extra usage at API pricing.
+      Includes increased agent quotas, first-party SWE coding models, cloud agents, and pay-as-you-go
+      overages at API rates.
     interfaces:
       - IDE
       - Desktop
     byok: false
-    best_for: Developers who prefer Windsurf's integrated flow and first-party coding models.
-    limitation: >-
-      Frontier-model usage can consume quotas quickly and the allowance system is less transparent
-      than flat requests.
-    last_verified: "2026-10-14"
+    best_for: Developers who prefer Windsurf's integrated Cascade flow and first-party models.
+    limitation: Frontier third-party models burn through included quotas quickly.
+    last_verified: "2026-12-23"
     sources:
-      - title: Windsurf upgrade and pricing page
-        url: https://windsurf.com/account/upgrade-prompt
+      - title: Windsurf pricing
+        url: https://windsurf.com/pricing
   - id: openrouter-payg
     tier: a
     name: OpenRouter Pay-as-you-go
@@ -1316,160 +2008,250 @@ services:
     models: []
     monthly_price: null
     usage_summary: >-
-      No fixed subscription; routes to hundreds of models at provider list pricing with a
-      credit-purchase fee and optional BYOK.
+      No fixed monthly fee; single API routing to hundreds of frontier and open-weight models at
+      provider list pricing with credit fee and optional BYOK.
     interfaces:
       - API
     byok: true
-    best_for: Teams that want one API and routing layer across many model providers.
-    limitation: Model availability changes and gateway fees or provider routing can alter effective cost.
-    last_verified: "2026-10-14"
+    best_for: Developers and teams that want one OpenAI-compatible gateway across every provider.
+    limitation: Gateway fees and upstream provider routing can shift latency and effective cost.
+    last_verified: "2026-12-23"
     sources:
       - title: OpenRouter pricing
         url: https://openrouter.ai/pricing
-      - title: OpenRouter BYOK FAQ
+      - title: OpenRouter FAQ
         url: https://openrouter.ai/docs/faq
   - id: kimi-moderato
     tier: a
     name: Kimi Moderato
     provider: Moonshot AI
     models:
-      - Kimi K3
+      - Kimi K3.1 Pro
     monthly_price:
       amount: 19
       currency: USD
-    usage_summary: Entry paid membership with Kimi workspace features and a baseline Kimi Code credit allowance.
+    usage_summary: Entry paid membership with Kimi workspace features and baseline Kimi Code credit allowance.
     interfaces:
       - Web
       - Desktop
       - CLI
       - IDE
     byok: false
-    best_for: Light regular use of Kimi Code and Kimi's research workspace.
-    limitation: Coding credits and concurrency are much lower than higher Kimi tiers.
-    last_verified: "2026-10-14"
+    best_for: Light regular use of Kimi Code with Kimi K3.1 Pro.
+    limitation: Lower concurrency and coding credit headroom than higher Kimi plans.
+    last_verified: "2026-12-23"
     sources:
       - title: Kimi membership pricing
         url: https://www.kimi.com/help/membership/membership-pricing
-      - title: Kimi K3 pricing and plan overview
-        url: https://www.kimi.com/resources/kimi-k3-pricing
   - id: kimi-allegretto
     tier: a
     name: Kimi Allegretto
     provider: Moonshot AI
     models:
-      - Kimi K3
+      - Kimi K3.1 Pro
     monthly_price:
       amount: 39
       currency: USD
-    usage_summary: >-
-      Provides roughly five times the baseline Kimi Code credit allowance and higher workspace
-      limits.
+    usage_summary: Roughly 5x baseline Kimi Code credits and higher workspace limits for K3.1 Pro.
     interfaces:
       - Web
       - Desktop
       - CLI
       - IDE
     byok: false
-    best_for: Frequent Kimi Code users seeking a mid-priced plan.
-    limitation: Long sessions remain governed by rolling and weekly limits.
-    last_verified: "2026-10-14"
+    best_for: Frequent Kimi Code users seeking a mid-priced K3.1 Pro subscription.
+    limitation: Long sessions remain subject to rolling and weekly limits.
+    last_verified: "2026-12-23"
     sources:
       - title: Kimi membership pricing
         url: https://www.kimi.com/help/membership/membership-pricing
-      - title: Kimi K3 pricing and plan overview
-        url: https://www.kimi.com/resources/kimi-k3-pricing
-  - id: kimi-allegro
-    tier: b
-    name: Kimi Allegro
-    provider: Moonshot AI
-    models:
-      - Kimi K3
-    monthly_price:
-      amount: 99
-      currency: USD
-    usage_summary: >-
-      Provides roughly fifteen times baseline Kimi Code credits and unlocks extra-long K3 chat
-      context.
-    interfaces:
-      - Web
-      - Desktop
-      - CLI
-      - IDE
-    byok: false
-    best_for: Heavy Kimi Code and million-token workspace users.
-    limitation: High fixed price and usage remains credit-based.
-    last_verified: "2026-10-14"
-    sources:
-      - title: Kimi membership pricing
-        url: https://www.kimi.com/help/membership/membership-pricing
-      - title: Kimi K3 pricing and plan overview
-        url: https://www.kimi.com/resources/kimi-k3-pricing
-  - id: kimi-vivace
-    tier: b
-    name: Kimi Vivace
-    provider: Moonshot AI
-    models:
-      - Kimi K3
-    monthly_price:
-      amount: 199
-      currency: USD
-    usage_summary: >-
-      Provides roughly thirty times baseline Kimi Code credits, highest concurrency, and extra-long
-      K3 context.
-    interfaces:
-      - Web
-      - Desktop
-      - CLI
-      - IDE
-    byok: false
-    best_for: Power users committed to Kimi's coding and agent ecosystem.
-    limitation: Expensive and less broadly integrated than Claude Code or Codex.
-    last_verified: "2026-10-14"
-    sources:
-      - title: Kimi membership pricing
-        url: https://www.kimi.com/help/membership/membership-pricing
-      - title: Kimi K3 pricing and plan overview
-        url: https://www.kimi.com/resources/kimi-k3-pricing
   - id: zai-lite
     tier: a
     name: Z.ai Coding Plan Lite
     provider: Z.ai
     models:
-      - GLM-5.3
+      - GLM-5.4
+      - GLM-5.3 Flash
     monthly_price:
       amount: 18
       currency: USD
-    usage_summary: Baseline GLM coding-plan usage across supported IDE and CLI integrations.
+    usage_summary: Entry GLM coding-plan allowance covering GLM-5.4 and GLM-5.3 Flash across IDE and CLI tools.
     interfaces:
       - Desktop
       - CLI
       - IDE
     byok: false
-    best_for: Budget access to GLM coding agents.
-    limitation: The entry allowance is limited for sustained autonomous work.
-    last_verified: "2026-10-14"
+    best_for: Budget access to GLM-5.4 inside Z.ai's coding integrations.
+    limitation: Entry quota is modest for sustained autonomous sessions.
+    last_verified: "2026-12-23"
     sources:
       - title: Z.ai subscription plans
         url: https://z.ai/subscribe
+  - id: minimax-plus
+    tier: a
+    name: MiniMax Token Plan Plus
+    provider: MiniMax
+    models:
+      - MiniMax M4
+      - MiniMax M3.1 Flash
+    monthly_price:
+      amount: 20
+      currency: USD
+    usage_summary: Entry coding plan with MiniMax Code and shared quota across MiniMax M4 and M3.1 Flash.
+    interfaces:
+      - API
+      - CLI
+      - IDE
+    byok: false
+    best_for: Budget developers running MiniMax M4 in MiniMax Code or API-compatible harnesses.
+    limitation: Rolling-window quotas can interrupt long autonomous loops.
+    last_verified: "2026-12-23"
+    sources:
+      - title: MiniMax Token Plan
+        url: https://platform.minimax.io/subscribe/token-plan
+  - id: cursor-super
+    icon: /assets/services/cursor.svg
+    tier: b
+    name: Cursor Super
+    provider: Cursor
+    models:
+      - Claude Opus 5.6
+      - Claude Sonnet 5.6
+      - GPT-6.3 Astra
+      - GPT-6.2 Sol
+      - Grok 4.7
+      - Gemini 4 Neon
+    monthly_price:
+      amount: 100
+      currency: USD
+    usage_summary: Heavy all-day agent and Cloud Agent pools inside Cursor's IDE and CLI.
+    interfaces:
+      - IDE
+      - Desktop
+      - CLI
+    byok: true
+    best_for: Daily Cursor agent users who routinely outgrow Premium's $30 pool.
+    limitation: Competes directly with first-party $100 Claude Max and ChatGPT Pro 100 plans.
+    last_verified: "2026-12-23"
+    sources:
+      - title: Cursor pricing
+        url: https://cursor.com/pricing
+  - id: cursor-ultra
+    icon: /assets/services/cursor.svg
+    tier: b
+    name: Cursor Ultra
+    provider: Cursor
+    models:
+      - Claude Opus 5.6
+      - Claude Sonnet 5.6
+      - GPT-6.3 Astra
+      - GPT-6.2 Sol
+      - Grok 4.7
+      - Gemini 4 Neon
+    monthly_price:
+      amount: 200
+      currency: USD
+    usage_summary: Highest individual Cursor allowance for parallel Cloud Agents and heavy frontier usage.
+    interfaces:
+      - IDE
+      - Desktop
+      - CLI
+    byok: true
+    best_for: Power users running multiple parallel Cursor agents every day.
+    limitation: High fixed price and model-specific burn rates still vary substantially.
+    last_verified: "2026-12-23"
+    sources:
+      - title: Cursor pricing
+        url: https://cursor.com/pricing
+  - id: github-copilot-max
+    tier: b
+    name: GitHub Copilot Max
+    provider: GitHub
+    models:
+      - Claude Opus 5.6
+      - Claude Sonnet 5.6
+      - Claude Fable 5.2
+      - GPT-6.3 Astra
+      - GPT-6.2 Sol
+      - GPT-6 Luna
+    monthly_price:
+      amount: 100
+      currency: USD
+    usage_summary: Priority model access and $200/month in GitHub AI Credits for heavy GitHub-native agent runs.
+    interfaces:
+      - Web
+      - IDE
+      - CLI
+    byok: false
+    best_for: Heavy GitHub-native agent users who want $200 in monthly credit value for $100.
+    limitation: Still constrained to Copilot's curated model lineup and credit accounting.
+    last_verified: "2026-12-23"
+    sources:
+      - title: GitHub Copilot plans and model availability
+        url: https://github.com/features/copilot/plans
+  - id: kimi-allegro
+    tier: b
+    name: Kimi Allegro
+    provider: Moonshot AI
+    models:
+      - Kimi K3.1 Pro
+    monthly_price:
+      amount: 99
+      currency: USD
+    usage_summary: Roughly 15x baseline Kimi Code credits and extended million-token K3.1 workspace context.
+    interfaces:
+      - Web
+      - Desktop
+      - CLI
+      - IDE
+    byok: false
+    best_for: Heavy Kimi Code and million-token K3.1 Pro workspace users.
+    limitation: High fixed price and credit-based consumption.
+    last_verified: "2026-12-23"
+    sources:
+      - title: Kimi membership pricing
+        url: https://www.kimi.com/help/membership/membership-pricing
+  - id: kimi-vivace
+    tier: b
+    name: Kimi Vivace
+    provider: Moonshot AI
+    models:
+      - Kimi K3.1 Pro
+    monthly_price:
+      amount: 199
+      currency: USD
+    usage_summary: Roughly 30x baseline Kimi Code credits, highest concurrency, and full K3.1 context.
+    interfaces:
+      - Web
+      - Desktop
+      - CLI
+      - IDE
+    byok: false
+    best_for: Power users committed primarily to Moonshot's Kimi Code ecosystem.
+    limitation: Expensive and narrower ecosystem than Claude Code or Codex.
+    last_verified: "2026-12-23"
+    sources:
+      - title: Kimi membership pricing
+        url: https://www.kimi.com/help/membership/membership-pricing
   - id: zai-pro
     tier: b
     name: Z.ai Coding Plan Pro
     provider: Z.ai
     models:
-      - GLM-5.3
+      - GLM-5.4
+      - GLM-5.3 Flash
     monthly_price:
       amount: 72
       currency: USD
-    usage_summary: Provides roughly five times Lite usage for frequent coding-agent sessions.
+    usage_summary: Roughly 5x Lite allowance for frequent GLM-5.4 coding sessions.
     interfaces:
       - Desktop
       - CLI
       - IDE
     byok: false
-    best_for: Regular GLM users who need substantially more capacity.
-    limitation: The model ecosystem is narrower than multi-provider IDE subscriptions.
-    last_verified: "2026-10-14"
+    best_for: Regular GLM-5.4 developers needing more capacity than Lite.
+    limitation: Model lineup is centered primarily on the GLM family.
+    last_verified: "2026-12-23"
     sources:
       - title: Z.ai subscription plans
         url: https://z.ai/subscribe
@@ -1478,22 +2260,67 @@ services:
     name: Z.ai Coding Plan Max
     provider: Z.ai
     models:
-      - GLM-5.3
+      - GLM-5.4
+      - GLM-5.3 Flash
     monthly_price:
       amount: 160
       currency: USD
-    usage_summary: Provides roughly twenty times Lite usage for high-volume GLM coding workflows.
+    usage_summary: Roughly 20x Lite allowance for high-volume GLM-5.4 coding workflows.
     interfaces:
       - Desktop
       - CLI
       - IDE
     byok: false
-    best_for: Heavy open-model-oriented agent users.
-    limitation: High fixed price for access centered primarily on the GLM family.
-    last_verified: "2026-10-14"
+    best_for: Heavy open-weight GLM-5.4 agent users.
+    limitation: High fixed fee tied to one provider's model line.
+    last_verified: "2026-12-23"
     sources:
       - title: Z.ai subscription plans
         url: https://z.ai/subscribe
+  - id: minimax-max
+    tier: b
+    name: MiniMax Token Plan Max
+    provider: MiniMax
+    models:
+      - MiniMax M4
+      - MiniMax M3.1 Flash
+    monthly_price:
+      amount: 50
+      currency: USD
+    usage_summary: Expanded shared quota for MiniMax Code and API-compatible harnesses on M4 and M3.1 Flash.
+    interfaces:
+      - API
+      - CLI
+      - IDE
+    byok: false
+    best_for: Frequent MiniMax M4 coding-agent users.
+    limitation: Dynamic rolling quotas rather than a fixed token entitlement.
+    last_verified: "2026-12-23"
+    sources:
+      - title: MiniMax Token Plan
+        url: https://platform.minimax.io/subscribe/token-plan
+  - id: minimax-ultra
+    tier: b
+    name: MiniMax Token Plan Ultra
+    provider: MiniMax
+    models:
+      - MiniMax M4
+      - MiniMax M3.1 Flash
+    monthly_price:
+      amount: 120
+      currency: USD
+    usage_summary: Highest individual MiniMax Token Plan quota across the current MiniMax model family.
+    interfaces:
+      - API
+      - CLI
+      - IDE
+    byok: false
+    best_for: High-volume users standardizing on MiniMax M4 agents.
+    limitation: Smaller independent harness ecosystem than Claude or Codex.
+    last_verified: "2026-12-23"
+    sources:
+      - title: MiniMax Token Plan
+        url: https://platform.minimax.io/subscribe/token-plan
   - id: alibaba-coding-plan
     tier: b
     name: Alibaba Cloud Model Studio Coding Plan
@@ -1505,166 +2332,20 @@ services:
       - GLM-5
       - MiniMax M2.5
       - Qwen3.5-Plus
-      - Qwen3-Max-2026-01-23
       - Qwen3-Coder-Next
       - Qwen3-Coder-Plus
-      - GLM-4.7
     monthly_price:
       amount: 50
       currency: USD
-    usage_summary: >-
-      Fixed monthly coding-plan access for supported coding tools and the explicitly documented
-      model roster.
+    usage_summary: Fixed monthly coding-plan access for Model Studio's documented multi-model roster.
     interfaces:
       - API
       - CLI
       - IDE
     byok: false
-    best_for: Developers who want a mixed Chinese-model coding plan through Alibaba Cloud.
-    limitation: The plan does not include the newest flagship models in this ranking.
-    last_verified: "2026-10-14"
+    best_for: Developers wanting a single Alibaba Cloud invoice across several Chinese coding models.
+    limitation: Documented plan roster lags behind the newest Qwen4-Max, GLM-5.4, and Kimi K3.1 Pro releases.
+    last_verified: "2026-12-23"
     sources:
       - title: Alibaba Cloud Model Studio Coding Plan
         url: https://www.alibabacloud.com/help/en/model-studio/coding-plan
-  - id: minimax-plus
-    tier: a
-    name: MiniMax Token Plan Plus
-    provider: MiniMax
-    models:
-      - MiniMax M2.7
-    monthly_price:
-      amount: 20
-      currency: USD
-    usage_summary: Entry coding plan with MiniMax Code and a shared quota for the current MiniMax model family.
-    interfaces:
-      - API
-      - CLI
-      - IDE
-    byok: false
-    best_for: Budget developers using MiniMax Code or compatible coding tools.
-    limitation: Rolling-window limits can interrupt long agent sessions.
-    last_verified: "2026-10-14"
-    sources:
-      - title: MiniMax Token Plan
-        url: https://platform.minimax.io/subscribe/token-plan
-      - title: MiniMax Token Plan documentation
-        url: https://platform.minimax.io/docs/token-plan/intro
-  - id: minimax-max
-    tier: b
-    name: MiniMax Token Plan Max
-    provider: MiniMax
-    models:
-      - MiniMax M2.7
-    monthly_price:
-      amount: 50
-      currency: USD
-    usage_summary: Higher shared quota for MiniMax Code, API-compatible coding tools, and the M2.7 family.
-    interfaces:
-      - API
-      - CLI
-      - IDE
-    byok: false
-    best_for: Frequent MiniMax coding-agent users.
-    limitation: Usage quotas are dynamic rather than a fixed token entitlement.
-    last_verified: "2026-10-14"
-    sources:
-      - title: MiniMax Token Plan
-        url: https://platform.minimax.io/subscribe/token-plan
-      - title: MiniMax Token Plan documentation
-        url: https://platform.minimax.io/docs/token-plan/intro
-  - id: minimax-ultra
-    tier: b
-    name: MiniMax Token Plan Ultra
-    provider: MiniMax
-    models:
-      - MiniMax M2.7
-    monthly_price:
-      amount: 120
-      currency: USD
-    usage_summary: Highest individual MiniMax coding-plan quota with access to the full supported model family.
-    interfaces:
-      - API
-      - CLI
-      - IDE
-    byok: false
-    best_for: High-volume users prioritizing inexpensive MiniMax agents.
-    limitation: The ecosystem and independent evaluation coverage are smaller than frontier competitors.
-    last_verified: "2026-10-14"
-    sources:
-      - title: MiniMax Token Plan
-        url: https://platform.minimax.io/subscribe/token-plan
-      - title: MiniMax Token Plan documentation
-        url: https://platform.minimax.io/docs/token-plan/intro
-  - id: opencode-go
-    icon: /assets/services/opencode-go.png
-    tier: s
-    name: OpenCode Go
-    provider: OpenCode
-    models:
-      - GLM-5.3
-      - Kimi K3
-      - GPT-6 Luna
-    monthly_price:
-      amount: 10
-      currency: USD
-    usage_summary: Access to a curated model lineup with usage limits that vary by model.
-    interfaces:
-      - CLI
-      - API
-    byok: false
-    best_for: Affordable access to a range of coding models in OpenCode or compatible agents.
-    limitation: Model-specific usage caps apply and the available lineup can change.
-    last_verified: "2026-10-28"
-    sources:
-      - title: OpenCode Go plans and models
-        url: https://docs.opencode.ai/docs/go/
-  - id: google-ai
-    tier: s
-    name: Google AI Pro
-    provider: Google
-    models:
-      - Gemini 4 Argon
-    monthly_price:
-      amount: 19.99
-      currency: USD
-    usage_summary: Expanded Antigravity access and $10 in monthly GenAI and Google Cloud developer credits; includes Gemini app and storage benefits.
-    interfaces:
-      - Web
-      - Desktop
-      - CLI
-      - IDE
-    byok: false
-    best_for: Developers using Google's Gemini and Antigravity tools.
-    limitation: Usage is quota-limited; consumer Gemini Code Assist and Gemini CLI sign-in were discontinued.
-    last_verified: "2026-10-28"
-    sources:
-      - title: Google Developer Program plans and pricing
-        url: https://developers.google.com/program/plans-and-pricing
-      - title: Google AI plans
-        url: https://one.google.com/about/google-ai-plans/
-      - title: Gemini Code Assist consumer accounts
-        url: https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals
-  - id: muse-code-beta
-    tier: b
-    name: Muse Code Beta
-    provider: Meta
-    models:
-      - Muse Spark 1.2
-    monthly_price:
-      amount: 0
-      currency: USD
-    usage_summary: >-
-      Token-metered beta coding agent built around Muse Spark 1.2 with multi-agent execution and
-      persistent activity history.
-    interfaces:
-      - CLI
-      - IDE
-    byok: false
-    best_for: Early adopters testing Meta's new coding-agent stack without a monthly subscription.
-    limitation: Beta availability, limited official documentation, and scarce independent 1.2 benchmarks.
-    last_verified: "2026-10-14"
-    sources:
-      - title: Meta Model API and Muse Spark
-        url: https://ai.meta.com/llama
-      - title: Reuters Muse Code launch report
-        url: https://www.reuters.com/technology/meta-launches-new-ai-coding-tool-powered-by-muse-spark-12-2026-08-05/
