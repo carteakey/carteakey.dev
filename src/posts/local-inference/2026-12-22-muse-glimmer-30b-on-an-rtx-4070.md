@@ -7,7 +7,6 @@ date: 2026-12-22
 updated: 2026-12-22
 giscusTerm: "/blog/local-inference/muse-glimmer-30b-on-an-rtx-4070/"
 authored_by: ai-assisted
-hidden: true
 tags:
   - AI
   - Self-Host
@@ -44,7 +43,7 @@ I haven't used it for real work yet, so this is an early look at how fast it run
 
 I kept seeing reports that it gets things done in fewer tokens. Artificial Analysis has measured that for the four local models I care about right now:
 
-| Model | Score | Output tokens per task |
+| Model | Score | Tokens per task |
 | :--- | ---: | ---: |
 | [NemoChonk (Mistral 5 Nano)](https://artificialanalysis.ai/models/mistral-5-0-nano) | 33 | 137k |
 | [Muse Glimmer 1.5](https://artificialanalysis.ai/models/muse-glimmer-1-5) | 31 | 74.5k |
@@ -73,14 +72,14 @@ My message to Claude at that point was "there must be a way to fit the drafter i
 
 Then the context had to pay for it. The model's memory of your conversation also lives in VRAM, and storing it more precisely made long chats slower than plain llama.cpp. Storing it in 4 bits fixed that, and it's what Meta does in its own 4-bit version too.
 
-| | llama.cpp | Strata with the drafter |
+| | llama.cpp | Strata |
 | :--- | ---: | ---: |
-| Writing prose | 37 tok/s | 51 tok/s |
-| Writing code | 37 tok/s | 78 tok/s |
-| Writing with 53K tokens loaded | 34 to 35 tok/s | 35 to 45 tok/s |
-| Reading those 53K tokens | 48 s | 48 s |
+| Prose, tok/s | 37 | 51 |
+| Code, tok/s | 37 | 78 |
+| With 53K tokens loaded, tok/s | 34 to 35 | 35 to 45 |
+| Reading those 53K tokens, seconds | 48 | 48 |
 
-Those are single runs with the randomness turned off. At normal settings I got 49 on a story and 68 on code.
+The Strata column is with the small drafter. Those are single runs with the randomness turned off. At normal settings I got 49 on a story and 68 on code.
 
 I also tried 128K of context. It works, but it took almost four minutes to read a 122K-token prompt and then wrote at about 20 tok/s. So I'm staying at 64K.
 
