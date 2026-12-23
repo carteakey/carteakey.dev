@@ -15,7 +15,7 @@ slug: headless-mode-cachyos
 - Split TTY session workflows: **Zellij** for general non-agent tabs and panes, **Herdr** (`hc` / `herdr-core`) for keeping coding agents alive across GUI shutdowns.
 {% endupdate %}
 
-Free up RAM and VRAM before loading large local LLMs by stopping `display-manager`, which shuts down the login manager, Wayland compositor (`kwin_wayland`), and desktop apps without touching SSH, TTY sessions, or lingering user services.
+Free up RAM and VRAM before loading large local LLMs or any other intensive tasks by stopping `display-manager`, which shuts down the login manager, Wayland compositor (`kwin_wayland`), and desktop apps without touching SSH, TTY sessions, or lingering user services.
 
 ## Prerequisite: enable user lingering
 
@@ -130,7 +130,7 @@ Switch to a text console with `Ctrl+Alt+F2` or `Ctrl+Alt+F3` (or connect over SS
   hc ls           # list live local and remote terminals
   hc attach <id>  # jump straight into a running session
   ```
-  If you prefer the full terminal workspace TUI, install `herdr` (`brew install herdr`) — note that `herdr` runs its own multiplexer server, separate from `herdr-core` (`hc`).
+  Note: the original `herdr` TUI (`brew install herdr`) runs its own separate server and does **not** connect to `herdr-core`. For a multi-pane TUI backed by `herdr-core`, either open `hc attach <id>` inside `zellij` panes or use a community `herdr-core` TUI client like [`followcat/hc-tui`](https://github.com/followcat/hc-tui).
 - **General non-agent TTY tabs & panes — Zellij:** Lightweight split panes and tabs for monitoring (`nvtop`, `btop`, `llama-server` logs) without a display server:
   ```bash
   sudo pacman -S zellij
