@@ -103,7 +103,7 @@ ogLocale: en_CA
     </div>
     <ul class="home-start-list">
       {% asyncEach entry in startHere | enabled %}
-        <li class="surface surface-compact rounded-sm">
+        <li class="feed-card surface surface-compact rounded-sm feed-card-full">
           <a href="{{ entry.url | url }}" class="home-start-link group">
             <span class="min-w-0">
               <span class="home-start-title title-hover">{{ entry.title }}</span>
