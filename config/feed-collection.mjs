@@ -31,6 +31,33 @@ export function sortFeedItems(items) {
   });
 }
 
+// Posts carry their updated date in the feed; the homepage wants the day they
+// were published, so an edit doesn't push an old post back to the top.
+export function publishedDate(item) {
+  return item?.type === "post" ? (item.original?.date ?? item.date) : item.date;
+}
+
+// Newest first by publish date, ignoring pins. `types` keeps, `exclude` drops
+// types, and `skip` drops URLs already shown elsewhere on the page.
+export function latestPublished(
+  items,
+  { types = null, exclude = [], skip = [] } = {},
+) {
+  return [...(items || [])]
+    .filter(
+      (item) =>
+        (!types || types.includes(item.type)) &&
+        !exclude.includes(item.type) &&
+        !skip.includes(item.url),
+    )
+    .sort((a, b) => publishedDate(b) - publishedDate(a));
+}
+
+export function registerFeedFilters(eleventyConfig) {
+  eleventyConfig.addFilter("latestPublished", latestPublished);
+  eleventyConfig.addFilter("publishedDate", publishedDate);
+}
+
 export function registerFeedCollection(eleventyConfig) {
   // Add a unified feed collection across key content types
   eleventyConfig.addCollection("feed", async function (collectionApi) {

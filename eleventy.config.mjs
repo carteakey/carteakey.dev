@@ -30,7 +30,11 @@ import {
   shouldHideContent,
   sitemapLastmod,
 } from "./config/env.mjs";
-import { registerFeedCollection } from "./config/feed-collection.mjs";
+import {
+  registerFeedCollection,
+  registerFeedFilters,
+} from "./config/feed-collection.mjs";
+import { registerFolderHub } from "./config/folder-hub.mjs";
 import { registerFilters } from "./config/filters.mjs";
 import { registerImages } from "./config/images.mjs";
 import { registerMarkdown } from "./config/markdown.mjs";
@@ -146,6 +150,8 @@ export default function (eleventyConfig) {
   // Collections: config/collections.mjs, config/feed-collection.mjs
   registerCollections(eleventyConfig);
   registerFeedCollection(eleventyConfig);
+  registerFeedFilters(eleventyConfig);
+  registerFolderHub(eleventyConfig);
 
   // Markdown library, then the shortcodes that render inner Markdown with it.
   const markdownLibrary = registerMarkdown(eleventyConfig, {

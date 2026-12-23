@@ -8,7 +8,9 @@ ogLocale: en_CA
 {% from "components/status-badge.njk" import statusBadge %}
 {% from "components/project-mark.njk" import projectMark %}
 
-{% set feedItems = collections.feed | head(15) %}
+{# Two trial layouts, picked with HOME_LAYOUT at build time: "rows" or "cards". #}
+{% set startUrls = [] %}
+{% for entry in startHere | enabled %}{% set startUrls = (startUrls.push(entry.url), startUrls) %}{% endfor %}
 
 <div class="home-index-shell not-prose">
   <section class="home-intro-grid">
@@ -95,6 +97,26 @@ ogLocale: en_CA
     </ul>
   </section>
 
+  <section class="home-recent-panel animate-enter stagger-1" aria-labelledby="home-start-title">
+    <div class="home-panel-head">
+      <h2 id="home-start-title" class="home-panel-kicker">Start here</h2>
+    </div>
+    <ul class="home-start-list">
+      {% asyncEach entry in startHere | enabled %}
+        <li class="surface surface-compact rounded-sm">
+          <a href="{{ entry.url | url }}" class="home-start-link group">
+            <span class="min-w-0">
+              <span class="home-start-title title-hover">{{ entry.title }}</span>
+              <span class="home-start-note">{{ entry.note }}</span>
+            </span>
+            <span class="shrink-0 block w-16 h-16">{% post_thumbnail entry.image, "", "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}</span>
+          </a>
+        </li>
+      {% endeach %}
+    </ul>
+  </section>
+
+  {% if homeLayout == 'cards' %}
   <section class="home-recent-panel home-recent-panel-primary animate-enter stagger-1">
       <div class="home-panel-head">
         <h2 class="home-panel-kicker">From the workbench</h2>
@@ -106,14 +128,42 @@ ogLocale: en_CA
         data-feed-masonry
         style="--feed-row-height: 16px;"
       >
-        {% for item in feedItems %}
+        {% for item in collections.feed | latestPublished({ exclude: ['quotation'], skip: startUrls }) | head(9) %}
           {{ feedCard(item, {
             extraClasses: 'feed-card',
-            showTags: false
+            showTags: false,
+            date: item | publishedDate
           }) }}
         {% endfor %}
       </div>
   </section>
+  {% else %}
+  <div class="home-latest-grid">
+    <section class="home-recent-panel animate-enter stagger-1" aria-labelledby="home-writing-title">
+      <div class="home-panel-head">
+        <h2 id="home-writing-title" class="home-panel-kicker">Latest writing</h2>
+        <a href="/blog/" class="home-panel-link">All writing →</a>
+      </div>
+      <ul class="feed-list">
+        {% for item in collections.feed | latestPublished({ types: ['post'], skip: startUrls }) | head(6) %}
+          {{ feedCard(item, { variant: 'list', showType: false, showSummary: true, date: item | publishedDate }) }}
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="home-recent-panel animate-enter stagger-1" aria-labelledby="home-small-title">
+      <div class="home-panel-head">
+        <h2 id="home-small-title" class="home-panel-kicker">Small stuff</h2>
+        <a href="/feed/" class="home-panel-link">All updates →</a>
+      </div>
+      <ul class="feed-list">
+        {% for item in collections.feed | latestPublished({ exclude: ['post', 'quotation'] }) | head(6) %}
+          {{ feedCard(item, { variant: 'list' }) }}
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+  {% endif %}
 
   <section class="home-newsletter-panel animate-enter stagger-3 not-prose" aria-labelledby="home-newsletter-title">
     <div>
@@ -186,4 +236,4 @@ ogLocale: en_CA
     }).go();
   })();
 </script>
-{% include "components/feed-masonry-script.njk" %}
+{% if homeLayout == 'cards' %}{% include "components/feed-masonry-script.njk" %}{% endif %}

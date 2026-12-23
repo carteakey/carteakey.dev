@@ -1,0 +1,87 @@
+{#
+  Hub body for a series folder with an entry in src/_data/folderHubs.yaml.
+  Expects `folder` (from collections.postFolders) and `hub`.
+#}
+{% from "components/feed-card.njk" import postListRow %}
+{% set h = hub | folderHub(folder) %}
+
+<div class="folder-hub not-prose">
+  <section aria-labelledby="hub-picks">
+    <div class="home-panel-head">
+      <h2 id="hub-picks" class="home-panel-kicker">Start with one of these</h2>
+      {% if hub.picks_note %}<a href="{{ hub.picks_note | url }}" class="home-panel-link">How they compare →</a>{% endif %}
+    </div>
+    <ol class="home-start-list">
+      {% for pick in h.picks %}
+        <li class="surface surface-compact rounded-sm">
+          <a href="{{ pick.post.url | url }}" class="home-start-link">
+            <span class="min-w-0">
+              <span class="home-start-title title-hover">{{ pick.model }}</span>
+              <span class="home-start-note">{{ pick.why }}</span>
+            </span>
+            <span class="shrink-0 block w-16 h-16">{% for item in collections.feed %}{% if item.url == pick.post.url %}{% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}{% endif %}{% endfor %}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  {% if h.guide %}
+  <section aria-labelledby="hub-guide">
+    <div class="home-panel-head">
+      <h2 id="hub-guide" class="home-panel-kicker">The main guide</h2>
+    </div>
+    <ul class="feed-list">{{ postListRow(h.guide, collections.feed, { dateFormat: 'MMM yyyy' }) }}</ul>
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="hub-models">
+    <div class="home-panel-head">
+      <h2 id="hub-models" class="home-panel-kicker">Models I still run</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="hub-table">
+        <thead>
+          <tr><th scope="col">Model</th><th scope="col">Tok/s</th><th scope="col">Context</th></tr>
+        </thead>
+        <tbody>
+          {% for row in h.models %}
+          <tr>
+            <th scope="row"><a href="{{ row.post.url | url }}" class="title-hover">{{ row.model }}</a></th>
+            <td>{{ row.speed }}</td>
+            <td>{{ row.context or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="meta-text mt-2">Writing speed from each guide. The tests differ, so treat these as a rough order.</p>
+  </section>
+
+  {% for section in h.sections %}{% if section.posts.length %}
+  <section aria-labelledby="hub-section-{{ loop.index }}">
+    <div class="home-panel-head">
+      <h2 id="hub-section-{{ loop.index }}" class="home-panel-kicker">{{ section.title }}</h2>
+    </div>
+    <ul class="feed-list">{% for post in section.posts %}{{ postListRow(post, collections.feed, { dateFormat: 'MMM yyyy' }) }}{% endfor %}</ul>
+  </section>
+  {% endif %}{% endfor %}
+
+  {% if h.rest.length %}
+  <section aria-labelledby="hub-rest">
+    <div class="home-panel-head">
+      <h2 id="hub-rest" class="home-panel-kicker">Everything else</h2>
+    </div>
+    <ul class="feed-list">{% for post in h.rest %}{{ postListRow(post, collections.feed, { dateFormat: 'MMM yyyy' }) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if h.older.length %}
+  <section aria-labelledby="hub-older">
+    <div class="home-panel-head">
+      <h2 id="hub-older" class="home-panel-kicker">Older guides</h2>
+    </div>
+    <ul class="feed-list">{% for post in h.older %}{{ postListRow(post, collections.feed, { dateFormat: 'MMM yyyy' }) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>

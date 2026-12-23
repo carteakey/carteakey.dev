@@ -119,6 +119,13 @@ hasEthicalAds: false
       </div>
       {% endif %}
 
+      {# Older guides listed in folderHubs.yaml point at their hub's current picks. #}
+      {% for hubKey, hub in folderHubs %}{% if hub.older and page.fileSlug in hub.older %}
+      <div class="not-prose surface surface-compact">
+        <span class="post-status-copy"><span class="post-status-label">Older guide:</span> I've moved on from this setup. See <a href="/blog/{{ hubKey }}/" class="accent-link">what I run now</a>.</span>
+      </div>
+      {% endif %}{% endfor %}
+
       {% if authored_by == 'ai-assisted' %}
       <div class="not-prose surface surface-compact flex items-start gap-2 post-authorship-banner-assisted">
         {% feather "zap", class="w-4 h-4 shrink-0 mt-0.5 opacity-70" %}

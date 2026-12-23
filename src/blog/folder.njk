@@ -6,19 +6,26 @@ pagination:
   alias: folder
 permalink: "{{ folder.url }}"
 eleventyComputed:
-  title: "{{ folder.displayPath }}"
+  title: "{{ folderHubs[folder.key].title or folder.displayPath }}"
+  description: "{{ folderHubs[folder.key].description }}"
 collectionArchetype: index
 ---
 
 {% include "components/breadcrumbs.njk" %}
 
+{% set hub = folderHubs[folder.key] %}
 {% set pageEyebrow = "Series Folder" %}
-{% set pageTitle = folder.displayPath %}
-{% set pageDescription = "Posts under the <strong>" ~ folder.displayPath ~ "</strong> folder." %}
+{% set pageTitle = hub.title or folder.displayPath %}
+{% set pageDescription = hub.description or ("Posts under the <strong>" ~ folder.displayPath ~ "</strong> folder.") %}
 {% set itemCount = folder.posts | length %}
 {% set itemLabel = "posts" %}
+{% if hub %}{% set pageMetaLabel = "Machine" %}{% set pageMeta = hub.card %}{% endif %}
 {% include "components/page-header.njk" %}
 
-{% set postslist = folder.posts %}
-{% set url = page.url %}
-{% include "postslist.njk" %}
+{% if hub %}
+  {% include "components/folder-hub.njk" %}
+{% else %}
+  {% set postslist = folder.posts %}
+  {% set url = page.url %}
+  {% include "postslist.njk" %}
+{% endif %}

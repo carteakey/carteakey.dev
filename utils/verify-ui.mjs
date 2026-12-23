@@ -545,6 +545,13 @@ async function main() {
     home.includes('src="/img/headshot-halftone.svg"'),
     "The home profile image uses the halftone portrait",
   );
+  const hub = await readOutput("blog/local-inference/index.html");
+  check(
+    ["hub-picks", "hub-guide", "hub-models", "hub-older"].every((id) =>
+      hub.includes(`id="${id}"`),
+    ) && (hub.match(/class="home-start-link"/g) || []).length === 3,
+    "The local AI hub renders its picks, guide, model table and older guides",
+  );
   try {
     await access(path.join(outputDir, "img/headshot-halftone.svg"));
     check(true, "The halftone portrait exists in the built site");
