@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.9] - 2026-12-23
+### Added
+- Added the "Burning the Claude Holiday Bonus" note with three tokemon dashboard screenshots covering the Dec 22-23 binge: 2.35B tokens in 24 hours across 74 threads, the per-project breakdown (l3ms, tokemon, vanshavali, k-squared and others), and the subscription quota damage report.
+
 ## [2.28.8] - 2026-12-23
 ### Added
 - Added an editable local-model board to `/folio/model-tier-list/`, covering 13 local entries and ten measured L3MS language profiles. Each tile links to its setup and benchmark sources, with vision and baseline variants grouped under their base model.
