@@ -5,6 +5,7 @@ permalink: /notes/{{ page.fileSlug }}/
 description: "Anthropic doubled Claude usage for the holidays. I burned 2.35B tokens in 24 hours, draining every subscription to 0%."
 date: 2026-12-23
 authored_by: ai-assisted
+tweet_url: "https://x.com/_carteakey/status/2135885220276539731"
 tags:
   - AI
   - Self-Host
