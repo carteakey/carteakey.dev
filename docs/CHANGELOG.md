@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.7] - 2026-12-23
+### Changed
+- Updated the NemoChonk 95B guide for MegaChonk v2.1.0: current speeds and settings, how much free RAM it needs, and the DFlash 2 result.
+
 ## [2.28.6] - 2026-12-23
 ### Fixed
 - The homepage and local AI hub changes shipped without a version bump, so browsers and Cloudflare kept the old stylesheet and the hub's three picks stacked up unstyled. This release gives the stylesheet a new address.

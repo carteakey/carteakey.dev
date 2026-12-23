@@ -4,7 +4,7 @@ description: "Why Mistral 5 Nano is the perfect size for my RTX 4070 and 64 GB o
 image: /img/blog-sketches/unique/nemochonk-95b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dotted LeChat cat sitting on two stacked books beside a dual-fan RTX 4070 GPU and a speedometer dial"
 date: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-23
 giscusTerm: "/blog/local-inference/nemochonk-95b-on-an-rtx-4070/"
 authored_by: ai-assisted
 tags:
@@ -46,11 +46,11 @@ sources:
   - title: "megachonk"
     author: "Kartikey Chauhan"
     url: "https://github.com/carteakey/megachonk"
-    contribution: "Ada sm_89 fork rebased onto chonk.cpp v2.0.0 (tag v2.0.0-ada) with sparse attention, partial RAM pinning, GPU on-demand vision, and CUDA cherry-picks."
-  - title: "V3sr/chonk.cpp v2.0.0 and PRs #13 to #16"
+    contribution: "Ada sm_89 fork on chonk.cpp v2.1.0 (branch megachonk-v2.1.0-ada) with sparse attention, partial RAM pinning, GPU on-demand vision, and CUDA cherry-picks."
+  - title: "V3sr/chonk.cpp v2.1.0 and PRs #13 to #16"
     author: "V3sr and contributors"
-    url: "https://github.com/V3sr/chonk.cpp/releases/tag/v2.0.0"
-    contribution: "Upstream v2.0.0 base, on-demand mmproj PR #13, and community GPU benchmarks alongside my upstream PRs #14, #15, and #16."
+    url: "https://github.com/V3sr/chonk.cpp/releases/tag/v2.1.0"
+    contribution: "Upstream v2.1.0 base, on-demand mmproj PR #13, and community GPU benchmarks alongside my upstream PRs #14, #15, and #16."
 ---
 
 I wanted to run [Mistral 5 Nano (NemoChonk 95B-A7B Preview)](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) because it's the perfect size for my machine. With 12 GB of VRAM and 64 GB of RAM, I can run it at the precision Mistral released it in, without quantizing it any further.
@@ -132,7 +132,9 @@ I keep it in a fork called [MegaChonk](https://github.com/carteakey/megachonk), 
 
 ### 128K context, and images
 
-Those speeds were with a small context. Going up to 128K takes room on the GPU away from the experts, so writing drops from about 51 to 42 tok/s.
+Those speeds were with a small context. Going up to 128K takes room on the GPU away from the experts, and writing dropped from about 51 to 42 tok/s.
+
+I got most of that back by letting the CPU work on some of the experts that aren't on the GPU, instead of copying them all over. Now it's about 49 tok/s.
 
 Images were harder. The part that reads them is 3.14 GiB, and I didn't want it sitting on the GPU all the time. On the CPU, a single 512x512 image took around 50 seconds. chonk.cpp can now load it onto the GPU only while there's an image to look at, and after a one-line fix to get that working in my build, the same image takes about 2 seconds.
 
@@ -156,7 +158,7 @@ One thing I learned is that smaller models can't optimize inference as well as m
 
 ## What's left
 
-I still have to figure out MTP, where a small add-on guesses the next few words and the main model checks them. It should be a free speedup. So far it's slower, about 34 tok/s against 40 without it, because it takes up VRAM the model needs more. If I can get that right, I think there's more to gain here.
+I still have to figure out MTP, where a small add-on guesses the next few words and the main model checks them. It should be a free speedup. So far it's slower, about 34 tok/s against 40 without it, because it takes up VRAM the model needs more. I tried DFlash 2, another add-on like it, and got no gain either. If I can get that right, I think there's more to gain here.
 
 ## How to run it
 
@@ -165,14 +167,18 @@ This is what I get on {% device "yeti" %} every day:
 | | |
 | :--- | :--- |
 | Context | 128K |
-| Writing | about 42 tok/s |
-| Reading a 14,000-token prompt | about 10 seconds |
+| Writing, short prompts | about 49 tok/s |
+| Writing with 122,000 tokens loaded | about 43 tok/s |
+| Reading a 14,000-token prompt | about 12 to 13 seconds |
+| Asking something new after the same long system prompt | starts in about 0.23 seconds |
 | Reading a 512x512 image | about 2 seconds |
 | Starting up | about 30 seconds |
 
-I also checked that the engine wasn't doing any lobotomy of its own. Given the same text, it picks the same next word as plain llama.cpp 98% of the time.
+Check your RAM before you start it. It wants about 49 GB free, and with less it keeps rereading parts of the model from disk. Rereading one 40,000-token chat took 199 seconds when RAM was short, and 43 when it wasn't.
 
-You'll need [MegaChonk](https://github.com/carteakey/megachonk), which has build steps for RTX 40-series cards in its README, and AtomicChat's [`MXFP4_MOE` files](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-GGUF). Skip their Q4_K_M download, because it's 5.67 GB bigger and squeezes the weights again. These are my settings for 12 GB of VRAM and 64 GB of RAM:
+I also checked that the engine wasn't doing any lobotomy of its own. Given the same text, it picks the same next word as plain llama.cpp 98% of the time. It also found all 8 codes I hid in a 122,000-token prompt.
+
+You'll need [MegaChonk](https://github.com/carteakey/megachonk), which has build steps for RTX 40-series cards in its README, and AtomicChat's [`MXFP4_MOE` files](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-GGUF). Skip their Q4_K_M download, because it's 5.67 GB bigger and squeezes the weights again. These are the main settings for 12 GB of VRAM and 64 GB of RAM. The [README](https://github.com/carteakey/megachonk#run) has the full command:
 
 ```text
 LLAMA_MOE_CACHE_BORROW=0
@@ -180,22 +186,34 @@ LLAMA_MOE_PREFILL_STREAM=1
 LLAMA_MOE_PREFILL_STAGE_OVERLAP=1   # the mode that fits on 12 GB
 LLAMA_MOE_CACHE_DIRECT_IO=0
 LLAMA_MOE_PIN_RESERVE_MIB=6144      # keep 6 GiB of RAM free
+LLAMA_NEMOCHONK_PARSER=1            # fixes some tool calls
+
+# let the CPU share the work, text only
+LLAMA_CHONK_CPU_COLD_MISS=1
+LLAMA_CHONK_CPU_COLD_THREADS=4
+LLAMA_CHONK_CPU_COLD_PIN=0
+LLAMA_CHONK_CPU_COLD_ALLOW_APPROX=1
+LLAMA_CHONK_CPU_COLD_MAX_PER_LAYER=10
+LLAMA_CHONK_CPU_COLD_MAX_ROWS=1
+LLAMA_CHONK_CPU_COLD_MAX_CRF=1000
+CHONK_DUAL_PIPE_CPU_FRAC=0.5
 
 -c 131072 -np 1 -b 4096 -ub 2048 --cache-ram 0 -ctk q8_0 -ctv q8_0
 --cpu-moe -ot 'token_embd\.weight=CPU' --load-mode auto
 --moe-cache-fit -fitt 512 --moe-cache-cpu-share 0.00
 -t 10 -tb 16 --reasoning-effort low
 
-# For images, add --mmproj MMPROJ_FILE.gguf --mmproj-on-demand,
-# and change to -fitt 768 and LLAMA_MOE_PIN_RESERVE_MIB=9444
+# For images, leave out the CPU lines, add --mmproj MMPROJ_FILE.gguf
+# --mmproj-on-demand, and change to -fitt 768 and LLAMA_MOE_PIN_RESERVE_MIB=9444
 ```
 
-The full benchmarks and everything that didn't work are in the [l3ms repo](https://github.com/carteakey/l3ms/tree/main/logs/results/nemochonk-20261218).
+The full benchmarks and everything that didn't work are in the l3ms repo: [the first runs](https://github.com/carteakey/l3ms/tree/main/logs/results/nemochonk-20261218) and [the current build](https://github.com/carteakey/l3ms/tree/main/logs/results/megachonk-v2.1.0-20261223).
 
 ## Changelog
 
 | Date | Note |
 | :--- | :--- |
+| 2026-12-23 | Moved to MegaChonk v2.1.0. Updated the speeds and settings, and added how much free RAM it needs. |
 | 2026-12-22 | Rewrote the post to be easier to read, starting with why I run this model. Added the faster prompt reading and the latest MTP result. |
 | 2026-12-21 | Moved to MegaChonk v2.0 with 128K context and vision on the GPU. |
 | 2026-12-18 | First runs on llama.cpp, Strata and chonk.cpp. |
