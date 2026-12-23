@@ -59,7 +59,18 @@ Parked by the owner. The goal is smaller posts by **cutting, not rewriting**. Th
 
 Usual fat: update boxes above the intro, the same result in the intro, chart, table and changelog, changelogs that retell the post, settings that made no difference, and other people's benchmarks copied in full.
 
-Start with Qwen4. It had uncommitted edits from another session on 2026-12-22, as did Strata on a 4070 and Inkling 2 Mini (both staged), so sort those out first.
+Status on 2026-12-23: three posts handled, the rest parked. AIDAR is next because nothing blocks it. Qwen4, Strata on a 4070 and Inkling 2 Mini still have unfinished edits in the main checkout, so sort those out before trimming them.
+
+Checklist for each post:
+
+- [ ] The post has no unfinished edits in the main checkout.
+- [ ] Lock the "before" copy: `node utils/snapshot-post.mjs <post>`.
+- [ ] Cut only. Leave the opening, ending, jokes and opinions alone. Keep settings tables.
+- [ ] Every number still matches its source, and no link points at a removed section.
+- [ ] Set `updated` and add a newest-first `## Changelog` row if the post is live.
+- [ ] Run `node utils/check-content.mjs` and `node utils/check-design.mjs`.
+- [ ] Owner compares before and after (`--diff <post>`) and approves.
+- [ ] Push, check the live page, then `--clear <slug>` and tick the post below.
 
 AI-assisted posts:
 
@@ -68,11 +79,11 @@ AI-assisted posts:
 - [ ] **Local LLM optimization guide** (~40%): preface, glossary, "why run locally", multi-GPU (untested here), custom engines section, and either the 20-step checklist or the TL;DR.
 - [ ] **Strata on an RTX 4070**, draft (~45%): four-part update box, most of the 10-row speed table, half the 60K table.
 - [ ] **Running Qwen3.8-Flash-Next**, draft (~50%): 15-row quant list, prefill table, anything the Strata post already covers.
-- [ ] **Strata vs llama.cpp** (~30%): the two settings tables, half the list of rejected settings.
+- [x] **Strata vs llama.cpp**: trimmed 2026-12-23. Both settings tables stay (owner's call).
 - [ ] **Alvidaa** (~30%): timeline, partition table, telemetry (has its own post), late launcher detail.
-- [ ] **Overfit inference engines** (~30%): the owner's model list, "How general engines could win back the lead", the speculative communities part.
-- [ ] **SSD wear** (~30%): Hermes and Muse detail, the before/after table with two "No matching run" rows.
-- [ ] **AIDAR** (~40%): the 26-item pattern list (keep about five), "What's coming".
+- [x] **Overfit inference engines**: no cuts (owner's call). Prediction update added 2026-12-23; check it again in April 2027.
+- [x] **SSD wear**: light trim 2026-12-23, including the before/after table.
+- [ ] **AIDAR** (~40%, next): the 26-item pattern list (keep about five), "What's coming".
 - [ ] **Four phases of a builder** (~25%): the general advice in each phase; keep the owner's own projects.
 - [ ] **When computers finally speak human** (~15%): "Closing Thoughts", old drafts hidden in comments.
 
@@ -84,7 +95,7 @@ Posts marked `human` (flag only, the owner decides):
 
 Mistakes to fix along the way:
 
-- [ ] Alvidaa says both "over 20 models" and "16 models".
+- [ ] Alvidaa says both "over 20 models" and "16 models". Needs the owner's number.
 - [ ] Qwen3-Coder-Next gives gpt-oss-120b 5.1B active parameters in the table and 13B in the text.
 - [ ] Qwen3.8-Flash-Next is 125B, 176B or 180B depending on the post.
 
