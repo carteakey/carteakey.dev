@@ -15,7 +15,7 @@ tiers:
     cost: Subscription
     role: Orchestrator and reviewer. Plans the work, splits it into tasks, hands them out, and reviews every diff before it lands.
     models:
-      - name: Claude Opus 5.5
+      - name: Claude Opus 5.6
         rank: S+
     harness: Claude Code
 
@@ -25,7 +25,7 @@ tiers:
     cost: Subscription
     role: Second frontier perspective and Codex builder/reviewer. Steady day-to-day ChatGPT and Codex usage across the GPT-6 family with frequent resets.
     models:
-      - name: GPT-6 Astra
+      - name: GPT-6.3 Astra
         rank: S+
       - name: GPT-6.1 Sol
         rank: S
