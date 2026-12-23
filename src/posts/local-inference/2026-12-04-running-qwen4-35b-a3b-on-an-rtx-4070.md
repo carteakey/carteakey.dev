@@ -1,10 +1,10 @@
 ---
-title: "Running Qwen4-35B-A3B on an RTX 4070: 218 tok/s With Full Q8_0 PLE"
-description: "Qwen4-35B-A3B at 218 tok/s sampled (240 greedy) on 12 GB VRAM with full Q8_0 PLE, vs Inkling 2 Mini and Flash-Next."
+title: "Running Qwen4-35B-A3B on an RTX 4070: 230 tok/s With Full Q8_0 PLE"
+description: "Qwen4-35B-A3B at 230 tok/s sampled (240.5 greedy) on 12 GB VRAM with Strata 0.1.81 and full Q8_0 PLE."
 image: /img/blog-sketches/unique/running-qwen4-35b-a3b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU beside an NVMe SSD and an analog speedometer"
 date: 2026-12-04
-updated: 2026-12-11
+updated: 2026-12-23
 giscusTerm: "/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/"
 authored_by: ai-assisted
 tags:
@@ -12,27 +12,28 @@ tags:
   - Self-Host
 ---
 
-{% update "2026-12-11", "December 11 update: 218 tok/s sampled (240 greedy) with GSQ-RCO IQ3_XXS and DFlash 2" %}
-A week later, I tested ISTA-DASLab's 3.25-bit GSQ-RCO IQ3_XXS quant with DFlash 2 block drafting on Strata 0.1.77 and `qwen4_fast`. Keeping the full Q8_0 PLE table and 256k elastic `k8v4` context, Strata jumped to **218.2 tok/s sampled** (**240.0 greedy**) on the 16-prompt A/B suite - nearly double my old 117.8 tok/s sampled baseline, with no measured drop in next-token accuracy. See the [IQ3_XXS and DFlash 2 update](#doubling-decode-speed-with-gsq-rco-iq3-xxs-and-dflash-2) below. I still keep the 4-bit UD-Q4_K_XL config alongside it as `qwen4-35b-a3b-q4`.
+{% update "2026-12-23", "December 23 update: now on Strata 0.1.89, about 6% faster at reading prompts" %}
+I moved this setup to Strata 0.1.89. Long prompts read about 6% faster (roughly 3,700 tok/s, up from 3,500) and quality is unchanged. Writing is level or slightly faster: my best greedy runs were 249 tok/s on the new engine and 243 on the old one. It also runs on the engine's own defaults, so the switches in [the 0.1.81 section](#strata-0-1-81-655-mib-back-and-zero-quality-loss) aren't needed anymore.
 {% endupdate %}
 
 Alibaba shipped **Qwen4-35B-A3B** today, and it's essentially Qwen3.8-Flash-Next shrunk down to 35B total parameters (~3.8B active per token) with native vision, MTP, and a 20 GB n-gram table.
 
 I wanted it running on {% device "yeti" %} (12 GB RTX 4070 and 64 GB DDR5) without giving up quality on aggressive low-bit packs. So I grabbed Unsloth's **UD-Q4_K_XL** weights and paired them with the **Q8_0 PLE** table on NVMe, plus the Q8_0 MTP drafter and BF16 vision projector.
 
-On a fresh `llama.cpp` build, it ran at **37 tok/s** decode. Switching to Strata `0.1.74` (the `v0.2.26` tree) with MTP and elastic K8V4 cache jumped straight to **~119 tok/s** steady decode (peaking around 128 tok/s) and **3,024 tok/s** prefill, all inside 12 GB of VRAM. Moving to ISTA-DASLab's GSQ-RCO IQ3_XXS quant with DFlash 2 on Strata 0.1.77 later pushed the same card to **218.2 tok/s sampled** (**240.0 tok/s greedy**) and **3,443 to 3,527 tok/s** prefill.
+On a fresh `llama.cpp` build, it ran at **37 tok/s** decode. Switching to Strata `0.1.74` (the `v0.2.26` tree) with MTP and elastic K8V4 cache jumped straight to **~119 tok/s** steady decode (peaking around 128 tok/s) and **3,024 tok/s** prefill, all inside 12 GB of VRAM. Moving to ISTA-DASLab's GSQ-RCO IQ3_XXS quant with DFlash 2 on Strata 0.1.77 pushed the card to **218.2 tok/s sampled** (**240.0 tok/s greedy**), and upgrading to **Strata 0.1.81** with its opt-in 0-ULP VRAM switches added another **+6.2% sampled / +9.9% greedy** (**229.8 / 240.5 tok/s** on my standalone 16-prompt A/B, with **3,444 to 3,488 tok/s** prefill).
 
 {% progression_chart {
   kicker: "Decode · Qwen4-35B-A3B (Q8_0 PLE) · RTX 4070 12 GB",
-  title: "From 37 tok/s on llama.cpp to 118.9 on Q4 and 240.0 tok/s greedy (218.2 sampled) with IQ3_XXS + DFlash 2",
+  title: "From 37 tok/s on llama.cpp to 118.9 on Q4 and 240.5 tok/s greedy (229.8 sampled) on Strata 0.1.81",
   unit: "t/s",
   points: [
     { val: 36.95, lbl: "llama.cpp", sub: "534 t/s pp2k, no MTP" },
     { val: 116.5, lbl: "Strata Q4", sub: "--spec 4, 115.7-117.1" },
     { val: 118.9, lbl: "Q4 --spec 3", sub: "110.5 t/s sampled" },
-    { val: 240.0, lbl: "IQ3_XXS+DF2", sub: "218.2 t/s sampled", highlight: true }
+    { val: 218.9, lbl: "0.1.77 DF2", sub: "216.4 sampled (ref)" },
+    { val: 240.5, lbl: "0.1.81 Tier-1", sub: "229.8 sampled (+6.2%)", highlight: true }
   ],
-  caption: "Steady-state greedy decode on RTX 4070 12 GB + i5-12600K, all keeping the full Q8_0 PLE table on NVMe. First three points use Unsloth UD-Q4_K_XL (performance governor); final point uses ISTA-DASLab GSQ-RCO IQ3_XXS + Q4_0 DFlash 2 on Strata 0.1.77 at 256k k8v4 (16-prompt A/B mean, 218.2 tok/s sampled)."
+  caption: "Steady-state greedy decode on RTX 4070 12 GB + i5-12600K, all keeping the full Q8_0 PLE table on NVMe. First three points use Unsloth UD-Q4_K_XL; final two points use ISTA-DASLab GSQ-RCO IQ3_XXS + Q4_0 DFlash 2 at 256k k8v4 in the same bracketed 16-prompt A/B (0.1.77 control mean 218.9 greedy / 216.4 sampled vs 0.1.81 Tier-1 240.5 greedy / 229.8 sampled)."
 } %}
 
 ## Fitting 43 GB on a 12 GB card
@@ -208,13 +209,73 @@ Strata 0.1.77 agreed with llama.cpp on 95.25% of top-1 picks (`k8v4`), higher th
 
 `qwen4_fast` wins raw speed at 260.6 tok/s sampled (381.3 on edits), yet it caps at 64k context, switches to an IQ4_NL PLE table, leaves 0.35 GiB of VRAM free, and sits outside Strata's server stack. Strata 0.1.77 with `k8v4` gives me 218.2 tok/s sampled while keeping 256k context, the full Q8_0 PLE table, and the existing UI and APIs, so that's what I'm running.
 
+## Strata 0.1.81: 655 MiB back and zero quality loss
+
+Four days later, [Strata v0.2.32](https://github.com/Niko1221/Strata/releases/tag/v0.2.32) landed with Control 0.1.82, a unified 0.1.81 Qwen4 engine (dropping the old `strata-q4-lite` binary on NVIDIA), four new scalar K-quant builds from ISTA-DASLab, an optional 41 GB BF16 PLE table, and an opt-in CUDA stack for VRAM reclamation and exact decode paths.
+
+Before touching the engine, I checked whether the new weights or word table made sense on 12 GB. They didn't, at least not yet.
+
+Both quant families come from ISTA-DASLab's GSQ-RCO optimizer, except the new K builds swap IQ codebook lookups for plain per-block integer grids (Q2_0 through Q5_K and IQ4_XS) and lock all 80 attention projections at Q8_0. That's great on Macs and 24 GB cards, where simpler dequant kernels pay off. On 12 GB VRAM, my bottleneck is expert residency, and scalar grids need more bits to match IQ quality: Q3_K_XXS (14.46 GB) drops to 94.2% top-1 / 0.086 KL and prefills 18 to 29% slower on NVIDIA, while Q3_K_XL and Q4_K_S are 24 GB builds (and my UD-Q4_K_XL fallback already beats Q4_K_S on KL). Only Q3_K (16.61 GB, 0.050 KL) is worth testing later.
+
+The 41 GB BF16 PLE table wasn't worth it either. Strata measured Q8_0 against BF16 across 20,000 rows and found a 0.53% median difference with a 0.99997 minimum row cosine. Giving up another 19 GB of disk and host page-cache headroom for roughly 0.001 KL isn't a trade I want on a 64 GB RAM box.
+
+The speed win was in the 0.1.81 engine itself, though not out of the box. Stock 0.1.81 ran basically flat against 0.1.77 (234.1 vs 232.9 greedy) because the CUDA VRAM and decode stack is opt-in. Turning on the 0-ULP Tier-1 env block gave back **655 MiB of VRAM**, expanded the GPU expert cache from **6,193 to 6,776 slots** (66% of all 10,240 experts, 98.7% decode hit rate), and evicted 9.20 GiB of duplicate host page cache in under 200 ms:
+
+```bash
+STRATA_GR_NORM_FAST=1
+STRATA_NATIVE_DENSE_ARENA=1
+STRATA_CUDA_STACK_BYTES=256
+STRATA_ROPE_TABLE_SKIP=1
+STRATA_EVICT_VRAM_PAGE_CACHE=1
+STRATA_HC_SOA128=1
+STRATA_GDN_PIPE_T8=1
+STRATA_SLOT_KV_ELASTIC=1
+```
+
+Because `qwen4_fast`'s harness wasn't on disk anymore, I ran this A/B on my standalone 16-prompt suite (prose, code, JSON, edits, 8k, and 16k; thinking off) bracketed by 0.1.77 controls at both ends so the delta stays apples-to-apples.
+
+{% chart {
+  type: "bars",
+  data: [
+    { arm: "0.1.77 control (start)", tps: 223.8 },
+    { arm: "0.1.81 Tier-1 (0-ULP)", tps: 240.5 },
+    { arm: "0.1.81 + NV8211", tps: 164.6 },
+    { arm: "0.1.81 + NV8211 + FastLink", tps: 205.8 },
+    { arm: "0.1.77 control (end)", tps: 214.0 }
+  ],
+  x: "arm",
+  y: "tps",
+  highlight: "0.1.81 Tier-1 (0-ULP)",
+  unit: "t/s",
+  digits: 1,
+  kicker: "Greedy decode · Qwen4-35B-A3B GSQ-RCO IQ3_XXS + DFlash 2 · 256k k8v4",
+  title: "Strata 0.1.81 Tier-1 adds +9.9% greedy (+6.2% sampled), while NV8211 tanks Ada 12 GB",
+  source: "Bracketed 16-prompt A/B on Yeti (RTX 4070 12 GB, performance governor, Dec 15)",
+  n: 16
+} %}
+
+The Tier-1 build beat both 0.1.77 controls in every category (**240.5 tok/s greedy** vs 218.9 control mean, **229.8 tok/s sampled** vs 216.4, and 3,444 / 3,488 tok/s on 8k / 16k prefill). Testing the other two headline opt-in flags paid off too, since both regressed on 12 GB Ada. `STRATA_NV8211=1` dropped greedy decode by 31.6% (164.6 tok/s) and sampled decode by 22.7% (177.7 tok/s), so I'm leaving it off. And `STRATA_PCIE_FAST_LINK=1` ran 7% slower than `--pcie-frac 0.55` even when the link probed at 24.8 GB/s, because my i5-12600K P-cores soak up missed experts faster than streaming every miss over PCIe 4.0 x16. Dropping `--pcie-frac 0.55` also exposed upstream's un-warmed PCIe probe to Gen1 ASPM again (7.1 GB/s, which clamped `pcie_frac` to 0.20). Keeping explicit `--pcie-frac 0.55` avoids both traps.
+
+Before switching my live service over, I reran the same 4,088-position teacher-forced gate against `llama.cpp` f16 KV on GSQ-RCO-IQ3_XXS:
+
+| Arm (vs same-quant `llama.cpp` f16 KV) | GPU slots | Top-1 agree | Outside ref top-5 | Next-token acc |
+| :--- | ---: | ---: | ---: | ---: |
+| `llama.cpp` f16 rerun (noise floor) | - | 100.00% | - | 68.05% |
+| Strata 0.1.77 served (256k k8v4) | 6,193 | 95.25% | 0.049% (2/4,088) | 67.59% |
+| Strata 0.1.81 stock (ablation) | 6,187 | 95.03% | 0.024% (1/4,088) | 67.61% |
+| **Strata 0.1.81 Tier-1 0-ULP (live)** | **6,776** | **95.28%** | **0.024% (1/4,088)** | **67.91%** |
+
+Zero quality loss - if anything, the Tier-1 build landed slightly closer to llama.cpp f16 than 0.1.77 did, within 0.14 points of the 68.05% reference next-token accuracy (and right on top of UD-Q4_K_XL's 67.96%).
+
 ## How it's wired now
 
-My pinned (`ttl: 0`) `qwen4-35b-a3b` entry in `llama-swap` now runs `GSQ-RCO-IQ3_XXS` with Q8_0 PLE and DFlash 2 on Strata 0.1.78/0.1.77 at 256k elastic `k8v4` context, while the old 4-bit `UD-Q4_K_XL` config stays available as `qwen4-35b-a3b-q4`. Since Qwen4 supports `reasoning_effort` per request, the `home-assistant` alias still flips thinking off (`0.7 / 0.8 / 20`, presence penalty 1.5) for instant smart-home commands, while coding and `pi` sessions stay on `high` or `xhigh` with zero model reload.
+My pinned (`ttl: 0`) `qwen4-35b-a3b` entry in `llama-swap` now runs GSQ-RCO-IQ3_XXS with Q8_0 PLE and DFlash 2 on Strata 0.1.89 at 256k elastic `k8v4` context, with no env switches and no `--pcie-frac`. The 4-bit UD-Q4_K_XL config (`qwen4-35b-a3b-q4`) stays on 0.1.81 with the Tier-1 env block until I've checked its quality on the new engine. One catch: right after switching from the 4-bit model, both engines write about 25% slower and only partly recover on the next run. I don't know why yet. Since Qwen4 supports `reasoning_effort` per request, the `home-assistant` alias still flips thinking off (0.7 / 0.8 / 20, presence penalty 1.5) for instant smart-home commands, while coding and `pi` sessions stay on `high` or `xhigh` with zero model reload.
 
 ## Changelog
 
 | Date | Note |
 | --- | --- |
+| 2026-12-23 | Moved `qwen4-35b-a3b` to Strata 0.1.89 / Control 0.1.90 on engine defaults: about 6% faster prefill, decode level or slightly faster, next-token accuracy 67.8% (67.4% to 67.9% on 0.1.81) |
+| 2026-12-15 | Upgraded `qwen4-35b-a3b` to Strata 0.1.81 / Control 0.1.82 with opt-in 0-ULP Tier-1 switches (+655 MiB VRAM / 6,776 expert slots, +9.9% greedy / +6.2% sampled at 240.5 / 229.8 tok/s, 95.28% top-1 and 67.91% next-token acc on the 4,088-position gate), documented why scalar K-quants, BF16 PLE, `STRATA_NV8211=1`, and `STRATA_PCIE_FAST_LINK=1` were skipped |
 | 2026-12-11 | Updated top progression chart and `benchmarks.yaml`, added GSQ-RCO IQ3_XXS + DFlash 2 A/B results (`218.2` tok/s sampled, `240.0` greedy on Strata 0.1.77 `k8v4` vs `260.6` / `271.3` on `qwen4_fast`), teacher-forced quality check, and promoted `qwen4-35b-a3b` with `qwen4-35b-a3b-q4` fallback |
 | 2026-12-04 | Initial post covering Strata 0.1.74 `UD-Q4_K_XL` + Q8_0 PLE + MTP, 3-round eval against Inkling 2 Mini and Qwen3.8-Flash-Next, and Loop adapter numbers |
