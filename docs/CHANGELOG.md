@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.6] - 2026-12-23
+### Fixed
+- The homepage and local AI hub changes shipped without a version bump, so browsers and Cloudflare kept the old stylesheet and the hub's three picks stacked up unstyled. This release gives the stylesheet a new address.
+
+### Added
+- The hub's model table links to L3MS and takes its speeds from there at build time (`src/_data/l3msSpeeds.js`).
+
 ## [2.28.5] - 2026-12-19
 ### Added
 - Added expected and measured outcomes to the SSD wear post, with a three-snapshot check for comparing write rates after a change.

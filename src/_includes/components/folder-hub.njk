@@ -38,24 +38,25 @@
   <section aria-labelledby="hub-models">
     <div class="home-panel-head">
       <h2 id="hub-models" class="home-panel-kicker">Models I still run</h2>
+      <a href="https://l3ms.carteakey.dev/" class="home-panel-link">Exact settings on L3MS →</a>
     </div>
     <div class="overflow-x-auto">
       <table class="hub-table">
         <thead>
-          <tr><th scope="col">Model</th><th scope="col">Tok/s</th><th scope="col">Context</th></tr>
+          <tr><th scope="col">Model</th><th scope="col">Tok/s now</th><th scope="col">Context</th></tr>
         </thead>
         <tbody>
           {% for row in h.models %}
           <tr>
             <th scope="row"><a href="{{ row.post.url | url }}">{{ row.model }}</a></th>
-            <td>{{ row.speed }}</td>
+            <td>{{ l3msSpeeds[row.l3ms] or row.speed }}</td>
             <td>{{ row.context or '-' }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
-    <p class="meta-text mt-2">Each model links to its guide, which is where the writing speed comes from. The tests differ, so treat these as a rough order.</p>
+    <p class="meta-text mt-2">Each model links to its guide. Speeds are the latest from L3MS, so they can be ahead of the guide. The tests differ, so treat these as a rough order.</p>
   </section>
 
   <section aria-labelledby="hub-latest">

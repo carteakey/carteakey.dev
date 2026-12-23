@@ -1,6 +1,7 @@
 # A series folder with an entry here gets a hub at /blog/{folder}/ instead of a plain list.
 # Posts are named by slug. Anything in the folder that no list names shows under "Everything else",
-# so a new post never goes missing. Speeds are the ones published in the linked guide.
+# so a new post never goes missing. Speeds come from L3MS
+# (src/_data/l3msSpeeds.js); `speed` here is only used when that can't be read.
 
 local-inference:
   title: Local AI on a 12 GB GPU
@@ -27,27 +28,33 @@ local-inference:
   # Models still set up on the machine.
   models:
     - model: Qwen4-35B-A3B
-      speed: "218"
+      l3ms: qwen4-35b-a3b
+      speed: "225"
       context: 256K
       post: running-qwen4-35b-a3b-on-an-rtx-4070
     - model: Inkling 2 Mini
-      speed: "110"
+      l3ms: inkling-2-mini
+      speed: "113"
       context: 256K
       post: optimizing-inkling-2-mini-on-an-rtx-4070
     - model: Gemma 4 26B
+      l3ms: gemma-4-26b-qat-mtp
       speed: "101"
-      context: ""
+      context: 128K
       post: gemma-4-26b-qat-mtp
     - model: Qwen3.8-Flash-Next
-      speed: "75"
+      l3ms: qwen38-flash-next-plat
+      speed: "77"
       context: 128K
       post: strata-on-an-rtx-4070
     - model: Muse Glimmer 1.5 30B
-      speed: "51 prose, 78 code"
+      l3ms: muse-glimmer-1.5-30b
+      speed: "51"
       context: 64K
       post: muse-glimmer-30b-on-an-rtx-4070
     - model: NemoChonk 95B
-      speed: "42"
+      l3ms: nemochonk-95b-a7b
+      speed: "49"
       context: 128K
       post: nemochonk-95b-on-an-rtx-4070
 

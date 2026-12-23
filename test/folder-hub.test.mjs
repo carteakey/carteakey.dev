@@ -4,6 +4,7 @@ import test from "node:test";
 import { load } from "js-yaml";
 
 import { resolveFolderHub } from "../config/folder-hub.mjs";
+import { parseSpeeds } from "../src/_data/l3msSpeeds.js";
 import { firstImage, latestPublished } from "../config/feed-collection.mjs";
 
 const hubs = load(readFileSync("src/_data/folderHubs.yaml", "utf8"));
@@ -81,4 +82,10 @@ test("firstImage returns only the first picture, without its alt text", () => {
   assert.equal(firstImage(html), '<picture><img src="a.png" alt=""></picture>');
   assert.equal(firstImage("<p>none</p>"), "");
   assert.equal(firstImage(undefined), "");
+});
+
+test("L3MS speeds are read by profile id and rounded", () => {
+  const js =
+    '// Generated\nwindow.L3MS_DASHBOARD = {"models": [{"id": "a", "tps": 76.7}]};\n';
+  assert.deepEqual(parseSpeeds(js), { a: 77 });
 });
