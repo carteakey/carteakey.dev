@@ -25,6 +25,10 @@ export function resolveFolderHub(hub, folder) {
     })),
     older: posts(hub.older),
   };
+  // The newest four, even when a list below names them too.
+  resolved.latest = [...folder.posts]
+    .sort((a, b) => b.date - a.date)
+    .slice(0, 4);
   resolved.rest = folder.posts.filter((post) => !used.has(post.fileSlug));
   return resolved;
 }

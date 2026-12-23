@@ -303,12 +303,6 @@
     list-style: none;
   }
 
-  .home-latest-grid {
-    display: grid;
-    gap: 1.45rem 2rem;
-  }
-
-  .home-latest-grid > *,
   .home-start-list > * {
     min-width: 0;
   }
@@ -316,10 +310,6 @@
   @media (min-width: 768px) {
     .home-start-list {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .home-latest-grid {
-      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     }
   }
 
@@ -407,8 +397,25 @@
   }
 
   .hub-table a {
-    color: inherit;
-    text-decoration: none;
+    color: var(--accent-color);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .hub-table a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Brief note cards on the homepage: one line of text and a strip of the first image. */
+  .feed-card-strip {
+    height: 7rem;
+    overflow: hidden;
+  }
+
+  .feed-card-strip :is(picture, img) {
+    display: block;
+    width: 100%;
   }
 
   .home-quote-panel {

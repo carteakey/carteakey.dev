@@ -53,7 +53,21 @@ export function latestPublished(
     .sort((a, b) => publishedDate(b) - publishedDate(a));
 }
 
+// The first image in rendered HTML, as decoration: the alt text is dropped
+// because the card's title and summary already name the note.
+export function firstImage(html = "") {
+  const match = String(html || "").match(
+    /<picture\b[\s\S]*?<\/picture>|<img\b[^>]*>/,
+  );
+  return match
+    ? match[0]
+        .replace(/\salt="[^"]*"/, ' alt=""')
+        .replace(/\sdata-zoomable(="[^"]*")?/, "")
+    : "";
+}
+
 export function registerFeedFilters(eleventyConfig) {
+  eleventyConfig.addFilter("firstImage", firstImage);
   eleventyConfig.addFilter("latestPublished", latestPublished);
   eleventyConfig.addFilter("publishedDate", publishedDate);
 }

@@ -4,7 +4,7 @@ import test from "node:test";
 import { load } from "js-yaml";
 
 import { resolveFolderHub } from "../config/folder-hub.mjs";
-import { latestPublished } from "../config/feed-collection.mjs";
+import { firstImage, latestPublished } from "../config/feed-collection.mjs";
 
 const hubs = load(readFileSync("src/_data/folderHubs.yaml", "utf8"));
 
@@ -38,10 +38,14 @@ test("a current guide is never also marked older", () => {
 });
 
 test("posts no list names fall through to the rest", () => {
-  const posts = ["a", "b", "new"].map((fileSlug) => ({ fileSlug }));
+  const posts = ["a", "b", "new"].map((fileSlug, i) => ({
+    fileSlug,
+    date: new Date(2026, 11, i + 1),
+  }));
   const hub = { picks: [{ post: "a" }, { post: "hidden" }], older: ["b"] };
   const resolved = resolveFolderHub(hub, { posts });
   assert.equal(resolved.picks.length, 1);
+  assert.equal(resolved.latest[0].fileSlug, "new");
   assert.deepEqual(
     resolved.rest.map((post) => post.fileSlug),
     ["new"],
@@ -69,4 +73,12 @@ test("latestPublished sorts posts by publish date and ignores pins", () => {
     "/old/",
   ]);
   assert.deepEqual(urls({ types: ["post"], skip: ["/new/"] }), ["/old/"]);
+});
+
+test("firstImage returns only the first picture, without its alt text", () => {
+  const html =
+    '<p>x</p><picture><img src="a.png" alt="Long text"></picture><img src="b.png">';
+  assert.equal(firstImage(html), '<picture><img src="a.png" alt=""></picture>');
+  assert.equal(firstImage("<p>none</p>"), "");
+  assert.equal(firstImage(undefined), "");
 });

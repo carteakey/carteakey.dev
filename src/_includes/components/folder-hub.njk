@@ -26,6 +26,13 @@
     </ol>
   </section>
 
+  <section aria-labelledby="hub-latest">
+    <div class="home-panel-head">
+      <h2 id="hub-latest" class="home-panel-kicker">Latest</h2>
+    </div>
+    <ul class="feed-list">{% for post in h.latest %}{{ postListRow(post, collections.feed, { dateFormat: 'MMM d' }) }}{% endfor %}</ul>
+  </section>
+
   {% if h.guide %}
   <section aria-labelledby="hub-guide">
     <div class="home-panel-head">
@@ -47,7 +54,7 @@
         <tbody>
           {% for row in h.models %}
           <tr>
-            <th scope="row"><a href="{{ row.post.url | url }}" class="title-hover">{{ row.model }}</a></th>
+            <th scope="row"><a href="{{ row.post.url | url }}">{{ row.model }}</a></th>
             <td>{{ row.speed }}</td>
             <td>{{ row.context or '-' }}</td>
           </tr>
@@ -55,7 +62,7 @@
         </tbody>
       </table>
     </div>
-    <p class="meta-text mt-2">Writing speed from each guide. The tests differ, so treat these as a rough order.</p>
+    <p class="meta-text mt-2">Each model links to its guide, which is where the writing speed comes from. The tests differ, so treat these as a rough order.</p>
   </section>
 
   {% for section in h.sections %}{% if section.posts.length %}

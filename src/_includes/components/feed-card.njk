@@ -300,8 +300,12 @@
     </h3>
     {% endif %}
 
-    {# Body content #}
-    {% if isNote or isNow or isQuotation or isLexicon %}
+    {# Body content. `brief` swaps a note's full text for its summary and a strip of its first image. #}
+    {% if opts.brief and isNote and item.summary %}
+      <p class="mt-1.5 editorial-support-compact m-0">{{ item.summary }}</p>
+      {% set strip = item.original.templateContent | firstImage %}
+      {% if strip %}<div class="feed-card-strip mt-2 border border-gray-200 dark:border-gray-700" aria-hidden="true">{{ strip | safe }}</div>{% endif %}
+    {% elif isNote or isNow or isQuotation or isLexicon %}
       {% set contentToRender = item.original.templateContent %}
       {% if contentToRender %}
         {% if isQuotation %}

@@ -547,10 +547,10 @@ async function main() {
   );
   const hub = await readOutput("blog/local-inference/index.html");
   check(
-    ["hub-picks", "hub-guide", "hub-models", "hub-older"].every((id) =>
-      hub.includes(`id="${id}"`),
+    ["hub-picks", "hub-latest", "hub-guide", "hub-models", "hub-older"].every(
+      (id) => hub.includes(`id="${id}"`),
     ) && (hub.match(/class="home-start-link"/g) || []).length === 3,
-    "The local AI hub renders its picks, guide, model table and older guides",
+    "The local AI hub renders its picks, latest posts, guide, model table and older guides",
   );
   try {
     await access(path.join(outputDir, "img/headshot-halftone.svg"));
