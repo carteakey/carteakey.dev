@@ -100,12 +100,16 @@
   /* Links - gray with underline by default, accent on hover. Applies everywhere in content. */
   .site-content :is(p, li, blockquote, td, th) a,
   .site-content :is(p, li, blockquote, td, th) a:visited {
-    color: inherit;
     text-decoration: underline;
     text-underline-offset: 2px;
     text-decoration-thickness: 1px;
-    text-decoration-color: rgb(156 163 175);
     transition: color 0.15s, text-decoration-color 0.15s;
+  }
+
+  .site-content :is(p, li, blockquote, td, th) a:not(.accent-link),
+  .site-content :is(p, li, blockquote, td, th) a:not(.accent-link):visited {
+    color: inherit;
+    text-decoration-color: rgb(156 163 175);
   }
 
   .site-content :is(p, li, blockquote, td, th) a:hover {

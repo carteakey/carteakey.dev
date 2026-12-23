@@ -59,11 +59,11 @@ collectionArchetype: ledger
 <section class="not-prose mb-12" aria-labelledby="orcherd-heading">
   <div class="flex items-baseline justify-between gap-4 mb-3">
     <h2 id="orcherd-heading" class="editorial-title">Team Workflow</h2>
-    <span class="meta-line">Orcherd</span>
+    <a href="https://orcherd.xyz" class="home-panel-link">orcherd.xyz →</a>
   </div>
   <div class="surface surface-padding">
     <p class="editorial-support-compact m-0">
-      Team work runs on <a href="https://github.com/carteakey/orcherd" class="accent-link">Orcherd</a>: one small Rust binary over a SQLite store that holds a supervisor, worker seats, and a reviewer that cannot review its own work. Opus takes the supervisor seat and turns a goal into a task DAG on the shared board. Every seat gets its own child git worktree with <code>.env</code>, <code>.venv</code>, and <code>node_modules</code> linked in, so parallel builders never collide. DeepSeek through Vibe takes the build tasks, ZCode seats take the grunt work, and pi on the local model picks up anything left when the hosted quotas run dry.
+      Team work runs on <a href="https://github.com/carteakey/orcherd" class="accent-link">Orcherd</a>: one small Rust binary over a SQLite store that holds a supervisor, worker seats, and a reviewer that cannot review its own work. Opus takes the supervisor seat and turns a goal into a task DAG on the shared board. Every seat gets its own child git worktree with <code>.env</code>, <code>.venv</code>, and <code>node_modules</code> linked in, so parallel builders never collide. DeepSeek through Vibe takes the build tasks, and pi on the local model picks up anything left when the hosted quotas run dry.
     </p>
     <p class="editorial-support-compact mt-3 mb-0">
       Each seat is an ordinary terminal on <a href="https://herdr.dev" class="accent-link">herdr</a>, so it opens as its own tab beside the one I'm typing in — on this machine or another one over SSH. Herdr and the Herdr app cover every platform the fleet runs on, which is the whole argument against bloated all-in-one IDE solutions like Orca: your editor, your harnesses, and your dotfiles stay exactly where they are, and the team layer sits on top instead of asking you to migrate into it.

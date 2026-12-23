@@ -21,12 +21,24 @@ tiers:
 
   - tier: S
     label: SOTA
-    service: Google AI Ultra
-    cost: Trial
-    role: Frontier reasoning, creative video, and GPU compute in one bundle. Runs Antigravity agents, Flow video, and Colab jobs from separate quota pools, so a heavy week in one does not starve the others.
+    service: ChatGPT Plus
+    cost: Subscription
+    role: Second frontier perspective and Codex builder/reviewer. Steady day-to-day ChatGPT and Codex usage across the GPT-6 family with frequent resets.
     models:
-      - name: Gemini 4 Carbon
-    harness: Antigravity
+      - name: GPT-6 Astra
+        rank: S+
+      - name: GPT-6.1 Sol
+        rank: S
+    harness: Codex CLI
+
+  - tier: S
+    label: SOTA
+    service: Google AI Pro (×2)
+    cost: 2× Subscription
+    role: Two Pro accounts instead of one Ultra bundle. Splits Antigravity agent runs, AI Studio web quota, Colab compute units, and monthly Cloud developer credits across two pools.
+    models:
+      - name: Gemini 4 Neon
+    harness: Antigravity / AI Studio
 
   - tier: A
     label: Cheap hosted
@@ -37,25 +49,6 @@ tiers:
       - name: DeepSeek V4.1 Flash
         rank: A
     harness: Vibe CLI
-
-  - tier: A
-    label: Cheap hosted
-    service: Google AI Pro
-    cost: Subscription
-    role: The baseline Google tier. Carries the AI Studio web quota, Antigravity, Colab compute units, and the developer plan's monthly Cloud credits that fund paid Gemini API keys.
-    models:
-      - name: Gemini 4 Neon
-    harness: AI Studio
-
-  - tier: A
-    label: Cheap hosted
-    service: ZCode (global build)
-    cost: Free
-    role: Grunt workers on bounded tasks. Usually more than one running at a time.
-    models:
-      - name: GLM-5.3 Flash
-        rank: A
-    harness: ZCode CLI
 
   - tier: A
     label: Cheap hosted
