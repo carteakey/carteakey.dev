@@ -26,13 +26,6 @@
     </ol>
   </section>
 
-  <section aria-labelledby="hub-latest">
-    <div class="home-panel-head">
-      <h2 id="hub-latest" class="home-panel-kicker">Latest</h2>
-    </div>
-    <ul class="feed-list">{% for post in h.latest %}{{ postListRow(post, collections.feed, { dateFormat: 'MMM d' }) }}{% endfor %}</ul>
-  </section>
-
   {% if h.guide %}
   <section aria-labelledby="hub-guide">
     <div class="home-panel-head">
@@ -63,6 +56,13 @@
       </table>
     </div>
     <p class="meta-text mt-2">Each model links to its guide, which is where the writing speed comes from. The tests differ, so treat these as a rough order.</p>
+  </section>
+
+  <section aria-labelledby="hub-latest">
+    <div class="home-panel-head">
+      <h2 id="hub-latest" class="home-panel-kicker">Latest</h2>
+    </div>
+    <ul class="feed-list">{% for post in h.latest %}{{ postListRow(post, collections.feed, { dateFormat: 'MMM d' }) }}{% endfor %}</ul>
   </section>
 
   {% for section in h.sections %}{% if section.posts.length %}

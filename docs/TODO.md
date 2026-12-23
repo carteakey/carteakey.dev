@@ -101,6 +101,15 @@ Mistakes to fix along the way:
 
 Anything that needs a rebuild rather than a cut needs the owner's own words first (`human-writer`, "Start from the story").
 
+## Backlog: local AI hub (2026-12-23)
+
+The hub is `/blog/local-inference/`, driven by `src/_data/folderHubs.yaml`.
+
+- [ ] Owner's words for the three picks: when to reach for Qwen4, Inkling 2 Mini and Qwen3.8-Flash-Next. The `why` lines are from the Dec 6 note until then.
+- [ ] Qwen4 speed: the hub says 218 tok/s, matching the live guide. Change it to 230 when the unfinished Qwen4 edits are published.
+- [ ] A sketch of its own for the hub card on the homepage. It borrows the main guide's.
+- [ ] Refresh the main guide: keep choosing, memory, placement, context and troubleshooting; move or drop the rest. Check the hidden v2 draft for anything worth saving, then retire it.
+
 ## Content & Editorial Pipeline
 
 Tracked in Notion (`carteakey.dev` → **Publishing Pipeline**), not here. Keep `docs/TODO.md` for parked site ideas and owner-decision notes; committed site engineering tasks live in GitHub Issues.
