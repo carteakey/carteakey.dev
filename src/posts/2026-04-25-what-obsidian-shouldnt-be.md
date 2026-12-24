@@ -3,7 +3,7 @@ title: What Obsidian Shouldn't Be
 description: "A note-taking app gets weird fast when you make it your records system, admin dashboard, and substitute for thinking."
 date: 2026-04-25T00:00:00.000Z
 giscusTerm: "/blog/what-obsidian-shouldnt-be/"
-updated: 2026-05-07T00:00:00.000Z
+updated: 2026-12-23
 image: /img/blog-sketches/unique/what-obsidian-shouldnt-be-stamp-trim.png
 imageAlt: Monochrome sketch of a person at a laptop being overwhelmed by folders, PDFs, medical records, and receipts.
 tags:
@@ -112,12 +112,6 @@ The line is thin sometimes.
 
 An electronics inventory with exact prices, serial numbers, and purchase details is a record. A note called "Electronics Declutter Plan" is a note. A recipe is usually a note, because it is life practice. A doctor-prescribed diet plan is probably a record. Goals belong in the wiki because they are intentions, but the proof around them, certificates, statements, booking confirmations, belongs somewhere else.
 
-The useful question is not "is this important?"
-
-It is "what would future-me need from this?"
-
-If future-me needs context, judgment, a decision, a plan, or a next action, it belongs in Obsidian. If future-me needs exact retrieval or proof, it belongs in a record system.
-
 ## What to do with PDFs
 
 This also changed how I think about PDFs.
@@ -168,10 +162,6 @@ Can you clip, tag, embed, query, cross-link, publish, and graph your way into a 
 But capability is a terrible stopping rule.
 
 At some point you have to ask whether the tool is helping you achieve something or whether the tool itself has quietly become the hobby.
-
-Both can be fine, to be clear. I am not morally opposed to nerding out over a note-taking app. I do it too. The problem starts when the hobby puts on a fake moustache and calls itself productivity.
-
-That is when you get systems that expand faster than the life they are supposed to support.
 
 ## A Lot of Organization Is Anxiety in Better Typography
 
@@ -245,3 +235,10 @@ One comment I saved puts it better than I could:
 > *Obsidian cured my destructive tendency to spend far too much time modding Skyrim by giving me the opportunity to spend far too much time modding my text editor.*
 
 The problem is not the tinkering. The problem is when the tinkering puts on a fake moustache and calls itself a productivity system. If you know it is a hobby and you are fine with that, the whole warning dissolves. Tinker on.
+
+## Changelog
+
+| Date | Note |
+| :--- | :--- |
+| 2026-12-23 | Shortened the post by cutting a repeat of the note-versus-record test and the first of two fake moustache jokes. |
+| 2026-04-25 | Initial post. |
