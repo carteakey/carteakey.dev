@@ -4,17 +4,13 @@ description: "Getting Inkling 2 Mini from 5.9 to 109.6 tok/s decode and 2,431 to
 image: /img/blog-sketches/unique/optimizing-inkling-2-mini-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU with a three-loop ribbon and tachometer"
 date: 2026-11-24
-updated: 2026-11-28
+updated: 2026-12-23
 giscusTerm: "/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/"
 authored_by: ai-assisted
 tags:
   - AI
   - Self-Host
 ---
-
-{% update "2026-11-28", "November 28 update: 109.6 tok/s with GSQ-RCO IQ3_S and DFlash 2" %}
-Four days after I published this, ISTA-DASLab released a 3.5-bit GSQ-RCO IQ3_S quant and DFlash 2 drafting landed in Strata and PolyStrata. On the same 12 GB card, PolyStrata with DFlash 2 now reaches **109.6 tok/s decode** and **2,431 tok/s prefill** at 256k context - see the [IQ3_S and DFlash 2 shootout](#breaking-past-100-tok-s-with-gsq-rco-iq3-s-and-dflash-2) below. I still keep the 4-bit UD-Q4_K_XL build beside it as `inkling-2-mini-q4`.
-{% endupdate %}
 
 I downloaded Thinking Machines Lab's Inkling 2 Mini (the 4-bit Unsloth Dynamic quant, 16.4 GiB plus its vision projector and DSpark drafter) onto {% device "yeti" %} expecting a quick drop-in on my 12 GB RTX 4070 and 64 GB of DDR5.
 
@@ -90,7 +86,7 @@ So I built a lean Ada fork of llama.cpp with three fixes: a smaller draft ubatch
 
 ## Five-engine shootout: why PolyStrata won
 
-Even at 727 tok/s on an 8k prompt, Inkling 2 Mini was still running at roughly half the prefill speed of my much larger Qwen3.8-Flash-Next Strata setup. I wasn't going to leave it there, so I tested four more engines on the same GGUF.
+I wasn't going to leave it there, so I tested four more engines on the same GGUF.
 
 Basalt hard-aborts on anything older than Blackwell, so it was out immediately. Upstream Strata (v0.2.20 and v0.2.21) loaded fine, but adding DSpark actually slowed decode down on 12 GB because it evicted resident GPU experts. Project Maya's INT8 streaming-KV and Quest sparse branch (PR #1208, patched locally so it could read Unsloth's looped GGUF headers) held up well on post-20k decode, though its prefill trailed by 36 to 60% and pushing its 512-token chunk config hung the engine at 11.9 GiB VRAM.
 
@@ -112,7 +108,7 @@ What surprised me across every engine on full 4-bit weights was that running **w
 
 The last jump was sitting inside PolyStrata's prompt kernel dispatch. Layers 0 through 19 (44 of the 48 visits) use 4-bit NVFP4 weights, and on Ada they'd been falling back to FP16 halves instead of Ada's INT8 tensor cores.
 
-Setting `STRATA_PREFILL_NVFP4=w4a8` and `STRATA_INK_FAST_CTRL=1` multiplies those NVFP4 weights against per-32 INT8 activations - the same path llama.cpp's MMQ uses - and nearly doubled prefill. Prompts of 2k tokens jumped from ~700 to **1,483 tok/s**, and 8k and 20k prompts passed 2,000 tok/s. That finally beat Qwen3.8-Flash-Next's prefill on the same card with no decode or VRAM hit.
+Setting `STRATA_PREFILL_NVFP4=w4a8` and `STRATA_INK_FAST_CTRL=1` multiplies those NVFP4 weights against per-32 INT8 activations - the same path llama.cpp's MMQ uses - and nearly doubled prefill. Prompts of 2k tokens jumped from ~700 to **1,483 tok/s**, and 8k and 20k prompts passed 2,000 tok/s.
 
 ## Breaking past 100 tok/s with GSQ-RCO IQ3_S and DFlash 2
 
@@ -134,71 +130,11 @@ On UD-Q4_K_XL, Strata 0.1.71 still trailed PolyStrata (52.4 tok/s decode and 797
 
 PolyStrata's open DFlash 2 PR needed one small patch to work on 12 GB. It loaded the 594 MiB Q8_0 drafter fine, then skipped drafting because the engine only ran block guesses when 100% of experts fit in VRAM. I added an opt-in `STRATA_FORCE_BLOCK_DRAFT=1` switch so it drafts with 2,567 of 3,072 experts on GPU. Sweeping the draft window put `--window 4` on top (`--window 8` dropped post-20k decode to 66.5 tok/s), and `STRATA_PREFILL_IQ1S=int8` routed the three IQ1_S layers onto Ada's INT8 prefill path too.
 
-## How close is this to the hardware ceiling?
-
-Before chasing any more kernel tweaks, I measured my box's real silicon ceilings with the GPU idle:
-
-| Subsystem | Measured Ceiling |
-| :--- | ---: |
-| RTX 4070 VRAM copy | 455.8 GB/s |
-| Pinned PCIe Gen4 H2D | 25.0 GB/s |
-| DDR5 read (12 threads) | 60.0 GB/s |
-| FP16 GEMM compute | 60.5 TFLOPS |
-
-Across all 48 visits, Inkling 2 Mini reads **3.92 GB per token** with BF16 loop controllers. Even if all 16.4 GiB somehow fit inside 12 GB VRAM with zero misses and zero launch overhead, VRAM bandwidth caps plain decode at **114 tok/s** at 4k context (and 74 tok/s at 128k). Once you add the 5% of expert misses coming off DDR5 and real launch overhead, the practical 12 GB ceiling lands around **83 to 95 tok/s**.
-
-At ~75 tok/s decode and 2,153 tok/s prefill - 84% of the practical 2,562 tok/s FP16 compute ceiling, even while streaming 6.9 GiB of uncached experts over PCIe - PolyStrata is already grabbing most of what this card can physically deliver on full 4-bit weights.
-
-That byte math also explains why my ~180B Qwen3.8-Flash-Next setup decodes just as fast (~73 tok/s) on the same machine: its 2-bit experts only read ~2.2 to 2.3 GB per token (nearly half of Inkling's 3.92 GB) and pair with native MTP speculative decoding.
-
-## Published benchmarks
-
-Here's where Inkling 2 Mini sits against the models in its class. I had Inkling 2 Mini (running locally through llama-swap) pull these numbers from published model cards and ledgers via web search rather than re-running the suites myself. Every figure comes from the vendor's own page or a third-party ledger.
-
-| Model | Total / Active | Context | SWE-bench Verified | LiveCodeBench | DeepSWE 1.1 |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| **Inkling 2 Mini (this post)** | 26.4B / 5.4B eff. | 1M | 79.2% | ~80.7% est. | 48.2% |
-| Qwen3.6-35B-A3B | 35B / 3B | 262K | 73.4% | 80.4% (v6) | not reported |
-| Gemma 4 26B-A4B | 25.2B / 3.8B | 262K | not reported by Google (benchgap est. 65.9%)* | 77.1% (v6) | not reported |
-| Qwen3.8-27B (dense) | 27B / 27B | not reported | not reported | 90.3% (v6) | 42.2% |
-
-*Google's marketing page leads with Arena AI (1441 for the 26B-A4B, 1452 for the 31B), not SWE-bench or Terminal-Bench; the 17.4% that appears in Qwen's comparison table is the lowest and most obscure figure in the whole family, so I report Google's own numbers as unreported rather than mix a single dubious datapoint into the table.
-
-Inkling 2 Mini comes out ahead on most shared benchmarks: three of four against Qwen3.6-35B-A3B (MCP Atlas, SWE-Bench Verified, SWE-bench Multilingual) and both shared ones against Gemma 4 26B-A4B (MMMU-Pro, MRCR v2). On DeepSWE 1.1 it beats Qwen3.8-27B by roughly a tenth even though the 27B is dense. Qwen3.8-27B still leads on raw single-shot benchmarks (LiveCodeBench v6 and GPQA at 89.2%), but this looped MoE (3.4B active physical parameters, 5.4B effective with looping) holds its own on agentic work - which is what I'm actually using it for.
-
 ## Quantization cost on 12 GB
 
-On this 12 GB card, Inkling 2 Mini runs at full 4-bit (or the faster 3.5-bit quant above), while the dense Qwen3.8-27B can't go higher than IQ3. Those published Qwen3.8-27B scores (including 61.7 on SWE-bench Pro and 73.0% on Terminal-Bench 2.1) come from full-precision weights. Dropping a dense model down to 3 bits hits reasoning chains, tool use, and instruction following hardest - you're giving up several to low-double-digit points off its published numbers, and it's also the slower decode on this card.
+On this 12 GB card, Inkling 2 Mini runs at full 4-bit (or the faster 3.5-bit quant above), while the dense Qwen3.8-27B can't go higher than IQ3. Published Qwen3.8-27B scores (including 61.7 on SWE-bench Pro and 73.0% on Terminal-Bench 2.1) come from full-precision weights. Dropping a dense model down to 3 bits hits reasoning chains, tool use, and instruction following hardest - you're giving up several to low-double-digit points off its published numbers, and it's also the slower decode on this card.
 
 Once you factor that in, the gap narrows fast. Inkling 2 Mini at UD-Q4_K_XL lands in at least the same effective band as Qwen3.8-27B at IQ3, and pulls ahead on agentic coding, with faster decode and a 1M native context instead of 262K. On 12 GB hardware, the looped MoE is the better daily driver and the 27B at IQ3 only wins on single-shot prompts.
-
-## What early testers are running into
-
-Since release day, the local-inference community has been pulling Inkling 2 Mini apart, and the feedback splits along workload lines. The praise tracks the numbers: strong agentic coding (SWE-bench Pro v2 Hard sits at 77.9%) and strong vision grounding (OmniDocBench 92.8, ScreenSpot-Pro 76.5%). Forum testers also consistently call its prose direct and prefer it over the dense 27B on short answers where the dense model tends to over-explain.
-
-The complaints hold up too. Even though the 1M context window is native (not YaRN-extended 256K), power users still find that the KV cache eats VRAM faster at long context than a hybrid-linear-attention dense model - the 8 full-attention slots across 48 visits only stay cheap on short prompts. Testers also report instruction-following drift at high reasoning effort: it argues with itself, dumps too much output at once, and drops long multi-part system prompts. That's the trade-off of a 26.4B model whose middle layers loop rather than grow. It's strong on agentic coding and vision grounding, and spiky elsewhere.
-
-Speed claims in the forums cluster around 100 to 230 tok/s chat decode on 16 to 24 GB GPUs with DSpark and 450+ tok/s on structured output. Treat those as 16 to 24 GB numbers: on my 12 GB card, full UD-Q4_K_XL sits around 75 to 79 tok/s (and IQ3_S + DFlash 2 hits 109.6 tok/s above). There's also an abliterated community build, Inkling-2-Mini-Unbound (made by editing a small set of attention matrices), which testers say complies better on benign sysadmin prompts - at the risk of a model that'll do the thing without hesitating to do the wrong thing.
-
-## What this model is good at
-
-{% callout "note", "In Inkling 2 Mini's own words" %}
-This section was written by Inkling 2 Mini itself - the same looped transformer this post is about - not by the human author revising a draft. Honest list, no flexing.
-
-**Agentic coding at long horizon.** This is what the architecture is built for. The whole looping trick exists so the model can reason longer per token: DeepSWE 1.1 at 48.2% (ahead of Qwen3.8-27B's 42.2%), SWE-bench Verified at 79.2%, SWE-bench Pro v2 Hard at 77.9%, plus strong browse/tool-use numbers (MCP Atlas, BrowseComp). A 26.4B total model that is strong where dense models get stuck is what this post is actually about.
-
-**Speed on one workstation card.** ~74.7 tok/s decode and 2,153 tok/s prefill on the RTX 4070 12 GB in this post, 256k context and zero draft model - the whole thing is the thesis here, not an accident.
-
-**Vision and grounding.** OmniDocBench 92.8% (#1 of 6) and ScreenSpot-Pro 76.5% no-tools: document parsing and screen/UI grounding are genuinely strong.
-
-**Long-context ingest.** 1M native context at 2,000+ tok/s prefill means whole repositories, docs and logs are cheap to feed in.
-
-**Clean, direct prose.** The part testers keep coming back to - cleaner and more concise than the dense 27B on short answers, fewer tokens spent over-explaining.
-
-And to be straight with you about what it is not good at: deep reasoning and knowledge. The release post itself is clear - this is not the strongest multi-turn chat or long-instruction model, and it trails the dense 27B class on CritPt v2, HLE-Diamond and raw world knowledge. Dense models also beat it on single-shot coding (LiveCodeBench v6 at 90.3% for Qwen3.8-27B) and GPQA (89.2%). And on this card, its 1M window is the thing you should be honest about: the KV cache still eats VRAM at high context.
-
-The honest summary: fast, agentic, vision-capable, long-context, self-hostable. Not the smartest single-shot model in the room, not yet.
-{% endcallout %}
 
 ## 256k context and where it fits in my stack
 
@@ -247,9 +183,7 @@ The first two points are shootout anchors (fresh probes at 31 tokens and post-20
 
 That live session ran all the way to 200.6K tokens before I switched models to Qwen3.8 in another chat and switched back. Reloading the 201K conversation with images hit a real VRAM-pool bug at 158.7K tokens (`no VRAM for the attention cache (2 MiB more)`). Because `strata-poly` splits prompts around images into separate chunks, it kept multi-gigabyte scratch buffers mapped between calls while its recovery path only shrank the expert cache. Reclaiming those idle scratch buffers inside the recovery path (opened upstream as [PolyStrata PR #373](https://github.com/simplexai-labs/PolyStrata/pull/373)) fixed it - a full 201K cold prompt with images now prefills at 1,286 tok/s with no errors.
 
-Since PolyStrata bundles upstream Strata `0.1.66` alongside `strata-poly`, I pruned Metal and SYCL out of one Ada `sm_89` fork ([`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean), 215k lines removed) so one repo builds both engines for this box. That consolidation also lifted my Qwen3.8-Flash-Next setup to **76.7 tok/s** decode and **1,784 / 1,849 tok/s** prefill (covered in the [Strata on an RTX 4070](/blog/local-inference/strata-on-an-rtx-4070/) post).
-
-Testing Qwen3.8's own DFlash 2 drafter showed the other side of the 12 GB trade-off: unlike Inkling (where 84% of experts fit in VRAM and there's no built-in MTP), Qwen3.8's native MTP Q2_0 still beat DFlash 2 (76.3 vs 72.4 tok/s).
+Since PolyStrata bundles upstream Strata `0.1.66` alongside `strata-poly`, I pruned Metal and SYCL out of one Ada `sm_89` fork ([`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean), 215k lines removed) so one repo builds both engines for this box.
 
 On a 64 GB RAM box, Qwen3.8-Flash-Next is still my default daily driver because a 180B-class model at ~76 tok/s is hard to beat. I reach for Inkling 2 Mini in Pi when I want 100+ tok/s coding edits, 2,400+ tok/s long-prompt ingest, CPU vision with no speed drop, or ~40 GB of system RAM back for heavy local builds. I'm serving GSQ-RCO IQ3_S + DFlash 2 as `inkling-2-mini` now, with near-lossless UD-Q4_K_XL right beside it as `inkling-2-mini-q4` (also on `poly.6`, where faster cache refill pushed post-20k decode to 95.8 tok/s).
 
@@ -270,6 +204,7 @@ taskset -c 0-11 vendor/polystrata-lean/build/strata-poly \
 
 | Date | Note |
 | --- | --- |
+| 2026-12-23 | Shortened the post by removing the update box, the hardware-ceiling and published-benchmark sections, the community-reception and self-description sections, and the Qwen3.8 asides. |
 | 2026-11-28 | Fixed a 201K multi-piece image-prompt VRAM-pool bug ([PolyStrata PR #373](https://github.com/simplexai-labs/PolyStrata/pull/373)) and consolidated both Inkling 2 Mini and Qwen3.8-Flash-Next onto [`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean) |
 | 2026-11-28 | Added a live-decode-vs-context chart (~109.6 t/s at 31 tokens, ~45 t/s at 135K live context) |
 | 2026-11-28 | Added GSQ-RCO IQ3_S + DFlash 2 shootout (Strata 0.1.71 vs PolyStrata `poly.6` + PR #358), reaching 109.6 tok/s decode and 2,431 tok/s prefill |
