@@ -5,7 +5,7 @@ image: /img/blog-sketches/unique/agent-ide-stamp-trim.png
 imageAlt: Transparent monochrome sketch of an AI coding workspace
 date: 2026-04-16
 giscusTerm: "/blog/in-search-of-the-agent-ide/"
-updated: 2026-08-09
+updated: 2026-12-23
 authored_by: human
 theme: editorial
 sidebar:
@@ -30,20 +30,6 @@ Instead I spent a week bouncing between editors, terminal apps, desktop wrappers
 
 ---
 
-## Update: 2026-08-09
-
-I have a tier list now.
-
-The custom Ghostty stack is still the best thing here, full stop. It is the only setup that gives me exactly the layout I want and lets me swap pieces without asking permission from a product team.
-
-For a prebuilt tool, [Zed](https://zed.dev) is the best option right now. It is absurdly fast, the file tree and Git UI are good, and one focused agent chat per window keeps me from mixing projects together. Its [SSH remote-development path](https://zed.dev/docs/remote-development) is now good enough for the machines where the actual data lives.
-
-[cmux](https://www.cmux.dev) is S tier too. It is terminal-first, like the custom setup, but turns the housekeeping into a native macOS app: vertical tabs, splits, notifications, and an embedded browser. I expected to dismiss it as another terminal wrapper. I was wrong.
-
-The rest of the list is below. This is a ranking for my data-analysis workflow, not a universal leaderboard. If you live in a single repo and want inline completions, the order will look different.
-
----
-
 ## What I actually wanted
 
 I'm a data analyst, not a software dev, so my ideal setup is slightly cursed from a normal IDE point of view.
@@ -53,41 +39,6 @@ I usually have multiple repos open at once. A pipeline in one place, a notebook 
 I also don't use AI here as fancy autocomplete. I want Claude to actually do work. Read files, edit code, run commands, help with Databricks, help with analysis. And because some of that touches real data, I want a private API key (company's AWS bedrock). That part is {% annotate "this kills a surprising number of products", "right" %}not negotiable{% endannotate %}.
 
 That sounds pretty reasonable until you start looking for a tool that gives you all of it at once.
-
----
-
-## The tier list, as of today
-
-{% wide %}
-| Tier | Option | Verdict |
-|------|--------|---------|
-| **S+** | **Ghostty + Claude Code CLI + Yazi + lazygit** | Best overall. Fast, private, composable, and exactly as weird as I need it to be. |
-| **S** | **Zed** | Best prebuilt option. Super fast, proper files and Git, one focused chat per window, and real SSH remote development. |
-| **S** | **cmux** | The best terminal-first option. It keeps the CLI workflow but adds a very good native macOS shell around it. |
-| **A** | **VS Code + Claude Code windows** | The dependable fallback: mature, extensible, and still the least surprising setup. |
-| **A** | **Wave Terminal** | A strong panes-and-blocks workspace that is still finding its shape. |
-| **B** | **Cursor / Windsurf** | Good integrated editors, but they feel overdressed for my analysis workflow. |
-| **B** | **JetBrains Fleet** | A good workspace idea with a smaller ecosystem and more weight than I want. |
-| **C** | **Superset** | Excellent if you want an agent factory. I want one workspace. |
-| **C** | **Conductor** | Strong worktree and PR flow; the opposite of how I prefer to keep context. |
-| **C** | **Warp** | A capable terminal, but heavy and too account-shaped for me. |
-| **D** | **Claude Code Desktop** | Polished, but account-only. That removes it from my list immediately. |
-{% endwide %}
-
-### Pros and cons
-
-{% wide %}
-| Tool | Pros | Cons |
-|------|------|------|
-| **Ghostty stack** | Fast, open, private API key, any CLI agent, excellent tabs and splits, easy to tune | I have to assemble and maintain the whole thing; no single integrated UI |
-| **Zed** | Very fast native editor, real file tree and Git UI, external agents, API-key support, SSH remote projects | The agent and project model is still moving; the ecosystem is smaller than VS Code |
-| **cmux** | Native macOS app, vertical tabs, split panes, notifications, embedded browser, works with any terminal agent | Still terminal-centric; I need Yazi or an editor for a proper file view; macOS only |
-| **VS Code** | Mature extensions, files, Git, notebooks, and Remote-SSH | Heavy once several windows and projects are open; context gets scattered |
-| **Wave Terminal** | Good panes and blocks, file previews, built-in editing, and a useful terminal workspace | Still feels like a product I am evaluating rather than the place I want to live |
-| **Cursor / Windsurf** | Integrated editor and agent, good file and Git experience, easy to start | Less natural when I want to bring my own data path and compose the workflow myself |
-| **Superset / Conductor** | Parallel agents, worktrees, review and merge flows | Too much isolation and orchestration for one analyst moving between a few repos |
-| **Claude Code Desktop** | Clean review flow and automatic worktrees | No API-key workflow for the way I need to use Claude |
-{% endwide %}
 
 ---
 
@@ -196,6 +147,7 @@ Until then, this is where I landed: the custom Ghostty stack when I want the bes
 
 | Date | Note |
 | --- | --- |
+| 2026-12-23 | Shortened the post to one comparison table and cut the update box that repeated the ranking. |
 | 2026-08-09 | Added the current tier list, pros/cons table, and SSH-support comparison. Updated the recommendation to Ghostty as the best overall setup, with Zed and cmux in S tier. |
 | 2026-04-16 | Initial post. |
 
