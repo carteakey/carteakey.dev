@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.10] - 2026-12-23
+### Added
+- Added a browse-CLI transport to X syndication (--via-browse, --text, --reply): posts through the logged-in browser without API keys, attaches note images, supports thread replies, and writes tweet_url back into frontmatter automatically, with popup and page-drift guards.
+- Added `utils/bump-version.mjs` (bumps package.json and versions.json together and scaffolds the changelog entry), the `publish-note` skill (the preflight-to-published chain for notes), and the `tokemon-shots` skill (tokemon dashboard capture recipe for note images).
+
+### Fixed
+- Fixed note image resolution in `utils/syndicate-to-x.mjs` for repo-root-relative paths (`./src/static/...`), which previously skipped every note image during syndication.
+- Corrected the X handle (`@_carteakey`) throughout the `notes-twitter-sync` skill docs and documented the no-credentials browse transport.
+
 ## [2.28.9] - 2026-12-23
 ### Added
 - Added the "Burning the Claude Holiday Bonus" note with three tokemon dashboard screenshots covering the Dec 22-23 binge: 2.35B tokens in 24 hours across 74 threads, the per-project breakdown (l3ms, tokemon, vanshavali, k-squared and others), and the subscription quota damage report.
