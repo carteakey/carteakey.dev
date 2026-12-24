@@ -327,10 +327,10 @@ When I say I run several engines, I don't mean several big engines on the GPU at
 
 Why not one engine for everything?
 
-- **Engine choice matters for some models and not others.** In my December records, Strata led llama.cpp by 2.9 to 3.3x on the Qwen4 and Qwen3.8 serving tiers, where it keeps most experts in VRAM (the Qwen4 ratio also mixes in a quant difference). On NemoChonk, with byte-identical shards, the first Strata build landed at 0.98 to 1.26x of llama.cpp, because only 1,736 of 14,336 experts fit in VRAM on either engine. And on Qwen4, the tier (quant plus drafter) moved decode more than the engine did: 122.1 tok/s greedy on the Q4 fallback against 240.5 on the primary, both on Strata.
+- **Engine choice matters for some models and not others.** In my December records, Strata led llama.cpp by 2.9 to 3.3x on the Qwen4 and Qwen3.8 serving tiers, where it keeps most experts in VRAM (the Qwen4 ratio also mixes in a quant difference). On NemoChonk, with byte-identical shards, the first Strata build landed at 0.98 to 1.26x of llama.cpp, because only 1,736 of 14,336 experts fit in VRAM on either engine. And on Qwen4, the tier (quant plus drafter) moved decode more than the engine did: 122.1 tok/s greedy on the older Q4 tier against 240.5 on the current one, both on Strata.
 - **One engine build can't serve every model well.** A newer Strata (0.1.81) ran Qwen3.8 about 30% slower on decode than my pinned 0.1.66 in a host-memory-bound A/B, apparently because it holds about 5 GB more host RAM, while the same release line moved Qwen4 forward. PolyStrata's core is still Strata 0.2.20, so it can't carry the later Strata kernels for Qwen3.8. Inkling stays on PolyStrata anyway, because upstream's own `strata-inkling` measured 46.8 tok/s against 71.9 for `strata-poly` on the same Q4 file.
 - **A shared binary moves several tiers at once.** My Gemma, decision and embedding profiles all point at one llama.cpp master symlink, so refreshing it moves all of them together. That's an open issue in L3MS, and the fix is the same pattern: one pinned build per tier.
-- **llama.cpp stays in the lineup** as the reference for the [quality gate](#3-1-quality-gate-before-speed) and as my fallback.
+- **llama.cpp stays in the lineup** as the reference for the [quality gate](#3-1-quality-gate-before-speed), and it serves Gemma 4 directly. In December I retired my separate llama.cpp serving profiles for Qwen4 and Qwen3.8: they were slower and I wasn't falling back to them.
 
 What it costs:
 
