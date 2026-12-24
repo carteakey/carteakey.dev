@@ -1,0 +1,738 @@
+{
+  "captured": "2026-12-24",
+  "range": "2022-10 \u2013 2026-12",
+  "totals": {
+    "ga4_raw_views": 100710,
+    "ga4_prod_views": 84604,
+    "ga4_localhost_views": 15136,
+    "ga4_other_dev_views": 970,
+    "cf_dec6_24_total_reqs": 674440,
+    "cf_dec6_24_slash_200": 104508,
+    "cf_dec6_24_slash_200_unverified": 79384,
+    "ga4_dec6_24_prod_views": 3793
+  },
+  "monthly_prod": [
+    {
+      "month": "2022-10",
+      "views": 154,
+      "users": 43,
+      "sessions": 49
+    },
+    {
+      "month": "2022-11",
+      "views": 341,
+      "users": 76,
+      "sessions": 140
+    },
+    {
+      "month": "2022-12",
+      "views": 564,
+      "users": 31,
+      "sessions": 96
+    },
+    {
+      "month": "2023-01",
+      "views": 612,
+      "users": 23,
+      "sessions": 115
+    },
+    {
+      "month": "2023-02",
+      "views": 649,
+      "users": 37,
+      "sessions": 96
+    },
+    {
+      "month": "2023-03",
+      "views": 242,
+      "users": 34,
+      "sessions": 72
+    },
+    {
+      "month": "2023-04",
+      "views": 146,
+      "users": 29,
+      "sessions": 45
+    },
+    {
+      "month": "2023-05",
+      "views": 502,
+      "users": 65,
+      "sessions": 139
+    },
+    {
+      "month": "2023-06",
+      "views": 517,
+      "users": 214,
+      "sessions": 319
+    },
+    {
+      "month": "2023-07",
+      "views": 288,
+      "users": 173,
+      "sessions": 245
+    },
+    {
+      "month": "2023-08",
+      "views": 286,
+      "users": 148,
+      "sessions": 213
+    },
+    {
+      "month": "2023-09",
+      "views": 416,
+      "users": 159,
+      "sessions": 229
+    },
+    {
+      "month": "2023-10",
+      "views": 314,
+      "users": 179,
+      "sessions": 276
+    },
+    {
+      "month": "2023-11",
+      "views": 625,
+      "users": 375,
+      "sessions": 544
+    },
+    {
+      "month": "2023-12",
+      "views": 874,
+      "users": 475,
+      "sessions": 655
+    },
+    {
+      "month": "2024-01",
+      "views": 1144,
+      "users": 755,
+      "sessions": 1058
+    },
+    {
+      "month": "2024-02",
+      "views": 1220,
+      "users": 881,
+      "sessions": 1265
+    },
+    {
+      "month": "2024-03",
+      "views": 1032,
+      "users": 644,
+      "sessions": 924
+    },
+    {
+      "month": "2024-04",
+      "views": 688,
+      "users": 412,
+      "sessions": 601
+    },
+    {
+      "month": "2024-05",
+      "views": 511,
+      "users": 365,
+      "sessions": 515
+    },
+    {
+      "month": "2024-06",
+      "views": 293,
+      "users": 212,
+      "sessions": 282
+    },
+    {
+      "month": "2024-07",
+      "views": 320,
+      "users": 224,
+      "sessions": 313
+    },
+    {
+      "month": "2024-08",
+      "views": 267,
+      "users": 204,
+      "sessions": 249
+    },
+    {
+      "month": "2024-09",
+      "views": 361,
+      "users": 268,
+      "sessions": 351
+    },
+    {
+      "month": "2024-10",
+      "views": 1422,
+      "users": 922,
+      "sessions": 978
+    },
+    {
+      "month": "2024-11",
+      "views": 317,
+      "users": 247,
+      "sessions": 302
+    },
+    {
+      "month": "2024-12",
+      "views": 299,
+      "users": 192,
+      "sessions": 240
+    },
+    {
+      "month": "2025-01",
+      "views": 332,
+      "users": 244,
+      "sessions": 308
+    },
+    {
+      "month": "2025-02",
+      "views": 281,
+      "users": 138,
+      "sessions": 186
+    },
+    {
+      "month": "2025-03",
+      "views": 1373,
+      "users": 593,
+      "sessions": 717
+    },
+    {
+      "month": "2025-04",
+      "views": 332,
+      "users": 139,
+      "sessions": 210
+    },
+    {
+      "month": "2025-05",
+      "views": 401,
+      "users": 99,
+      "sessions": 166
+    },
+    {
+      "month": "2025-06",
+      "views": 462,
+      "users": 136,
+      "sessions": 188
+    },
+    {
+      "month": "2025-07",
+      "views": 619,
+      "users": 385,
+      "sessions": 482
+    },
+    {
+      "month": "2025-08",
+      "views": 2567,
+      "users": 253,
+      "sessions": 223
+    },
+    {
+      "month": "2025-09",
+      "views": 870,
+      "users": 553,
+      "sessions": 711
+    },
+    {
+      "month": "2025-10",
+      "views": 759,
+      "users": 551,
+      "sessions": 610
+    },
+    {
+      "month": "2025-11",
+      "views": 837,
+      "users": 690,
+      "sessions": 784
+    },
+    {
+      "month": "2025-12",
+      "views": 776,
+      "users": 649,
+      "sessions": 727
+    },
+    {
+      "month": "2026-01",
+      "views": 1002,
+      "users": 897,
+      "sessions": 941
+    },
+    {
+      "month": "2026-02",
+      "views": 1750,
+      "users": 1157,
+      "sessions": 1291
+    },
+    {
+      "month": "2026-03",
+      "views": 1312,
+      "users": 1074,
+      "sessions": 1213
+    },
+    {
+      "month": "2026-04",
+      "views": 2785,
+      "users": 2177,
+      "sessions": 2621
+    },
+    {
+      "month": "2026-05",
+      "views": 2849,
+      "users": 2003,
+      "sessions": 2648
+    },
+    {
+      "month": "2026-06",
+      "views": 16056,
+      "users": 10719,
+      "sessions": 14778
+    },
+    {
+      "month": "2026-07",
+      "views": 7701,
+      "users": 4611,
+      "sessions": 7207
+    },
+    {
+      "month": "2026-08",
+      "views": 5481,
+      "users": 3893,
+      "sessions": 5084
+    },
+    {
+      "month": "2026-09",
+      "views": 6486,
+      "users": 4508,
+      "sessions": 5835
+    },
+    {
+      "month": "2026-10",
+      "views": 5673,
+      "users": 4150,
+      "sessions": 5416
+    },
+    {
+      "month": "2026-11",
+      "views": 5002,
+      "users": 3526,
+      "sessions": 4401
+    },
+    {
+      "month": "2026-12",
+      "views": 4494,
+      "users": 3224,
+      "sessions": 4085
+    }
+  ],
+  "monthly_dev": [
+    {
+      "month": "2022-10",
+      "views": 1
+    },
+    {
+      "month": "2022-11",
+      "views": 304
+    },
+    {
+      "month": "2022-12",
+      "views": 2622
+    },
+    {
+      "month": "2023-01",
+      "views": 397
+    },
+    {
+      "month": "2023-02",
+      "views": 641
+    },
+    {
+      "month": "2023-03",
+      "views": 287
+    },
+    {
+      "month": "2023-04",
+      "views": 0
+    },
+    {
+      "month": "2023-05",
+      "views": 2
+    },
+    {
+      "month": "2023-06",
+      "views": 45
+    },
+    {
+      "month": "2023-07",
+      "views": 1
+    },
+    {
+      "month": "2023-08",
+      "views": 3
+    },
+    {
+      "month": "2023-09",
+      "views": 2
+    },
+    {
+      "month": "2023-10",
+      "views": 2
+    },
+    {
+      "month": "2023-11",
+      "views": 0
+    },
+    {
+      "month": "2023-12",
+      "views": 597
+    },
+    {
+      "month": "2024-01",
+      "views": 4
+    },
+    {
+      "month": "2024-02",
+      "views": 3
+    },
+    {
+      "month": "2024-03",
+      "views": 25
+    },
+    {
+      "month": "2024-04",
+      "views": 146
+    },
+    {
+      "month": "2024-05",
+      "views": 0
+    },
+    {
+      "month": "2024-06",
+      "views": 0
+    },
+    {
+      "month": "2024-07",
+      "views": 0
+    },
+    {
+      "month": "2024-08",
+      "views": 0
+    },
+    {
+      "month": "2024-09",
+      "views": 0
+    },
+    {
+      "month": "2024-10",
+      "views": 0
+    },
+    {
+      "month": "2024-11",
+      "views": 0
+    },
+    {
+      "month": "2024-12",
+      "views": 0
+    },
+    {
+      "month": "2025-01",
+      "views": 2
+    },
+    {
+      "month": "2025-02",
+      "views": 270
+    },
+    {
+      "month": "2025-03",
+      "views": 512
+    },
+    {
+      "month": "2025-04",
+      "views": 1
+    },
+    {
+      "month": "2025-05",
+      "views": 408
+    },
+    {
+      "month": "2025-06",
+      "views": 827
+    },
+    {
+      "month": "2025-07",
+      "views": 25
+    },
+    {
+      "month": "2025-08",
+      "views": 101
+    },
+    {
+      "month": "2025-09",
+      "views": 1195
+    },
+    {
+      "month": "2025-10",
+      "views": 2198
+    },
+    {
+      "month": "2025-11",
+      "views": 0
+    },
+    {
+      "month": "2025-12",
+      "views": 0
+    },
+    {
+      "month": "2026-01",
+      "views": 321
+    },
+    {
+      "month": "2026-02",
+      "views": 1449
+    },
+    {
+      "month": "2026-03",
+      "views": 120
+    },
+    {
+      "month": "2026-04",
+      "views": 1235
+    },
+    {
+      "month": "2026-05",
+      "views": 560
+    },
+    {
+      "month": "2026-06",
+      "views": 250
+    },
+    {
+      "month": "2026-07",
+      "views": 88
+    },
+    {
+      "month": "2026-08",
+      "views": 17
+    },
+    {
+      "month": "2026-09",
+      "views": 409
+    },
+    {
+      "month": "2026-10",
+      "views": 365
+    },
+    {
+      "month": "2026-11",
+      "views": 287
+    },
+    {
+      "month": "2026-12",
+      "views": 384
+    }
+  ],
+  "reconciliation_indexed": {
+    "labels": [
+      "Dec 6",
+      "Dec 7",
+      "Dec 8",
+      "Dec 9",
+      "Dec 10",
+      "Dec 11",
+      "Dec 12",
+      "Dec 13",
+      "Dec 14",
+      "Dec 15",
+      "Dec 16",
+      "Dec 17",
+      "Dec 18",
+      "Dec 19",
+      "Dec 20",
+      "Dec 21",
+      "Dec 22",
+      "Dec 23",
+      "Dec 24"
+    ],
+    "series": [
+      {
+        "label": "GA4 prod views",
+        "values": [
+          1.0,
+          0.9,
+          1.13,
+          1.13,
+          1.21,
+          1.24,
+          0.97,
+          0.8,
+          2.32,
+          3.11,
+          1.91,
+          1.35,
+          1.35,
+          1.34,
+          1.25,
+          1.94,
+          1.4,
+          1.57,
+          0.79
+        ]
+      },
+      {
+        "label": "CF HTTP 200 / (unverified)",
+        "values": [
+          1.0,
+          0.94,
+          1.25,
+          1.08,
+          1.13,
+          1.0,
+          0.88,
+          0.87,
+          1.77,
+          3.04,
+          2.14,
+          1.55,
+          1.43,
+          1.19,
+          2.15,
+          1.6,
+          1.72,
+          1.62,
+          1.35
+        ]
+      },
+      {
+        "label": "CF total edge reqs",
+        "values": [
+          1.0,
+          1.55,
+          1.15,
+          1.17,
+          1.1,
+          1.36,
+          0.98,
+          1.16,
+          2.45,
+          4.19,
+          2.1,
+          1.87,
+          2.64,
+          1.54,
+          2.07,
+          1.95,
+          1.57,
+          2.47,
+          1.84
+        ]
+      }
+    ]
+  },
+  "cf_verified_bots": [
+    {
+      "category": "Page Preview",
+      "requests": 25319
+    },
+    {
+      "category": "Search Engine Crawler",
+      "requests": 21200
+    },
+    {
+      "category": "AI Search",
+      "requests": 5947
+    },
+    {
+      "category": "AI Assistant",
+      "requests": 5462
+    },
+    {
+      "category": "SEO Tools",
+      "requests": 4184
+    },
+    {
+      "category": "Security Scanners",
+      "requests": 2412
+    },
+    {
+      "category": "Archivers",
+      "requests": 1199
+    },
+    {
+      "category": "Feed Fetchers",
+      "requests": 302
+    },
+    {
+      "category": "AI Crawlers",
+      "requests": 231
+    }
+  ],
+  "cf_verified_bots_total": 66256,
+  "top_posts_prod": [
+    {
+      "path": "/blog/local-inference/local-llm-optimization/",
+      "views": 22401,
+      "users": 14090
+    },
+    {
+      "path": "/running-your-own-copilot-in-vscode-on-a-mac/",
+      "views": 3304,
+      "users": 2467
+    },
+    {
+      "path": "/setup-obsidian-sync-with-ios-and-pc/",
+      "views": 2913,
+      "users": 2252
+    },
+    {
+      "path": "/blog/local-inference/running-gemma-4-26b-a4b-locally/",
+      "views": 2321,
+      "users": 1668
+    },
+    {
+      "path": "/remoting-into-wsl2-externally-the-easy-way/",
+      "views": 2291,
+      "users": 1812
+    },
+    {
+      "path": "/blog/running-qwen3-8-flash-next-locally/",
+      "views": 1718,
+      "users": 1320
+    },
+    {
+      "path": "/blog/local-inference/the-rise-of-overfit-inference-engines/",
+      "views": 1626,
+      "users": 1371
+    },
+    {
+      "path": "/blog/running-qwen3-6-mtp-locally/",
+      "views": 1507,
+      "users": 1122
+    }
+  ],
+  "channels": [
+    {
+      "channel": "Direct",
+      "sessions": 43522,
+      "engaged_pct": 22.6,
+      "avg_sec": 77
+    },
+    {
+      "channel": "Organic Search",
+      "sessions": 16182,
+      "engaged_pct": 50.8,
+      "avg_sec": 194
+    },
+    {
+      "channel": "Organic Social",
+      "sessions": 7468,
+      "engaged_pct": 38.2,
+      "avg_sec": 180
+    },
+    {
+      "channel": "Referral",
+      "sessions": 4418,
+      "engaged_pct": 56.2,
+      "avg_sec": 148
+    },
+    {
+      "channel": "AI Assistant",
+      "sessions": 259,
+      "engaged_pct": 37.5,
+      "avg_sec": 157
+    }
+  ]
+}
