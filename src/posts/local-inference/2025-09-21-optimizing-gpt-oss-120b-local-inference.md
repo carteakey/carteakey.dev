@@ -6,7 +6,7 @@ image: /img/blog-sketches/unique/optimizing-gpt-oss-120b-local-inference-stamp-t
 imageAlt: "Transparent monochrome sketch of a GPU workstation tuned for local model inference speed"
 date: 2025-09-21
 authored_by: human
-updated: 2026-03-12
+updated: 2026-12-23
 giscusTerm: /blog/optimizing%20gpt-oss-120b-local%20inference/
 tags:
   - AI
@@ -325,40 +325,6 @@ The partial-CPU pattern (blk 5+ on CPU) was the bench winner for gpt-oss-120b: *
 - Plug in the HDMI / Displayport in the motherboard port instead of GPU (this only applies to PC's)
 - Switch to iGPU as the primary GPU in the BIOS
 
-Here's my card running with 0% utilization
-
-**Using Nvidia**
-```bash
-kchauhan@kpc:~$ nvidia-smi
-+-----------------------------------------------------------------------------------------+
-| NVIDIA-SMI 580.65.06              Driver Version: 580.65.06      CUDA Version: 13.0     |
-+-----------------------------------------+------------------------+----------------------+
-| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
-| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
-|                                         |                        |               MIG M. |
-|=========================================+========================+======================|
-|   0  NVIDIA GeForce RTX 4070        Off |   00000000:01:00.0  On |                  N/A |
-|  0%   35C    P8              7W /  200W |     824MiB /  12282MiB |      4%      Default |
-|                                         |                        |                  N/A |
-+-----------------------------------------+------------------------+----------------------+
-```
-
-**Using iGPU**
-```bash
-kchauhan@kpc:~$ nvidia-smi
-+-----------------------------------------------------------------------------------------+
-| NVIDIA-SMI 580.65.06              Driver Version: 580.65.06      CUDA Version: 13.0     |
-+-----------------------------------------+------------------------+----------------------+
-| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
-| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
-|                                         |                        |               MIG M. |
-|=========================================+========================+======================|
-|   0  NVIDIA GeForce RTX 4070        Off |   00000000:01:00.0 Off |                  N/A |
-|  0%   43C    P8              5W /  200W |      27MiB /  12282MiB |      0%      Default |
-|                                         |                        |                  N/A |
-+-----------------------------------------+------------------------+----------------------+
-```
-
 ### P cores only
 
 Intel CPU (12th gen onwards) come with a 6 performance cores and 4 efficiency (E) cores. The P-cores clock at 4.90 GHz while E-cores clock at 3.60 GHz. Running LLM inference on e-cores causes slowdowns.
@@ -394,18 +360,7 @@ Some of the options I haven't experimented with yet but seem promising:
 
 All bench scripts, run scripts, and a structured runbook are maintained in the [l3ms repo](https://github.com/carteakey/l3ms).
 
-## Post-mortem / Changelog
-- 2025-09-21 - Initial draft
-- 2025-09-22 - Updated threads to 10 as per Reddit suggestion. This means using 10/12 threads (only P-cores) to not choke the CPU.
-- 2025-09-22 - Updated CPU pinning to use taskset instead of llama.cpp's cpu-range, thanks to [this Reddit suggestion](https://www.reddit.com/r/LocalLLaMA/comments/1nn72ji/comment/nfihoid). This better isolates the process to P-cores only.
-- 2026-02-15 - **The XMP incident.** Discovered my DDR5-6000 RAM was running at 2000 MT/s because BIOS DRAM frequency was set to "Auto." Enabling XMP tripled token generation from ~10 t/s to ~30 t/s. This explains why my performance was so far behind users with similar hardware.
-- 2026-02-15 - Added "Check your RAM speed" section. Shoutout to the community members who kept telling me something was off with my numbers.
-- 2026-02-15 - Updated to latest llama.cpp build. MoE inference improvements in recent builds also contributed to the speed increase. Added `GGML_CUDA_GRAPH_OPT=1` env var.
-- 2026-02-15 - Suggest using `fit` instead of `n-cpu-moe` going forward.
-- 2026-03-12 - **Static placement wins.** Replaced `--fit` with hardcoded `-ngl 37 --override-tensor` derived from `llama-fit-params`. Faster startup, deterministic placement, no run-to-run variance. Added `--parallel 1` - dropping from default 4 slots reclaimed 540 MiB VRAM for model weights (+1 t/s tg). TG updated to 28 t/s (server observed). Full bench runbook and all scripts in [l3ms](https://github.com/carteakey/l3ms).
-- 2026-03-12 - Expanded `--override-tensor` section with `llama-fit-params` workflow, shared-expert gotcha (`(ch|)exps` pattern), and RAM ceiling warning for 64 GB systems.
-- 2026-03-12 - Tested `GGML_CUDA_FORCE_CUBLAS=ON` build and ik_llama.cpp - both slower than default llama.cpp on this hybrid CPU+GPU config. Closed out.
-- 2026-03-13 - Found and fixed intermittent slow tg (20–30% below expected): `power-profiles-daemon` (KDE default on CachyOS) was degrading CPU HWP state on some boots despite sysfs showing `governor=performance` and `EPP=performance`. All standard diagnostics looked clean. Replaced with `tuned-ppd` + `throughput-performance` profile. Added to optimization checklist (item 9).
+## Post-mortem
 
 ### Bouncing Balls Prompt
 
@@ -443,15 +398,6 @@ Lots of help from the community on reddit and github discussions
 
 All benchmarks below use [`llama-bench`](https://github.com/ggml-org/llama.cpp) from a source build with CUDA. Scripts are maintained in the [l3ms repo](https://github.com/carteakey/l3ms/tree/main/bench-models). Run with `taskset -c 0-11` for P-core pinning.
 
-##### Baseline (no params, pre-XMP - historical reference)
-
-> These were run before enabling XMP with DDR5 running at 2000 MT/s instead of 6000 MT/s. Multiply tg128 by ~3x for current numbers.
-
-| test | pp (t/s) | tg (t/s) |
-|------|----------|----------|
-| `--n-cpu-moe 31 -ngl 99` | 82.11 ± 3.14 | 9.72 ± 0.44 |
-| `--n-cpu-moe 31 -ngl 99 -t 6` | 86.45 ± 2.03 | 9.77 ± 0.23 |
-
 ##### Current - fit-derived placement + XMP enabled
 
 Using the bench scripts from [l3ms](https://github.com/carteakey/l3ms/tree/main/bench-models):
@@ -472,3 +418,10 @@ This uses `-ngl 37` + `--override-tensor` (fit-derived), `LLAMA_SET_ROWS=1`, `GG
 **q8_0 is the sweet spot.** Lossless for most purposes, saves ~570 MiB VRAM at 32k context, zero measurable performance cost. Both run scripts now default to `-ctk q8_0 -ctv q8_0`.
 
 Server observed tg (single slot, short prompt, `--parallel 1`): **~25 t/s** (stable post tuned-ppd fix).
+
+## Changelog
+
+| Date | Note |
+| :--- | :--- |
+| 2026-12-23 | Shortened the post by removing the pre-XMP benchmarks, the two nvidia-smi printouts and the long changelog. |
+| 2025-09-21 | Initial post. |
