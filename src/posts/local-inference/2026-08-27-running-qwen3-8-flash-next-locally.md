@@ -16,12 +16,6 @@ pinned: false
 ogImage: /img/og/running-qwen3-8-flash-next-locally-og.png
 ---
 
-{% update "2026-10-18", "October 2026 Update: 74.8 tok/s on Strata with Q8_0 PLE & DDR5-5800" %}
-I originally wrote this post for **`llama.cpp`**, which topped out at 20.5 - 27.1 tok/s on my RTX 4070. Since then, I've moved my daily serving to **Strata**, whose dynamic expert cache (keeping the hottest experts in VRAM across all layers) pushed steady decode past 60 tok/s. Overclocking my RAM to DDR5-5800 and swapping the NVMe-mapped n-gram table to uncompressed Q8_0 (at zero extra VRAM cost) brought steady decode to **74.8 tok/s on text** and 73.3 tok/s on vision, with 2,013 tok/s prefill.
-
-If you want to run this model in Strata, see **[Strata on an RTX 4070](/blog/local-inference/strata-on-an-rtx-4070/)** (and the companion essay, [The Rise of Overfit Inference Engines](/blog/local-inference/the-rise-of-overfit-inference-engines/)). For the `Q8_0` n-gram table trick that applies to both engines, jump to the [full Q8_0 PLE section](#full-precision-q8-0-ple-faster-decode-for-zero-vram) below.
-{% endupdate %}
-
 Qwen3.8-Flash-Next (the preview of the Qwen4 architecture) is a 125B MoE with about 6B active parameters per token, paired with a **51B n-gram lookup table**. That table isn't standard transformer weights - it's hashed 3-token lookups into a giant embedding, so it doesn't need to sit in RAM at all. Because of that one property, an 88 GB model runs comfortably on my desktop with a 12 GB RTX 4070 and 64 GB of DDR5, climbing from 20.5 tok/s on stock llama.cpp up to **74.8 tok/s on Strata**.
 
 Here's which quant to grab, how I build and run it in `llama.cpp`, where the memory actually goes, and which tuning levers mattered on my box. (For how to run it in Strata and how its dynamic expert cache works, see [Strata on an RTX 4070](/blog/local-inference/strata-on-an-rtx-4070/).)
@@ -68,19 +62,9 @@ Here's how the published quants fit on a 12 GB VRAM + 64 GB RAM box, sorted by t
 | Publisher | Quant | File (GiB) | Backbone (GiB) | Fits 12GB VRAM + 64GB RAM? |
 | --- | --- | ---: | ---: | --- |
 | **ISTA-DASLab** | **GSQ-RCO-Coder IQ1_M** | **54.4** | **27.6** | **yes, easily (fits 262k context)** |
-| unsloth | UD-IQ1_S | 67.6 | 50.7 | yes, snug |
-| unsloth | UD-IQ1_M | 69.4 | 52.0 | yes, snug |
 | **ISTA-DASLab** | **GSQ-RCO IQ3_XXS** | **70.6** | **43.8** | **yes - active Strata default (~43 GB RAM + 5 GB VRAM)** |
-| unsloth | UD-Q2_K_XL | 73.5 | 55.1 | yes |
-| unsloth | UD-IQ3_XXS | 76.3 | 57.2 | yes |
 | **ISTA-DASLab** | **GSQ-RCO IQ3_S** | **77.9** | **51.0** | **yes, comfortably (near BF16 parity)** |
-| unsloth | UD-Q3_K_XL | 83.8 | 62.9 | tight (paging risk) |
-| AtomicChat | AD-3.84bpw-IQ4_XS-M64 | 84.9 | 45.8 | **yes, comfortably** |
-| unsloth | UD-IQ4_XS | 87.2 | 65.4 | tight (paging risk) |
 | **AtomicChat** | **AD-4.27bpw-Q4_K_M-M64** | **88.0** | **54.5** | **yes - llama.cpp baseline** |
-| unsloth | UD-Q4_K_XL | 103.7 | 77.8 | no |
-| AtomicChat | AD-5.00bpw-Q5_K_M-M64 | 110.5 | 56.1 | borderline |
-| ggml-org (official) | Q8_0 (BF16→) | ~180+ | n/a | reference only |
 
 If you're choosing between them, ISTA-DASLab's IQ3_XXS is the sweet spot for 64 GB of RAM. It assigns bit precision per layer based on gradient sensitivity, matching AtomicChat's 4.27-bit quality while shaving over 10 GB off the RAM footprint. Even better, Shard 2 (the 26.8 GiB n-gram table) is byte-for-byte identical across ISTA-DASLab's IQ3_XXS, IQ3_S, and Coder IQ1_M builds, so you can hardlink Shard 2 across variants and save 27 GB of disk space per extra model.
 
@@ -184,45 +168,13 @@ Why does MTP fall behind past 16k? Right now llama.cpp ties `-c` to both the mai
 
 ### 3. Prefill Scaling (`-ub 2048` and P-Core Threads)
 
-Because 45 GiB of CPU-resident expert weights have to stream through RAM once per micro-batch, raising `-ub` from 1024 to 2048 processes a 2k prompt in a single pass instead of two:
-
-| Configuration | ~512 tok (t/s) | ~1024 tok (t/s) | ~2048 tok (t/s) | Mean PP (t/s) | VRAM (MiB) |
-|---|---:|---:|---:|---:|---:|
-| Master `-ncmoe 46`, ub 1024, tb 12 | 205.7 | 241.1 | 285.8 | 244.2 | 9,052 |
-| Master `--fit on`, ub 1024, tb 12 | 217.6 | 250.3 | 282.3 | 250.1 | 11,508 |
-| **Master `-ncmoe 45`, ub 2048, tb 12** | **201.4** | **303.1** | **356.8** | **287.1** | **10,798** |
-| Master `-ncmoe 45`, ub 1024, tb 16 (all cores) | 220.6 | 240.3 | 272.0 | 244.3 | 10,190 |
+Because 45 GiB of CPU-resident expert weights have to stream through RAM once per micro-batch, raising `-ub` from 1024 to 2048 processes a 2k prompt in a single pass instead of two.
 
 Keep `--threads-batch 12` to match the six P-cores (12 hyperthreads) on the i5-12600K. Spilling batch threads onto the four slower E-cores slows prefill down from synchronization jitter.
 
-### 4. The CPU Governor & DDR5 Clock Speed
+### 4. The CPU Governor
 
 The single biggest llama.cpp decode jump wasn't a model flag. Under Linux's default `powersave` governor, my P-cores sat around 81% clock and decode crawled at 6.5 tok/s. Switching to `performance` (`powerprofilesctl set performance`) with `-t 10` nearly doubled decode to 12.2 tok/s before I touched anything else.
-
-Host memory bandwidth shows up just as directly on Strata. Pushing my dual-channel DDR5 from 5600 to 5800 MT/s lifted my steady-state decode floor above 65 tok/s on real code:
-
-| Memory Clock | Steady Decode (tg) | Probe Range | 8k Prefill (pp) | 16k Prefill (pp) | Stability |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| DDR5-5600 Baseline | 62.20 t/s | 59.6 - 64.8 t/s | 996 - 1,012 t/s | 1,992 t/s | Pass |
-| **DDR5-5800** | **65.80 t/s** | **65.1 - 66.5 t/s** | 926 - 947 t/s | 1,885 t/s | Pass |
-
-## Full-precision Q8_0 PLE: Faster decode for zero VRAM
-
-In the standard community quants, the 51.2B Per-Layer Embedding (PLE) n-gram table ships quantized to IQ4_NL (28.8 GB), which introduces noticeable reconstruction error in the early layers.
-
-I swapped Shard 2 for the uncompressed **Q8_0 PLE table (54.4 GB)** alongside the IQ3_XXS expert backbone. Because that shard stays memory-mapped on NVMe, it costs zero extra GPU VRAM. I expected a slight slowdown from reading larger rows off SSD, but it ran **31.7% faster** instead:
-
-| Benchmark Dimension | Shipped Baseline (`IQ4_NL` PLE) | Full-Precision (`Q8_0` PLE) | Impact |
-| :--- | :---: | :---: | :--- |
-| PLE Table Size (Shard 2) | 28.8 GB | 54.4 GB | +25.6 GB NVMe disk space |
-| GPU VRAM Overhead | 0 MiB | 0 MiB | Zero VRAM cost |
-| Strata Text Decode (Steady) | 56.8 tok/s | **74.8 tok/s** | **+31.7% speedup** |
-| Strata Multimodal Vision Decode | 68.0 tok/s | **73.3 tok/s** | +7.8% speedup |
-| MTP Draft Acceptance | 72.1% | **78.2%** | +6.1% higher draft acceptance |
-| llama.cpp Master Decode | 8.45 tok/s (cold) | **20.54 tok/s** | 2.43× faster once cached |
-| Generated CDN Links / Three.js | Broken 404 URLs | Working URLs + full bloom pass | Eliminates mangled URLs |
-
-Two things explain why a larger file runs faster here. First, cleaner embeddings sharpen the draft logits, lifting MTP draft acceptance from 72% to 78% so more tokens pass verification on each step. Second, IQ4_NL requires non-linear 16-entry lookup tables on the CPU, whereas Q8_0 unpacks with a single linear AVX2 multiply-scale at memory line rate.
 
 ## Next tier: IQ3_S, and 27B vs Flash-Next
 
