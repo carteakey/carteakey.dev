@@ -4,6 +4,7 @@ description: aidar tracks stylistic signals associated with AI-era writing acros
 image: /img/blog-sketches/unique/aidar-tracking-ai-writing-drift-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a web page under a scanner for AI writing signals"
 date: 2026-02-26
+updated: 2026-12-23
 giscusTerm: "/blog/aidar-tracking-ai-writing-drift/"
 authored_by: ai-generated
 tags:
@@ -30,32 +31,12 @@ The patterns it looks for fall into two tiers.
 - **Negative parallelism** - "It's not X - it's Y." The single most identified AI writing tell. One in a piece is fine; ten is an insult to the reader
 - **Em dash addiction** - AI uses 10–20+ per 1000 words; human prose uses 2–3
 - **Bold-first bullets** - every list item opens with a **bolded phrase**. Almost nobody writes this way by hand
-- **Rhetorical Q&A** - "The result? Devastating." The model poses a question nobody asked, then answers it
 - **Tricolon abuse** - "Products impress people; platforms empower them; participants thrive." Three-part parallel structures stacked back-to-back
-- **"Here's the kicker"** - false suspense transitions before unremarkable observations
-- **"Let's break this down"** - the pedagogical voice, even for expert audiences
-- **Signposted conclusions** - "In conclusion..." Competent writing doesn't announce itself
-- **Grandiose stakes inflation** - a blog post about API pricing becomes a meditation on the fate of civilization
-- **Vague attributions** - "experts argue", "studies suggest", "many observers" - without naming anyone
-- **Listicle in a trench coat** - "The first wall is... The second wall is..." - a numbered list disguised as prose
-- **"Despite its challenges"** - the rigid formula: acknowledge → dismiss → optimism
-- **AI section headers** - "The Takeaway", "Why This Matters", "Key Takeaways", "Moving Forward", "What's Next". Detected in raw HTML heading tags so it fires even when the page is rendered by a JavaScript-heavy CMS
-- **Second-person direct address** - "We've all been there", "You might be wondering", "Picture this", "Let me walk you through", and the entire **"Here's how it actually went"** family - the reveal formula pasted into every AI-assisted dev.to and LinkedIn post
-- **"And honestly?"** - the dramatic-pause reveal. "And honestly? I lost all motivation." Flagged in the HN discussion on tropes.fyi as a Claude-specific emerging tell
 
 **Word and phrase signals** - vocabulary that has statistically shifted since LLMs:
 
-- **Em dash frequency** - 0–2 per 1000 words in human prose; 6–12+ in AI output
 - **Hedging phrases** - "it's worth noting", "to be honest", "certainly", "genuinely"
 - **"Delve" and friends** - delve, utilize, leverage, robust, streamline, harness, seamlessly, cutting-edge, actionable insights
-- **"Tapestry" and "landscape"** - ornate nouns where simpler words would do: tapestry, paradigm shift, ecosystem, cornerstone, at the intersection of
-- **Magic adverbs** - quietly, deeply, fundamentally, remarkably - used to make mundane descriptions feel weighty
-- **The "serves as" dodge** - replacing "is" with "serves as a reminder", "stands as a testament", "represents a fundamental"
-- **Bullet point density** - AI defaults to lists regardless of whether content warrants it
-- **Sentence burstiness** - humans mix short and long sentences; AI outputs uniform medium-length ones
-- **Question avoidance** - AI almost never asks questions; it answers them
-- **Type-token ratio** - a lightweight proxy for lexical diversity
-- **Transition overload** - "furthermore", "moreover", "consequently" in clusters
 
 Each pattern produces a normalized 0–1 score. These aggregate into a per-category breakdown and a final **Stylistic Index** from 0–100.
 
@@ -97,18 +78,6 @@ This tool was built by Claude. The codebase has em dashes in the comments. If yo
 
 I find this funny.
 
-## What's coming
-
-The leaderboard site (aidar.lol) will show stylistic drift over time. Once there's enough historical data - using the article publish date that trafilatura extracts from each page - you can plot a domain's stylistic drift as a time series.
-
-The TODO has things like:
-- Dead Metaphor, One-Point Dilution, and Content Duplication detectors (the three that need NLP/semantic analysis rather than regex)
-- Real perplexity scoring via GPT-2
-- Wayback Machine integration for pre-AI baselines
-- An embed badge for your site
-
-If you want to contribute patterns or calibration data, the [GitHub repo](https://github.com/carteakey/aidar) is open.
-
 ## Running it yourself
 
 ```bash
@@ -139,3 +108,10 @@ The scan takes a few seconds per page. Results go into `aidar.db` (SQLite).
 ---
 
 *Yes, this post was written with AI assistance. The em dashes are real. I checked.*
+
+## Changelog
+
+| Date | Note |
+| :--- | :--- |
+| 2026-12-23 | Shortened the pattern list to six examples and removed the roadmap section. |
+| 2026-02-26 | Initial post. |
