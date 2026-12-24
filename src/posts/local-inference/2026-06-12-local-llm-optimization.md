@@ -4,7 +4,7 @@ description: "A practical guide to hardware, OS, and llama.cpp tuning, from a ye
 image: /img/blog-sketches/unique/local-llm-optimization-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a workstation PC tower with exposed GPU fans, monitor displaying tuning parameters, and dials measuring tokens-per-second performance"
 date: 2026-06-12
-updated: 2026-10-18
+updated: 2026-12-23
 giscusTerm: "/blog/local-inference/local-llm-optimization/"
 authored_by: ai-assisted
 draft: false
@@ -18,28 +18,11 @@ pinned: true
 I put this reference together from my notes, benchmark runs, and server scripts in the [L3MS homelab toolkit](https://github.com/carteakey/l3ms) alongside the local inference posts on this site. Every experiment, measurement, and failure mode documented here comes from real runs on my own workstation.
 {% endcallout %}
 
-## Preface
-
-Over the past year I've written posts on running [gpt-oss-120b](/blog/local-inference/optimizing-gpt-oss-120b-local-inference/), [Qwen3-Coder-Next](/blog/local-inference/optimizing-qwen3-coder-next-local-inference/), [Gemma 4 26B](/blog/local-inference/running-gemma-4-26b-a4b-locally/), [Qwen3.6-35B-A3B](/blog/local-inference/running-qwen3-6-35b-a3b-locally/), [Gemma 4 MTP](/blog/local-inference/running-gemma-4-mtp-locally/), [Qwen3.8-27B](/blog/local-inference/running-qwen3-8-27b-locally/), [Qwen3.8-Flash-Next](/blog/local-inference/running-qwen3-8-flash-next-locally/), and [Strata](/blog/local-inference/strata-on-an-rtx-4070/) locally on consumer hardware. Each post has its own failure modes and tuning logs, yet the same lessons keep showing up: check your RAM speed first, pin threads to P-cores, quantize the KV cache, and don't trust the default desktop power profile.
-
-Rather than re-discovering the same flags in every new model write-up, I wanted one master reference I could link back to. If you're hitting a throughput wall, setting up a workstation from scratch, or trying to figure out what a specific knob actually changes, start here.
-
-The scope is wide, though my measurements come from one machine: {% device "yeti" %}, my main homelab node with an RTX 4070, an Intel i5-12600K, DDR5 memory (upgraded from 32 GB to 64 GB mid-year), CachyOS Linux, CUDA, and source builds of llama.cpp alongside model-specific runtimes like [Strata](/blog/local-inference/strata-on-an-rtx-4070/). Because my RAM capacity changed during the project, the [L3MS dashboard](https://github.com/carteakey/l3ms) records the exact hardware snapshot for each run instead of pretending every result came from a fixed box. The Apple Silicon, AMD, and multi-GPU sections are here as starting points, though I haven't tested those setups myself.
+The scope is wide, though my measurements come from one machine: {% device "yeti" %}, my main homelab node with an RTX 4070, an Intel i5-12600K, DDR5 memory (upgraded from 32 GB to 64 GB mid-year), CachyOS Linux, CUDA, and source builds of llama.cpp alongside model-specific runtimes like [Strata](/blog/local-inference/strata-on-an-rtx-4070/). Because my RAM capacity changed during the project, the [L3MS dashboard](https://github.com/carteakey/l3ms) records the exact hardware snapshot for each run instead of pretending every result came from a fixed box. The Apple Silicon and AMD sections are here as starting points, though I haven't tested those setups myself.
 
 When I share a throughput number or memory ceiling, I measured it on this node. Where I'm describing upstream llama.cpp behavior or an untested lead, I'll say so plainly.
 
 ## 1. TL;DR: Start Here
-
-- Build llama.cpp from source when you want full flag control and portable performance. Most of this guide assumes you have direct access to `llama-server` flags.
-- If a custom "overfit" engine exists for your exact model and GPU, test it alongside llama.cpp. Moving [Qwen3.8-Flash-Next](/blog/local-inference/running-qwen3-8-flash-next-locally/) from llama.cpp to [Strata](/blog/local-inference/strata-on-an-rtx-4070/) nearly tripled my long-context decode speed from 27 tok/s to 75 tok/s on the same card.
-- Use LM Studio when you want a desktop GUI, easy model browsing, and a local OpenAI-compatible server with JIT loading and idle eviction.
-- Evaluate vLLM when you need multi-user serving and continuous batching on datacenter GPUs.
-- On Apple Silicon, compare llama.cpp Metal with mlx; unified memory changes the sizing math completely.
-- If token generation is unexpectedly slow on an MoE model, check your RAM clock before touching any software flags. Enabling XMP brought my machine back from roughly one-third speed.
-- When you hit VRAM limits, drop `--parallel` to a single slot, quantize the KV cache (symmetric q8_0 or asymmetric K8V4), trim context to what you actually use, and let `--fit` place the remaining layers.
-- When a model ships with Per-Layer Embeddings (PLE) like Qwen3.8-Flash-Next, leave mmap enabled so the giant embedding lookup table streams from NVMe SSD instead of evicting active MoE experts from system RAM.
-- For MTP speculative decoding, benchmark draft acceptance and KV cache precision under your real sampling parameters. Greedy decoding (`temp = 0`) flatters draft acceptance and can trigger `<think>` repetition loops on reasoning models.
-- For coding agents, measure time to first token, prompt processing, decode speed, prompt-cache reuse, and full tool-call loop latency together.
 
 ### 1.1 Where to Jump In
 
@@ -51,8 +34,7 @@ This is a workbench reference, not a linear tutorial. Jump straight to the part 
 - Vision failing at load or on the first image: go to [Vision / Multimodal](#20-vision-multimodal-mmproj). The projector needs its own VRAM headroom (or a CPU offload path) and a large enough micro-batch.
 - MTP speculation that isn't faster than plain decoding: check [target vs draft KV precision](#19-2-target-and-draft-kv-cache-precision), [rejection spirals on offloaded MoEs](#19-1-mtp-drafting-configuration-flags), and [Thinking Mode sampling](#13-1-temp-greedy-decoding-vs-thinking-mode-sampling).
 - Coding agents that feel sluggish despite fast decode: measure the full inspect-and-edit loop in [Coding Workloads](#18-coding-workloads-what-to-measure).
-- Pushing a flagship MoE past llama.cpp's layer-offload ceiling: read [Dynamic Per-Expert Caching](#10-5-static-placement-vs-dynamic-per-expert-caching) and [Custom Inference Engines & Specialized Forks](#22-custom-inference-engines-and-specialized-forks-strata-ik-llama-cpp).
-- More than one GPU: read the [Multi-GPU Primer](#21-multi-gpu-primer) before guessing tensor split ratios.
+- Pushing a flagship MoE past llama.cpp's layer-offload ceiling: read [Dynamic Per-Expert Caching](#10-5-static-placement-vs-dynamic-per-expert-caching).
 - LM Studio or Ollama users: the [hardware](#6-hardware), [OS tuning](#7-os-choice-and-kernel-tuning), and [security](#23-security-notes) sections still apply directly, even where CLI flags don't.
 
 ### 1.2 Start with the Symptom
@@ -64,7 +46,6 @@ This is a workbench reference, not a linear tutorial. Jump straight to the part 
 | Token generation is slow | Decode speed, RAM MT/s, CPU frequency | Fix XMP and OS power state, then compare [placement / expert caching](#10-layer-placement-and-expert-caching-the-core-optimization-for-moe) and [P-core pinning](#14-3-taskset-p-core-pinning-linux) |
 | Speculation adds no speed | Draft acceptance rate and end-to-end loop time | Cap `--spec-draft-n-max` to 2, set `--spec-draft-p-min 0.7`, or check [KV precision](#19-2-target-and-draft-kv-cache-precision) and [PLE quantization](#15-1-no-mmap-and-the-critical-ple-exception) |
 | Reasoning model loops inside `<think>` | Sampling temperature and penalties | Switch from greedy (`temp 0`) to [official Thinking Mode sampling](#13-1-temp-greedy-decoding-vs-thinking-mode-sampling) (`temp 1.0, top-p 0.95, top-k 20`) |
-| Two GPUs are slower than one | Split mode and PCIe interconnect | Start with [layer mode](#21-multi-gpu-primer); treat tensor mode as experimental |
 
 ### 1.3 Safe Starting Profiles
 
@@ -92,7 +73,7 @@ Here's the order I work through on my node, ranked by how much throughput or sta
 | # | Action | Measured impact / reason | Section |
 | ---: | --- | --- | ---: |
 | 1 | **Enable rated XMP / EXPO memory profile in BIOS** | Restored MoE decode from roughly one-third speed back to baseline | §6.1 |
-| 2 | **Evaluate a model-specific engine (e.g. Strata) for giant MoEs** | Dynamic per-expert VRAM caching jumped Qwen3.8-Flash-Next from 27 to 75 tok/s at 128k | §10.5, §22 |
+| 2 | **Evaluate a model-specific engine (e.g. Strata) for giant MoEs** | Dynamic per-expert VRAM caching jumped Qwen3.8-Flash-Next from 27 to 75 tok/s at 128k | §10.5 |
 | 3 | **Use native MTP speculative drafting on supported models** | 2.0–2.6x decode speedup on Gemma 4 QAT; +25–35% on offloaded Qwen3.8 MoE | §19.1 |
 | 4 | **Keep PLE tables uncompressed (`Q8_0`) on NVMe via `mmap`** | Costs zero VRAM/RAM and lifted Strata decode by +31.7% (56.8 to 74.8 tok/s) via higher draft acceptance | §6.1, §15.1 |
 | 5 | **Prefer QAT or Dynamic GGUF low-bit quants over plain PTQ** | Gemma 4 QAT Q4 matched near-Q8 quality while fitting 12 GB VRAM | §9.3, §9.4 |
@@ -137,40 +118,7 @@ Three habits keep my numbers comparable across runs:
 - Log the system state with every run. I record the CPU scaling governor, EPP state, RAM speed, free memory, Transparent Huge Pages state, and temperatures. Running under the powersave governor alone drops decode noticeably against performance, so I never compare runs across different power states.
 - Check for SSD spill during decode. With the model loaded and warmed up, diff `/proc/<llama-server-pid>/io` `read_bytes` across a steady generation probe. Near zero (or a few kilobytes per token for SSD-resident PLE tables) is healthy; tens of megabytes per token means hot expert pages are re-faulting from disk and decode will crater. Ignore ZRAM counters here; check physical `/proc/<pid>/io` after several warm-up generations.
 
-## 4. Glossary
-
-| Term | Definition |
-| --- | --- |
-| **GGUF** | The binary file format `llama.cpp` uses to store quantized weights, architecture metadata, and the tokenizer in a single file (or shard set). |
-| **Quantization** | Lowering weight precision (e.g. FP16 to 4-bit) to shrink memory footprint and reduce bandwidth traffic per token. |
-| **QAT (Quantization-Aware Training)** | Training or fine-tuning with simulated quantization noise in the loop so weights adapt to low-bit rounding before export. |
-| **MTP (Multi-Token Prediction)** | Speculative decoding using a built-in or companion draft head trained to propose multiple future tokens that the target model verifies in one forward pass. |
-| **PLE (Per-Layer Embeddings)** | A large external lookup table (`per_layer_token_embd.weight`, used in models like Qwen3.8-Flash-Next) that injects high-dimensional n-gram token representations into every layer while reading only a few kilobytes per token. |
-| **Gated-DeltaNet (Linear Attention)** | A recurrent state-space-style attention layer that keeps a fixed-size state instead of a growing per-token KV cache, drastically shrinking long-context VRAM use when interleaved with full attention. |
-| **PP / Prompt Processing** | Tokens per second while reading the input prompt (the compute-bound prefill phase). |
-| **TG / Token Generation** | Tokens per second while streaming the response (the bandwidth-bound autoregressive decode phase). |
-| **KV Cache** | The VRAM buffer storing attention Key and Value tensors for prior tokens in the session. Grows linearly with context length on full-attention layers. |
-| **Context Window** | The maximum combined input and output tokens a server slot can hold, which sets the upper bound on KV cache memory. |
-| **Dense Model** | A standard transformer where every parameter activates on every token. Needs to fit entirely in VRAM for fast generation. |
-| **MoE / Mixture of Experts** | A sparse architecture where each token routes through only a small fraction of total expert weights (e.g. 10 of 512 experts per layer), making hybrid VRAM + RAM execution practical. |
-| **Active Parameters** | The subset of weights read and computed for a single token. Decode speed follows the active parameter path and where those weights live in memory. |
-| **Perplexity (PPL)** | A statistical measure of model surprise on a reference text corpus. Good for catching broken quants, though blind to subtle answer flips. |
-| **KLD / KL Divergence** | The distributional distance between a quantized model's next-token probabilities and the unquantized reference model on identical prompts. |
-| **`llama-bench`** | The synthetic CLI benchmark included with `llama.cpp` for isolated PP and TG sweeps. |
-| **`llama-fit-params`** | A dry-run utility that probes free VRAM and prints deterministic `-ngl` and `-ot` placement flags without starting the server. |
-| **`-ngl` / `--n-gpu-layers`** | The number of transformer blocks offloaded to GPU VRAM. |
-| **`-ot` / `--override-tensor`** | A regex-based rule for routing specific tensor families (such as routed MoE experts or PLE tables) to the CPU or GPU. |
-| **XMP / EXPO** | Intel and AMD BIOS memory profiles that run DDR4/DDR5 RAM at its rated speed instead of the slow JEDEC fallback clock. |
-
 ## 5. The Inference Landscape
-
-### 5.1 Why Run Locally?
-
-- Prompts, private codebases, and local notes never leave hardware I control.
-- There's no per-token bill once the machine is running.
-- I can pick any checkpoint, quant, context window, and sampling setup the hardware will tolerate without an API changing underneath my workflow.
-- Everything keeps working offline.
-- I can run controlled benchmarks and swap runtimes while holding the hardware constant.
 
 ### 5.2 Cloud vs Local: Honest Tradeoffs
 
@@ -869,14 +817,6 @@ taskset -c 0-11 llama-server ...   # pin all worker threads to P-cores (cores 0-
 
 Check your exact P-core topology with `lscpu -e` or `lstopo`. On my i5-12600K, logical CPUs 0-11 are the six hyperthreaded P-cores and 12-15 are the four single-threaded E-cores.
 
-### 14.4 `--poll`
-
-Controls how aggressively CPU worker threads busy-spin (0 = sleep/yield, 100 = continuous spin) while waiting for GPU kernels. Across multiple sweeps on hybrid CPU+GPU inference, `--poll` made zero measurable difference because PCIe transfers and kernel execution dominate synchronization. I leave it at the default or drop it to 0 so my CPU idles coolly between requests.
-
-### 14.5 `--numa`
-
-Configures NUMA memory policy (distribute, isolate, or numactl). Skip this on single-socket desktops. Consumer boards only have one NUMA node, so enabling `--numa` adds overhead for zero gain. It only matters on multi-socket EPYC or Xeon servers with split memory controllers.
-
 ## 15. Host Memory, `mmap`, and Per-Layer Embeddings (PLE)
 
 ### 15.1 `--no-mmap` and the Critical PLE Exception
@@ -1119,76 +1059,6 @@ llama-server \
   --parallel 1
 ```
 
-## 21. Multi-GPU Primer
-
-{% callout "note", "Upstream reference (single-GPU node here)" %}
-My workstation runs a single RTX 4070, so this section summarizes upstream llama.cpp multi-GPU behavior and constraints rather than local benchmark runs.
-{% endcallout %}
-
-Upstream llama.cpp supports three multi-GPU split modes:
-
-| Split mode | How it partitions the model | When to use it |
-| --- | --- | --- |
-| **`layer`** | Places contiguous ranges of transformer blocks on each GPU (pipeline split) | **Default and most compatible.** Works with `--fit` and quantized KV caches. |
-| **`row`** | Legacy row-split mode across GPUs | Deprecated upstream; avoid on new setups. |
-| **`tensor`** | Experimental tensor parallelism across GPUs | Worth testing only on supported dense models over fast PCIe / NVLink interconnects. |
-
-Standard pipeline split (layer mode):
-
-```bash
-# Automatic VRAM-proportional layer split across all GPUs:
-llama-server -m model.gguf --split-mode layer --n-gpu-layers all
-
-# Manual ratio for asymmetric cards (e.g. 24 GB + 8 GB = 3:1):
-llama-server -m model.gguf --split-mode layer --tensor-split 3,1
-```
-
-Experimental tensor-parallel split (tensor mode):
-
-```bash
-llama-server \
-  -m model.gguf \
-  --split-mode tensor \
-  -ctk f16 -ctv f16 \
-  --flash-attn on
-```
-
-Key multi-GPU guardrails:
-
-- Start with `--split-mode layer`. Automatic fitting works in layer mode unless you override it with manual placement flags.
-- `--split-mode tensor` is experimental: many MoE and hybrid linear-attention architectures will abort with a "not implemented" error, automatic fitting is disabled, and quantized KV caches aren't supported yet (use 16-bit KV).
-- `GGML_CUDA_P2P=1` can speed up direct GPU-to-GPU transfers on motherboards and drivers that support peer-to-peer BAR mapping, though it can also hang or corrupt output on consumer chipsets. Test carefully before adding it to a service file.
-
-## 22. Custom Inference Engines & Specialized Forks ([Strata](/blog/local-inference/strata-on-an-rtx-4070/), `ik_llama.cpp`)
-
-For years, local LLM optimization meant one workflow: build llama.cpp, tune flags, and accept whatever throughput the general-purpose graph scheduler gave you. Today, when you hit llama.cpp's architectural ceiling on a specific model and card, there's a second tier of tools worth knowing.
-
-### 22.1 Model-Specific ("Overfit") Inference Engines
-
-As I explored in [The Rise of Overfit Inference Engines](/blog/local-inference/the-rise-of-overfit-inference-engines/) and [Strata on an RTX 4070](/blog/local-inference/strata-on-an-rtx-4070/), llama.cpp pays a generality tax: its memory allocator and graph scheduler must stay compatible with dozens of model families across CUDA, Metal, Vulkan, ROCm, SYCL, and CPU backends.
-
-A model-specific ("napkin" or "overfit") engine throws away that portability and targets one model family on one hardware architecture:
-
-{% wide %}
-| Engine | Target hardware | Target model family | Why it beats general runtimes in its niche |
-| --- | --- | --- | --- |
-| **[Strata](https://github.com/Niko1221/Strata)** | Consumer NVIDIA RTX (12 GB+) | [Qwen3.8-Flash-Next](/blog/local-inference/strata-on-an-rtx-4070/) | Dynamic per-expert VRAM cache across all 48 layers (~74% hit rate), native GPU MTP, zero-VRAM `mmap` PLE (`75 tok/s` at 128k on RTX 4070) |
-| **[ninfer](https://github.com/Neroued/ninfer)** | Single RTX 5090 / 3090 | Curated Qwen checkpoints | Scratch C++/CUDA graph with zero multi-backend abstraction overhead |
-| **[DwarfStar (`ds4`)](https://github.com/antirez/ds4)** | Metal, CUDA, ROCm | DeepSeek V4, GLM 5.x, Qwen3.8-Flash-Next | Aggressive routed-expert compression and SSD-backed KV/embedding streaming |
-| **[Splash](https://github.com/incoai/splash)** | Apple Silicon M3+ | Qwen family | Per-model Metal kernels and DFlash 2 speculative decoding |
-| **[llamAmpere](https://github.com/JakeATX/llamAmpere)** | RTX 3090 / 3090 Ti (SM86) | Qwen3.8-27B | SM86-tuned verify kernels and TurboQuant KV compression |
-| **[gufo](https://github.com/gufo-org/gufo)** | AMD Strix Halo (Ryzen AI MAX+ 395) | Curated MoEs | Custom HIP kernels and DFlash2 + MTP for unified APU memory |
-{% endwide %}
-
-### 22.2 `ik_llama.cpp` Fork
-
-The [ikawrakow/ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) fork by Iwan Kawrakow (the creator of llama.cpp's original K-quants and IQ-quants) focuses on advanced quantization schemes and fused CPU and hybrid MoE kernels. It doesn't aim to merge upstream into mainline llama.cpp, making it a strong specialized option when you're heavily CPU-bound on MoE inference and want quant formats tuned specifically for CPU cache lines.
-
-### 22.3 How to Use Specialized Engines Safely
-
-- Keep your client layer stable with llama-swap: as long as a specialized runtime exposes `/v1/chat/completions`, put it behind llama-swap (§16.3) alongside your mainline `llama-server` fallback. If a bleeding-edge engine hits a bug on an unusual tool call, your fallback llama.cpp profile is one model name away.
-- Mind the trust and supply-chain tradeoff: small, fast-moving engines ship native C++ and CUDA code that talks directly to your GPU driver without the review eyeballs of `ggml-org/llama.cpp`. Always build from source, pin a specific git commit, inspect diffs before pulling updates, and bind the server strictly to localhost or a private Tailscale interface.
-
 ## 23. Security Notes
 
 Local inference servers are still network daemons executing complex parser and template code. Never expose your inference server or router directly to `0.0.0.0` on an untrusted network without authentication and rate limits.
@@ -1263,6 +1133,7 @@ cat /sys/class/thermal/thermal_zone*/temp
 
 | Date | Note |
 | --- | --- |
+| 2026-12-23 | Shortened the guide by cutting the preface's opening, the TL;DR list, the glossary, the why-run-locally list, the multi-GPU primer, the custom engines section, and the `--poll` and `--numa` notes. |
 | 2026-10-18 | Restored full technical explanations and callouts; added the 3-tier memory hierarchy (VRAM + DDR5 + NVMe `mmap` PLE), the uncompressed `Q8_0` PLE breakthrough (+31.7% decode at 0 MiB VRAM), custom/overfit inference engines ([Strata](/blog/local-inference/strata-on-an-rtx-4070/)) and dynamic per-expert VRAM caching (`74.8 tok/s` at 128k), hybrid linear attention (Gated-DeltaNet 262k context on 12 GB), Greedy vs Thinking Mode sampling (`temp 1.0`), MTP rejection spirals, and the retired `MADV_HUGEPAGE` pinned-memory caveat. |
 | 2026-10-01 | Added initial Qwen3.8 MoE notes: benchmark hygiene and the `read_bytes` spill check, dynamic expert caching, K8V4 KV, the PLE/mmap exception, MTP on offloaded MoE, CPU vision encoder, `llama-swap` operations, and upstream kernel work. |
 | 2026-08-14 | Restored the TL;DR, problem-based reading map, complete optimization checklist, glossary, and local/cloud framing while retaining corrected `llama.cpp` defaults. |
@@ -1277,7 +1148,7 @@ cat /sys/class/thermal/thermal_zone*/temp
 ## References
 
 - [L3MS: homelab LLM toolkit (scripts, bench runbook, profile dashboard)](https://github.com/carteakey/l3ms)
-- [llama.cpp](https://github.com/ggml-org/llama.cpp) ([build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md), [server README](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md), [speculative decoding](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md), [multi-GPU guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md), [quantize README](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md))
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) ([build guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md), [server README](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md), [speculative decoding](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md), [quantize README](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md))
 - [Strata: Qwen3.8-Flash-Next inference engine with dynamic expert caching](https://github.com/Niko1221/Strata)
 - [ik_llama.cpp fork](https://github.com/ikawrakow/ik_llama.cpp) and [FOSDEM 2025: History and advances of quantization in llama.cpp](https://archive.fosdem.org/2025/schedule/event/fosdem-2025-5991-history-and-advances-of-quantization-in-llama-cpp/)
 - [llama-swap: single-port model router for llama-server and custom runtimes](https://github.com/mostlygeek/llama-swap)
