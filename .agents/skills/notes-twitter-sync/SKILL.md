@@ -5,7 +5,7 @@ description: Bidirectional workflow between site notes and X/Twitter. Covers out
 
 # Notes ↔ Twitter / X Workflow
 
-This skill defines the workflow for syncing short-form notes (`src/notes/`) with X/Twitter (`@carteakey`).
+This skill defines the workflow for syncing short-form notes (`src/notes/`) with X/Twitter (`@_carteakey`).
 
 ## Core Architecture
 
@@ -30,7 +30,13 @@ npm run syndicate:post src/posts/agents/YYYY-MM-DD-<slug>.md
 npm run syndicate:post src/posts/agents/YYYY-MM-DD-<slug>.md --mode thread
 
 # Link an already-published tweet URL back to any note or blog post frontmatter
-npm run syndicate src/notes/YYYY-MM-DD-<slug>.md --set-url "https://x.com/carteakey/status/<id>"
+npm run syndicate src/notes/YYYY-MM-DD-<slug>.md --set-url "https://x.com/_carteakey/status/<id>"
+
+# Post with hand-written copy instead of the auto-thread (permalink still appended)
+npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md -- --text "Your tweet copy here"
+
+# Add a reply under the first tweet (e.g. "the dashboard is tokemon" + link)
+npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md -- --text "..." --reply "Reply text https://github.com/carteakey/tokemon"
 ```
 
 ### Permalink Behavior
@@ -44,6 +50,34 @@ If direct API posting is enabled, add to `.env`:
 - `TWITTER_ACCESS_TOKEN`
 - `TWITTER_ACCESS_TOKEN_SECRET`
 
+### No API credentials: the browse CLI transport (`--via-browse`)
+When the 4 keys are not set, post through the owner's logged-in Chrome via the
+`browse` CLI (the same relay the Browse MCP tools use). No keys needed:
+
+```bash
+# Fill the composer and attach images WITHOUT posting (validates selectors)
+npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md -- --via-browse --dry-run --text "..."
+
+# Post for real: compose -> attach images -> post -> find the status URL ->
+# write tweet_url back into frontmatter automatically
+npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md -- --via-browse --text "..." --reply "..."
+```
+
+How it works:
+- `utils/syndicate-to-x.mjs` builds the tweet(s), resolves images from the
+  `{% image %}`/`{% image_cc %}` shortcodes, copies them into a temp dir (the
+  relay only reads files inside its file roots), injects CONFIG into
+  `utils/browse-x-driver.js`, and runs `browse execute --file`.
+- The driver uses `data-testid` selectors, dismisses password-manager popups
+  with a browse-level Escape, and re-navigates if the tab gets knocked into a
+  photo lightbox mid-flow (do not click around while it runs).
+- The posted tweet is found on the profile timeline by searching for a needle
+  of its text (pinned tweets are skipped), and `tweet_url` is persisted even on
+  partial failure so a re-run cannot double-post. Re-run needs `--force`.
+- Requires: the `browse` CLI installed and the owner's Chrome connected with an
+  active X session. If the session is logged out, the driver fails at the
+  composer; log in manually and re-run.
+
 ---
 
 ## 2. Inbound Ingestion (Twitter → Notes)
@@ -52,7 +86,7 @@ When you write a tweet/thread on X and want to convert it to a site note:
 
 ### Command
 ```bash
-npm run ingest:tweet -- https://x.com/carteakey/status/<id>
+npm run ingest:tweet -- https://x.com/_carteakey/status/<id>
 ```
 
 Optional flags:
@@ -78,7 +112,7 @@ permalink: /notes/{{ page.fileSlug }}/
 description: "A brief summary for feed and social cards"
 date: 2026-09-24
 authored_by: human # or ai-assisted
-tweet_url: "https://x.com/carteakey/status/183884920194819"
+tweet_url: "https://x.com/_carteakey/status/183884920194819"
 tags:
   - AI
   - Agents

@@ -2,10 +2,14 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import * as yaml from "js-yaml";
 import { TwitterApi } from "twitter-api-v2";
 import "dotenv/config";
+
+const execFileAsync = promisify(execFile);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -62,7 +66,11 @@ async function resolveImagePath(imgPath, postDir) {
         path.join(REPO_ROOT, "src", "static", clean),
         path.join(REPO_ROOT, clean),
       ]
-    : [path.resolve(postDir, clean), path.join(REPO_ROOT, "src", clean)];
+    : [
+        path.resolve(postDir, clean),
+        path.join(REPO_ROOT, "src", clean),
+        path.join(REPO_ROOT, clean),
+      ];
   for (const candidate of candidates) {
     try {
       await fs.access(candidate);
@@ -224,14 +232,85 @@ async function updateFrontmatterWithTweetUrl(filePath, rawContent, tweetUrl) {
   await fs.writeFile(filePath, updated, "utf-8");
 }
 
+// ── Browse CLI transport (no API credentials needed) ────────────────────────
+// Drives the user's logged-in Chrome through the `browse` CLI relay. The
+// driver template lives in utils/browse-x-driver.js; CONFIG is injected in
+// front of it. Images are copied into the temp dir first because the relay
+// only reads files inside its file roots (the temp dirs by default).
+
+function parseBrowseOutput(stdout) {
+  // The CLI prints the returned JSON, sometimes preceded by tab/status lines.
+  const lines = stdout.trim().split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].trim();
+    if (line.startsWith("{")) {
+      try {
+        return JSON.parse(line);
+      } catch (_) {
+        // Multi-line JSON: try parsing from this line to the end.
+        try {
+          return JSON.parse(lines.slice(i).join("\n"));
+        } catch (_) {}
+      }
+    }
+  }
+  throw new Error(`Could not parse browse output:\n${stdout}`);
+}
+
+async function postViaBrowse({ tweets, images, reply, dryRun }) {
+  const tmpRoot = await fs.realpath(os.tmpdir());
+  const tmpDir = await fs.mkdtemp(path.join(tmpRoot, "syndicate-browse-"));
+
+  const localImages = [];
+  for (const img of images.slice(0, 4)) {
+    const dest = path.join(tmpDir, path.basename(img));
+    await fs.copyFile(img, dest);
+    localImages.push(dest);
+  }
+
+  const config = { tweets, images: localImages, reply: reply || null, dryRun };
+  const template = await fs.readFile(
+    path.join(REPO_ROOT, "utils", "browse-x-driver.js"),
+    "utf-8",
+  );
+  const driverPath = path.join(tmpDir, "driver.js");
+  await fs.writeFile(
+    driverPath,
+    `globalThis.__SYNDICATE_CONFIG__ = ${JSON.stringify(config)};\n${template}`,
+  );
+  console.log(`\nDriver: ${driverPath}`);
+
+  if (dryRun) {
+    console.log(
+      "\n[browse dry-run] Filling the composer in your browser WITHOUT posting, to validate selectors.",
+    );
+  } else {
+    console.log(
+      "\nPosting via the browse CLI (your logged-in browser). Do not click around mid-flow.",
+    );
+  }
+
+  const { stdout } = await execFileAsync(
+    "browse",
+    ["execute", "--file", driverPath, "--timeoutMs", "240000"],
+    { maxBuffer: 32 * 1024 * 1024, timeout: 300000 },
+  );
+  return parseBrowseOutput(stdout);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const isDryRun = args.includes("--dry-run") || args.includes("--draft");
   const force = args.includes("--force");
+  const viaBrowse = args.includes("--via-browse");
   const setUrlIndex = args.indexOf("--set-url");
   const manualTweetUrl = setUrlIndex !== -1 ? args[setUrlIndex + 1] : null;
   const modeIndex = args.indexOf("--mode");
   const requestedMode = modeIndex !== -1 ? args[modeIndex + 1] : null;
+  const replyIndex = args.indexOf("--reply");
+  const replyText = replyIndex !== -1 ? args[replyIndex + 1] : null;
+  const textIndex = args.indexOf("--text");
+  const customText = textIndex !== -1 ? args[textIndex + 1] : null;
 
   let targetFile = args.find((a) => !a.startsWith("--") && a.endsWith(".md"));
 
@@ -288,6 +367,19 @@ async function main() {
 
   if (mode === "promo") {
     tweets = buildPromoTweet(frontmatter, canonicalUrl);
+  } else if (customText) {
+    // Hand-written copy wins over the auto-thread; append the permalink the
+    // same way buildThread does (X weights every URL as 23 chars).
+    const withLink =
+      customText.length + 2 + 23 <= 280
+        ? `${customText}\n\n${canonicalUrl}`
+        : customText;
+    tweets = [withLink];
+    if (withLink === customText) {
+      console.log(
+        "Warning: --text plus permalink exceeds 280 chars; posting text without the link.",
+      );
+    }
   } else {
     const cleanText = cleanMarkdown(body);
     tweets = buildThread(cleanText, canonicalUrl);
@@ -296,9 +388,12 @@ async function main() {
   console.log(
     `\nDraft for X/Twitter (${tweets.length} tweet${tweets.length > 1 ? "s" : ""}):`,
   );
+  // X weights every URL as 23 chars (t.co), so show the weighted length.
+  const weightedLength = (t) =>
+    t.replace(/https?:\/\/\S+/g, "x".repeat(23)).length;
   tweets.forEach((chunk, i) => {
     console.log(
-      `\n--- [Tweet ${i + 1}/${tweets.length}] (${chunk.length} chars) ---`,
+      `\n--- [Tweet ${i + 1}/${tweets.length}] (${weightedLength(chunk)}/280 weighted) ---`,
     );
     console.log(chunk);
   });
@@ -314,17 +409,95 @@ async function main() {
     process.env.TWITTER_ACCESS_TOKEN &&
     process.env.TWITTER_ACCESS_TOKEN_SECRET;
 
-  if (!hasTwitterCreds || isDryRun) {
+  if (isDryRun && !viaBrowse) {
     console.log("\n[Status] Draft ready for review / manual publishing.");
-    if (!hasTwitterCreds) {
-      console.log(
-        "To enable automated 1-click posting, ensure all 4 keys are set in .env:",
-      );
-      console.log("- TWITTER_API_KEY");
-      console.log("- TWITTER_API_SECRET");
-      console.log("- TWITTER_ACCESS_TOKEN");
-      console.log("- TWITTER_ACCESS_TOKEN_SECRET");
+    console.log(
+      "To post without API keys, pass --via-browse (drives your logged-in browser via the browse CLI).",
+    );
+    console.log(
+      "To enable automated 1-click posting, ensure all 4 keys are set in .env:",
+    );
+    console.log("- TWITTER_API_KEY");
+    console.log("- TWITTER_API_SECRET");
+    console.log("- TWITTER_ACCESS_TOKEN");
+    console.log("- TWITTER_ACCESS_TOKEN_SECRET");
+    console.log(`To link after manual posting:`);
+    console.log(
+      `node utils/syndicate-to-x.mjs "${path.relative(REPO_ROOT, targetFile)}" --set-url <tweet_url>`,
+    );
+    return;
+  }
+
+  if (viaBrowse) {
+    let result;
+    try {
+      result = await postViaBrowse({
+        tweets,
+        images,
+        reply: replyText,
+        dryRun: isDryRun,
+      });
+    } catch (err) {
+      console.error("\nBrowse transport failed:", err.message);
+      process.exit(1);
     }
+
+    if (result.dryRun) {
+      console.log("\n[browse dry-run] Composer filled, nothing posted:");
+      console.log(result.filled);
+      console.log(`Images attached: ${result.images}`);
+      console.log(
+        "Close the composer tab to discard. Re-run without --dry-run to post for real.",
+      );
+      return;
+    }
+
+    const statusUrl =
+      result.statusUrl ||
+      (result.progress && result.progress.statusUrl) ||
+      null;
+    if (statusUrl) {
+      // Persist even on partial failure so a re-run cannot double-post.
+      await updateFrontmatterWithTweetUrl(targetFile, rawContent, statusUrl);
+    }
+
+    if (result.ok) {
+      console.log("\nSuccessfully syndicated to X via browse!");
+      console.log(`Thread URL: ${statusUrl}`);
+      if (
+        result.replyPosted ||
+        (result.progress && result.progress.replyPosted)
+      ) {
+        console.log("Reply posted under the first tweet.");
+      }
+      console.log(
+        `Updated ${path.relative(REPO_ROOT, targetFile)} with tweet_url: "${statusUrl}"`,
+      );
+      return;
+    }
+
+    console.error("\nBrowse posting failed:", result.error || "unknown error");
+    if (statusUrl) {
+      console.error(`Partial progress persisted to frontmatter: ${statusUrl}`);
+      console.error(
+        "Finish the remaining tweets manually, or re-run with --force.",
+      );
+    }
+    process.exit(1);
+  }
+
+  if (!hasTwitterCreds) {
+    console.log("\n[Status] Draft ready for review / manual publishing.");
+    console.log("No Twitter API keys found in .env.");
+    console.log("Option 1: post via your logged-in browser, no keys needed:");
+    console.log(
+      `  node utils/syndicate-to-x.mjs "${path.relative(REPO_ROOT, targetFile)}" --via-browse [--reply "text"]`,
+    );
+    console.log("Option 2: set all 4 keys in .env for direct API posting:");
+    console.log("- TWITTER_API_KEY");
+    console.log("- TWITTER_API_SECRET");
+    console.log("- TWITTER_ACCESS_TOKEN");
+    console.log("- TWITTER_ACCESS_TOKEN_SECRET");
     console.log(`To link after manual posting:`);
     console.log(
       `node utils/syndicate-to-x.mjs "${path.relative(REPO_ROOT, targetFile)}" --set-url <tweet_url>`,
@@ -361,6 +534,7 @@ async function main() {
 
   let previousTweetId = null;
   let firstTweetUrl = null;
+  let firstTweetId = null;
 
   for (let i = 0; i < tweets.length; i++) {
     const text = tweets[i];
@@ -380,6 +554,7 @@ async function main() {
     previousTweetId = tweetId;
 
     if (i === 0) {
+      firstTweetId = tweetId;
       let handle = "_carteakey";
       try {
         const me = await client.v2.me();
@@ -393,6 +568,15 @@ async function main() {
         firstTweetUrl,
       );
     }
+  }
+
+  if (replyText && firstTweetId) {
+    console.log("Posting the reply under the first tweet...");
+    await client.v2.tweet({
+      text: replyText,
+      reply: { in_reply_to_tweet_id: firstTweetId },
+    });
+    console.log("Reply posted.");
   }
 
   console.log(`\nSuccessfully syndicated to X!`);
