@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.28.11] - 2026-12-25
+### Fixed
+- Removed the model tier list's links to the hidden Gemma 4 12B guide, which the build's link check reported as broken. The post stays hidden and the model's entry stays on the board.
+
 ## [2.28.10] - 2026-12-23
 ### Added
 - Added a browse-CLI transport to X syndication (--via-browse, --text, --reply): posts through the logged-in browser without API keys, attaches note images, supports thread replies, and writes tweet_url back into frontmatter automatically, with popup and page-drift guards.
