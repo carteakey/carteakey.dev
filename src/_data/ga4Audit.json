@@ -660,12 +660,17 @@
       "requests": 231
     }
   ],
-  "cf_verified_bots_total": 66256,
+  "cf_verified_bots_total": 66571,
   "top_posts_prod": [
     {
       "path": "/blog/local-inference/local-llm-optimization/",
-      "views": 22401,
-      "users": 14090
+      "views": 22404,
+      "users": 14092
+    },
+    {
+      "path": "running-gemma-4-26b-a4b-locally (2 URLs)",
+      "views": 3457,
+      "users": 2624
     },
     {
       "path": "/running-your-own-copilot-in-vscode-on-a-mac/",
@@ -678,9 +683,9 @@
       "users": 2252
     },
     {
-      "path": "/blog/local-inference/running-gemma-4-26b-a4b-locally/",
-      "views": 2321,
-      "users": 1668
+      "path": "running-qwen3-8-flash-next-locally (2 URLs)",
+      "views": 2348,
+      "users": 1810
     },
     {
       "path": "/remoting-into-wsl2-externally-the-easy-way/",
@@ -688,51 +693,46 @@
       "users": 1812
     },
     {
-      "path": "/blog/running-qwen3-8-flash-next-locally/",
-      "views": 1718,
-      "users": 1320
+      "path": "optimizing-gpt-oss-120b-local-inference (2 URLs)",
+      "views": 1954,
+      "users": 1628
     },
     {
       "path": "/blog/local-inference/the-rise-of-overfit-inference-engines/",
       "views": 1626,
       "users": 1371
-    },
-    {
-      "path": "/blog/running-qwen3-6-mtp-locally/",
-      "views": 1507,
-      "users": 1122
     }
   ],
   "channels": [
     {
       "channel": "Direct",
-      "sessions": 43522,
-      "engaged_pct": 22.6,
-      "avg_sec": 77
+      "sessions": 42317,
+      "engaged_pct": 22.5,
+      "avg_sec": 67.5
     },
     {
       "channel": "Organic Search",
-      "sessions": 16182,
+      "sessions": 16159,
       "engaged_pct": 50.8,
-      "avg_sec": 194
+      "avg_sec": 194.7
     },
     {
       "channel": "Organic Social",
       "sessions": 7468,
       "engaged_pct": 38.2,
-      "avg_sec": 180
+      "avg_sec": 179.8
     },
     {
       "channel": "Referral",
-      "sessions": 4418,
-      "engaged_pct": 56.2,
-      "avg_sec": 148
+      "sessions": 4406,
+      "engaged_pct": 56.1,
+      "avg_sec": 148.0
     },
     {
       "channel": "AI Assistant",
       "sessions": 259,
       "engaged_pct": 37.5,
-      "avg_sec": 157
+      "avg_sec": 156.7
     }
   ]
 }
