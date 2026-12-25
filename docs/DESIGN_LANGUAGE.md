@@ -368,6 +368,7 @@ Article-only helpers should feel like flat paper marks, not app widgets.
 - Use `{% define %}` for short term explanations.
 - Use `{% sidenote %}` for quiet factual side context.
 - Use `{% annotate %}` only for handwritten commentary. Handwriting appears in one other place: links that stand alone (below).
+- Use `{% wrap %}` for year-in-review cards only. They are the one place where text sits beside a picture in a post.
 - Keep blockquotes for quoted material, not generic callouts.
 
 See `docs/BLOG_POST_FEATURES.md` for the current inventory and syntax.
