@@ -3,6 +3,7 @@
   Expects `folder` (from collections.postFolders) and `hub`.
 #}
 {% from "components/feed-card.njk" import postListRow %}
+{% from "components/card.njk" import cardHead %}
 {% set h = hub | folderHub(folder) %}
 
 <div class="folder-hub not-prose">
@@ -14,6 +15,7 @@
     <ol class="home-start-list">
       {% for pick in h.picks %}
         <li class="feed-card surface surface-compact rounded-sm feed-card-full">
+          {{ cardHead("Pick", loop.index ~ "/" ~ h.picks.length) }}
           <a href="{{ pick.post.url | url }}" class="home-start-link">
             <span class="min-w-0">
               <span class="home-start-title title-hover">{{ pick.model }}</span>

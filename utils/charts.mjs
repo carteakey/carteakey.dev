@@ -157,9 +157,10 @@ function figure(opts, inner, table) {
     opts.range && esc(opts.range),
   ].filter(Boolean);
   const head =
-    opts.kicker || opts.title || opts.badge
-      ? `<div class="data-card-head"><div>${opts.kicker ? `<p class="data-card-kicker">${opts.kicker}</p>` : ""}${opts.title ? `<h3 class="data-card-title">${opts.title}</h3>` : ""}</div>${opts.badge ? `<span class="data-card-badge">${opts.badge}</span>` : ""}</div>`
-      : "";
+    (opts.kicker || opts.badge
+      ? `<div class="data-card-head">${opts.kicker ? `<p class="data-card-kicker">${opts.kicker}</p>` : ""}${opts.badge ? `<span class="data-card-badge">${opts.badge}</span>` : ""}</div>`
+      : "") +
+    (opts.title ? `<h3 class="data-card-title">${opts.title}</h3>` : "");
   const foot =
     opts.caption || meta.length
       ? `<figcaption class="data-card-foot">${opts.caption ? `<span class="chart-caption">${opts.caption}</span>` : ""}${meta.length ? `<span class="chart-meta">${meta.join(" · ")}</span>` : ""}</figcaption>`

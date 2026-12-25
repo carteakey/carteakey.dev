@@ -7,6 +7,7 @@ ogLocale: en_CA
 {% from "components/feed-card.njk" import feedCard %}
 {% from "components/status-badge.njk" import statusBadge %}
 {% from "components/project-mark.njk" import projectMark %}
+{% from "components/card.njk" import cardHead %}
 
 {# Posts shown under "Start here" are left out of the feed below. #}
 {% set startUrls = [] %}
@@ -75,21 +76,21 @@ ogLocale: en_CA
               {% if isExternalHref %}target="_blank" rel="noopener"{% endif %}
               class="flex flex-col h-full text-inherit no-underline group"
             >
-              <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="card-head">
                 {{ statusBadge(project.status) }}
                 <span class="home-shipping-mark home-shipping-mark-compact shrink-0" aria-hidden="true">{{ projectMark(project.mark or project.title) }}</span>
               </div>
               <h3 class="editorial-title-compact m-0 title-hover truncate">{{ project.title }}</h3>
-              <span class="meta-text text-[0.7rem] mt-0.5 truncate">{{ destLabel }}</span>
+              <span class="card-foot"><span class="truncate">{{ destLabel }}</span></span>
             </a>
           {% else %}
             <div class="flex flex-col h-full">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="card-head">
                 {{ statusBadge(project.status) }}
                 <span class="home-shipping-mark home-shipping-mark-compact shrink-0" aria-hidden="true">{{ projectMark(project.mark or project.title) }}</span>
               </div>
               <h3 class="editorial-title-compact m-0 truncate">{{ project.title }}</h3>
-              <span class="meta-text text-[0.7rem] mt-0.5 truncate">{{ destLabel }}</span>
+              <span class="card-foot"><span class="truncate">{{ destLabel }}</span></span>
             </div>
           {% endif %}
         </li>
@@ -102,8 +103,10 @@ ogLocale: en_CA
       <h2 id="home-start-title" class="home-panel-kicker">Start here</h2>
     </div>
     <ul class="home-start-list">
+      {% set startCount = startHere | enabled | length %}
       {% asyncEach entry in startHere | enabled %}
         <li class="feed-card surface surface-compact rounded-sm feed-card-full">
+          {{ cardHead(entry.label or "Guide", loop.index ~ "/" ~ startCount) }}
           <a href="{{ entry.url | url }}" class="home-start-link group">
             <span class="min-w-0">
               <span class="home-start-title title-hover">{{ entry.title }}</span>
@@ -130,7 +133,6 @@ ogLocale: en_CA
         {% for item in collections.feed | latestPublished({ exclude: ['quotation'], skip: startUrls }) | head(9) %}
           {{ feedCard(item, {
             extraClasses: 'feed-card',
-            showTags: false,
             brief: true,
             date: item | publishedDate
           }) }}

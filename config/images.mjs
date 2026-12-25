@@ -367,13 +367,11 @@ export function registerImages(eleventyConfig) {
     );
     const lines = [
       `<figure class="data-card not-prose">`,
-      `  <div class="data-card-head">`,
-      `    <div>`,
-      kicker ? `      <p class="data-card-kicker">${kicker}</p>` : ``,
-      title ? `      <h3 class="data-card-title">${title}</h3>` : ``,
-      `    </div>`,
+      kicker || badge ? `  <div class="data-card-head">` : ``,
+      kicker ? `    <p class="data-card-kicker">${kicker}</p>` : ``,
       badge ? `    <span class="data-card-badge">${badge}</span>` : ``,
-      `  </div>`,
+      kicker || badge ? `  </div>` : ``,
+      title ? `  <h3 class="data-card-title">${title}</h3>` : ``,
       `  <div class="data-card-scroll data-card-diagram">${imageMarkup}</div>`,
       caption
         ? `  <figcaption class="data-card-foot">${caption}</figcaption>`

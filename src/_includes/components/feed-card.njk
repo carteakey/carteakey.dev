@@ -274,9 +274,10 @@
   {# ── FULL VARIANT (feed page - clean surface rounded-sm in a grid) ── #}
   {% else %}
   <article class="feed-card surface surface-compact rounded-sm feed-card-full{% if extraClasses %} {{ extraClasses }}{% endif %}" {% if item.authored_by %}data-authored-by="{{ item.authored_by }}" {% endif %}{% if outerAttrs %}{{ outerAttrs | safe }}{% endif %}>
-    {# Header row: type dot + label + date #}
-    <div class="flex items-center gap-2 mb-2.5">
-      {% if opts.showType is not defined or opts.showType %}<span class="badge badge-type badge-compact {{ typeBadgeClass }}">{{ badgeLabel }}</span>{% endif %}
+    {# Card layout shared with components/card.njk: ruled mono header, title, body, ruled mono footer. #}
+    <div class="card-head">
+      <span class="card-kicker">
+      {% if opts.showType is not defined or opts.showType %}<span>{{ badgeLabel }}</span>{% endif %}
       {% if item.hidden %}
         <span class="badge badge-accent badge-compact" title="Hidden local preview">Hidden</span>
       {% endif %}
@@ -286,7 +287,8 @@
       {% if item.pinned %}
         <span class="badge badge-accent badge-compact flex items-center gap-1" title="Pinned">{% feather "bookmark", class="w-3 h-3" %} Pinned</span>
       {% endif %}
-      <time datetime="{{ (opts.date or item.date) | htmlDateString }}" class="meta-text ml-auto">{% if item.isUpdated and not opts.date %}Updated {% endif %}{{ (opts.date or item.date) | readableDate }}</time>
+      </span>
+      <time datetime="{{ (opts.date or item.date) | htmlDateString }}" class="card-aside">{% if item.isUpdated and not opts.date %}Updated {% endif %}{{ (opts.date or item.date) | readableDate }}</time>
     </div>
 
     {# Title #}
@@ -395,9 +397,9 @@
       {% endif %}
     {% endif %}
 
-    {# Tags #}
-    {% if showTags and item.tags %}
-      <div class="flex flex-wrap gap-1 mt-2.5">
+    {# Footer: tags #}
+    {% if showTags and item.tags and item.tags | length %}
+      <div class="card-foot card-foot-tags">
         {% for tag in item.tags %}
           {% set tagUrl %}{{ tagBase }}{{ tag | slugify }}/{% endset %}
           {% if item.type == 'tool' %}

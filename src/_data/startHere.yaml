@@ -1,17 +1,21 @@
 # Manually curated canon - the posts that best represent this site.
 # Edit freely. Order matters (top = first shown). The homepage shows the enabled ones.
+# `label` is the word in the card's header (default: Guide).
 
 - title: "Local AI on a 12 GB GPU"
+  label: Series
   url: /blog/local-inference/
   note: "The three models I'd pick, how fast each one runs, and every guide behind them."
   image: /img/blog-sketches/unique/local-llm-optimization-stamp-trim.png
 
 - title: "The Rise of Overfit Inference Engines"
+  label: Essay
   url: /blog/local-inference/the-rise-of-overfit-inference-engines/
   note: "Napkin runtimes: why disposable, overfit inference engines are coming."
   image: /img/blog-sketches/unique/the-rise-of-overfit-inference-engines-stamp-trim.png
 
 - title: "alvidaa: root access to VIDAA OS"
+  label: Project
   url: /blog/alvidaa/alvidaa/
   note: "A custom launcher and root shell on my Hisense VIDAA TV."
   image: /img/blog-sketches/unique/alvidaa-v3-stamp-trim.png

@@ -516,7 +516,16 @@
   }
 
   .home-shipping-item-compact {
-    padding: 0.45rem 0.65rem;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .home-shipping-item .card-head {
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .home-shipping-item-compact .card-foot {
+    margin-top: 0.5rem;
   }
 
   .home-shipping-mark {

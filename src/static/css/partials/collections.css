@@ -594,7 +594,10 @@ figure.gallery-figure {
     align-items: center;
     gap: 0.4rem;
     margin-top: auto;
-    padding-top: 0.65rem;
+  }
+
+  .project-tile-body > :nth-last-child(2) {
+    margin-bottom: 0.75rem;
   }
 
   .project-tile-footer .project-tile-code {

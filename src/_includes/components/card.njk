@@ -1,0 +1,19 @@
+{#
+  The two ruled lines every card shares, after the 2026 wrap cards: a mono
+  header (what this is, and a date or count) above the title, and a mono footer
+  (where it comes from) below the body. Styles: .card-head / .card-foot in
+  components.css. Chart figures use the same rules through .data-card-*.
+#}
+{% macro cardHead(kicker, aside="", datetime="") %}
+<div class="card-head">
+  <span class="card-kicker">{{ kicker }}</span>
+  {% if aside %}{% if datetime %}<time class="card-aside" datetime="{{ datetime }}">{{ aside }}</time>{% else %}<span class="card-aside">{{ aside }}</span>{% endif %}{% endif %}
+</div>
+{% endmacro %}
+
+{% macro cardFoot(source, aside="") %}
+<div class="card-foot">
+  <span>{{ source }}</span>
+  {% if aside %}<span class="card-aside">{{ aside }}</span>{% endif %}
+</div>
+{% endmacro %}

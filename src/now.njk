@@ -116,7 +116,7 @@ collectionArchetype: ledger
         {% set destLabel = 'GitHub ↗' %}
       {% endif %}
       <li class="home-shipping-item feed-card surface surface-compact rounded-sm feed-card-full">
-        <div class="flex items-center gap-2 mb-1.5">
+        <div class="card-head">
           {{ statusBadge(project.status) }}
           <div class="ml-auto flex items-center gap-2.5">
             {% if project.url and project.github %}

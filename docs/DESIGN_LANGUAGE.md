@@ -335,6 +335,13 @@ Panels should feel like framed paper sections, not app cards.
 - no soft shadows unless extremely subtle
 - transparent or paper-adjacent backgrounds
 
+### Cards
+
+Every card has the same four parts, in this order: a mono header line with a rule under it (what this is on the left, a date or count on the right), a Fraunces title, the body, and a mono footer with a rule over it (tags, source, or destination). Leave the footer out when there is nothing to say.
+
+- Use `cardHead()` and `cardFoot()` from `components/card.njk`, or the `.card-head` / `.card-foot` classes where a header needs a badge or link. Chart, diagram, and spec-sheet figures get the same lines through `.data-card-head` / `.data-card-foot`.
+- One number worth a whole panel goes on a colour: `wrapped_card` is cobalt when large and near-black when small (`.card-tone-cobalt`, `.card-tone-night`). Those panels keep their colour in both themes. Use one or two on a page, not a wall of them.
+
 ### Badges
 
 Badges are metadata, not decoration.
