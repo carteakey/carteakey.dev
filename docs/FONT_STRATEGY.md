@@ -6,7 +6,7 @@ The published site uses five families:
 - **Ioskeley Mono** (self-hosted) for code, labels, dates, and other metadata.
 - **Fraunces** (self-hosted) for page and post titles, card, list and chart titles, and post `h2`/`h3` headings.
 - **Press Start 2P** (self-hosted) for the pixel name on the homepage.
-- **Caveat** (self-hosted) for handwritten editorial annotations.
+- **Caveat** (self-hosted) for handwritten editorial annotations and stand-alone links.
 
 The Iosevka Aile 400, Ioskeley Mono Regular, and Press Start 2P files are preloaded because they are used above the fold. Other weights, italics, Fraunces, and Caveat stay demand-loaded through `@font-face` with `font-display: swap`. Fraunces has a metric-matched fallback in `tokens.css`, so titles do not jump when it arrives.
 
@@ -35,6 +35,19 @@ node utils/subset-fonts.mjs
 ### Fraunces self-hosting
 
 `src/static/fonts/fraunces/` holds the variable Latin upright (`Fraunces-latin.woff2`, ~66 KB) and italic (`Fraunces-Italic-latin.woff2`, ~77 KB) cuts alongside `LICENSE` (SIL OFL 1.1), generated from upstream `google/fonts/ofl/fraunces` (`Fraunces[SOFT,WONK,opsz,wght].ttf` and `Fraunces-Italic[SOFT,WONK,opsz,wght].ttf`) by pinning `SOFT=0`, `WONK=1`, `wght=(300, 900)` via `fontTools.varLib.instancer` (keeping `opsz` `9..144`) and subsetting with `pyftsubset` to the Latin `unicode-range`.
+
+### Caveat for links
+
+Stand-alone links (`.link-hand`) appear on most pages, so they load `Caveat-link-600.woff2` (17 KB, one weight, basic Latin) instead of the 75 KB variable file, which still serves annotations. It is cut from the variable file:
+
+```sh
+fonttools varLib.instancer Caveat-latin.woff2 wght=600 -o caveat-600.ttf
+pyftsubset caveat-600.ttf --unicodes="U+0020-007E,U+00B7,U+2018-2019,U+201C-201D" \
+  --flavor=woff2 --layout-features="kern" --no-hinting --desubroutinize \
+  --output-file=Caveat-link-600.woff2
+```
+
+Keep labels to plain letters: an accented one falls back to a sans.
 
 ## Trimmed font history
 

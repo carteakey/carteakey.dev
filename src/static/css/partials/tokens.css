@@ -178,6 +178,27 @@
   font-display: swap;
 }
 
+/* Handwritten links (.link-hand): one weight, basic Latin, 1/4 the size of the
+   full Caveat file, because it loads on most pages. */
+@font-face {
+  font-family: "Caveat Link";
+  src: url("/static/fonts/caveat/Caveat-link-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Caveat is 77% as wide as Arial; without this, link rows wrap until it loads. */
+@font-face {
+  font-family: "Caveat Link Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto"), local("Liberation Sans");
+  font-weight: 600;
+  size-adjust: 77%;
+  ascent-override: 125%;
+  descent-override: 39%;
+  line-gap-override: 0%;
+}
+
 /* Editorial annotations use this face on demand; it is not preloaded. */
 @font-face {
   font-family: "Caveat";

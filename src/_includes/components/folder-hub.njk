@@ -10,7 +10,7 @@
   <section aria-labelledby="hub-picks">
     <div class="home-panel-head">
       <h2 id="hub-picks" class="home-panel-kicker">Start with one of these</h2>
-      {% if hub.picks_note %}<a href="{{ hub.picks_note | url }}" class="home-panel-link">How they compare →</a>{% endif %}
+      {% if hub.picks_note %}<a href="{{ hub.picks_note | url }}" class="link-hand">How they compare</a>{% endif %}
     </div>
     <ol class="home-start-list">
       {% for pick in h.picks %}
@@ -40,7 +40,7 @@
   <section aria-labelledby="hub-models">
     <div class="home-panel-head">
       <h2 id="hub-models" class="home-panel-kicker">Models I still run</h2>
-      <a href="https://l3ms.carteakey.dev/" class="home-panel-link">Exact settings on L3MS →</a>
+      <a href="https://l3ms.carteakey.dev/" class="link-hand link-hand-out">Exact settings on L3MS</a>
     </div>
     <div class="overflow-x-auto">
       <table class="hub-table">

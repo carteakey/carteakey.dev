@@ -575,15 +575,6 @@
     color: rgb(161 161 170 / 1);
   }
 
-  .home-panel-link {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--accent-color);
-  }
-
   .home-quote {
     margin: 0;
     padding: 0.72rem 0 0;

@@ -367,7 +367,7 @@ Article-only helpers should feel like flat paper marks, not app widgets.
 - Use `{% update %}` for dated inline changes inside posts.
 - Use `{% define %}` for short term explanations.
 - Use `{% sidenote %}` for quiet factual side context.
-- Use `{% annotate %}` only for handwritten commentary.
+- Use `{% annotate %}` only for handwritten commentary. Handwriting appears in one other place: links that stand alone (below).
 - Keep blockquotes for quoted material, not generic callouts.
 
 See `docs/BLOG_POST_FEATURES.md` for the current inventory and syntax.
@@ -394,6 +394,12 @@ Lists are first-class.
 - titles should be readable and typographically strong
 - metadata should align cleanly without overpowering the entry
 - avoid making lists look like stripped-down admin tables
+
+### Handwritten links
+
+A link that stands on its own and sends you somewhere ("All projects", "Past updates", "How they compare") uses `.link-hand`: Caveat, accent colour, a pen-drawn arrow. Add `.link-hand-out` when it leaves the site. The arrow is drawn in CSS, so leave `→` and `↗` out of the label; `pageActions` labels are stripped for you.
+
+Links inside sentences, tables, tags, and controls never use it. Handwriting is slower to read, and body links have to stay easy.
 
 ### Quotes
 
