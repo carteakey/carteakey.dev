@@ -34,6 +34,8 @@ Place one with the macro; `halftone-scenes.js` (loaded by `base.njk`) mounts eve
 
 To add a scene: write a module with the same `makeScene` contract under `src/static/js/scenes/`, register it in `SCENES` in both `halftone-scenes.js` (cols across, still time) and `src/_data/halftoneStills.js` (still grid), and import helpers from `halftone-kit.js` with the release query, as the existing scenes do. Keep one moving scene per region of a page.
 
+Year-in-review wrap cards (`utils/wrap-cards.mjs`) draw stills of these scenes at build time, with the same dot sizes. If you change a scene's signature, check a post that uses `{% wrap %}` too.
+
 ## Seasons
 
 `seasonFor()` in `halftone-kit.js` reads the month in America/Toronto: winter December–March, spring April–May, summer June–August, autumn September–November. The coast takes `season` and changes only what a season changes: snow on the headland, pine tiers, roof and peaks with falling snow; a deciduous tree beside the lighthouse that blossoms, fills, thins, or stands bare; petals, leaves, or fireflies (summer nights) stamped over the finished frame. `stamp()` writes particles where they contrast, so a flake is ink on paper and paper on ink. Snow by day is pale ink (0.14) under the dark rim line: paper-white snow vanishes against a paper sky. The browser decides the season at view time; the build's stills use the build date. `?season=winter` previews another season.

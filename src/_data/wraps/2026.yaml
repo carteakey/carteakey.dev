@@ -1,0 +1,228 @@
+# The 2026 year-in-review cards, drawn by utils/wrap-cards.mjs.
+# For next year, copy this file to 2027.yaml and change the numbers and words.
+# Card types, tones and the row format of each type: docs/BLOG_POST_FEATURES.md, "Wrap Cards".
+#
+# Row formats (data):
+#   columns  [label, value]                     tokens  [month, label, count]
+#   stack    [label, filled, open]              field   [label, count], three rows
+#   lead     [label, days ahead]                list    [name, note, 1 = in / 0 = undecided]
+year: 2026
+cards:
+  - id: cover
+    type: cover
+    tone: night
+    kicker: "Year in review"
+    title: ["The year", "in dots"]
+    season: winter
+    source: "First edition"
+    alt: >-
+      Cover card. The number 2026 drawn in halftone dots above a snowy night coast with a
+      lighthouse.
+  - id: commits
+    type: columns
+    tone: paper
+    kicker: "Commits"
+    title: ["5,000+ commits. Half", "came after October."]
+    per: 10
+    unit: "One dot is 10 commits"
+    highlight: ["N", "D"]
+    data:
+      - ["J", 34]
+      - ["F", 375]
+      - ["M", 378]
+      - ["A", 266]
+      - ["M", 79]
+      - ["J", 109]
+      - ["J", 300]
+      - ["A", 195]
+      - ["S", 341]
+      - ["O", 565]
+      - ["N", 1261]
+      - ["D", 1443]
+    source: "GitHub, 1 January to 24 December"
+    alt: >-
+      Dot columns of commits by month in 2026. January 34, February 375, March 378, April
+      266, May 79, June 109, July 300, August 195, September 341, October 565, November
+      1,261, December to the 24th 1,443.
+  - id: speed
+    type: tokens
+    tone: cobalt
+    kicker: "Local models"
+    title: ["One second on the", "same graphics card."]
+    data:
+      - ["Aug", "Qwen3.8-Flash-Next, llama.cpp", 21]
+      - ["Oct", "Qwen3.8-Flash-Next, Strata", 53]
+      - ["Nov", "Qwen3.8-Flash-Next, tuned", 77]
+      - ["Nov", "Inkling 2 Mini", 110]
+      - ["Dec", "Qwen4-35B-A3B", 230]
+    source: "RTX 4070 12 GB, tokens a second"
+    alt: >-
+      Rows of dots, one per token written in one second on an RTX 4070 with 12 GB. August,
+      Qwen3.8-Flash-Next on llama.cpp, 21. October, the same model on Strata, 53.
+      November, tuned, 77. November, Inkling 2 Mini, 110. December, Qwen4-35B-A3B, 230.
+  - id: posts
+    type: stack
+    tone: paper
+    kicker: "Writing"
+    title: ["36 posts. 19 are about", "running models at home."]
+    legend: ["Local models", "Everything else"]
+    data:
+      - ["J", 0, 1]
+      - ["F", 1, 4]
+      - ["M", 0, 3]
+      - ["A", 2, 4]
+      - ["M", 2, 2]
+      - ["J", 2, 0]
+      - ["J", 0, 0]
+      - ["A", 3, 0]
+      - ["S", 1, 1]
+      - ["O", 2, 1]
+      - ["N", 2, 0]
+      - ["D", 4, 1]
+    source: "Public posts to Dec 24"
+    alt: >-
+      One dot per public post by month in 2026, 36 in total. Nineteen are about local
+      models and seventeen about everything else. July has none.
+  - id: views
+    type: columns
+    tone: paper
+    kicker: "Readers"
+    title: ["June beat January", "to May combined."]
+    per: 100
+    unit: "One dot is 100 views"
+    highlight: [5]
+    data:
+      - ["J", 1002]
+      - ["F", 1750]
+      - ["M", 1312]
+      - ["A", 2785]
+      - ["M", 2849]
+      - ["J", 16056]
+      - ["J", 7701]
+      - ["A", 5481]
+      - ["S", 6486]
+      - ["O", 5673]
+      - ["N", 5002]
+      - ["D", 4494]
+    source: "Google Analytics, some bots included"
+    alt: >-
+      Dot columns of page views by month in 2026. January 1,002, February 1,750, March
+      1,312, April 2,785, May 2,849, June 16,056, July 7,701, August 5,481, September
+      6,486, October 5,673, November 5,002, December to the 24th 4,494.
+  - id: tv
+    type: screen
+    tone: night
+    kicker: "alvidaa"
+    title: ["I rooted my TV.", "It runs Doom now."]
+    count: 171
+    unit: "One dot is one GitHub star"
+    source: "Stars on Dec 24"
+    alt: >-
+      A television whose screen is made of 171 dots, one for each GitHub star on alvidaa.
+  - id: tokens
+    type: field
+    tone: cobalt
+    kicker: "Tokens"
+    title: ["2.35 billion tokens", "in 24 hours."]
+    unit: "One dot is a million tokens"
+    suffix: "M"
+    data:
+      - ["L3MS", 765]
+      - ["Tokemon", 516]
+      - ["Everything else", 1066]
+    source: "Tokemon, 24 hours, Dec 22 to 23"
+    alt: >-
+      A field of 2,347 dots, one per million tokens used in 24 hours. 765 went to L3MS,
+      516 to Tokemon and 1,066 to everything else.
+  - id: tickets
+    type: lead
+    tone: paper
+    kicker: "Going out"
+    title: ["9 of 11 bookings,", "a day ahead or less."]
+    data:
+      - ["Anuv Jain", 9]
+      - ["Stand-up, May", 0]
+      - ["Trash Dash", 28]
+      - ["Joji", 1]
+      - ["808 Gate", 0]
+      - ["Camping, Emily", 0]
+      - ["Halloween boat", 0]
+      - ["Matt Rife", 0]
+      - ["Marlies game", 0]
+      - ["Mark Farina", 0]
+      - ["Stand-up, Dec", 1]
+    note: "Booked 808 Gate at 7:57 PM for a 10 PM start"
+    source: "From my calendar, minus films"
+    alt: >-
+      How many days ahead eleven outings were booked. Trash Dash 28 days, Anuv Jain 9,
+      Joji and the December stand-up one day. The other seven, 808 Gate, Matt Rife, Mark
+      Farina, the Marlies game, the May stand-up, camping at Emily and the Halloween boat,
+      were booked the same day.
+  - id: fav-films
+    type: list
+    tone: night
+    scene: projector
+    kicker: "Favorites"
+    title: ["Films"]
+    data:
+      - ["Digger", "4.5 of 5, and a heart", 1]
+      - ["You Can See Everything", "I drew a diagram", 1]
+      - ["Spider-Man: Brand New Day", "3.5, and a heart", 1]
+      - ["Hope", "2.5, and a heart anyway", 1]
+      - ["The Odyssey", "70mm IMAX", 0]
+      - ["Dune: Part Three", "IMAX, December", 0]
+    source: "Open dots are still undecided"
+    alt: >-
+      Favorite films. Digger, You Can See Everything, Spider-Man: Brand New Day and Hope
+      are on the list. The Odyssey and Dune: Part Three are undecided.
+  - id: fav-music
+    type: list
+    tone: paper
+    scene: vinyl
+    kicker: "Favorites"
+    title: ["Music"]
+    data:
+      - ["Give Up The Ghost", "Radiohead, 39 plays", 1]
+      - ["The Smoke", "The Smile, 34 plays", 1]
+      - ["Not The Same Anymore", "The Strokes, 32 plays", 1]
+      - ["Decks Dark", "Radiohead, on repeat in April", 1]
+      - ["Joji", "Live at Scotiabank Arena, June", 0]
+      - ["Anuv Jain", "Live at Rebel, May", 0]
+    source: "Plays from January to April"
+    alt: >-
+      Favorite music. Give Up The Ghost and Decks Dark by Radiohead, The Smoke by The
+      Smile and Not The Same Anymore by The Strokes are on the list. Joji and Anuv Jain
+      live are undecided.
+  - id: fav-models
+    type: list
+    tone: cobalt
+    scene: graphics-card
+    kicker: "Favorites"
+    title: ["Models"]
+    data:
+      - ["Qwen4-35B-A3B", "“fastest, best all-rounder”", 1]
+      - ["Inkling 2 Mini", "“great for building things”", 1]
+      - ["Qwen3.8-Flash-Next", "“slower, but the most thorough”", 1]
+      - ["Gemini 3.8 Flash", "“a special model for me”", 1]
+    source: "My own words, from December notes"
+    alt: >-
+      Favorite models. Qwen4-35B-A3B, fastest, best all-rounder. Inkling 2 Mini, great for
+      building things. Qwen3.8-Flash-Next, slower, but the most thorough. Gemini 3.8
+      Flash, a special model for me.
+  - id: fav-apps
+    type: list
+    tone: paper
+    scene: coffee
+    kicker: "Favorites"
+    title: ["Small apps"]
+    data:
+      - ["OpenLogi", "69 MB, was 411 with Logi Options+", 1]
+      - ["Zed", "84 MB, down from 165", 1]
+      - ["Obsidian", "142 MB, Notion was 496", 1]
+      - ["Spotifast", "42 MB of memory", 1]
+      - ["ZapFast", "35 MB of memory", 1]
+    source: "Memory on my M3 Pro, October"
+    alt: >-
+      Favorite small apps, with memory use. OpenLogi 69 MB, was 411 with Logi Options+.
+      Zed 84 MB, down from 165. Obsidian 142 MB, Notion was 496. Spotifast 42 MB. ZapFast
+      35 MB.
