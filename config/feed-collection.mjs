@@ -5,7 +5,7 @@ import { load } from "js-yaml";
 import { DateTime } from "luxon";
 
 import { isVisibleContent } from "./env.mjs";
-import { generatePostThumbnailMetadata } from "./images.mjs";
+import { generatePostThumbnailMetadata, visibleThumbnail } from "./images.mjs";
 import { stripHtmlToText } from "./text.mjs";
 
 export function truncateFeedText(text = "", limit = 220) {
@@ -97,7 +97,7 @@ export function registerFeedCollection(eleventyConfig) {
           const summary = summarySource
             ? truncate(stripHtmlToText(summarySource))
             : null;
-          const image = post.data.image ?? null;
+          const image = await visibleThumbnail(post.data.image);
           return {
             type: "post",
             title: post.data.title,
@@ -128,7 +128,7 @@ export function registerFeedCollection(eleventyConfig) {
         .getFilteredByGlob("./src/reviews/**/*.md")
         .filter((review) => isVisibleContent(review, now))
         .map(async (review) => {
-          const image = review.data.image ?? null;
+          const image = await visibleThumbnail(review.data.image);
           return {
             type: "review",
             title: review.data.title,
@@ -237,7 +237,7 @@ export function registerFeedCollection(eleventyConfig) {
           const summary = summarySource
             ? truncate(stripHtmlToText(summarySource), 260)
             : null;
-          const image = entry.data.image ?? null;
+          const image = await visibleThumbnail(entry.data.image);
           return {
             type: "sheet",
             title: entry.data.title || "Sheet",

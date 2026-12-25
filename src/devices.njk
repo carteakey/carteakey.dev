@@ -34,11 +34,11 @@ collectionArchetype: wall
       {% set mentions = collections.all | mentionsOf(d.fileSlug) %}
       <article class="surface surface-hover p-5 flex flex-col justify-between gap-4">
         <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="meta-line">{{ d.data.kind | default("machine") }}{% if d.data.station %} · {{ d.data.station }}{% endif %}</span>
+          <div class="card-head">
+            <span class="card-kicker">{{ d.data.kind | default("machine") }}{% if d.data.station %} · {{ d.data.station }}{% endif %}</span>
             {% if d.data.state %}<span class="data-card-badge">{{ d.data.state }}</span>{% endif %}
           </div>
-          <h2 class="editorial-title-sm m-0">
+          <h2 class="editorial-title-compact m-0">
             <a href="{{ d.url }}" class="no-underline hover:underline">
               {% if d.data.emoji %}<span aria-hidden="true">{{ d.data.emoji }}</span> {% endif %}{{ d.data.title }}
             </a>
@@ -48,11 +48,11 @@ collectionArchetype: wall
           {% if d.data.description %}<p class="editorial-support-compact m-0">{{ d.data.description }}</p>{% endif %}
         </div>
 
-        <div class="pt-3 border-t border-gray-200 dark:border-gray-800 flex items-center justify-between gap-2">
+        <div class="card-foot items-center">
           <span class="meta-line">
             {% if mentions.length %}{{ mentions.length }} mention{% if mentions.length != 1 %}s{% endif %}{% else %}No mentions yet{% endif %}
           </span>
-          <a href="{{ d.url }}" class="editorial-meta-link no-underline">Spec sheet →</a>
+          <a href="{{ d.url }}" class="link-hand">Spec sheet</a>
         </div>
       </article>
     {% endfor %}

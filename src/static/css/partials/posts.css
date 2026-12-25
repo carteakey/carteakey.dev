@@ -184,19 +184,19 @@
   }
 
   .post-title {
-    margin: 0;
+    margin: 0 0 0.5rem;
     font-family: var(--font-monument);
     font-optical-sizing: auto;
-    font-size: 1.85rem;
-    line-height: 1.06;
-    letter-spacing: -0.005em;
-    font-weight: 800;
+    font-size: var(--type-post);
+    line-height: var(--headline-leading);
+    letter-spacing: var(--headline-tracking);
+    font-weight: var(--headline-weight);
     color: rgb(17 24 39 / 1);
   }
 
   @media (min-width: 768px) {
     .post-title {
-      font-size: 2.4rem;
+      font-size: var(--type-post-wide);
     }
   }
 

@@ -103,6 +103,11 @@
   }
 }
 
+/* A pen-drawn arrow: one long stroke, two short ones. */
+:root {
+  --hand-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 13.5C11 10.5 22 11 34.5 12.5M26 4.5C28.5 8 31 10.5 35 12.6C31 14 27.5 16.5 25 20.5'/%3E%3C/svg%3E");
+}
+
 @layer utilities {
   .page-header {
     display: flex;
@@ -153,18 +158,18 @@
     align-items: center;
     gap: 0.55rem;
     margin: 0;
-    font-family: var(--font-monument);
+    font-family: 'Fraunces', 'Fraunces Page Fallback', var(--font-monument);
     font-variation-settings: "opsz" 72;
-    font-size: 2.1rem;
-    line-height: 0.98;
-    letter-spacing: -0.01em;
-    font-weight: 800;
+    font-size: var(--type-page);
+    line-height: var(--headline-leading);
+    letter-spacing: var(--headline-tracking);
+    font-weight: var(--headline-weight);
     color: rgb(17 24 39 / 1);
   }
 
   @media (min-width: 768px) {
     .page-header-title {
-      font-size: 2.55rem;
+      font-size: var(--type-page-wide);
     }
   }
 
@@ -191,29 +196,6 @@
     align-items: center;
     gap: 0.55rem 0.65rem;
     margin-top: 0.7rem;
-  }
-
-  .page-header-link {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: rgb(107 114 128 / 1);
-    text-decoration: none;
-    transition: color 150ms ease;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .page-header-link:hover {
-    color: var(--accent-color);
-  }
-
-  .dark .page-header-link {
-    color: rgb(156 163 175 / 1);
-  }
-
-  .dark .page-header-link:hover {
-    color: color-mix(in srgb, var(--accent-color) 82%, white);
   }
 
   .page-header-aside {
@@ -276,7 +258,7 @@
   .editorial-title-link,
   .editorial-title-compact,
   .editorial-title-link-compact {
-    letter-spacing: 0;
+    letter-spacing: var(--item-tracking);
     color: rgb(17 24 39 / 1);
   }
 
@@ -289,18 +271,18 @@
 
   .editorial-title,
   .editorial-title-link {
-    font-family: var(--font-display);
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.12;
+    font-family: var(--item-face);
+    font-size: var(--type-item);
+    font-weight: var(--item-weight);
+    line-height: var(--item-leading);
   }
 
   .editorial-title-compact,
   .editorial-title-link-compact {
-    font-family: var(--font-display);
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.14;
+    font-family: var(--item-face);
+    font-size: var(--type-item);
+    font-weight: var(--item-weight);
+    line-height: var(--item-leading);
   }
 
   .editorial-title-link,
@@ -333,6 +315,41 @@
   .dark .editorial-support,
   .dark .editorial-support-compact {
     color: rgb(212 212 216 / 1);
+  }
+
+  /* Links that stand on their own and send you somewhere, in the wrap cards'
+     handwriting. Links inside sentences stay as they are. */
+  .link-hand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: fit-content;
+    font-family: "Caveat Link", "Caveat Link Fallback", "Caveat", cursive;
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--accent-color);
+  }
+
+  .link-hand::after {
+    content: "";
+    flex: none;
+    width: 0.95em;
+    height: 0.6em;
+    background: currentColor;
+    mask: var(--hand-arrow) center / contain no-repeat;
+  }
+
+  .link-hand-out::after {
+    transform: rotate(-38deg);
+  }
+
+  .site-content .link-hand:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 
   .editorial-meta-link {

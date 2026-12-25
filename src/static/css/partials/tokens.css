@@ -1,14 +1,15 @@
 /* Design tokens, font faces, and custom properties */
 @theme {
   --font-*: initial;
-  /* Body, card titles, and editorial copy: Iosevka Aile (quasi-proportional,
-     same skeleton as the Ioskeley mono labels). Page and post titles use Fraunces. */
+  /* Body, list titles, and editorial copy: Iosevka Aile (quasi-proportional,
+     same skeleton as the Ioskeley mono labels). Page, post, card, and figure
+     titles use Fraunces. */
   --font-sans: var(--font-iosevka-aile);
   --font-iosevka-aile: 'Iosevka Aile', 'Iosevka Aile Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
   --font-serif: var(--font-iosevka-aile);
   --font-display: var(--font-iosevka-aile);
   --font-monument: var(--font-fraunces);
-  --font-fraunces: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-fraunces: 'Fraunces', 'Fraunces Fallback', ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: var(--font-ioskeley-mono);
   --font-ioskeley-mono: 'Ioskeley Mono', 'Ioskeley Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
@@ -33,6 +34,30 @@
   size-adjust: 100%;
   ascent-override: 96.5%;
   descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+/* Fraunces 600 against Times New Roman Bold, measured on post titles at card and
+   headline sizes (109% and 106% of its width). */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold");
+  font-weight: 300 900;
+  size-adjust: 108%;
+  ascent-override: 90.7%;
+  descent-override: 24.1%;
+  line-gap-override: 0%;
+}
+
+/* Page names are short and use the narrower opsz 72 cut, which
+   runs at about the same width as Times New Roman Bold. */
+@font-face {
+  font-family: "Fraunces Page Fallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold");
+  font-weight: 300 900;
+  size-adjust: 100%;
+  ascent-override: 98%;
+  descent-override: 26%;
   line-gap-override: 0%;
 }
 
@@ -166,6 +191,27 @@
   font-display: swap;
 }
 
+/* Handwritten links (.link-hand): one weight, basic Latin, 1/4 the size of the
+   full Caveat file, because it loads on most pages. */
+@font-face {
+  font-family: "Caveat Link";
+  src: url("/static/fonts/caveat/Caveat-link-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Caveat is 77% as wide as Arial; without this, link rows wrap until it loads. */
+@font-face {
+  font-family: "Caveat Link Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto"), local("Liberation Sans");
+  font-weight: 600;
+  size-adjust: 77%;
+  ascent-override: 125%;
+  descent-override: 39%;
+  line-gap-override: 0%;
+}
+
 /* Editorial annotations use this face on demand; it is not preloaded. */
 @font-face {
   font-family: "Caveat";
@@ -177,6 +223,16 @@
 
 :root {
   --zen-paper: #fbfaf6;
+}
+
+/* Title sizes. -wide applies from 768px. */
+:root {
+  --type-page: 2.1rem;
+  --type-page-wide: 2.55rem;
+  --type-post: 2.2rem;
+  --type-post-wide: 3.2rem;
+  --type-item: 1.08rem;
+  --type-figure: 1.25rem;
 }
 
 :root {
@@ -198,6 +254,30 @@
 .dark {
   --accent-color: #8080ff;
   --accent-solid: #3333eb;
+}
+
+/* Title voice. headline = page and post titles; item = everything smaller.
+   Lists, stats and ledgers keep the dense body face. */
+:root {
+  --headline-weight: 600;
+  --headline-tracking: -0.022em;
+  --headline-leading: 1.04;
+  --item-face: var(--font-display);
+  --item-weight: 700;
+  --item-tracking: 0;
+  --item-leading: 1.14;
+}
+
+/* Cards, figures and colour panels are set like the wrap cards. */
+.feed-card-full,
+.project-tile,
+.data-card,
+.card-tone-cobalt,
+.card-tone-night {
+  --type-item: 1.15rem;
+  --item-face: var(--font-monument);
+  --item-weight: 600;
+  --item-tracking: -0.012em;
 }
 
 @property --ink {

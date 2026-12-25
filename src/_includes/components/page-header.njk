@@ -36,7 +36,7 @@
         {% endfor %}
 
         {% for action in pageActions %}
-          <a href="{{ action.href }}" class="page-header-link{% if action.accent %} accent-link{% endif %}" {% if action.external %}target="_blank" rel="noopener"{% endif %}>{{ action.label }}</a>
+          <a href="{{ action.href }}" class="link-hand{% if action.external %} link-hand-out{% endif %}" {% if action.external %}target="_blank" rel="noopener"{% endif %}>{{ action.label | replace("→", "") | replace("↗", "") | trim }}</a>
         {% endfor %}
       </div>
     {% endif %}

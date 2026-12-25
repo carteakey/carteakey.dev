@@ -220,6 +220,10 @@ Good:
 
 Reason: the redesign lives in semantic classes. Utility-only text styling breaks the cascade and causes mixed old/new typography across pages.
 
+### Title voice
+
+Page and post headlines (`--headline-*`) and the titles of cards, project tiles, figures, and colour panels are Fraunces: 600 weight, tight tracking, short leading. List rows, stats, ledgers, and every other small title stay in dense Iosevka Aile at `1.08rem`; the owner tried them in Fraunces and it worked against the workbench feel. `--item-*` in `tokens.css` holds the Iosevka default, and one rule there switches cards and figures to Fraunces. Mono keeps labels. A chart or card title states the finding when there is one.
+
 ### Default mapping
 
 - Titles of things to read: display
@@ -228,6 +232,10 @@ Reason: the redesign lives in semantic classes. Utility-only text styling breaks
 - Control-only UI: sans if needed
 
 If unsure, choose serif over sans for content, and mono over sans for metadata.
+
+### Title sizes
+
+Title sizes are tokens in `tokens.css`, adapted from the 2026 wrap cards: headlines are large, item titles are small, and mono labels stay at `0.78rem`. Page names are smaller than post titles so index pages stay dense. Change the token, not a page.
 
 ### Date conventions
 
@@ -327,6 +335,13 @@ Panels should feel like framed paper sections, not app cards.
 - no soft shadows unless extremely subtle
 - transparent or paper-adjacent backgrounds
 
+### Cards
+
+Every card has the same four parts, in this order: a mono header line with a rule under it (what this is on the left, a date or count on the right), a Fraunces title, the body, and a mono footer with a rule over it (tags, source, or destination). Leave the footer out when there is nothing to say.
+
+- Use `cardHead()` and `cardFoot()` from `components/card.njk`, or the `.card-head` / `.card-foot` classes where a header needs a badge or link. Chart, diagram, and spec-sheet figures get the same lines through `.data-card-head` / `.data-card-foot`.
+- One number worth a whole panel goes on a colour: `wrapped_card` is cobalt when large and near-black when small (`.card-tone-cobalt`, `.card-tone-night`). Those panels keep their colour in both themes. Use one or two on a page, not a wall of them.
+
 ### Badges
 
 Badges are metadata, not decoration.
@@ -352,7 +367,7 @@ Article-only helpers should feel like flat paper marks, not app widgets.
 - Use `{% update %}` for dated inline changes inside posts.
 - Use `{% define %}` for short term explanations.
 - Use `{% sidenote %}` for quiet factual side context.
-- Use `{% annotate %}` only for handwritten commentary.
+- Use `{% annotate %}` only for handwritten commentary. Handwriting appears in one other place: links that stand alone (below).
 - Use `{% wrap %}` for year-in-review cards only. They are the one place where text sits beside a picture in a post.
 - Keep blockquotes for quoted material, not generic callouts.
 
@@ -380,6 +395,12 @@ Lists are first-class.
 - titles should be readable and typographically strong
 - metadata should align cleanly without overpowering the entry
 - avoid making lists look like stripped-down admin tables
+
+### Handwritten links
+
+A link that stands on its own and sends you somewhere ("All projects", "Past updates", "How they compare") uses `.link-hand`: Caveat, accent colour, a pen-drawn arrow. Add `.link-hand-out` when it leaves the site. The arrow is drawn in CSS, so leave `→` and `↗` out of the label; `pageActions` labels are stripped for you.
+
+Links inside sentences, tables, tags, and controls never use it. Handwriting is slower to read, and body links have to stay easy.
 
 ### Quotes
 
@@ -419,9 +440,14 @@ that distinction mattered in practice). Built with a small Node script
 (sample source luminance on a grid, draw one SVG circle per cell) rather
 than any runtime CSS trick.
 
-The site's own line-art sketch illustrations (post header stamps, feed
-thumbnails) are the exception - they stay **plain grayscale, no accent
-tint**. Different sketches have different natural ink density, so
+The site's own line-art sketch illustrations are the exception. The large
+sketch at the top of a post stays **plain grayscale, no accent tint**.
+Card thumbnails (home, feed cards, `/now/`) sit on a cobalt tile in white
+ink, the same in both themes. List rows keep plain ink, because a column of
+44px tiles loses the drawing and competes with the titles. For a card,
+wrap the image in `.thumb-cobalt`. The colour
+belongs to the tile, not to the ink, which is why it works where the old
+recolor did not. Different sketches have different natural ink density, so
 recoloring them all to the identical accent made them look inconsistent
 with each other ("messy" - direct feedback). Two different problems,
 two different fixes: halftone treats real photographs, flat recolor

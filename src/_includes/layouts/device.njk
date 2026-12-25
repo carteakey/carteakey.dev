@@ -24,12 +24,10 @@ layout: layouts/base.njk
 
     <section class="data-card not-prose" aria-labelledby="spec-heading">
       <div class="data-card-head">
-        <div>
-          <p class="data-card-kicker">Spec sheet</p>
-          <h2 id="spec-heading" class="data-card-title">{{ role }}</h2>
-        </div>
+        <p class="data-card-kicker">Spec sheet</p>
         {% if state %}<span class="data-card-badge">{{ state }}</span>{% endif %}
       </div>
+      <h2 id="spec-heading" class="data-card-title">{{ role }}</h2>
       <dl class="device-specs">
         {% for spec in specs %}
           <dt>{{ spec.label }}</dt>

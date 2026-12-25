@@ -3,23 +3,25 @@
   Expects `folder` (from collections.postFolders) and `hub`.
 #}
 {% from "components/feed-card.njk" import postListRow %}
+{% from "components/card.njk" import cardHead %}
 {% set h = hub | folderHub(folder) %}
 
 <div class="folder-hub not-prose">
   <section aria-labelledby="hub-picks">
     <div class="home-panel-head">
       <h2 id="hub-picks" class="home-panel-kicker">Start with one of these</h2>
-      {% if hub.picks_note %}<a href="{{ hub.picks_note | url }}" class="home-panel-link">How they compare →</a>{% endif %}
+      {% if hub.picks_note %}<a href="{{ hub.picks_note | url }}" class="link-hand">How they compare</a>{% endif %}
     </div>
     <ol class="home-start-list">
       {% for pick in h.picks %}
         <li class="feed-card surface surface-compact rounded-sm feed-card-full">
+          {{ cardHead("Pick", loop.index ~ "/" ~ h.picks.length) }}
           <a href="{{ pick.post.url | url }}" class="home-start-link">
             <span class="min-w-0">
               <span class="home-start-title title-hover">{{ pick.model }}</span>
               <span class="home-start-note">{{ pick.why }}</span>
             </span>
-            <span class="shrink-0 block w-16 h-16">{% for item in collections.feed %}{% if item.url == pick.post.url %}{% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}{% endif %}{% endfor %}</span>
+            <span class="thumb-cobalt shrink-0 w-16 h-16">{% for item in collections.feed %}{% if item.url == pick.post.url %}{% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}{% endif %}{% endfor %}</span>
           </a>
         </li>
       {% endfor %}
@@ -38,7 +40,7 @@
   <section aria-labelledby="hub-models">
     <div class="home-panel-head">
       <h2 id="hub-models" class="home-panel-kicker">Models I still run</h2>
-      <a href="https://l3ms.carteakey.dev/" class="home-panel-link">Exact settings on L3MS →</a>
+      <a href="https://l3ms.carteakey.dev/" class="link-hand link-hand-out">Exact settings on L3MS</a>
     </div>
     <div class="overflow-x-auto">
       <table class="hub-table">

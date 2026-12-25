@@ -42,7 +42,7 @@ collectionArchetype: ledger
     <a href="{{ latestPost.url }}" class="halftone-feature w-full text-inherit no-underline group">
       {% if latestPost.data.image %}
       {# 5.2rem = the .now-latest-thumb content box (6.5rem minus 2 × 0.65rem padding in halftone.css) #}
-      <span class="now-latest-thumb shrink-0" aria-hidden="true">
+      <span class="now-latest-thumb thumb-cobalt shrink-0" aria-hidden="true">
         {% post_thumbnail latestPost.data.image, "", "stamp-cobalt block aspect-square h-[5.2rem] w-[5.2rem] object-contain", 104 %}
       </span>
       {% endif %}
@@ -99,7 +99,7 @@ collectionArchetype: ledger
 <section id="now-shipping" class="mt-10 not-prose" aria-labelledby="now-shipping-heading">
   <div class="flex items-baseline justify-between gap-4 border-b border-gray-200 pb-2 mb-4 dark:border-gray-800">
     <h2 id="now-shipping-heading" class="editorial-kicker">Now shipping</h2>
-    <a href="/projects/" class="editorial-meta-link">All projects →</a>
+    <a href="/projects/" class="link-hand">All projects</a>
   </div>
   <ul class="home-shipping-list grid gap-2.5 md:grid-cols-2 lg:grid-cols-3">
     {% for project in projects.current | enabled %}
@@ -116,7 +116,7 @@ collectionArchetype: ledger
         {% set destLabel = 'GitHub ↗' %}
       {% endif %}
       <li class="home-shipping-item feed-card surface surface-compact rounded-sm feed-card-full">
-        <div class="flex items-center gap-2 mb-1.5">
+        <div class="card-head">
           {{ statusBadge(project.status) }}
           <div class="ml-auto flex items-center gap-2.5">
             {% if project.url and project.github %}
@@ -229,7 +229,7 @@ collectionArchetype: ledger
         </div>
         {% endfor %}
       </div>
-      <a href="/data/#reading" class="editorial-meta-link mt-2 inline-block">Full reading shelf →</a>
+      <a href="/data/#reading" class="link-hand mt-2">Full reading shelf</a>
     </section>
     {% endif %}
 

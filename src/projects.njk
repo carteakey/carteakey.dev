@@ -83,7 +83,7 @@ collectionArchetype: wall
                 {% endif %}
               </div>
               <p class="mt-1 editorial-support-compact">{{ project.description }}</p>
-              <div class="project-tile-footer">
+              <div class="project-tile-footer card-foot">
                 {{ authorshipBadge(project.authored_by, false, "project") }}
                 {% if project.github %}
                   <a class="project-tile-code editorial-meta-link ml-auto" title="View code for {{ project.title }}" href="{{ project.github }}">
@@ -145,7 +145,7 @@ collectionArchetype: wall
                 {% for tag in project.tags %}<span class="badge badge-tag badge-compact">#{{ tag }}</span>{% endfor %}
               </div>
             {% endif %}
-            <div class="project-tile-footer">
+            <div class="project-tile-footer card-foot">
               {{ authorshipBadge(project.authored_by, false, "project") }}
               {% if project.github %}
                 <a class="project-tile-code editorial-meta-link ml-auto mt-0" title="View code for {{ project.title }}" href="{{ project.github }}">

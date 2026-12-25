@@ -57,7 +57,8 @@ collectionArchetype: ledger
       {"label": "Share of all plays", "value": (topArtist.share_pct | string) + "%"}
     ],
     image="/img/radiohead-hero.jpg",
-    image_alt="Spotify Wrapped 2025: My Top Artist - Radiohead"
+    image_alt="Spotify Wrapped 2025: My Top Artist - Radiohead",
+    source="Spotify, " + startYear + " to " + endYear
   ) }}
 </div>
 
@@ -101,7 +102,7 @@ collectionArchetype: ledger
 } %}
 
 <p class="editorial-support mt-2 not-prose">
-  <a href="#listening" class="editorial-meta-link">Top albums, tracks, year-in-review → Listening</a>
+  <a href="#listening" class="link-hand">Top albums, tracks, and every year</a>
 </p>
 
 {{ cb.section_header("Web", "Browsing history + bookmarks", "globe") }}
@@ -115,7 +116,8 @@ collectionArchetype: ledger
       {"label": "Visits", "value": topDomain.visits | localeNumber},
       {"label": "Share of traffic", "value": (topDomain.share_pct | string) + "%"},
       {"label": "Distinct domains tracked", "value": (cartebase.browsing.top_domains_all_time | length) | string + "+"}
-    ]
+    ],
+    source="Browser history"
   ) }}
 </div>
 

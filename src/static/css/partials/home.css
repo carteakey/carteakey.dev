@@ -278,12 +278,6 @@
     margin-inline: 0;
   }
 
-  /* Give the homepage feed full visual weight. */
-  .home-recent-panel-primary .editorial-title-compact {
-    font-size: 1.05rem;
-    font-weight: 700;
-  }
-
   /* Prevent the implicit mobile grid track from expanding to a card's content. */
   @media (max-width: 47.999rem) {
     .home-feed-grid {
@@ -325,10 +319,11 @@
 
   .home-start-title {
     display: block;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 700;
-    line-height: 1.25;
+    font-family: var(--item-face);
+    font-size: var(--type-item);
+    font-weight: var(--item-weight);
+    letter-spacing: var(--item-tracking);
+    line-height: var(--item-leading);
   }
 
   .home-start-note {
@@ -521,7 +516,16 @@
   }
 
   .home-shipping-item-compact {
-    padding: 0.45rem 0.65rem;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .home-shipping-item .card-head {
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .home-shipping-item-compact .card-foot {
+    margin-top: 0.5rem;
   }
 
   .home-shipping-mark {
@@ -569,15 +573,6 @@
 
   .dark .home-panel-kicker {
     color: rgb(161 161 170 / 1);
-  }
-
-  .home-panel-link {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--accent-color);
   }
 
   .home-quote {

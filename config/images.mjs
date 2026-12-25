@@ -5,6 +5,7 @@ import path from "path";
 import { promises as fsPromises } from "fs";
 
 import Image, { generateHTML } from "@11ty/eleventy-img";
+import sharp from "sharp";
 
 import {
   clearSocialImageCache,
@@ -142,8 +143,19 @@ async function galleryShortcode(items = []) {
   return `<div class="post-gallery not-prose">${figures.join("")}</div>`;
 }
 
+// Unfinished posts can point at a fully transparent placeholder. Returns null for
+// those, so a card leaves the thumbnail out instead of showing an empty tile.
+export async function visibleThumbnail(src) {
+  if (!src) return null;
+  const { channels } = await sharp(localImagePath(src)).stats();
+  return channels.length === 4 && channels[3].max === 0 ? null : src;
+}
+
+const localImagePath = (src) =>
+  src.startsWith("/img/") ? `./src/static${src}` : src;
+
 export async function generatePostThumbnailMetadata(src) {
-  const sourcePath = src.startsWith("/img/") ? `./src/static${src}` : src;
+  const sourcePath = localImagePath(src);
 
   return cachedImage(sourcePath, {
     // One shared set covers 64px homepage images and 80/96px post cards,
@@ -367,13 +379,11 @@ export function registerImages(eleventyConfig) {
     );
     const lines = [
       `<figure class="data-card not-prose">`,
-      `  <div class="data-card-head">`,
-      `    <div>`,
-      kicker ? `      <p class="data-card-kicker">${kicker}</p>` : ``,
-      title ? `      <h3 class="data-card-title">${title}</h3>` : ``,
-      `    </div>`,
+      kicker || badge ? `  <div class="data-card-head">` : ``,
+      kicker ? `    <p class="data-card-kicker">${kicker}</p>` : ``,
       badge ? `    <span class="data-card-badge">${badge}</span>` : ``,
-      `  </div>`,
+      kicker || badge ? `  </div>` : ``,
+      title ? `  <h3 class="data-card-title">${title}</h3>` : ``,
       `  <div class="data-card-scroll data-card-diagram">${imageMarkup}</div>`,
       caption
         ? `  <figcaption class="data-card-foot">${caption}</figcaption>`

@@ -122,6 +122,17 @@
      🎨 Unified Design System Components
      ═══════════════════════════════════════════════════════════════════════════ */
 
+  :root {
+    --card-rule: rgb(210 205 195 / 0.9);
+    --card-dim: rgb(107 101 94);
+    --card-kicker: var(--accent-color);
+  }
+
+  .dark {
+    --card-rule: rgb(63 63 70 / 0.95);
+    --card-dim: rgb(161 161 170);
+  }
+
   /* Shared surfaces */
   .surface,
   .card {
@@ -171,6 +182,174 @@
     .surface-compact {
       padding: 0.68rem 0.78rem;
     }
+  }
+
+  /* The shared card layout (components/card.njk): mono header, title, body, mono
+     footer, with a rule under the header and over the footer. */
+  .card-head,
+  .data-card-head,
+  .card-foot,
+  .data-card-foot {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .card-head,
+  .data-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--card-rule);
+  }
+
+  .card-foot,
+  .data-card-foot {
+    margin: 0.75rem 0 0;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--card-rule);
+    color: var(--card-dim);
+  }
+
+  .card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+  }
+
+  /* Tags in a footer read as plain mono words, not boxes. */
+  .card-foot-tags {
+    justify-content: flex-start;
+  }
+
+  .card-foot-tags .badge {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: inherit;
+  }
+
+  .card-foot-tags a.badge:hover {
+    color: var(--accent-color);
+  }
+
+  .site-content .data-card .data-card-foot {
+    font-style: normal;
+    text-align: left;
+    color: var(--card-dim);
+  }
+
+  .card-kicker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+    color: var(--card-kicker);
+  }
+
+  .card-aside {
+    margin-left: auto;
+    color: var(--card-dim);
+  }
+
+  /* Fixed-colour panels: like the avatar's paper, they keep one colour in both themes. */
+  .surface.card-tone-cobalt,
+  .surface.card-tone-night {
+    padding: 1rem 1.1rem;
+    color: #ffffff;
+    --card-kicker: #ffffff;
+  }
+
+  .surface.card-tone-cobalt {
+    border-color: #2323e6;
+    background: #2323e6;
+    --card-rule: #6a6af2;
+    --card-dim: #d3d3fb;
+  }
+
+  .surface.card-tone-night {
+    border-color: #3a3a44;
+    background: #101010;
+    --card-rule: #3a3a44;
+    --card-dim: #a9a9b2;
+  }
+
+  @media (min-width: 640px) {
+    .surface.card-tone-cobalt,
+    .surface.card-tone-night {
+      padding: 1.3rem 1.5rem;
+    }
+  }
+
+  .wrap-title {
+    font-family: var(--item-face);
+    font-size: clamp(2.6rem, 9vw, 4.6rem);
+    font-weight: var(--item-weight);
+    letter-spacing: var(--headline-tracking);
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .wrap-title-small {
+    font-size: clamp(1.9rem, 6vw, 2.6rem);
+  }
+
+  .wrap-body {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    padding-block: 0.6rem 0.9rem;
+  }
+
+  @media (min-width: 768px) {
+    .wrap-body-image {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .wrap-support {
+    margin-top: 0.7rem;
+    max-width: 44rem;
+    font-size: 0.96rem;
+    line-height: 1.45;
+    color: var(--card-dim);
+  }
+
+  .wrap-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 1.25rem;
+    margin: 1.2rem 0 0;
+  }
+
+  @media (min-width: 640px) {
+    .wrap-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .wrap-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--card-dim);
+  }
+
+  .wrap-stats dd {
+    margin: 0.1rem 0 0;
+    font-family: var(--item-face);
+    font-size: 1.5rem;
+    font-weight: var(--item-weight);
+    letter-spacing: var(--item-tracking);
+    line-height: 1.15;
   }
 
   .media-thumb {

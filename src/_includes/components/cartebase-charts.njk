@@ -1,5 +1,6 @@
 {# Cartebase dashboard tiles and cards. Charts are {% chart %} shortcodes
    (utils/charts.mjs); stat_tile takes an optional sparkline from chartSvg(). #}
+{% from "components/card.njk" import cardHead, cardFoot %}
 
 {% macro stat_tile(label, value, sublabel="", spark="") %}
 <div class="surface surface-compact">
@@ -20,31 +21,27 @@
 </div>
 {% endmacro %}
 
-{% macro wrapped_card(label, title, subtitle="", stats=[], size="large", image="", image_alt="") %}
-<div class="relative overflow-hidden surface {% if size == 'large' %}p-6 md:p-10{% else %}p-5 md:p-6{% endif %}">
-  <div class="relative {% if image %}grid md:grid-cols-[1fr_auto] gap-6 items-center{% endif %}">
-    <div>
-      <div class="text-[0.78rem] uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 mb-3">{{ label }}</div>
-      <div class="{% if size == 'large' %}text-4xl md:text-6xl{% else %}text-2xl md:text-4xl{% endif %} font-bold tracking-tight leading-[0.95] mb-3 break-words accent-text">{{ title }}</div>
-      {% if subtitle %}<div class="editorial-support-compact mb-4">{{ subtitle }}</div>{% endif %}
+{# One number worth a whole panel. Large panels are cobalt and small ones near-black, in both themes. #}
+{% macro wrapped_card(label, title, subtitle="", stats=[], size="large", image="", image_alt="", source="") %}
+<div class="surface {{ 'card-tone-cobalt' if size == 'large' else 'card-tone-night' }}">
+  {{ cardHead(label) }}
+  <div class="wrap-body{% if image %} wrap-body-image{% endif %}">
+    <div class="min-w-0">
+      <div class="wrap-title{% if size != 'large' %} wrap-title-small{% endif %}">{{ title }}</div>
+      {% if subtitle %}<div class="wrap-support">{{ subtitle }}</div>{% endif %}
       {% if stats | length > 0 %}
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-gray-200 dark:border-zinc-800">
+      <dl class="wrap-stats">
         {% for s in stats %}
-        <div>
-          <div class="text-[0.78rem] uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-0.5">{{ s.label }}</div>
-          <div class="text-base md:text-lg editorial-title">{{ s.value }}</div>
-          {% if s.sub %}<div class="text-[0.78rem] text-gray-400 dark:text-gray-500 mt-0.5">{{ s.sub }}</div>{% endif %}
-        </div>
+        <div><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>
         {% endfor %}
-      </div>
+      </dl>
       {% endif %}
     </div>
     {% if image %}
-    <div class="flex-shrink-0 mx-auto md:mx-0">
-      <img src="{{ image }}" alt="{{ image_alt or title }}" width="224" height="224" class="w-40 md:w-56 h-40 md:h-56 rounded-sm shadow-sm object-cover object-bottom" loading="lazy" />
-    </div>
+    <img src="{{ image }}" alt="{{ image_alt or title }}" width="224" height="224" class="w-40 md:w-56 h-40 md:h-56 object-cover object-bottom" loading="lazy" />
     {% endif %}
   </div>
+  {% if source %}{{ cardFoot(source, "carteakey.dev") }}{% endif %}
 </div>
 {% endmacro %}
 
@@ -68,10 +65,7 @@
 
 {% macro year_card(year, top_artist, top_track, plays, hours, new_artists) %}
 <div class="surface surface-compact">
-  <div class="flex items-baseline justify-between mb-2">
-    <div class="text-xl editorial-title">{{ year }}</div>
-    <div class="text-[0.78rem] uppercase tracking-widest text-gray-500 dark:text-gray-400">Year in review</div>
-  </div>
+  {{ cardHead(year, "Year in review") }}
   <div class="grid grid-cols-2 gap-2 text-xs mb-3">
     <div><span class="text-gray-500 dark:text-gray-400">Plays</span> <div class="font-medium text-sm">{{ plays }}</div></div>
     <div><span class="text-gray-500 dark:text-gray-400">Hours</span> <div class="font-medium text-sm">{{ hours }}</div></div>
