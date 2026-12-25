@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { load } from "js-yaml";
 import { chart } from "../utils/charts.mjs";
+import { dotTitle } from "./dot-title.mjs";
 import { escapeHtml } from "./text.mjs";
 
 import { renderVibeCat } from "./vibe-cat.mjs";
@@ -101,6 +102,9 @@ export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
       return `<span class="note ${sideClass}"><span class="note-target">${content}</span><span class="note-comment" aria-label="Note">${safeComment}</span></span>`;
     },
   );
+
+  // {{ pageTitle | dotTitle | safe }}: a page title in halftone dots.
+  eleventyConfig.addFilter("dotTitle", dotTitle);
 
   // {% vibe_cat %}
   // Transparent LeChat braille animation with a reduced-motion static pose.
