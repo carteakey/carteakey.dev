@@ -682,11 +682,11 @@ figure.gallery-figure {
 
   .site-content .not-prose .note-entry-title {
     margin: 0.25rem 0 0;
-    font-family: var(--font-display);
+    font-family: var(--font-monument);
     font-size: var(--type-post);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: 0;
+    font-weight: var(--headline-weight);
+    line-height: var(--headline-leading);
+    letter-spacing: var(--headline-tracking);
     color: rgb(17 24 39 / 1);
   }
 

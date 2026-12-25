@@ -50,6 +50,10 @@
   .site-content h1 {
     font-size: var(--type-post);
     margin: 0 0 0.45em;
+    font-family: var(--font-monument);
+    font-weight: var(--headline-weight);
+    letter-spacing: var(--headline-tracking);
+    line-height: var(--headline-leading);
   }
 
   .site-content h2 {

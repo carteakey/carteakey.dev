@@ -2,13 +2,13 @@
 
 The published site uses five families:
 
-- **Iosevka Aile** (self-hosted) for body, card and list titles, and editorial text. It is the quasi-proportional cut of Iosevka, so it shares letterforms with the mono labels.
+- **Iosevka Aile** (self-hosted) for body and editorial text. It is the quasi-proportional cut of Iosevka, so it shares letterforms with the mono labels.
 - **Ioskeley Mono** (self-hosted) for code, labels, dates, and other metadata.
-- **Fraunces** (self-hosted) for page titles, post titles, and post `h2`/`h3` headings.
+- **Fraunces** (self-hosted) for page and post titles, card, list and chart titles, and post `h2`/`h3` headings.
 - **Press Start 2P** (self-hosted) for the pixel name on the homepage.
 - **Caveat** (self-hosted) for handwritten editorial annotations.
 
-The Iosevka Aile 400, Ioskeley Mono Regular, and Press Start 2P files are preloaded because they are used above the fold. Other weights, italics, Fraunces, and Caveat stay demand-loaded through `@font-face` with `font-display: swap`.
+The Iosevka Aile 400, Ioskeley Mono Regular, and Press Start 2P files are preloaded because they are used above the fold. Other weights, italics, Fraunces, and Caveat stay demand-loaded through `@font-face` with `font-display: swap`. Fraunces has a metric-matched fallback in `tokens.css`, so titles do not jump when it arrives.
 
 ### Iosevka Aile subsetting
 

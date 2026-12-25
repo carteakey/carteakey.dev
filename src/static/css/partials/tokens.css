@@ -1,14 +1,14 @@
 /* Design tokens, font faces, and custom properties */
 @theme {
   --font-*: initial;
-  /* Body, card titles, and editorial copy: Iosevka Aile (quasi-proportional,
-     same skeleton as the Ioskeley mono labels). Page and post titles use Fraunces. */
+  /* Body and editorial copy: Iosevka Aile (quasi-proportional,
+     same skeleton as the Ioskeley mono labels). Titles use Fraunces. */
   --font-sans: var(--font-iosevka-aile);
   --font-iosevka-aile: 'Iosevka Aile', 'Iosevka Aile Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
   --font-serif: var(--font-iosevka-aile);
   --font-display: var(--font-iosevka-aile);
   --font-monument: var(--font-fraunces);
-  --font-fraunces: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-fraunces: 'Fraunces', 'Fraunces Fallback', ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: var(--font-ioskeley-mono);
   --font-ioskeley-mono: 'Ioskeley Mono', 'Ioskeley Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
@@ -33,6 +33,18 @@
   size-adjust: 100%;
   ascent-override: 96.5%;
   descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+/* Fraunces 600 against Times New Roman Bold, measured on post titles at card and
+   headline sizes (109% and 106% of its width). */
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold");
+  font-weight: 300 900;
+  size-adjust: 108%;
+  ascent-override: 90.7%;
+  descent-override: 24.1%;
   line-gap-override: 0%;
 }
 
@@ -212,13 +224,13 @@
 
 /* Title voice. headline = page and post titles; item = card, list and figure titles. */
 :root {
-  --headline-weight: 800;
-  --headline-tracking: -0.01em;
-  --headline-leading: 1.02;
-  --item-face: var(--font-display);
-  --item-weight: 700;
-  --item-tracking: 0;
-  --item-leading: 1.14;
+  --headline-weight: 600;
+  --headline-tracking: -0.022em;
+  --headline-leading: 1.04;
+  --item-face: var(--font-monument);
+  --item-weight: 600;
+  --item-tracking: -0.012em;
+  --item-leading: 1.12;
 }
 
 @property --ink {

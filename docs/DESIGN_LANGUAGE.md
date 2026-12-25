@@ -220,6 +220,10 @@ Good:
 
 Reason: the redesign lives in semantic classes. Utility-only text styling breaks the cascade and causes mixed old/new typography across pages.
 
+### Title voice
+
+Titles are Fraunces: 600 weight, tight tracking, short leading. That covers page and post headlines (`--headline-*`) and the titles of cards, list rows, and figures (`--item-*`), all set in `tokens.css`. Iosevka Aile keeps body copy and support text, and mono keeps labels. A chart or card title states the finding when there is one.
+
 ### Default mapping
 
 - Titles of things to read: display
