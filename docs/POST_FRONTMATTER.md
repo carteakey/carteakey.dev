@@ -55,6 +55,7 @@ Flags that control visibility, display, and listing behaviour for content in `sr
 | `ogImage`                   | Optional authored social-card source. Overrides `image` for Open Graph and Twitter; transparent local sources get an opaque derivative. See `docs/BLOG_SKETCH_IMAGES.md`. |
 | `collectionArchetype`       | Declares the collection page's layout archetype: `index`, `wall`, `shelf`, or `ledger`. See `docs/DESIGN_LANGUAGE.md`.                   |
 | `fullWidth: true`           | Disables the sidebar on the post layout                                                                                                   |
+| `theme: wrap`               | Year-in-review posts only. No sidebar, top sketch, outline or copy button; the text column is wider and the AI notice moves to the end (the badge stays on top) |
 | `conversationPlacement`     | Where to show comments - `sidebar` (default) or `bottom`                                                                                  |
 | `featuredAt` / `pinnedAt`   | Override the date used for featured sort order                                                                                            |
 
