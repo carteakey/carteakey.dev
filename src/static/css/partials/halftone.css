@@ -89,38 +89,6 @@
   }
 }
 
-/* Page titles in dots (config/dot-title.mjs): 22 dots to the em, 28 to the line. */
-:root {
-  --type-dots: 3.1rem;
-  --type-dots-wide: 4.75rem;
-}
-
-.dot-title {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.3em;
-  font-size: var(--type-dots);
-  /* The line is 1.27em tall; trim the empty rows above and below the letters. */
-  margin-block: -0.12em -0.1em;
-}
-
-@media (min-width: 768px) {
-  .dot-title {
-    font-size: var(--type-dots-wide);
-  }
-}
-
-.dot-word {
-  display: block;
-  width: auto;
-  height: calc(28em / 22);
-  max-width: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-}
-
 /* Halftone scenes: the hero portrait's screen, live. Unlayered so global
    figure/img rules cannot change their geometry. See docs/HALFTONE_SCENES.md. */
 .site-content .footer-scene {

@@ -46,10 +46,6 @@ The build renders every scene in both themes as still SVGs (`src/_data/halftoneS
 
 Scenes keep the per-frame work small. Static layers are computed once per size; anything slow and smooth, like the coast's cloud field, refreshes at a few hertz instead of every frame.
 
-## Titles in dots
-
-`config/dot-title.mjs` draws page titles with the same screen at build time, from glyph grids in `config/dot-font.json`. A full dot is 0.96 of the pitch, so neighbours touch without merging and letters still read as dots. There is no script and no animation. `utils/dot-font.py` re-samples the grids if the face, weight, or grid changes.
-
 ## Checking a change
 
 Render frames offline before reloading the site: `sharp` can rasterize an SVG of the frame at 2×. Inspect both themes at desktop (4:1) and phone (5:2), and compare two frames a second apart. Confirm that nothing overflows horizontally and that the fallback SVG loads with JavaScript disabled.

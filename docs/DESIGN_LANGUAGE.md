@@ -493,10 +493,6 @@ never actually checked in the other:
   known, accepted minor mismatch for now - not worth a second rendered
   asset per theme yet.
 
-### Dotted titles
-
-The title in the shared page header is drawn in the halftone screen: Fraunces sampled at 22 dots to the em, one ink, one SVG per word so long titles wrap (`dotTitle` in `config/dot-title.mjs`, sizes in `--type-dots*`). It is for page names, which are short and large. Post titles, card titles, and headings stay solid type, because dots below about 3rem turn to grey mush and long sentences get hard to read. The words themselves stay in the page as text for screen readers and search. A title with an emoji or a letter outside the grid falls back to plain type.
-
 ### Pixel-accent typography
 
 Press Start 2P (a literal pixel/arcade font) is reserved for single

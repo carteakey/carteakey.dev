@@ -14,7 +14,7 @@
     <div class="page-header-title-row">
       <h1 class="page-header-title">
         {% if pageIcon %}{% feather pageIcon, class="w-5 h-5 opacity-80" %}{% endif %}
-        <span>{{ pageTitle | dotTitle | safe }}</span>
+        <span>{{ pageTitle }}</span>
       </h1>
       {% if itemCount %}
         <span class="badge-count" aria-label="{{ itemCount }} {{ itemLabel or 'items' }}">{{ itemCount }}</span>
