@@ -8,14 +8,14 @@ rtx-4070-12gb-local-inference:
   hardware: "RTX 4070 12 GB · i5-12600K · 64 GB DDR5"
   rows:
     - model: "Qwen4-35B-A3B"
-      engine: "Strata 0.1.77"
+      engine: "Strata 0.1.81"
       quant: "GSQ-RCO IQ3_XXS + Q8_0 PLE + DFlash 2"
       vram_gb: 11.0
-      pp_tps: 3443
-      tg_tps: 218.2
+      pp_tps: 3444
+      tg_tps: 229.8
       context: "256k"
       command: ""
-      notes: "DFlash 2 --spec 6 --draft-conf 0.35; 218.2 tok/s sampled / 240.0 greedy (16-prompt A/B); 3,443/3,527 pp8k/16k; 5,571-6,211 GPU expert slots"
+      notes: "DFlash 2 --spec 6 --draft-conf 0.35 + 0-ULP Tier-1; 229.8 tok/s sampled / 240.5 greedy (+6.2%/+9.9% vs 0.1.77 controls); 3,444/3,488 pp8k/16k; 6,776 GPU expert slots (+655 MiB reclaimed)"
 
     - model: "Qwen4-35B-A3B"
       engine: "Strata 0.1.74"

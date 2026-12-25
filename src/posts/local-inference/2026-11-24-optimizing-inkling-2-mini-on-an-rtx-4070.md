@@ -247,7 +247,7 @@ The first two points are shootout anchors (fresh probes at 31 tokens and post-20
 
 That live session ran all the way to 200.6K tokens before I switched models to Qwen3.8 in another chat and switched back. Reloading the 201K conversation with images hit a real VRAM-pool bug at 158.7K tokens (`no VRAM for the attention cache (2 MiB more)`). Because `strata-poly` splits prompts around images into separate chunks, it kept multi-gigabyte scratch buffers mapped between calls while its recovery path only shrank the expert cache. Reclaiming those idle scratch buffers inside the recovery path (opened upstream as [PolyStrata PR #373](https://github.com/simplexai-labs/PolyStrata/pull/373)) fixed it - a full 201K cold prompt with images now prefills at 1,286 tok/s with no errors.
 
-Since PolyStrata bundles upstream Strata `0.1.66` alongside `strata-poly`, I pruned Metal and SYCL out of one Ada `sm_89` fork ([`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean), 215k lines removed) so one repo builds both engines for this box. That consolidation also lifted my Qwen3.8-Flash-Next setup to **76.7 tok/s** decode and **1,784 / 1,849 tok/s** prefill (covered in the [Strata on an RTX 4070](/blog/local-inference/strata-on-an-rtx-4070/) post).
+Since PolyStrata bundles upstream Strata `0.1.66` alongside `strata-poly`, I pruned Metal and SYCL out of one Ada `sm_89` fork ([`carteakey/adastrata`](https://github.com/carteakey/adastrata), 215k lines removed) so one repo builds both engines for this box. That consolidation also lifted my Qwen3.8-Flash-Next setup to **76.7 tok/s** decode and **1,784 / 1,849 tok/s** prefill (covered in the [Strata on an RTX 4070](/blog/local-inference/strata-on-an-rtx-4070/) post).
 
 Testing Qwen3.8's own DFlash 2 drafter showed the other side of the 12 GB trade-off: unlike Inkling (where 84% of experts fit in VRAM and there's no built-in MTP), Qwen3.8's native MTP Q2_0 still beat DFlash 2 (76.3 vs 72.4 tok/s).
 
@@ -270,7 +270,7 @@ taskset -c 0-11 vendor/polystrata-lean/build/strata-poly \
 
 | Date | Note |
 | --- | --- |
-| 2026-11-28 | Fixed a 201K multi-piece image-prompt VRAM-pool bug ([PolyStrata PR #373](https://github.com/simplexai-labs/PolyStrata/pull/373)) and consolidated both Inkling 2 Mini and Qwen3.8-Flash-Next onto [`carteakey/polystrata-lean`](https://github.com/carteakey/polystrata-lean) |
+| 2026-11-28 | Fixed a 201K multi-piece image-prompt VRAM-pool bug ([PolyStrata PR #373](https://github.com/simplexai-labs/PolyStrata/pull/373)) and consolidated both Inkling 2 Mini and Qwen3.8-Flash-Next onto [`carteakey/adastrata`](https://github.com/carteakey/adastrata) |
 | 2026-11-28 | Added a live-decode-vs-context chart (~109.6 t/s at 31 tokens, ~45 t/s at 135K live context) |
 | 2026-11-28 | Added GSQ-RCO IQ3_S + DFlash 2 shootout (Strata 0.1.71 vs PolyStrata `poly.6` + PR #358), reaching 109.6 tok/s decode and 2,431 tok/s prefill |
 | 2026-11-24 | Added a self-description section (written by Inkling 2 Mini itself) |

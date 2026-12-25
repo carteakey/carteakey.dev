@@ -18,7 +18,7 @@ life:
     enabled: false
 
 highlights:
-  - 'Still squeezing big models onto my 12 GB RTX 4070: <a href="/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/">Qwen4-35B-A3B</a> hit <strong>218 tok/s</strong> and <a href="/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/">Inkling 2 Mini</a> reached 109.6 tok/s, so I finally ranked my <a href="/notes/best-local-models-for-a-12gb-gpu/">top 3 local 12 GB models</a>.'
+  - 'Still squeezing big models onto my 12 GB RTX 4070: <a href="/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/">Qwen4-35B-A3B</a> hit <strong>230 tok/s</strong> and <a href="/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/">Inkling 2 Mini</a> reached 109.6 tok/s, so I finally ranked my <a href="/notes/best-local-models-for-a-12gb-gpu/">top 3 local 12 GB models</a>.'
   - 'Put <a href="https://orcherd.xyz">Orcherd</a> out in the wild (Show HN, X, and a Homebrew tap) for running coding-agent teams in git worktrees, and kept shipping on <a href="https://tokemon.lol">Tokemon</a> and <a href="/blog/alvidaa/">alvidaa</a>.'
 
 updates:

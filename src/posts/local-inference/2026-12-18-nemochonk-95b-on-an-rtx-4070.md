@@ -156,6 +156,16 @@ The Mistral Vibe workers were useful for porting patches and checking each other
 
 One thing I learned is that smaller models can't optimize inference as well as models like Opus or Gemini Neon.
 
+## It thinks like a caveman
+
+Once I started using it in a real coding session, I noticed something funny in its thinking trace. Inside its reasoning block, NemoChonk writes like a caveman. It drops articles and prepositions and thinks in clipped fragments:
+
+> I need respond to user request. Should consider context: coding assistant in repo l3ms...
+
+> I have dirty repo unrelated. Should not touch.
+
+Then it closes the thinking block and writes completely normal English in the actual reply. It feels intentional, like a way to burn fewer tokens while thinking without hurting the final answer, and it's pretty funny to watch scroll by.
+
 ## What's left
 
 I still have to figure out MTP, where a small add-on guesses the next few words and the main model checks them. It should be a free speedup. So far it's slower, about 34 tok/s against 40 without it, because it takes up VRAM the model needs more. I tried DFlash 2, another add-on like it, and got no gain either. If I can get that right, I think there's more to gain here.
@@ -213,7 +223,7 @@ The full benchmarks and everything that didn't work are in the l3ms repo: [the f
 
 | Date | Note |
 | :--- | :--- |
-| 2026-12-23 | Moved to MegaChonk v2.1.0. Updated the speeds and settings, and added how much free RAM it needs. |
+| 2026-12-23 | Moved to MegaChonk v2.1.0. Updated the speeds and settings, and added how much free RAM it needs. Added a note on NemoChonk's caveman-style internal thinking. |
 | 2026-12-22 | Rewrote the post to be easier to read, starting with why I run this model. Added the faster prompt reading and the latest MTP result. |
 | 2026-12-21 | Moved to MegaChonk v2.0 with 128K context and vision on the GPU. |
 | 2026-12-18 | First runs on llama.cpp, Strata and chonk.cpp. |
