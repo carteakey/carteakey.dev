@@ -12,6 +12,23 @@
   .dark .stamp-cobalt {
     filter: invert(1) brightness(1.1);
   }
+
+  /* Small post thumbnails: the sketch in white on a fixed cobalt tile, the same
+     in both themes. The tile carries the colour, so sketches with different ink
+     density still match; screen keeps their grey shading as lighter cobalt. */
+  .thumb-cobalt {
+    display: block;
+    overflow: hidden;
+    isolation: isolate;
+    background: #2323e6;
+  }
+
+  .thumb-cobalt .stamp-cobalt,
+  .dark .thumb-cobalt .stamp-cobalt {
+    padding: 8%;
+    filter: grayscale(1) invert(1) contrast(1.15);
+    mix-blend-mode: screen;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -209,17 +226,12 @@
 }
 
 .now-latest-thumb {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   width: 6.5rem;
   height: 6.5rem;
   padding: 0.65rem;
-  background: color-mix(in srgb, var(--accent-color) 6%, transparent);
-}
-
-.dark .now-latest-thumb {
-  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
 }
 
 .halftone-feature {

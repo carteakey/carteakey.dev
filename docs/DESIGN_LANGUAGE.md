@@ -426,9 +426,12 @@ that distinction mattered in practice). Built with a small Node script
 (sample source luminance on a grid, draw one SVG circle per cell) rather
 than any runtime CSS trick.
 
-The site's own line-art sketch illustrations (post header stamps, feed
-thumbnails) are the exception - they stay **plain grayscale, no accent
-tint**. Different sketches have different natural ink density, so
+The site's own line-art sketch illustrations are the exception. The large
+sketch at the top of a post stays **plain grayscale, no accent tint**.
+Small thumbnails (home, feed, lists, `/now/`) sit on a cobalt tile in white
+ink, the same in both themes: wrap the image in `.thumb-cobalt`. The colour
+belongs to the tile, not to the ink, which is why it works where the old
+recolor did not. Different sketches have different natural ink density, so
 recoloring them all to the identical accent made them look inconsistent
 with each other ("messy" - direct feedback). Two different problems,
 two different fixes: halftone treats real photographs, flat recolor

@@ -90,6 +90,16 @@ technique, not yet tuned or wired into the site.
 Status: paused to flag the DESIGN_LANGUAGE.md conflict above before
 proceeding further.
 
+## Round 4: cobalt thumbnails, second try (2026-12-25)
+
+The owner asked for the cobalt look of the 2026 wrap cards on the site,
+thumbnails included. Round 1 recolored the sketches' own ink and was dropped
+because sketches with different ink density came out as different blues. This
+round leaves the ink alone and colors the tile behind it: white line art on a
+fixed `#2323e6` square (`.thumb-cobalt`), with grey shading turned into lighter
+cobalt by `mix-blend-mode: screen`. Most of each tile is the same flat color, so
+the set matches. The large sketch at the top of a post keeps its plain ink.
+
 ## Learnings (technical)
 
 - **`::before` paints behind an element's real children; `::after` paints

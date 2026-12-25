@@ -42,7 +42,7 @@ collectionArchetype: ledger
     <a href="{{ latestPost.url }}" class="halftone-feature w-full text-inherit no-underline group">
       {% if latestPost.data.image %}
       {# 5.2rem = the .now-latest-thumb content box (6.5rem minus 2 × 0.65rem padding in halftone.css) #}
-      <span class="now-latest-thumb shrink-0" aria-hidden="true">
+      <span class="now-latest-thumb thumb-cobalt shrink-0" aria-hidden="true">
         {% post_thumbnail latestPost.data.image, "", "stamp-cobalt block aspect-square h-[5.2rem] w-[5.2rem] object-contain", 104 %}
       </span>
       {% endif %}

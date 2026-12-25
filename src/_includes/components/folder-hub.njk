@@ -19,7 +19,7 @@
               <span class="home-start-title title-hover">{{ pick.model }}</span>
               <span class="home-start-note">{{ pick.why }}</span>
             </span>
-            <span class="shrink-0 block w-16 h-16">{% for item in collections.feed %}{% if item.url == pick.post.url %}{% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}{% endif %}{% endfor %}</span>
+            <span class="thumb-cobalt shrink-0 w-16 h-16">{% for item in collections.feed %}{% if item.url == pick.post.url %}{% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-16 w-16 aspect-square object-contain", 64 %}{% endif %}{% endfor %}</span>
           </a>
         </li>
       {% endfor %}
