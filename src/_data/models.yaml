@@ -1505,13 +1505,10 @@ local_models:
       - Too small for complex multi-step agent loops
       - Retired from the current Yeti lineup
       - Not measured in the current L3MS feed
-    guide_url: /blog/local-inference/ultrafast-gemma-4-12b/
     last_verified: "2026-12-23"
     sources:
       - title: Google Gemma 4 12B official model card
         url: https://huggingface.co/google/gemma-4-12B-it
-      - title: Ultrafast Gemma 4 12B guide
-        url: https://carteakey.dev/blog/local-inference/ultrafast-gemma-4-12b/
       - title: L3MS dashboard data with archived profiles
         url: https://l3ms.carteakey.dev/generated-models.js
   - id: local-gpt-oss-20b
