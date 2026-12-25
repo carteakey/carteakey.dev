@@ -240,16 +240,41 @@ async function postHeroPreloadShortcode(src) {
   return "";
 }
 
-function remoteImageShortcode(src, alt, css) {
-  return buildRemoteImageMarkup(src, alt, css);
+function remoteImageShortcode(src, alt, css, width, height) {
+  return buildRemoteImageMarkup(src, alt, css, width, height);
 }
 
-function remoteImageShortcodeWithCaptions(src, alt, css, caption) {
-  return wrapImageInFigure(buildRemoteImageMarkup(src, alt, css), caption);
+function remoteImageShortcodeWithCaptions(
+  src,
+  alt,
+  css,
+  caption,
+  width,
+  height,
+) {
+  return wrapImageInFigure(
+    buildRemoteImageMarkup(src, alt, css, width, height),
+    caption,
+  );
 }
 
-function buildRemoteImageMarkup(src, alt, css) {
-  return `<img src="${src}" alt="${alt ?? ""}" class="${css ?? ""}" loading="lazy" decoding="async" data-zoomable />`;
+function buildRemoteImageMarkup(src, alt, css, width, height) {
+  const numericWidth = Number(width);
+  const numericHeight = Number(height);
+  const hasDimensions =
+    Number.isInteger(numericWidth) &&
+    numericWidth > 0 &&
+    Number.isInteger(numericHeight) &&
+    numericHeight > 0;
+  const dimensions = hasDimensions
+    ? ` width="${numericWidth}" height="${numericHeight}"`
+    : "";
+  // A definite pre-load width keeps lazy images from collapsing to 0×0 inside
+  // the global shrink-to-fit figure rule. The attributes supply the ratio.
+  const sized = hasDimensions
+    ? ` data-remote-sized style="width:${numericWidth}px;height:auto"`
+    : "";
+  return `<img src="${src}" alt="${alt ?? ""}" class="${css ?? ""}"${dimensions}${sized} loading="lazy" decoding="async" data-zoomable />`;
 }
 
 function wrapImageInFigure(imageMarkup, caption) {

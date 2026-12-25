@@ -136,6 +136,17 @@ sources:
 
 A source list alone is insufficient for an adapted argument: credit it prominently and in the relevant sections. Mark verbatim wording as quotation. An AI authorship badge describes the writing process; it doesn't establish ownership of the ideas or substitute for source credit. For images, distinguish the original creator from the account that shared them.
 
+### Vibe Cat Easter Egg
+
+Use `{% vibe_cat %}` for a small, transparent LeChat braille cat beside Mistral Vibe work. It has no panel, border, or background. The exact 26-transition round from Mistral Vibe plays once every eight seconds, then rests; `prefers-reduced-motion: reduce` shows the starting pose without animation. An optional string argument overrides the accessible label.
+
+```md
+{% vibe_cat %}
+{% vibe_cat "Custom accessible label" %}
+```
+
+The frame data is Copyright 2025 Mistral AI, Apache-2.0. Source and modification notices live in `config/licenses/mistral-vibe-NOTICE.txt` and `config/licenses/mistral-vibe-LICENSE.txt`. Keep the cat tied to the post's Mistral Vibe work rather than using it as generic decoration.
+
 ### Charts
 
 `{% chart %}` draws a data figure as SVG at build time (`utils/charts.mjs`). There is no client JavaScript, it renders in both themes, and feed readers get a readable fallback. It uses the shared `.data-card` frame:
@@ -179,6 +190,17 @@ Data comes from `data` + `x` + `y` (rows and key names; global data such as `car
 ```md
 {% progression_chart { kicker: "...", title: "...", unit: "t/s", points: [ { val: 6.5, lbl: "Baseline", sub: "stock" }, { val: 20.8, lbl: "Tuned", highlight: true } ] } %}
 ```
+
+### Remote Post Images
+
+Use `{% remote_image %}` or `{% remote_image_cc %}` for post screenshots already hosted on `img.carteakey.dev`. Pass the intrinsic width and height from the upload manifest so the browser reserves space before the image loads. Existing calls without dimensions keep their original markup.
+
+```md
+{% remote_image "https://img.carteakey.dev/carteakey/posts/slug/example.webp", "Alt text", "", 326, 398 %}
+{% remote_image_cc "https://img.carteakey.dev/carteakey/posts/slug/example.webp", "Alt text", "", "Optional caption", 326, 398 %}
+```
+
+For `remote_image_cc`, width and height come after the caption argument. Do not use Markdown image syntax for remote post media.
 
 ### Gallery
 
