@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.0] - 2026-12-25
+Six pieces of the 2026 year-in-review wrap cards, brought to the site. Each one is its own commit.
+
+### Added
+- Page titles in the shared header are drawn in halftone dots at build time (`config/dot-title.mjs`, `utils/dot-font.py`). The words stay in the page as text, and post titles stay solid type.
+- `components/card.njk`: one card layout (mono header line, title, body, mono footer line) for feed cards, Start here, series picks, Now shipping, project tiles, year cards, spec sheets, and chart and diagram figures.
+- `.link-hand`: stand-alone links ("All projects", "Past updates") in Caveat with a pen-drawn arrow, from a 17 KB cut of the font. Links inside sentences are unchanged.
+
+### Changed
+- Post thumbnails are white line art on a cobalt tile, the same in both themes. The large sketch at the top of a post keeps its plain ink.
+- All titles are Fraunces with tight tracking, in the wrap cards' size ratios. Sizes and face are tokens in `tokens.css`.
+- The large "wrapped" panels on `/data/` are cobalt and the small ones near-black. Home feed cards show their tags in the footer.
+
+### Fixed
+- Chart titles were rendering at body size because the `.not-prose` heading reset beat their own rule.
+
 ## [2.28.10] - 2026-12-23
 ### Added
 - Added a browse-CLI transport to X syndication (--via-browse, --text, --reply): posts through the logged-in browser without API keys, attaches note images, supports thread replies, and writes tweet_url back into frontmatter automatically, with popup and page-drift guards.
