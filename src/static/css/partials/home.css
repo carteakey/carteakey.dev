@@ -278,12 +278,6 @@
     margin-inline: 0;
   }
 
-  /* Give the homepage feed full visual weight. */
-  .home-recent-panel-primary .editorial-title-compact {
-    font-size: 1.05rem;
-    font-weight: 700;
-  }
-
   /* Prevent the implicit mobile grid track from expanding to a card's content. */
   @media (max-width: 47.999rem) {
     .home-feed-grid {
@@ -325,10 +319,11 @@
 
   .home-start-title {
     display: block;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 700;
-    line-height: 1.25;
+    font-family: var(--item-face);
+    font-size: var(--type-item);
+    font-weight: var(--item-weight);
+    letter-spacing: var(--item-tracking);
+    line-height: var(--item-leading);
   }
 
   .home-start-note {

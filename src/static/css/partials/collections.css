@@ -121,12 +121,12 @@ figure.gallery-figure {
 
   .feed-list-title {
     display: block;
-    font-family: var(--font-display);
-    font-size: 1.08rem;
-    font-weight: 700;
-    letter-spacing: 0;
+    font-family: var(--item-face);
+    font-size: var(--type-item);
+    font-weight: var(--item-weight);
+    letter-spacing: var(--item-tracking);
     color: rgb(17 24 39);
-    line-height: 1.14;
+    line-height: var(--item-leading);
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -683,7 +683,7 @@ figure.gallery-figure {
   .site-content .not-prose .note-entry-title {
     margin: 0.25rem 0 0;
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.3rem);
+    font-size: var(--type-post);
     font-weight: 800;
     line-height: 1;
     letter-spacing: 0;
