@@ -1,8 +1,9 @@
 /* Design tokens, font faces, and custom properties */
 @theme {
   --font-*: initial;
-  /* Body and editorial copy: Iosevka Aile (quasi-proportional,
-     same skeleton as the Ioskeley mono labels). Titles use Fraunces. */
+  /* Body, list titles, and editorial copy: Iosevka Aile (quasi-proportional,
+     same skeleton as the Ioskeley mono labels). Page, post, card, and figure
+     titles use Fraunces. */
   --font-sans: var(--font-iosevka-aile);
   --font-iosevka-aile: 'Iosevka Aile', 'Iosevka Aile Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
   --font-serif: var(--font-iosevka-aile);
@@ -214,11 +215,11 @@
 
 /* Title sizes. -wide applies from 768px. */
 :root {
-  --type-page: 2.75rem;
-  --type-page-wide: 3.6rem;
+  --type-page: 2.1rem;
+  --type-page-wide: 2.55rem;
   --type-post: 2.2rem;
   --type-post-wide: 3.2rem;
-  --type-item: 1.25rem;
+  --type-item: 1.08rem;
   --type-figure: 1.25rem;
 }
 
@@ -243,15 +244,28 @@
   --accent-solid: #3333eb;
 }
 
-/* Title voice. headline = page and post titles; item = card, list and figure titles. */
+/* Title voice. headline = page and post titles; item = everything smaller.
+   Lists, stats and ledgers keep the dense body face. */
 :root {
   --headline-weight: 600;
   --headline-tracking: -0.022em;
   --headline-leading: 1.04;
+  --item-face: var(--font-display);
+  --item-weight: 700;
+  --item-tracking: 0;
+  --item-leading: 1.14;
+}
+
+/* Cards, figures and colour panels are set like the wrap cards. */
+.feed-card-full,
+.project-tile,
+.data-card,
+.card-tone-cobalt,
+.card-tone-night {
+  --type-item: 1.15rem;
   --item-face: var(--font-monument);
   --item-weight: 600;
   --item-tracking: -0.012em;
-  --item-leading: 1.12;
 }
 
 @property --ink {

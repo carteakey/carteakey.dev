@@ -222,7 +222,7 @@ Reason: the redesign lives in semantic classes. Utility-only text styling breaks
 
 ### Title voice
 
-Titles are Fraunces: 600 weight, tight tracking, short leading. That covers page and post headlines (`--headline-*`) and the titles of cards, list rows, and figures (`--item-*`), all set in `tokens.css`. Iosevka Aile keeps body copy and support text, and mono keeps labels. A chart or card title states the finding when there is one.
+Page and post headlines (`--headline-*`) and the titles of cards, project tiles, figures, and colour panels are Fraunces: 600 weight, tight tracking, short leading. List rows, stats, ledgers, and every other small title stay in dense Iosevka Aile at `1.08rem`; the owner tried them in Fraunces and it worked against the workbench feel. `--item-*` in `tokens.css` holds the Iosevka default, and one rule there switches cards and figures to Fraunces. Mono keeps labels. A chart or card title states the finding when there is one.
 
 ### Default mapping
 
@@ -235,7 +235,7 @@ If unsure, choose serif over sans for content, and mono over sans for metadata.
 
 ### Title sizes
 
-Title sizes are tokens in `tokens.css`, taken from the 2026 wrap cards: a page or post headline is about 2.5 times the size of a card title, and a card title is about 1.6 times a mono label. Card, list, and figure titles share one size (`--type-item`, `--type-figure`), and mono labels stay at `0.78rem`. Change the token, not a page.
+Title sizes are tokens in `tokens.css`, adapted from the 2026 wrap cards: headlines are large, item titles are small, and mono labels stay at `0.78rem`. Page names are smaller than post titles so index pages stay dense. Change the token, not a page.
 
 ### Date conventions
 
@@ -441,8 +441,10 @@ than any runtime CSS trick.
 
 The site's own line-art sketch illustrations are the exception. The large
 sketch at the top of a post stays **plain grayscale, no accent tint**.
-Small thumbnails (home, feed, lists, `/now/`) sit on a cobalt tile in white
-ink, the same in both themes: wrap the image in `.thumb-cobalt`. The colour
+Card thumbnails (home, feed cards, `/now/`) sit on a cobalt tile in white
+ink, the same in both themes. List rows keep plain ink, because a column of
+44px tiles loses the drawing and competes with the titles. For a card,
+wrap the image in `.thumb-cobalt`. The colour
 belongs to the tile, not to the ink, which is why it works where the old
 recolor did not. Different sketches have different natural ink density, so
 recoloring them all to the identical accent made them look inconsistent

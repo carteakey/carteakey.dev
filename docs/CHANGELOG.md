@@ -6,16 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [2.29.0] - 2026-12-25
-Six pieces of the 2026 year-in-review wrap cards, brought to the site. Each one is its own commit.
+Five pieces of the 2026 year-in-review wrap cards, brought to the site.
 
 ### Added
-- Page titles in the shared header are drawn in halftone dots at build time (`config/dot-title.mjs`, `utils/dot-font.py`). The words stay in the page as text, and post titles stay solid type.
 - `components/card.njk`: one card layout (mono header line, title, body, mono footer line) for feed cards, Start here, series picks, Now shipping, project tiles, year cards, spec sheets, and chart and diagram figures.
 - `.link-hand`: stand-alone links ("All projects", "Past updates") in Caveat with a pen-drawn arrow, from a 17 KB cut of the font. Links inside sentences are unchanged.
 
 ### Changed
-- Post thumbnails are white line art on a cobalt tile, the same in both themes. The large sketch at the top of a post keeps its plain ink.
-- All titles are Fraunces with tight tracking, in the wrap cards' size ratios. Sizes and face are tokens in `tokens.css`.
+- Post thumbnails on cards are white line art on a cobalt tile, the same in both themes. List rows and the large sketch at the top of a post keep plain ink, and a blank placeholder image shows no thumbnail.
+- Card, project, and chart titles are Fraunces with tight tracking, and post titles are larger. List rows and stats stay in Iosevka Aile. Sizes and face are tokens in `tokens.css`.
 - The large "wrapped" panels on `/data/` are cobalt and the small ones near-black. Home feed cards show their tags in the footer.
 
 ### Fixed

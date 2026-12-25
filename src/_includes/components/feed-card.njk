@@ -237,7 +237,7 @@
   {% elif variant == 'list' %}
   <li class="feed-list-row{% if opts.rich %} feed-list-row-thumb{% endif %}{% if extraClasses %} {{ extraClasses }}{% endif %}" {% if item.authored_by %}data-authored-by="{{ item.authored_by }}" {% endif %}{% if outerAttrs %}{{ outerAttrs | safe }}{% endif %}>
     <span class="feed-list-date meta-text">{{ (opts.date or item.date) | shortDate(opts.dateFormat or "MMM d") }}</span>
-    {% if opts.rich %}<span class="hidden sm:block w-11 h-11">{% if item.imageMetadata %}<a href="{{ item.url | url }}" class="thumb-cobalt w-11 h-11 no-underline" aria-hidden="true" tabindex="-1">{% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-11 w-11 object-contain", 44 %}</a>{% endif %}</span>{% endif %}
+    {% if opts.rich %}<span class="hidden sm:block w-11 h-11">{% if item.imageMetadata %}<a href="{{ item.url | url }}" class="no-underline" aria-hidden="true" tabindex="-1">{% post_thumbnail_markup item.imageMetadata, "", "stamp-cobalt block h-11 w-11 object-contain", 44 %}</a>{% endif %}</span>{% endif %}
     <div>
     {% if item.url %}
       <a href="{{ item.url | url }}" class="feed-list-title title-hover">{% if item.featured %}<span class="accent-text mr-1.5" title="Featured" aria-hidden="true">★</span>{% endif %}{% if item.pinned %}<span class="inline-flex items-center accent-text mr-1.5 -mt-0.5" title="Pinned" aria-hidden="true">{% feather "bookmark", class="w-3.5 h-3.5 fill-current" %}</span><span class="sr-only">Pinned: </span>{% endif %}{{ item.title }}</a>
