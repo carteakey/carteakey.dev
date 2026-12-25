@@ -15,6 +15,10 @@ name=$(basename "$out" .png)
 work=$(mktemp -d)
 port=3000
 
+# Any Firefox build works; Yeti only has Zen.
+browser=${VC_BROWSER:-$(command -v firefox || command -v zen-browser || command -v librewolf || true)}
+[ -n "$browser" ] || { echo "render-excalidraw-chart: no Firefox-based browser found" >&2; exit 3; }
+
 xc() { npx -y mcp-excalidraw-server@2.0.0 "$@"; }
 
 if ss -ltn | grep -q ":$port "; then
@@ -24,10 +28,7 @@ fi
 
 cleanup() {
   (cd "$work" && xc stop >/dev/null 2>&1) || true
-  for p in $(pgrep -x firefox || true); do
-    tr '\0' '\n' <"/proc/$p/environ" 2>/dev/null | grep -q "^MOZ_HEADLESS=1" &&
-      tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null | grep -q "$work" && kill -9 "$p" 2>/dev/null || true
-  done
+  pkill -9 -f -- "--profile $work/ffprof" || true
   sleep 0.5
   rm -rf "$work" 2>/dev/null || true
 }
@@ -38,13 +39,15 @@ node "$repo/utils/chart-to-excalidraw.mjs" "$spec" >"$work/elements.json"
 cd "$work"
 xc start >xc.log 2>&1
 mkdir -p ffprof
-(nohup firefox --headless --no-remote --profile "$work/ffprof" "http://127.0.0.1:$port" >ff.log 2>&1 &)
-sleep 20
+(nohup "$browser" --headless --no-remote --profile "$work/ffprof" "http://127.0.0.1:$port" >ff.log 2>&1 &)
 xc clear --yes >/dev/null
 xc add elements.json >/dev/null
-rm -f "$work/out.png"
-xc screenshot --format png --out "$work/out.png" | grep -q success ||
-  { echo "render-excalidraw-chart: screenshot failed (tab not connected?)" >&2; exit 1; }
+# The canvas exports only once the browser tab has connected.
+for try in $(seq 20); do
+  xc screenshot --format png --out "$work/out.png" 2>/dev/null | grep -q success && break
+  [ "$try" -lt 20 ] || { echo "render-excalidraw-chart: screenshot failed (tab not connected?)" >&2; exit 1; }
+  sleep 1
+done
 xc export --out "$repo/diagrams/$name.excalidraw" >/dev/null
 
 node "$repo/utils/prepare-diagram.mjs" "$work/out.png" "$out"

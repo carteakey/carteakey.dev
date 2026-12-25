@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.2] - 2026-12-25
+### Added
+- Hand-drawn scatter and line charts (`series` specs in `utils/chart-to-excalidraw.mjs`): arrow axes, open space, and labels beside the points, with an optional highlighter band. The style guide describes the look.
+
+### Changed
+- The Inkling 2 Mini decode-vs-context chart is hand-drawn on a true context scale. The old one gave every reading the same width, so 24K to 69K looked as short as 69K to 72K.
+- `utils/render-excalidraw-chart.sh` finds any Firefox-based browser and closes only the one it started.
+
 ## [2.29.0] - 2026-12-25
 ### Added
 - Added year-in-review wrap cards: `{% wrap %}` puts a 4:5 card beside its text and `{% wrap_card %}` places one on its own. Cards are drawn at build time in the halftone dots (`utils/wrap-cards.mjs`), with eight card types, three fixed paper tones and one data file a year in `src/_data/wraps/`.

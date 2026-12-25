@@ -208,40 +208,17 @@ Under PolyStrata's elastic `--vram-pool`, bumping `--max-context` from 128k to *
 
 Here's how live decode holds up on the 12 GB card (GSQ-RCO IQ3_S + DFlash 2 on `poly.6`, using the serving config below) as a real conversation grows:
 
-{% chart {
-  type: "line",
-  data: [
-    { ctx: "31 tok", tps: 109.6 },
-    { ctx: "24K", tps: 100.2 },
-    { ctx: "68.9K", tps: 27.2 },
-    { ctx: "69.5K", tps: 62.5 },
-    { ctx: "72.3K", tps: 64.2 },
-    { ctx: "75.7K", tps: 70.7 },
-    { ctx: "77.7K", tps: 74.5 },
-    { ctx: "98.7K", tps: 63.9 },
-    { ctx: "103.6K", tps: 57.2 },
-    { ctx: "108.9K", tps: 66.9 },
-    { ctx: "115.8K", tps: 68.5 },
-    { ctx: "119.9K", tps: 59.4 },
-    { ctx: "124.2K", tps: 55.2 },
-    { ctx: "127.4K", tps: 59.7 },
-    { ctx: "130.5K", tps: 46.8 },
-    { ctx: "134.2K", tps: 45.2 },
-    { ctx: "136.6K", tps: 45.8 }
-  ],
-  x: "ctx",
-  y: "tps",
-  mark: ["31 tok"],
-  notes: [{ at: "68.9K", text: "cold first request,\nright after boot", dx: 60, dy: -10 }],
-  kicker: "Decode · IQ3_S + DFlash 2 · live context",
-  title: "Fresh decode holds ~109 t/s at 31 tokens, fades to ~45 t/s at 135K live context",
-  source: "PolyStrata poly.6 live log + shootout anchors (2026-11-28) · Yeti 12 GB",
-  n: 17,
-  range: "31 tok → 136.6K live context",
-  unit: "t/s",
-  digits: 1,
-  xTicks: 8
-} %}
+{% image_cc "./src/static/img/diagrams/inkling-2-mini-decode-context.png", "Hand-drawn line chart of decode speed against live context on an RTX 4070 12 GB: 109.6 tok/s fresh, 100.2 at 24K tokens, between 57 and 75 from 69K to 116K, and about 45 near 135K. A separate grey dot marks the cold first request at 27.2 tok/s.", "sketch-draw sketch-tall", "Fresh decode holds ~109 t/s at 31 tokens, fades to ~45 t/s at 135K live context. IQ3_S + DFlash 2, from the PolyStrata poly.6 live log and shootout anchors (2026-11-28), n=17." %}
+
+| Live context | Decode (tok/s) |
+| :--- | ---: |
+| 31 tokens | 109.6 |
+| 24K | 100.2 |
+| 68.9K (cold first request) | 27.2 |
+| 69.5K to 77.7K | 62.5 to 74.5 |
+| 98.7K to 115.8K | 57.2 to 68.5 |
+| 119.9K to 127.4K | 55.2 to 59.7 |
+| 130.5K to 136.6K | 45.2 to 46.8 |
 
 The first two points are shootout anchors (fresh probes at 31 tokens and post-20K decode after a 24.3k-token prompt); the rest are real requests from the live log. That 27.2 t/s dip is the very first request after boot, with cold experts and nothing cached. Past ~100K, decode settles into the 55 to 70 t/s band because ~1.7 GiB of FP8 KV sits in the pool and pushes GPU experts back out to host RAM.
 
