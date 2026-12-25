@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { load } from "js-yaml";
 import { chart } from "../utils/charts.mjs";
+import { wrapCard } from "../utils/wrap-cards.mjs";
 import { escapeHtml } from "./text.mjs";
 
 import { renderVibeCat } from "./vibe-cat.mjs";
@@ -14,6 +15,7 @@ import { renderVibeCat } from "./vibe-cat.mjs";
 //   {% define %}    inline term definition popovers
 //   {% sidenote %}  editorial sidenotes, distinct from handwritten annotates
 //   {% annotate %}  handwritten comment + squiggly arrow on highlighted text
+//   {% wrap %}      a year-in-review card beside its text ({% wrap_card %}: card only)
 // ═══════════════════════════════════════════════════════════════════════════
 
 // The Markdown library is passed in so the paired shortcodes render their
@@ -117,6 +119,34 @@ export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
   eleventyConfig.addShortcode("progression_chart", (opts = {}) =>
     chart({ ...opts, type: "steps" }),
   );
+
+  // {% wrap_card "2026", "commits" %}
+  // One year-in-review card (utils/wrap-cards.mjs) from src/_data/wraps/<year>.yaml.
+  // An unknown year or card throws, so a typo fails the build.
+  const renderWrapCard = (year, id) => {
+    const key = String(year).trim();
+    if (!/^\d{4}$/.test(key)) throw new Error(`Bad wrap card year "${key}"`);
+    const data = load(readFileSync(`src/_data/wraps/${key}.yaml`, "utf-8"));
+    return wrapCard(data, String(id).trim());
+  };
+  const wrapFigure = (year, id) =>
+    `<figure class="wrap-figure not-prose">${renderWrapCard(year, id)}</figure>`;
+  eleventyConfig.addShortcode(
+    "wrap_card",
+    (year, id) => `\n\n${wrapFigure(year, id)}\n\n`,
+  );
+
+  // {% wrap "2026", "commits" %} markdown {% endwrap %}
+  // The same card beside its text on wide screens. A heading that opens the
+  // block stays first in the source, so on phones it sits above the card.
+  eleventyConfig.addPairedShortcode("wrap", function (content, year, id) {
+    const html = renderInnerMarkdown(content)
+      .trim()
+      .replace(/\n{2,}/g, "\n");
+    const [head = ""] = html.match(/^<h([23])\b[\s\S]*?<\/h\1>/) || [];
+    const body = html.slice(head.length).trim();
+    return `\n\n<div class="wrap-row">${head}${wrapFigure(year, id)}<div class="wrap-text">${body}</div></div>\n\n`;
+  });
 
   // {% benchmark_table "dataset-id" %}
   // Renders a data-backed local inference benchmark table from src/_data/benchmarks.yaml.

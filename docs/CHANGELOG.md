@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.0] - 2026-12-25
+### Added
+- Added year-in-review wrap cards: `{% wrap %}` puts a 4:5 card beside its text and `{% wrap_card %}` places one on its own. Cards are drawn at build time in the halftone dots (`utils/wrap-cards.mjs`), with eight card types, three fixed paper tones and one data file a year in `src/_data/wraps/`.
+
 ## [2.28.11] - 2026-12-25
 ### Fixed
 - Removed the model tier list's links to the hidden Gemma 4 12B guide, which the build's link check reported as broken. The post stays hidden and the model's entry stays on the board.

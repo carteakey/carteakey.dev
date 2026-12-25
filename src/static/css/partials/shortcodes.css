@@ -902,3 +902,69 @@
     animation: none;
   }
 }
+
+/* Year-in-review wrap cards (utils/wrap-cards.mjs): the card beside its text on
+   wide screens, stacked under the block's heading on phones. The cards carry
+   their own paper colours, so nothing here changes with the theme. */
+.site-content .wrap-figure {
+  max-width: 27rem;
+  margin: 1.25rem 0;
+}
+
+.wrap-card {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wrap-row {
+  margin: 2.5rem 0;
+}
+
+/* The cards set the scale, so a post built from them gets larger headings. */
+.post-body:has(.wrap-row) h2 {
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 1.9rem);
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.post-body:has(.wrap-row) h3 {
+  font-size: 1.35rem;
+}
+
+.post-body .wrap-row > :is(h2, h3) {
+  margin-top: 0;
+}
+
+.wrap-text > :last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 56rem) {
+  .wrap-row {
+    display: grid;
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 2.25rem;
+    align-items: start;
+    margin: 3.25rem 0;
+  }
+
+  .site-content .wrap-row > .wrap-figure {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .wrap-row > :is(h2, h3) {
+    grid-column: 2;
+  }
+
+  .wrap-row > .wrap-text {
+    grid-column: 2;
+  }
+
+  .wrap-row > .wrap-figure:first-child + .wrap-text {
+    grid-row: 1 / 3;
+  }
+}

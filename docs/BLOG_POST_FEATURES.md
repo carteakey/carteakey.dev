@@ -191,6 +191,39 @@ Data comes from `data` + `x` + `y` (rows and key names; global data such as `car
 {% progression_chart { kicker: "...", title: "...", unit: "t/s", points: [ { val: 6.5, lbl: "Baseline", sub: "stock" }, { val: 20.8, lbl: "Tuned", highlight: true } ] } %}
 ```
 
+### Wrap Cards
+
+Use for a year in review: one fact per card, drawn in halftone dots at build time (`utils/wrap-cards.mjs`) as 4:5 SVG. The numbers and words live in one data file a year, `src/_data/wraps/<year>.yaml`, so next year needs a new file and no new design.
+
+```md
+{% wrap "2026", "commits" %}
+## Half the year happened after October
+
+The text sits beside the card on wide screens. A heading that opens the block goes above the card on phones.
+{% endwrap %}
+
+{% wrap_card "2026", "cover" %}
+```
+
+`{% wrap_card %}` places a card on its own. An unknown year, card, type, tone or scene fails the build, and so does a card without `alt`.
+
+| Type | Shows | Row in `data` | Also takes |
+| --- | --- | --- | --- |
+| `cover` | the year in dots over the footer coast | none | `season` |
+| `columns` | one value a month | `[label, value]` | `per` (units to a dot), `unit`, `highlight` (labels, or indexes from 0) |
+| `tokens` | one dot per token, a block per row | `[month, label, count]` | |
+| `stack` | two kinds stacked by month | `[label, filled, open]` | `legend` (two names) |
+| `screen` | a television made of `count` dots | none | `count`, `unit` |
+| `field` | one field in up to three groups, the last being the rest | `[label, count]` | `unit`, `suffix` |
+| `lead` | days between booking and going | `[label, days]` | `note` (handwritten) |
+| `list` | a favorites list with a scene | `[name, note, 1 or 0]`: 1 is in, 0 is an open dot (undecided) | `scene` |
+
+Every card also takes `id`, `kicker`, `title` (a list of lines), `source`, `alt` and `tone`.
+
+- **Tones:** `paper`, `cobalt` and `night`. They are fixed and don't follow the theme, like the halftone avatar. Vary them from card to card.
+- **Scenes:** `bonfire`, `coffee`, `moon`, `projector` and `vinyl` are the site's own halftone scenes; `graphics-card` is drawn for these cards.
+- **Titles state the finding.** Lines don't wrap by themselves: about 24 characters a line, and look at the card after changing one.
+
 ### Remote Post Images
 
 Use `{% remote_image %}` or `{% remote_image_cc %}` for post screenshots already hosted on `img.carteakey.dev`. Pass the intrinsic width and height from the upload manifest so the browser reserves space before the image loads. Existing calls without dimensions keep their original markup.
