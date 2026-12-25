@@ -23,7 +23,7 @@ That felt like a project.
 
 [aidar](https://github.com/carteakey/aidar) scans URLs and measures stylistic patterns that have become associated with AI-era writing. Not to declare something "AI-generated" - that framing is a trap - but to build a comparable, queryable dataset of how writing style is drifting across the web.
 
-The patterns it looks for fall into two tiers.
+The patterns it looks for fall into two tiers. (Yes, the list below is all bold-first bullets. That's the bit.)
 
 **Structural and tonal tropes** - the patterns that are uniquely, embarrassingly AI. Sourced largely from [tropes.fyi](https://tropes.fyi/directory):
 
