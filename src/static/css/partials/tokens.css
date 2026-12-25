@@ -181,12 +181,12 @@
 
 /* Title sizes. -wide applies from 768px. */
 :root {
-  --type-page: 2.1rem;
-  --type-page-wide: 2.55rem;
-  --type-post: 1.85rem;
-  --type-post-wide: 2.4rem;
-  --type-item: 1.08rem;
-  --type-figure: 0.92rem;
+  --type-page: 2.75rem;
+  --type-page-wide: 3.6rem;
+  --type-post: 2.2rem;
+  --type-post-wide: 3.2rem;
+  --type-item: 1.25rem;
+  --type-figure: 1.25rem;
 }
 
 :root {

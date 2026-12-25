@@ -229,6 +229,10 @@ Reason: the redesign lives in semantic classes. Utility-only text styling breaks
 
 If unsure, choose serif over sans for content, and mono over sans for metadata.
 
+### Title sizes
+
+Title sizes are tokens in `tokens.css`, taken from the 2026 wrap cards: a page or post headline is about 2.5 times the size of a card title, and a card title is about 1.6 times a mono label. Card, list, and figure titles share one size (`--type-item`, `--type-figure`), and mono labels stay at `0.78rem`. Change the token, not a page.
+
 ### Date conventions
 
 Dates follow three distinct, intentional tiers across the site:
