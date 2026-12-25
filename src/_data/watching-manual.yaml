@@ -1,4 +1,51 @@
 # Manual entries are merged with Letterboxd. Use the RSS guid as `id` to add
 # private notes or override a synced entry. Entries without an id are appended.
 # Set hidden: true on a matching id to omit it from the site.
-entries: []
+#
+# Cineplex order history sync, 2026-12-19. Theater notes live in `review`.
+# Refunded duplicate screenings are excluded when a separate active booking exists.
+# All nine entries merge into Letterboxd by GUID.
+entries:
+  - id: letterboxd-watch-1640039118
+    title: "Avengers: Doomsday"
+    year: 2026
+    watched: "2026-12-18"
+    review: "Seen at Cineplex Cinemas Yorkdale (AVX #10)."
+  - id: letterboxd-watch-1640054218
+    title: "Dune: Part Three"
+    year: 2026
+    watched: "2026-12-18"
+    review: "Seen at Cineplex Odeon Eglinton Town Centre Cinemas (IMAX)."
+  - id: letterboxd-watch-1640057993
+    title: "Ramayana: Rise of a Legend"
+    year: 2026
+    watched: "2026-11-07"
+    review: "Seen at Cineplex Cinemas Scarborough (Hindi, w/e.s.t.)."
+  - id: letterboxd-watch-1640059259
+    title: You Can See Everything
+    year: 2026
+    watched: "2026-10-18"
+    review: "Seen at SilverCity Richmond Hill Cinemas."
+  - id: letterboxd-watch-1640051489
+    title: Digger
+    year: 2026
+    watched: "2026-10-03"
+    review: "Seen at Cineplex Cinemas Yorkdale (AVX #10)."
+  - id: letterboxd-watch-1640060301
+    title: "Insidious: Out of the Further"
+    year: 2026
+    watched: "2026-09-02"
+    review: "Seen at Cineplex Cinemas Yorkdale."
+  - id: letterboxd-watch-1640061455
+    title: Buddy
+    year: 2026
+    watched: "2026-08-31"
+    review: "Seen at Cineplex Cinemas Vaughan."
+  - id: letterboxd-watch-1640065341
+    title: "Spider-Man: Brand New Day"
+    year: 2026
+    watched: "2026-08-02"
+    review: "Seen at Cineplex Cinemas Yorkdale (AVX #10)."
+  - id: letterboxd-watch-1418702319
+    watched: "2026-07-22"
+    review: "Seen at Cineplex Cinemas Vaughan (IMAX, 70MM film)."
