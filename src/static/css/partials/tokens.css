@@ -49,6 +49,18 @@
   line-gap-override: 0%;
 }
 
+/* Page names are short and use the narrower opsz 72 cut, which
+   runs at about the same width as Times New Roman Bold. */
+@font-face {
+  font-family: "Fraunces Page Fallback";
+  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold");
+  font-weight: 300 900;
+  size-adjust: 100%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: "Ioskeley Mono";
   src: url("/static/fonts/ioskeley-mono/IoskeleyMono-Regular.woff2") format("woff2");

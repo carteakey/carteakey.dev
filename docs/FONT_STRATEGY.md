@@ -8,7 +8,7 @@ The published site uses five families:
 - **Press Start 2P** (self-hosted) for the pixel name on the homepage.
 - **Caveat** (self-hosted) for handwritten editorial annotations and stand-alone links.
 
-The Iosevka Aile 400, Ioskeley Mono Regular, and Press Start 2P files are preloaded because they are used above the fold. Other weights, italics, Fraunces, and Caveat stay demand-loaded through `@font-face` with `font-display: swap`. Fraunces has a metric-matched fallback in `tokens.css`, so titles do not jump when it arrives.
+The Iosevka Aile 400, Ioskeley Mono Regular, and Press Start 2P files are preloaded because they are used above the fold. Other weights, italics, Fraunces, and Caveat stay demand-loaded through `@font-face` with `font-display: swap`. Fraunces has metric-matched fallbacks in `tokens.css`, one for page names and one for the rest, so titles do not jump when it arrives.
 
 ### Iosevka Aile subsetting
 
