@@ -5,6 +5,9 @@
 //             (same points shape as the {% progression_chart %} shortcode)
 // Panels:     { title, labels: [{ lbl, sub? }], panels: [{ name, maxY, step, values, accent?, highlight?, partialLast? }] }
 //             (stacked lines on one shared x axis, for series on different scales)
+// Scatter:    { x: { label, min, max, ticks, log? }, y: { ... }, series: [{ color, points: [[x, y]], line?,
+//             labels: [{ text, at, dx, dy, align?, size?, leader? }] }], highlight?: [[x, y]], note?: [line] }
+//             (labelled dots and lines; highlight is an optional marker band)
 import fs from "node:fs";
 const spec = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const AX = spec.ax ?? 400,
@@ -16,6 +19,163 @@ const INK = "#1e1e1e",
   ACCENT = "#1971c2",
   FILL = "#d0ebff";
 const els = [];
+if (spec.series) {
+  const W = spec.width ?? 920,
+    H = spec.height ?? 860;
+  // Excalidraw's own stroke colours, plus the site's ink and cobalt.
+  const COLORS = {
+    ink: INK,
+    blue: ACCENT,
+    orange: "#f08c00",
+    green: "#2f9e44",
+    red: "#c2255c",
+    purple: "#9c36b5",
+    teal: "#0c8599",
+    grey: "#868e96",
+  };
+  const scale = (axis, size) => {
+    const f = axis.log ? Math.log10 : (v) => v;
+    const lo = f(axis.min),
+      hi = f(axis.max);
+    return (v) => {
+      if (v < axis.min || v > axis.max)
+        throw new Error(`${v} is outside the ${axis.label} axis`);
+      return ((f(v) - lo) / (hi - lo)) * size;
+    };
+  };
+  const sx = scale(spec.x, W),
+    sy = scale(spec.y, H);
+  const px = (v) => sx(v),
+    py = (v) => H - sy(v);
+  // Excalidraw anchors x to the left, centre, or right edge named by textAlign.
+  const text = (x, y, value, fontSize, strokeColor, textAlign = "left") =>
+    els.push({
+      type: "text",
+      x,
+      y,
+      text: String(value),
+      fontSize,
+      strokeColor,
+      textAlign,
+    });
+  const path = (pts, extra) => {
+    const [x0, y0] = pts[0];
+    els.push({
+      type: "line",
+      x: x0,
+      y: y0,
+      points: pts.map(([x, y]) => [x - x0, y - y0]),
+      strokeColor: INK,
+      strokeWidth: 2,
+      ...extra,
+    });
+  };
+  const at = ([x, y]) => [px(x), py(y)];
+
+  if (spec.highlight)
+    path(spec.highlight.map(at), {
+      strokeColor: "#ffe066",
+      strokeWidth: 34,
+      roughness: 0,
+    });
+
+  // Axes run past the last tick and end in an open arrowhead.
+  const axis = { strokeWidth: 3 };
+  path(
+    [
+      [0, H + 6],
+      [0, -70],
+    ],
+    axis,
+  );
+  path(
+    [
+      [-11, -52],
+      [0, -70],
+      [11, -52],
+    ],
+    axis,
+  );
+  path(
+    [
+      [-6, H],
+      [W + 50, H],
+    ],
+    axis,
+  );
+  path(
+    [
+      [W + 32, H - 11],
+      [W + 50, H],
+      [W + 32, H + 11],
+    ],
+    axis,
+  );
+  text(24, -82, spec.y.label, 30, INK);
+  text(W + 50, H + 52, spec.x.label, 30, INK, "right");
+  for (const v of spec.x.ticks) {
+    path([
+      [px(v), H - 6],
+      [px(v), H + 8],
+    ]);
+    text(px(v), H + 16, v.toLocaleString("en"), 22, "#495057", "center");
+  }
+  for (const v of spec.y.ticks) {
+    path([
+      [-7, py(v)],
+      [7, py(v)],
+    ]);
+    text(-18, py(v) - 14, v, 22, "#495057", "right");
+  }
+
+  const colour = (s) => {
+    if (!COLORS[s.color]) throw new Error(`unknown series color: ${s.color}`);
+    return COLORS[s.color];
+  };
+  for (const s of spec.series)
+    if (s.line !== false && s.points.length > 1)
+      path(s.points.map(at), { strokeColor: colour(s), strokeWidth: 3 });
+  for (const s of spec.series) {
+    const c = colour(s);
+    const r = s.big ? 10 : 7;
+    for (const p of s.points) {
+      const [x, y] = at(p);
+      els.push({
+        type: "ellipse",
+        x: x - r,
+        y: y - r,
+        width: 2 * r,
+        height: 2 * r,
+        strokeColor: c,
+        strokeWidth: 2,
+        backgroundColor: c,
+        fillStyle: "solid",
+        roughness: 1,
+      });
+    }
+    for (const l of s.labels ?? []) {
+      const [x, y] = at(s.points[l.at]);
+      const size = l.size ?? 24;
+      const lines = l.text.split("\n").length;
+      const tx = x + l.dx,
+        ty = y + l.dy;
+      if (l.leader) {
+        const end = [tx + (l.align === "right" ? 8 : -8), ty];
+        const len = Math.hypot(end[0] - x, end[1] - y);
+        const gap = (r + 6) / len;
+        path([[x + (end[0] - x) * gap, y + (end[1] - y) * gap], end], {
+          strokeColor: c,
+        });
+      }
+      text(tx, ty - (lines * size * 1.25) / 2, l.text, size, c, l.align);
+    }
+  }
+  (spec.note ?? []).forEach((line, i) =>
+    text(-64, H + 108 + i * 30, line, 21, "#868e96"),
+  );
+  process.stdout.write(JSON.stringify(els, null, 1));
+  process.exit(0);
+}
 if (spec.panels) {
   // Stacked line panels sharing one x axis (small multiples), for series whose
   // scales differ too much for one axis, e.g. commits vs PRs per month.

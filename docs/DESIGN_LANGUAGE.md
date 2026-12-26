@@ -364,6 +364,8 @@ Spatial structure in a post (tiers, pipelines, loops, comparisons) is drawn, not
 
 Charts and structured figures render through the shared `.data-card` / `.chart-*` classes: flat, square, accent-led, mono kicker, display title. Do not hand-write them in post markdown. Pages and posts share one renderer, `{% chart %}` (build-time SVG, no Chart.js). Its grammar is "ink and dots": grey context, one accent for the point, hairline axes, halftone dots for areas and heatmaps, and Fraunces italic notes on a hand-drawn leader. The title states the finding, and the footer gives source, n and range. `/lab/charts/` shows every type.
 
+Hand-drawn Excalidraw charts have their own look: handwritten font, arrow axes, plenty of white space, and friendly Excalidraw colours. Several colours are fine. This is a theme, not a rule set: use a legend, a grid, or a highlighter band when it helps the chart. Charts drawn by `{% chart %}` keep ink plus the accent.
+
 #### Working Guideline: Native SVG vs. Excalidraw Sketches (Lab Ledger vs. Whiteboard)
 
 We use both build-time SVG (`{% chart %}`) and hand-drawn Excalidraw (`chart-to-excalidraw.mjs`), sometimes interchangeably. The split is still evolving, so treat this as a practical guideline rather than a strict boundary:
