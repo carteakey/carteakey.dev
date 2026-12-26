@@ -20,24 +20,32 @@ This skill defines the workflow for syncing short-form notes (`src/notes/`) with
 
 ### Commands
 ```bash
-# Syndicate a note (automatically appends canonical permalink)
-npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md
+# Preview a note (automatically appends canonical permalink); posts nothing
+npm run syndicate:note -- src/notes/YYYY-MM-DD-<slug>.md
 
-# Syndicate / draft a blog post announcement (defaults to promo mode: title + desc + link + hashtags)
-npm run syndicate:post src/posts/agents/YYYY-MM-DD-<slug>.md
+# Publish it, only after the author has approved the preview
+npm run syndicate:note -- src/notes/YYYY-MM-DD-<slug>.md --post
+
+# Preview a blog post announcement (defaults to promo mode: title + desc + link + hashtags)
+npm run syndicate:post -- src/posts/agents/YYYY-MM-DD-<slug>.md
 
 # Draft a blog post as a full thread
-npm run syndicate:post src/posts/agents/YYYY-MM-DD-<slug>.md --mode thread
+npm run syndicate:post -- src/posts/agents/YYYY-MM-DD-<slug>.md --mode thread
 
 # Link an already-published tweet URL back to any note or blog post frontmatter
-npm run syndicate src/notes/YYYY-MM-DD-<slug>.md --set-url "https://x.com/_carteakey/status/<id>"
+npm run syndicate -- src/notes/YYYY-MM-DD-<slug>.md --set-url "https://x.com/_carteakey/status/<id>"
 
-# Post with hand-written copy instead of the auto-thread (permalink still appended)
-npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md -- --text "Your tweet copy here"
+# Preview with hand-written copy instead of the auto-thread (permalink still appended)
+npm run syndicate:note -- src/notes/YYYY-MM-DD-<slug>.md --text "Your tweet copy here"
 
-# Add a reply under the first tweet (e.g. "the dashboard is tokemon" + link)
-npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md -- --text "..." --reply "Reply text https://github.com/carteakey/tokemon"
+# Preview with a reply under the first tweet (e.g. "the dashboard is tokemon" + link)
+npm run syndicate:note -- src/notes/YYYY-MM-DD-<slug>.md --text "..." --reply "Reply text https://github.com/carteakey/tokemon"
 ```
+
+### Interrupted threads
+- Progress is saved per tweet in `.syndicate/` (gitignored, on the machine that posted). Run the same command with `--post` to resume at the next tweet, using the text saved when the thread started.
+- If a tweet's outcome is unknown (timeout, dropped connection, X server error), the script refuses to continue. Check the profile, then run with `--mark-posted <tweet_url>` or `--mark-not-posted`, and then `--post`. Never guess: a duplicate is worse than a gap.
+- `--set-url` also discards saved progress, for a thread finished by hand.
 
 ### Permalink Behavior
 - **Notes**: Automatically appends the canonical permalink `https://carteakey.dev/notes/<slug>/` to the single tweet or as the final link in the thread.
@@ -56,11 +64,11 @@ When the 4 keys are not set, post through the owner's logged-in Chrome via the
 
 ```bash
 # Fill the composer and attach images WITHOUT posting (validates selectors)
-npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md -- --via-browse --dry-run --text "..."
+npm run syndicate:note -- src/notes/YYYY-MM-DD-<slug>.md --via-browse --text "..."
 
 # Post for real: compose -> attach images -> post -> find the status URL ->
 # write tweet_url back into frontmatter automatically
-npm run syndicate:note src/notes/YYYY-MM-DD-<slug>.md -- --via-browse --text "..." --reply "..."
+npm run syndicate:note -- src/notes/YYYY-MM-DD-<slug>.md --via-browse --post --text "..." --reply "..."
 ```
 
 How it works:

@@ -55,10 +55,10 @@ earlier unpushed commits).
 See `notes-twitter-sync`. With no API keys in `.env`, use the browse transport:
 ```bash
 # Validate first: fills the composer, attaches images, posts nothing
-npm run syndicate:note src/notes/<file>.md -- --via-browse --dry-run --text "<copy>"
+npm run syndicate:note src/notes/<file>.md -- --via-browse --text "<copy>"
 
 # Post for real (writes tweet_url back into frontmatter automatically)
-npm run syndicate:note src/notes/<file>.md -- --via-browse --text "<copy>" --reply "<optional reply>"
+npm run syndicate:note src/notes/<file>.md -- --via-browse --post --text "<copy>" --reply "<optional reply>"
 ```
 - `--text` is hand-written copy; without it the script auto-threads the note
   body, which splits mid-sentence on long paragraphs - prefer `--text`.

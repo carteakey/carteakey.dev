@@ -35,3 +35,6 @@ src/posts/_hidden
 
 # Upstash Redis exports (node utils/redis-backup.mjs backup)
 backups/
+
+# Unfinished X threads (utils/syndicate-to-x.mjs)
+.syndicate/

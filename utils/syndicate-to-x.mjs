@@ -9,12 +9,16 @@ import * as yaml from "js-yaml";
 import { TwitterApi } from "twitter-api-v2";
 import "dotenv/config";
 
+import { resolveSocialImage } from "../src/_utils/socialImage.js";
+
 const execFileAsync = promisify(execFile);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 const NOTES_DIR = path.join(REPO_ROOT, "src", "notes");
-const POSTS_DIR = path.join(REPO_ROOT, "src", "posts");
+const STATIC_DIR = path.join(REPO_ROOT, "src", "static");
+// Progress of a thread that is still going out. Gitignored, local to this machine.
+const PROGRESS_DIR = path.join(REPO_ROOT, ".syndicate");
 
 function parseContent(content) {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
@@ -95,6 +99,23 @@ async function downloadRemoteImage(url) {
   }
 }
 
+// X shows transparent ink on its own background, so attach the same opaque
+// paper card the site uses for social previews. Opaque images pass through.
+export async function toOpaqueImage(file) {
+  const relative = path.relative(STATIC_DIR, file);
+  if (relative.startsWith("..") || /\.(gif|svg)$/i.test(file)) return file;
+  const outputRoot = path.join(os.tmpdir(), "syndicate-cards");
+  const publicPath = `/${relative.split(path.sep).map(encodeURIComponent).join("/")}`;
+  const card = await resolveSocialImage(
+    publicPath,
+    "https://carteakey.dev",
+    outputRoot,
+  );
+  return card.path && card.path !== decodeURIComponent(publicPath)
+    ? path.join(outputRoot, card.path)
+    : file;
+}
+
 async function extractImages(body, frontmatter, postDir) {
   const raw = [];
   if (frontmatter.image) raw.push(frontmatter.image);
@@ -115,7 +136,7 @@ async function extractImages(body, frontmatter, postDir) {
       continue;
     }
     const full = await resolveImagePath(img, postDir);
-    if (full) resolved.push(full);
+    if (full) resolved.push(await toOpaqueImage(full));
     else console.warn(`Warning: could not locate image "${img}", skipping`);
   }
   return resolved;
@@ -203,12 +224,13 @@ function buildThread(text, canonicalUrl, maxLength = 250) {
   return rawTweets.map((t, idx, arr) => `(${idx + 1}/${arr.length}) ${t}`);
 }
 
-function buildPromoTweet(frontmatter, canonicalUrl) {
+export function buildPromoTweet(frontmatter, canonicalUrl) {
   const title = frontmatter.title || "New post";
   const desc = frontmatter.description || frontmatter.seoDescription || "";
   const tags = (frontmatter.tags || [])
     .filter((t) => t.toLowerCase() !== "posts")
-    .map((t) => `#${t.replace(/\s+/g, "")}`)
+    // X ends a hashtag at the first hyphen or space: Self-Host -> #SelfHost.
+    .map((t) => `#${t.replace(/[^\p{L}\p{N}_]/gu, "")}`)
     .join(" ");
 
   const parts = [title];
@@ -219,7 +241,9 @@ function buildPromoTweet(frontmatter, canonicalUrl) {
   return [parts.join("\n\n")];
 }
 
-async function updateFrontmatterWithTweetUrl(filePath, rawContent, tweetUrl) {
+async function updateFrontmatterWithTweetUrl(filePath, tweetUrl) {
+  // Read again: the file may have been edited since the run started.
+  const rawContent = await fs.readFile(filePath, "utf-8");
   const updated = rawContent.replace(
     /^---\r?\n([\s\S]*?)\r?\n---/,
     (match, fmText) => {
@@ -230,6 +254,73 @@ async function updateFrontmatterWithTweetUrl(filePath, rawContent, tweetUrl) {
     },
   );
   await fs.writeFile(filePath, updated, "utf-8");
+}
+
+// Only a 4xx answer from X proves the tweet was not created. A timeout, a cut
+// connection, a 5xx or an unreadable reply may all follow a successful post.
+export function isDefinitelyNotPosted(err) {
+  return (
+    err?.type === "response" &&
+    err.code >= 400 &&
+    err.code < 500 &&
+    err.code !== 408
+  );
+}
+
+export const createProgress = (texts) => ({
+  tweets: texts.map((text) => ({ text, status: "pending" })),
+});
+
+export const findUnresolved = (progress) =>
+  progress.tweets.findIndex((t) => t.status === "sending");
+
+// Sends what is still pending, saving before and after every tweet. A tweet left
+// as "sending" has an unknown outcome and is never sent again automatically.
+export async function publishThread(progress, { send, save, onPosted }) {
+  const stuck = findUnresolved(progress);
+  if (stuck !== -1) {
+    throw new Error(`Tweet ${stuck + 1} may already be on X. Not sending.`);
+  }
+  for (const [i, tweet] of progress.tweets.entries()) {
+    if (tweet.status === "posted") continue;
+    tweet.status = "sending";
+    await save(progress);
+    try {
+      const id = await send(tweet.text, i, progress.tweets[i - 1]?.id ?? null);
+      if (!id) throw new Error("X returned no tweet ID");
+      tweet.id = id;
+    } catch (err) {
+      if (isDefinitelyNotPosted(err)) {
+        tweet.status = "pending";
+        await save(progress);
+      }
+      throw err;
+    }
+    tweet.status = "posted";
+    await save(progress);
+    await onPosted?.(tweet, i);
+  }
+}
+
+function progressPath(targetFile) {
+  const name = path.relative(REPO_ROOT, targetFile).replace(/[^\w.-]+/g, "__");
+  return path.join(PROGRESS_DIR, `${name}.json`);
+}
+
+async function readProgress(file) {
+  try {
+    return JSON.parse(await fs.readFile(file, "utf-8"));
+  } catch (err) {
+    if (err.code === "ENOENT") return null;
+    // Unreadable progress must stop the run, not look like a fresh start.
+    throw new Error(`Could not read ${file}: ${err.message}`);
+  }
+}
+
+async function writeProgress(file, progress) {
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(`${file}.tmp`, JSON.stringify(progress, null, 2));
+  await fs.rename(`${file}.tmp`, file);
 }
 
 // ── Browse CLI transport (no API credentials needed) ────────────────────────
@@ -299,8 +390,15 @@ async function postViaBrowse({ tweets, images, reply, dryRun }) {
 }
 
 async function main() {
+  process.chdir(REPO_ROOT); // resolveSocialImage reads src/static from the cwd
   const args = process.argv.slice(2);
-  const isDryRun = args.includes("--dry-run") || args.includes("--draft");
+  // Preview unless --post is given. --dry-run always wins.
+  const shouldPost =
+    args.includes("--post") &&
+    !args.includes("--dry-run") &&
+    !args.includes("--draft");
+  const markPostedIndex = args.indexOf("--mark-posted");
+  const markNotPosted = args.includes("--mark-not-posted");
   const force = args.includes("--force");
   const viaBrowse = args.includes("--via-browse");
   const setUrlIndex = args.indexOf("--set-url");
@@ -344,16 +442,53 @@ async function main() {
   console.log(`Mode:   ${mode}`);
   console.log(`========================================`);
 
+  const progressFile = progressPath(targetFile);
+
   if (manualTweetUrl) {
-    await updateFrontmatterWithTweetUrl(targetFile, rawContent, manualTweetUrl);
+    await updateFrontmatterWithTweetUrl(targetFile, manualTweetUrl);
+    await fs.rm(progressFile, { force: true });
     console.log(`\nLinked note/post to tweet URL: ${manualTweetUrl}`);
     return;
   }
 
-  if (frontmatter.tweet_url) {
+  let progress = await readProgress(progressFile);
+
+  if (markPostedIndex !== -1 || markNotPosted) {
+    const stuck = progress ? findUnresolved(progress) : -1;
+    if (stuck === -1) throw new Error("No tweet with an unknown outcome here.");
+    if (markNotPosted) {
+      progress.tweets[stuck].status = "pending";
+    } else {
+      const id = args[markPostedIndex + 1]?.match(/\/status\/(\d+)/)?.[1];
+      if (!id) throw new Error("--mark-posted needs the tweet's URL.");
+      Object.assign(progress.tweets[stuck], { id, status: "posted" });
+    }
+    await writeProgress(progressFile, progress);
+    console.log(
+      `\nTweet ${stuck + 1} marked as ${markNotPosted ? "not posted" : "posted"}. Run again with --post to continue.`,
+    );
+    return;
+  }
+
+  // Nothing went out, so start fresh from the current text.
+  if (progress?.tweets.every((t) => t.status === "pending")) progress = null;
+
+  if (progress) {
+    const stuck = findUnresolved(progress);
+    if (stuck !== -1) {
+      throw new Error(
+        `Tweet ${stuck + 1}/${progress.tweets.length} may already be on X:\n\n${progress.tweets[stuck].text}\n\n` +
+          "Check your profile, then run again with --mark-posted <tweet_url> or --mark-not-posted.",
+      );
+    }
+    const done = progress.tweets.filter((t) => t.status === "posted").length;
+    console.log(
+      `\nUnfinished thread: ${done}/${progress.tweets.length} posted. Resuming with the text saved when it started.`,
+    );
+  } else if (frontmatter.tweet_url) {
     console.log(`\nAlready syndicated to X: ${frontmatter.tweet_url}`);
     if (!force) {
-      console.log("Pass --force to preview draft or re-syndicate.");
+      console.log("Pass --force to preview it again (--force --post reposts).");
       return;
     }
   }
@@ -365,7 +500,9 @@ async function main() {
   );
   let tweets = [];
 
-  if (mode === "promo") {
+  if (progress) {
+    tweets = progress.tweets.map((t) => t.text);
+  } else if (mode === "promo") {
     tweets = buildPromoTweet(frontmatter, canonicalUrl);
   } else if (customText) {
     // Hand-written copy wins over the auto-thread; append the permalink the
@@ -409,18 +546,29 @@ async function main() {
     process.env.TWITTER_ACCESS_TOKEN &&
     process.env.TWITTER_ACCESS_TOKEN_SECRET;
 
-  if (isDryRun && !viaBrowse) {
-    console.log("\n[Status] Draft ready for review / manual publishing.");
-    console.log(
-      "To post without API keys, pass --via-browse (drives your logged-in browser via the browse CLI).",
+  if (viaBrowse && progress) {
+    throw new Error(
+      "This thread was started through the X API. Finish it without --via-browse, or link it with --set-url.",
     );
-    console.log(
-      "To enable automated 1-click posting, ensure all 4 keys are set in .env:",
-    );
-    console.log("- TWITTER_API_KEY");
-    console.log("- TWITTER_API_SECRET");
-    console.log("- TWITTER_ACCESS_TOKEN");
-    console.log("- TWITTER_ACCESS_TOKEN_SECRET");
+  }
+
+  if (shouldPost && !viaBrowse && !hasTwitterCreds) {
+    process.exitCode = 1;
+    console.error("\nNothing was posted: X API keys are missing.");
+  }
+
+  if (!viaBrowse && (!hasTwitterCreds || !shouldPost)) {
+    console.log("\n[Status] Preview only. Add --post to publish.");
+    if (!hasTwitterCreds) {
+      console.log(
+        "To post without API keys, pass --via-browse --post (drives your logged-in browser via the browse CLI).",
+      );
+      console.log("To post through the API, set all 4 keys in .env:");
+      console.log("- TWITTER_API_KEY");
+      console.log("- TWITTER_API_SECRET");
+      console.log("- TWITTER_ACCESS_TOKEN");
+      console.log("- TWITTER_ACCESS_TOKEN_SECRET");
+    }
     console.log(`To link after manual posting:`);
     console.log(
       `node utils/syndicate-to-x.mjs "${path.relative(REPO_ROOT, targetFile)}" --set-url <tweet_url>`,
@@ -435,7 +583,7 @@ async function main() {
         tweets,
         images,
         reply: replyText,
-        dryRun: isDryRun,
+        dryRun: !shouldPost,
       });
     } catch (err) {
       console.error("\nBrowse transport failed:", err.message);
@@ -447,7 +595,7 @@ async function main() {
       console.log(result.filled);
       console.log(`Images attached: ${result.images}`);
       console.log(
-        "Close the composer tab to discard. Re-run without --dry-run to post for real.",
+        "Close the composer tab to discard. Add --post to post for real.",
       );
       return;
     }
@@ -458,7 +606,7 @@ async function main() {
       null;
     if (statusUrl) {
       // Persist even on partial failure so a re-run cannot double-post.
-      await updateFrontmatterWithTweetUrl(targetFile, rawContent, statusUrl);
+      await updateFrontmatterWithTweetUrl(targetFile, statusUrl);
     }
 
     if (result.ok) {
@@ -486,25 +634,6 @@ async function main() {
     process.exit(1);
   }
 
-  if (!hasTwitterCreds) {
-    console.log("\n[Status] Draft ready for review / manual publishing.");
-    console.log("No Twitter API keys found in .env.");
-    console.log("Option 1: post via your logged-in browser, no keys needed:");
-    console.log(
-      `  node utils/syndicate-to-x.mjs "${path.relative(REPO_ROOT, targetFile)}" --via-browse [--reply "text"]`,
-    );
-    console.log("Option 2: set all 4 keys in .env for direct API posting:");
-    console.log("- TWITTER_API_KEY");
-    console.log("- TWITTER_API_SECRET");
-    console.log("- TWITTER_ACCESS_TOKEN");
-    console.log("- TWITTER_ACCESS_TOKEN_SECRET");
-    console.log(`To link after manual posting:`);
-    console.log(
-      `node utils/syndicate-to-x.mjs "${path.relative(REPO_ROOT, targetFile)}" --set-url <tweet_url>`,
-    );
-    return;
-  }
-
   console.log("\nPosting live to X...");
   const client = new TwitterApi({
     appKey: process.env.TWITTER_API_KEY,
@@ -514,8 +643,9 @@ async function main() {
   });
 
   // Upload media if present (up to 4 images for the first tweet)
+  progress ??= createProgress(tweets);
   let mediaIds = [];
-  if (images.length > 0) {
+  if (images.length > 0 && progress.tweets[0].status !== "posted") {
     console.log(`Uploading ${Math.min(images.length, 4)} media asset(s)...`);
     for (const fullImgPath of images.slice(0, 4)) {
       const imgPath = path.relative(REPO_ROOT, fullImgPath);
@@ -532,49 +662,43 @@ async function main() {
     }
   }
 
-  let previousTweetId = null;
-  let firstTweetUrl = null;
-  let firstTweetId = null;
+  let handle = "_carteakey";
+  try {
+    const me = await client.v2.me();
+    if (me?.data?.username) handle = me.data.username;
+  } catch (_) {}
 
-  for (let i = 0; i < tweets.length; i++) {
-    const text = tweets[i];
-    const payload = { text };
+  const linkFirstTweet = async () => {
+    const url = `https://x.com/${handle}/status/${progress.tweets[0].id}`;
+    await updateFrontmatterWithTweetUrl(targetFile, url);
+    return url;
+  };
 
-    if (i === 0 && mediaIds.length > 0) {
-      payload.media = { media_ids: mediaIds };
-    }
+  await publishThread(progress, {
+    save: (state) => writeProgress(progressFile, state),
+    send: async (text, i, previousTweetId) => {
+      console.log(`Publishing tweet ${i + 1}/${tweets.length}...`);
+      const payload = { text };
+      if (i === 0 && mediaIds.length > 0) {
+        payload.media = { media_ids: mediaIds };
+      }
+      if (previousTweetId) {
+        payload.reply = { in_reply_to_tweet_id: previousTweetId };
+      }
+      const result = await client.v2.tweet(payload);
+      return result.data?.id;
+    },
+    onPosted: (_tweet, i) => (i === 0 ? linkFirstTweet() : undefined),
+  });
 
-    if (previousTweetId) {
-      payload.reply = { in_reply_to_tweet_id: previousTweetId };
-    }
+  const firstTweetUrl = await linkFirstTweet();
+  await fs.rm(progressFile, { force: true });
 
-    console.log(`Publishing tweet ${i + 1}/${tweets.length}...`);
-    const result = await client.v2.tweet(payload);
-    const tweetId = result.data.id;
-    previousTweetId = tweetId;
-
-    if (i === 0) {
-      firstTweetId = tweetId;
-      let handle = "_carteakey";
-      try {
-        const me = await client.v2.me();
-        if (me?.data?.username) handle = me.data.username;
-      } catch (_) {}
-      firstTweetUrl = `https://x.com/${handle}/status/${tweetId}`;
-      // Persist immediately so a mid-thread failure can't lead to a double-post on re-run.
-      await updateFrontmatterWithTweetUrl(
-        targetFile,
-        rawContent,
-        firstTweetUrl,
-      );
-    }
-  }
-
-  if (replyText && firstTweetId) {
+  if (replyText) {
     console.log("Posting the reply under the first tweet...");
     await client.v2.tweet({
       text: replyText,
-      reply: { in_reply_to_tweet_id: firstTweetId },
+      reply: { in_reply_to_tweet_id: progress.tweets[0].id },
     });
     console.log("Reply posted.");
   }
@@ -586,7 +710,9 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error("Syndication error:", err);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error("Syndication error:", err.message);
+    process.exit(1);
+  });
+}
