@@ -4,7 +4,7 @@ description: "A practical guide to hardware, OS, and llama.cpp tuning, from a ye
 image: /img/blog-sketches/unique/local-llm-optimization-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a workstation PC tower with exposed GPU fans, monitor displaying tuning parameters, and dials measuring tokens-per-second performance"
 date: 2026-06-12
-updated: 2026-12-24
+updated: 2026-12-26
 giscusTerm: "/blog/local-inference/local-llm-optimization/"
 authored_by: ai-assisted
 draft: false
@@ -270,12 +270,16 @@ Many "Strata feels dumber" reports in community threads trace back to the routin
 | Dimension | Hosted API | Rented Cloud GPU | Local Workstation |
 | --- | --- | --- | --- |
 | Setup time | Minutes | Hours | Hours to days |
-| Model ceiling | Frontier proprietary models | Limited by rented VRAM | Limited by the hardware you own |
+| Model ceiling | Frontier proprietary models, plus open-weight models too big for a desktop | Limited by rented VRAM | Limited by the hardware you own |
 | Ongoing cost | Per token or monthly seat | Per GPU-hour plus storage | Electricity under load |
 | Data privacy | Provider processes every prompt | You control the container | Prompts stay on your LAN |
 | Upfront hardware | None | None | Consumer GPU + fast system RAM |
 
 I use both every day. Hosted APIs are still better for frontier architectural tasks, while local models on {% device "yeti" %} handle private repo indexing, routine coding loops, classification, and experiments without a meter running.
+
+Small, self-contained jobs are the easiest place to start locally: a shell command, a SQL query, a commit message. You can check the answer at a glance, and it costs little to retry.
+
+You can also try an open-weight model through a hosted API such as [OpenRouter](https://openrouter.ai/) before buying hardware for it. Your prompts go to a provider, and the hosted version may use a different quant from the one you'd run at home, so treat it as a test of the model and not of your setup.
 
 ### 5.3 Local Inference Tools & Custom Engines
 
@@ -399,6 +403,8 @@ VRAM is your primary inference resource. Every megabyte you save on desktop over
 | **24 GB** | 32B–34B Q4/Q5; 27B Q6/Q8 | 120B–176B MoE with high GPU expert residency |
 | **48 GB+** | 70B Q4/Q5; 32B FP16 | Most mid-size MoEs partially or fully on GPU |
 | **80 GB+** | 70B–120B Q8/FP16 | Full-VRAM serving without host RAM offload |
+
+For specific picks at 12 GB, see [my 3 best local models for a 12 GB GPU](/notes/best-local-models-for-a-12gb-gpu/).
 
 If your desktop CPU has integrated graphics, route your monitor through the motherboard video output instead of the discrete NVIDIA card. Moving desktop composition off the discrete GPU frees half a gigabyte to a full gigabyte of VRAM, which is enough to hold an extra layer or widen your dynamic expert cache.
 
@@ -1305,6 +1311,8 @@ Custom engines and forks expose much of their tuning as environment variables ra
 
 In an interactive coding agent (Cline, Roo Code, Aider, Claude Code, or OpenCode), raw decode speed is only one piece of latency. Coding sessions send tens of thousands of tokens of system instructions, file trees, and tool outputs on every turn, which makes prompt processing, prompt-cache reuse, and time-to-first-token (TTFT) dominate wall-clock time.
 
+To connect one, pick its OpenAI-compatible provider option and set the base URL to your server, usually `http://127.0.0.1:8080/v1` for `llama-server` or llama-swap. Behind llama-swap, the model name has to match a profile name in its config, because that's how it decides [which engine to start](#16-3-running-multiple-engines-behind-one-port-with-llama-swap). Set the agent's context limit to match the server's too.
+
 | Metric | What I check for coding agents |
 | --- | --- |
 | **Cold TTFT** | How long does the first turn take when opening a fresh repository? |
@@ -1646,6 +1654,8 @@ Minimum safe practices:
 - Put an authenticated reverse proxy in front of any port reachable outside the host.
 - Remember that prompts live in logs: system prompts, API keys pasted into chat, and file diffs can land in server stdout logs, proxy access logs, or prompt-cache files on disk.
 - Verify model provenance: stick to official org uploads or trusted quant maintainers (Bartowski, Unsloth, ISTA-DASLab), and prefer GGUF or safetensors files over arbitrary Python pickle weights.
+- Keep the runtime patched, even if you only load GGUF. The file carries a chat template that the runtime executes, and `llama-cpp-python` 0.2.30 to 0.2.71 rendered it without a sandbox, so a crafted model file could run code on your machine ([CVE-2024-34359](https://osv.dev/vulnerability/CVE-2024-34359)).
+- Check what your coding agent can do without asking. A local model still gets a real shell through it. [OpenCode's defaults](https://opencode.ai/docs/permissions/), for example, allow almost everything except reading `.env` files, including edits outside the project folder.
 - Treat model files like software dependencies: check license terms, source, and expected file hashes when possible.
 - Keep separate endpoints for trusted local agent workflows and anything exposed to other devices.
 - Keep API keys out of command lines and launch scripts: read them from the environment or the service unit, so they don't show up in `ps` output or shell history.
@@ -1737,6 +1747,7 @@ Item 10 has a trap on engines that measure the PCIe link at startup. Strata prob
 
 | Date | Note |
 | --- | --- |
+| 2026-12-26 | Added how to connect a coding agent, trying open-weight models through a hosted API first, and security notes on GGUF chat templates and agent permissions. |
 | 2026-12-24 | Brought the guide up to date with current llama.cpp (load modes, the GPU expert cache, new speculative types, unified KV slots and build options) and my newer models and engines, including corrected Strata speedups. Added an optimization matrix, sections on running one engine per model family, the quality gate, drafter VRAM and GPU clock capping, and restored ik_llama.cpp numbers and other details lost in earlier rewrites. |
 | 2026-10-18 | Restored full technical explanations and callouts; added the 3-tier memory hierarchy (VRAM + DDR5 + NVMe `mmap` PLE), the uncompressed `Q8_0` PLE breakthrough (+31.7% decode at 0 MiB VRAM), custom/overfit inference engines ([Strata](/blog/local-inference/strata-on-an-rtx-4070/)) and dynamic per-expert VRAM caching (`74.8 tok/s` at 128k), hybrid linear attention (Gated-DeltaNet 262k context on 12 GB), Greedy vs Thinking Mode sampling (`temp 1.0`), MTP rejection spirals, and the retired `MADV_HUGEPAGE` pinned-memory caveat. |
 | 2026-10-01 | Added initial Qwen3.8 MoE notes: benchmark hygiene and the `read_bytes` spill check, dynamic expert caching, K8V4 KV, the PLE/mmap exception, MTP on offloaded MoE, CPU vision encoder, `llama-swap` operations, and upstream kernel work. |

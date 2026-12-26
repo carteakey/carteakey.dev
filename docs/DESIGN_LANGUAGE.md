@@ -353,7 +353,7 @@ Article-only helpers should feel like flat paper marks, not app widgets.
 - Use `{% define %}` for short term explanations.
 - Use `{% sidenote %}` for quiet factual side context.
 - Use `{% annotate %}` only for handwritten commentary.
-- Use `{% wrap %}` for year-in-review cards only. They are the one place where text sits beside a picture in a post.
+- Use `{% wrap %}` for year-in-review cards only. They are the one place where text sits beside a picture in a post. Set `theme: wrap` on the post so the cards have the page to themselves.
 - Keep blockquotes for quoted material, not generic callouts.
 
 See `docs/BLOG_POST_FEATURES.md` for the current inventory and syntax.
@@ -363,6 +363,8 @@ See `docs/BLOG_POST_FEATURES.md` for the current inventory and syntax.
 Spatial structure in a post (tiers, pipelines, loops, comparisons) is drawn, not typed. ASCII box art is replaced by a hand-drawn whiteboard sketch made with the `sketches` skill (`.agents/skills/sketches/`, Part B). The sketch is ink on a truly transparent background, black plus the accent blue, placed with `{% image_cc %}`, with no rounded corners, border, or shadow. Text that must stay copyable (file trees, logs, terminal output) stays a fenced block, rows and columns stay a table, and numeric series use `{% chart %}` (or its older `{% progression_chart %}` form). Per-post thumbnails are a separate job with their own rules (Part A of the same skill).
 
 Charts and structured figures render through the shared `.data-card` / `.chart-*` classes: flat, square, accent-led, mono kicker, display title. Do not hand-write them in post markdown. Pages and posts share one renderer, `{% chart %}` (build-time SVG, no Chart.js). Its grammar is "ink and dots": grey context, one accent for the point, hairline axes, halftone dots for areas and heatmaps, and Fraunces italic notes on a hand-drawn leader. The title states the finding, and the footer gives source, n and range. `/lab/charts/` shows every type.
+
+Hand-drawn Excalidraw charts have their own look: handwritten font, arrow axes, plenty of white space, and friendly Excalidraw colours. Several colours are fine. This is a theme, not a rule set: use a legend, a grid, or a highlighter band when it helps the chart. Charts drawn by `{% chart %}` keep ink plus the accent.
 
 #### Working Guideline: Native SVG vs. Excalidraw Sketches (Lab Ledger vs. Whiteboard)
 

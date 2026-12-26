@@ -622,6 +622,14 @@ characters and `sub` under ~14 so 9 points fit at `width: 1000`):
               { "val": 60.3, "lbl": "Strata", "sub": "Dynamic cache", "highlight": true } ] }
 ```
 
+Scatter or line (`series`; look at `diagrams/inkling-2-mini-decode-context.spec.json`): arrow
+axes, open space, and labels beside the points. It is the preferred look for
+hand-drawn charts, not a rule set, so adapt it to the data. `highlight` draws an
+optional marker band. The band turns brown in dark mode, so write "highlighted",
+not "yellow", in the note.
+Posts cap image height, so draw it wide (about `width: 1180`, `height: 500`) and use
+the `sketch-draw sketch-tall` classes; a square chart shrinks until its labels blur.
+
 Put the long stage-by-stage description in the figure caption, not in the image.
 - Put quant/engine caveats **in the label** (e.g. "burst (Q2_0)"), not only the caption.
 - Layout constants (400 px label gutter, 6 px per unit) are tuned for ~30-character labels and a 0-100 scale. Adjust `AX` / `SCALE` for others, then re-screenshot.
