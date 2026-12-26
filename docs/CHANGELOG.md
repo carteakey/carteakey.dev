@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.3] - 2026-12-26
+### Added
+- Updated the hidden NemoChonk draft with source-verified Mistral 5 Nano specifications, published and independent benchmark context including Plotly's 38/43 Nano data-analytics result, concise attributed community reports, official GGUF and MTP packaging, current engine PR status, and license terms. Removed repetitive startup and community notes.
+- Added the public Orcherd swarm screenshot to the hidden NemoChonk draft and optional intrinsic width/height arguments to `remote_image` and `remote_image_cc`, preventing layout shift while remote post images load. `test/remote-image.test.mjs` covers dimensioned and legacy calls.
+- Replaced the large Mistral terminal panel with a transparent LeChat braille easter egg beside the Orcherd swarm notes, and added the same cat to the NemoChonk thumbnail. The exact Mistral Vibe frame round is attributed under Apache-2.0 in `config/licenses/`, respects reduced motion, and is covered by `test/vibe-cat.test.mjs`.
+
+### Changed
+- `utils/syndicate-to-x.mjs` only previews unless `--post` is given, for the API and for `--via-browse`. Before, it posted as soon as the X API keys were set.
+
+### Fixed
+- An interrupted X thread now resumes at the next tweet. Progress is saved per tweet in `.syndicate/` (gitignored). A tweet whose outcome is unknown, such as after a timeout, stops the run until it is settled with `--mark-posted <url>` or `--mark-not-posted`.
+- X posts attach the opaque 1200 × 630 card instead of the raw transparent sketch, and hyphenated tags become whole hashtags (`#SelfHost`, not `#Self-Host`).
+
 ## [2.29.2] - 2026-12-25
 ### Added
 - Hand-drawn scatter and line charts (`series` specs in `utils/chart-to-excalidraw.mjs`): arrow axes, open space, and labels beside the points, with an optional highlighter band. The style guide describes the look.
