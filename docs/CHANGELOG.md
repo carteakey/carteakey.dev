@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.1] - 2026-12-25
+### Added
+- `theme: wrap` for year-in-review posts: no sidebar, outline, top sketch or copy button, and a wider text column, so the cards have the page to themselves. The AI badge stays at the top and its full notice moves to the end. The 2026 review uses it.
+
 ## [2.29.0] - 2026-12-25
 ### Added
 - Added year-in-review wrap cards: `{% wrap %}` puts a 4:5 card beside its text and `{% wrap_card %}` places one on its own. Cards are drawn at build time in the halftone dots (`utils/wrap-cards.mjs`), with eight card types, three fixed paper tones and one data file a year in `src/_data/wraps/`.
