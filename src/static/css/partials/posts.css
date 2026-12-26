@@ -153,6 +153,17 @@
 
   }
 
+  /* Year-in-review posts have no rails: the column fills the site width so the
+     text beside a card gets a comfortable measure. */
+  .post-wrap-wide,
+  .post-wrap-wide .post-shell {
+    display: block;
+    width: auto;
+    max-width: none;
+    left: auto;
+    transform: none;
+  }
+
   .post-header {
     padding-bottom: 0.75rem;
   }
