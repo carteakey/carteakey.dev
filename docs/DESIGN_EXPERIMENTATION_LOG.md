@@ -187,3 +187,18 @@ merged to `main`. Picking up from here:
    design work, but unaddressed).
 5. Once the identity feels consistent across templates, open a PR from
    `design/grain-texture` into `main`.
+
+## What the 2026 wrap taught us (2026-12-25)
+
+We tried the year-in-review layout (tall dot card left, short text right) on the
+Qwen4 benchmark post. It did not suit a normal post. **Owner's decision: that
+layout stays with the yearly wrap.**
+
+What carries over to the rest of the site:
+
+- Handwritten stand-alone links.
+- The shared card style: ruled mono header, Fraunces title, body, ruled footer.
+- Styled titles on posts, cards and figures. List rows stay in dense Iosevka
+  Aile, and page names stay solid: Fraunces lists and halftone page titles were
+  both tried and dropped.
+- Fewer distractions around the text, and posts that are easy to follow.

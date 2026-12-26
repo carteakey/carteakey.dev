@@ -192,6 +192,11 @@ Guardrails and cleanup from the 2026-09-30 repo review. Open follow-ups stay at 
 - [x] `/watching` - Letterboxd-synced film diary with ratings, poster thumbnails, and recent entries on `/now`. (2026-06-25)
 
 ## Parked ideas
+- [ ] **Fewer distractions on posts** (parked 2026-12-25, a possible path, not approved). On the Qwen4 post the article starts about 1,100px down on desktop. Options:
+  - Keep the "AI Assisted" badge at the top and move the full explanation to the end.
+  - Show the primary tag once, end the breadcrumb at the section, and move "Copy as Markdown" to the end.
+  - Drop the sidebar comments box and take the panel off the outline.
+  - Writing rule: open with what I did and the one number that matters, then let the chart or table carry the rest.
 - [x] **`enabled` flags for curated data, site-wide** (2026-10-17, done in 2.8.2)
 - [#168](https://github.com/carteakey/carteakey.dev/issues/168) Move heavy existing images (photography, GIFs, big screenshots) to Cloudflare R2 (`img.carteakey.dev`)
 - [#170](https://github.com/carteakey/carteakey.dev/issues/170) **Zero-import ImgCart feed transition** (`site-*` tags via `AssetCache`)
