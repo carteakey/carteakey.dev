@@ -52,7 +52,7 @@ ogLocale: en_CA
       <a href="/projects/" class="home-panel-link">All projects →</a>
     </div>
     {# Compact 1-row 6-card strip on the homepage; expanded cards live on /now/#now-shipping and /projects/. #}
-    <ul class="home-shipping-list grid gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 mb-5">
+    <ul class="home-shipping-list grid gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
       {% for project in projects.current | enabled %}{% if project.home %}
         {% set projectHref = project.url or project.github %}
         {% set isExternalHref = projectHref and projectHref.startsWith('http') %}
@@ -101,9 +101,9 @@ ogLocale: en_CA
     <div class="home-panel-head">
       <h2 id="home-start-title" class="home-panel-kicker">Start here</h2>
     </div>
-    <ul class="home-start-list">
+    <ul class="home-start-list home-start-shelf">
       {% asyncEach entry in startHere | enabled %}
-        <li class="feed-card surface surface-compact rounded-sm feed-card-full">
+        <li>
           <a href="{{ entry.url | url }}" class="home-start-link group">
             <span class="min-w-0">
               <span class="home-start-title title-hover">{{ entry.title }}</span>
@@ -125,7 +125,6 @@ ogLocale: en_CA
       <div
         class="home-feed-grid grid gap-3 md:grid-cols-2 lg:grid-cols-3 items-start feed-masonry"
         data-feed-masonry
-        style="--feed-row-height: 16px;"
       >
         {% for item in collections.feed | latestPublished({ exclude: ['quotation'], skip: startUrls }) | head(9) %}
           {{ feedCard(item, {
@@ -204,7 +203,7 @@ ogLocale: en_CA
       deleteSpeed: 28,
       nextStringDelay: [1350, 450],
       loop: true,
-      cursorChar: '▌',
+      cursorChar: '',
       waitUntilVisible: true
     }).go();
   })();

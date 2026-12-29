@@ -57,9 +57,6 @@
     "src/guestbook.njk": {
       "pill-or-circle": 1,
       "utility-text-stack": 3,
-      "inline-style": 2
-    },
-    "src/index.njk": {
       "inline-style": 1
     },
     "src/now-archive.njk": {
@@ -140,11 +137,8 @@
     "src/posts/meta/2026-04-30-wikibones.md": {
       "updated-without-changelog": 1
     },
-    "src/projects.njk": {
-      "inline-style": 1
-    },
     "src/quotes.njk": {
-      "inline-style": 2
+      "inline-style": 1
     },
     "src/search.njk": {
       "pill-or-circle": 1,

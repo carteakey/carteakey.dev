@@ -12,20 +12,21 @@
         const getMetrics = () => {
           const styles = window.getComputedStyle(grid);
           const rowGap = parseFloat(styles.getPropertyValue('row-gap')) || 0;
-          const base = parseFloat(styles.getPropertyValue('--feed-row-height')) || 16;
-          return { rowGap, base };
+          const colGap = parseFloat(styles.getPropertyValue('column-gap')) || 0;
+          const base = parseFloat(styles.getPropertyValue('--feed-row-height')) || 2;
+          return { rowGap, gap: rowGap || colGap, base };
         };
 
         const setRowSpan = (card) => {
-          const { rowGap, base } = getMetrics();
-          const total = card.getBoundingClientRect().height + rowGap;
+          const { rowGap, gap, base } = getMetrics();
+          const total = card.getBoundingClientRect().height + gap;
           const span = Math.max(1, Math.ceil(total / (base + rowGap)));
           card.style.gridRowEnd = `span ${span}`;
         };
 
         const applyLayout = () => {
-          grid.querySelectorAll('.feed-card').forEach(setRowSpan);
           grid.setAttribute('data-masonry-ready', '');
+          grid.querySelectorAll('.feed-card').forEach(setRowSpan);
         };
 
         const layout = () => {
@@ -56,7 +57,7 @@
         });
 
         if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(layout);
+          document.fonts.ready.then(applyLayout);
         }
 
         window.addEventListener('resize', layout, { passive: true });

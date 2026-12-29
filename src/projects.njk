@@ -115,7 +115,6 @@ collectionArchetype: wall
       x-show="view === 'grid'" x-cloak
       class="projects-collection projects-collection-grid feed-masonry not-prose"
       data-feed-masonry
-      style="--feed-row-height: 16px;"
     >
       {% for project in projects.projects | enabled %}
         {% set projectHref = project.url or project.github %}

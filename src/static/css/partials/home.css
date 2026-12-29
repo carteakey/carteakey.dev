@@ -3,7 +3,7 @@
   .home-index-shell {
     display: flex;
     flex-direction: column;
-    gap: 1.45rem;
+    gap: 1.65rem;
   }
 
   .home-intro-grid {
@@ -92,15 +92,15 @@
      now the same typeface and should read as one consistent voice. */
   .home-title-lead {
     font-family: "Press Start 2P", var(--font-monument);
-    font-size: 1.5rem;
+    font-size: 1.45rem;
     letter-spacing: 0;
-    margin-right: 0.4rem;
+    margin-right: 0.25rem;
   }
 
   @media (min-width: 768px) {
     .home-title-lead {
-      font-size: 2.3rem;
-      margin-right: 0.65rem;
+      font-size: 2.2rem;
+      margin-right: 0.35rem;
     }
   }
 
@@ -111,7 +111,7 @@
      enough since it's this one glyph specifically, not general spacing. */
   .home-title-comma {
     display: inline-block;
-    margin-right: -0.85em;
+    margin-right: -0.95em;
   }
 
   .home-title-accent {
@@ -120,7 +120,6 @@
     font-family: "Press Start 2P", var(--font-monument);
     font-size: 1.45rem;
     letter-spacing: 0;
-    vertical-align: -0.05em;
     animation: kartikey-glitch-loop 3s steps(7, jump-end) infinite;
   }
 
@@ -313,6 +312,51 @@
     }
   }
 
+  /* Homepage Start here shelf: open 3-column index with hairline dividers
+     so it breaks up the boxed Now shipping strip above and the boxed feed
+     masonry below instead of stacking three walls of rectangular cards. */
+  .home-start-shelf {
+    gap: 0;
+  }
+
+  .home-start-shelf > li {
+    padding: 0.65rem 0;
+    border-top: 1px solid rgb(229 223 211 / 0.9);
+  }
+
+  .home-start-shelf > li:first-child {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+
+  .dark .home-start-shelf > li {
+    border-color: rgb(39 39 42 / 0.9);
+  }
+
+  @media (min-width: 768px) {
+    .home-start-shelf {
+      gap: 0;
+    }
+
+    .home-start-shelf > li {
+      border-top: 0;
+      padding: 0.25rem 1rem 0.25rem 0;
+    }
+
+    .home-start-shelf > li + li {
+      padding-left: 1rem;
+      border-left: 1px solid rgb(214 207 193 / 0.95);
+    }
+
+    .home-start-shelf > li:last-child {
+      padding-right: 0;
+    }
+
+    .dark .home-start-shelf > li + li {
+      border-left-color: rgb(63 63 70 / 0.95);
+    }
+  }
+
   .home-start-link {
     display: flex;
     align-items: flex-start;
@@ -407,15 +451,17 @@
     text-decoration-thickness: 2px;
   }
 
-  /* Brief note cards on the homepage: one line of text and a strip of the first image. */
+  /* Brief note cards on the homepage: summary plus the note's first image,
+     kept uncropped for wide screenshots and capped cleanly for tall ones. */
   .feed-card-strip {
-    height: 7rem;
+    max-height: 12rem;
     overflow: hidden;
   }
 
   .feed-card-strip :is(picture, img) {
     display: block;
     width: 100%;
+    height: auto;
   }
 
   .home-quote-panel {
@@ -599,4 +645,19 @@
   .home-recent-panel.animate-enter {
     animation-name: enterFade;
   }
+}
+
+/* Unlayered so it beats TypeIt's dynamically injected unlayered .ti-cursor rule
+   (width: 0; transform: translateX(-.125em)). Press Start 2P has no U+258C block
+   glyph, so a text cursor falls back to a system font with mismatched baseline
+   metrics; draw a 7/8-em pixel block aligned directly to Press Start 2P's cap
+   height and baseline instead. */
+.home-typing-line .home-typed-topic .ti-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.875em;
+  margin-left: 0.14em;
+  vertical-align: baseline;
+  background-color: var(--accent-color);
+  transform: none;
 }

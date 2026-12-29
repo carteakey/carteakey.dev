@@ -65,13 +65,8 @@ collectionArchetype: ledger
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       {% for host in uses.homelab.hosts | enabled %}
         <article class="surface-flat p-4">
-          <div class="flex items-center justify-between gap-1">
-            <p class="editorial-title-sm"><span aria-hidden="true">{{ host.emoji }}</span> {% if host.device %}<a class="device-link" href="/devices/{{ host.device }}/">{{ host.name }}</a>{% else %}{{ host.name }}{% endif %}</p>
-            {% if host.station %}
-              <span class="meta-line">{{ host.station }}</span>
-            {% endif %}
-          </div>
-          <p class="mt-2 meta-line">{{ host.role }}</p>
+          <p class="editorial-title-sm whitespace-nowrap"><span aria-hidden="true">{{ host.emoji }}</span> {% if host.device %}<a class="device-link" href="/devices/{{ host.device }}/">{{ host.name }}</a>{% else %}{{ host.name }}{% endif %}</p>
+          <p class="mt-1.5 meta-line">{% if host.station %}{{ host.station }} · {% endif %}{{ host.role }}</p>
           <p class="mt-2 editorial-support-compact">{{ host.description }}</p>
         </article>
       {% endfor %}

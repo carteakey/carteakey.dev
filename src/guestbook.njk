@@ -17,7 +17,7 @@ collectionArchetype: wall
   {# ── Sticky-notes wall ── #}
   {% if guestbook.entries | length %}
   <section class="not-prose">
-    <div class="sticky-wall feed-masonry" data-feed-masonry style="--feed-row-height: 8px;">
+    <div class="sticky-wall feed-masonry" data-feed-masonry>
       {% for entry in guestbook.entries %}
         {% set colors = {
           "yellow": { "bg": "#fef9c3", "border": "#fde047", "dark_bg": "#854d0e20", "dark_border": "#a16207" },

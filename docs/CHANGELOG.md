@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.6] - 2026-12-29
+### Changed
+- Homepage `Start here` now renders as a borderless 3-column hairline-divided shelf (`.home-start-shelf`), breaking up the consecutive boxed grids between `Now shipping` and `From the workbench`.
+- Documented baseline alignment, CSS pixel cursor, masonry gutter, whole-image preview, flush-left stream figure, and sibling card-header rules in `docs/DESIGN_LANGUAGE.md`.
+
+### Fixed
+- Aligned `Hi, I’m` and `Kartikey.` on the same Press Start 2P size and baseline, tightened the comma spacing, and replaced the fallback-font `▌` typing cursor with an unlayered CSS pixel block matched to Press Start 2P's 7/8-em cap grid.
+- Made masonry vertical gutters uniform across `/`, `/feed/`, `/quotes/`, `/projects/`, and `/guestbook/` (`2px` rows, `row-gap: 0`, `align-items: start` in `@layer utilities`, synchronous `document.fonts.ready` relayout), removing 4 inline `--feed-row-height` overrides and lowering `utils/design-baseline.json` to 464.
+- Kept brief homepage note image strips uncropped for wide screenshots (`max-height: 12rem; height: auto`), aligned figures and captions flush-left inside `.feed-card-stream` (`/notes/`, `/feed/`), matched `Self-hosted` label casing on `/now/`, kept `/uses/` 5-column homelab host titles on one line, and tightened editorial drop-cap padding.
+
 ## [2.29.5] - 2026-12-29
 ### Added
 - Published "How Much API Usage Do You Get From a $20 AI Subscription?", comparing Tokemon subscription multipliers against API list prices.

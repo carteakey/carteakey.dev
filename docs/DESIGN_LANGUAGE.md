@@ -474,12 +474,49 @@ never actually checked in the other:
 
 ### Pixel-accent typography
 
-Press Start 2P (a literal pixel/arcade font) is reserved for single
-**accent words** inline within otherwise-normal type - the "Kartikey."
-span in the H1, the typed rotating topic word - never a full sentence or
-headline. Tried it on the whole H1 first: too much, read as a costume
-rather than an accent. Scoped to one word at roughly half the
-surrounding text's size, it works as a stamp/label moment instead.
+Press Start 2P (a literal pixel/arcade font) is reserved for the homepage
+signature ("Hi, I'm Kartikey." and the typed rotating topic line) and small
+post eyebrow stamps - never body prose or long headings. When adjacent
+spans share Press Start 2P, keep their `font-size` identical and sit them
+on the same `baseline` (drop old optical offsets like `vertical-align: -0.05em`
+once a serif/pixel split converges to one font). Because Press Start 2P
+lacks Unicode block glyphs like `▌` (`U+258C`), never render a typing cursor
+as a text character that falls back to a system font; draw the cursor as a
+CSS block sized to the font's 7/8-em cap grid (`height: 0.875em; vertical-align: baseline`)
+in an unlayered rule so it beats TypeIt's injected `width: 0`.
+
+### Alignment, Rhythm, and Visual Polish
+
+Lessons distilled from homepage and site-wide visual audits - treat these
+as standing layout craft across every page:
+
+- **Break up consecutive boxed bands.** Do not stack three consecutive
+  hairline-bordered `.surface` grids (e.g. a 6-card tool strip directly above
+  a 3-card shelf directly above a 3-column boxed feed). Alternate boxed grids
+  with open hairline-divided shelves (`.home-start-shelf`) or flat lists so
+  curated entry points separate visually from chronological feeds.
+- **Fine-grained masonry gutters.** Every `[data-feed-masonry]` wall uses
+  `2px` auto-rows with `row-gap: 0` and `align-items: start` in `@layer utilities`
+  (so `row-gap: 0` beats Tailwind `.gap-*` utilities), reserving `column-gap`
+  inside each card's span and re-laying out synchronously on `document.fonts.ready`.
+  Do not add inline `style="--feed-row-height: 16px"` overrides - coarse row
+  quanta create uneven vertical gaps across columns.
+- **Whole-image previews and flush-left streams.** Never crop screenshots or
+  charts mid-subject with a fixed small `height` (like `height: 7rem`); cap
+  previews with `max-height` and `height: auto`. Inside left-aligned timeline
+  streams (`.feed-card-stream`), keep `figure` and `picture` flush-left
+  (`margin-inline: 0; text-align: left`) instead of inheriting centered
+  article figure margins.
+- **Uniform sibling metadata and level multi-column headers.** Sibling cards
+  in a strip must share label casing and typography (for example, uppercase
+  mono on every `Now shipping` card, including non-linked `Self-hosted`
+  entries). In narrow multi-column cards (like the 5-column `/uses/` homelab
+  grid), keep the title on its own non-wrapping line and move secondary
+  location/station labels onto the `.meta-line` row below so headers stay
+  aligned across the row.
+- **Snug editorial drop caps.** Float `.ed-prose` drop caps tight to line 1
+  and the opening word (`line-height: 0.82; padding: 0.14rem 0.35rem 0 0`)
+  rather than leaving a wide gap beside the first letter.
 
 ## Anti-Patterns
 
@@ -547,6 +584,8 @@ Use this when reviewing a page after changes:
 - Did any `text-sm text-gray-500` style utility stack sneak back into core content?
 - Does the page clearly belong to an index, wall, shelf, or ledger archetype?
 - If it offers multiple views, do they serve distinct reading tasks and use the shared controls?
+- Do adjacent type spans and pixel cursors share a clean baseline without fallback-font drift?
+- Are masonry gutters uniform, stream figures flush-left, preview images uncropped, and sibling card labels consistent in casing and header height?
 
 ## Enforcement
 

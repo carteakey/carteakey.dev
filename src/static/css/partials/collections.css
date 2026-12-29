@@ -8,13 +8,35 @@ figure.gallery-figure {
   max-width: none;
 }
 
-@layer components {
+/* Timeline streams are left-aligned: keep figures, pictures, and captions flush
+   with the prose column instead of inheriting the unlayered centered figure
+   rule from base.css. */
+.feed-card-stream .site-content figure {
+  margin-inline: 0;
+  text-align: left;
+}
+
+.feed-card-stream .site-content picture,
+.feed-card-stream .site-content figcaption {
+  text-align: left;
+}
+
+.feed-card-stream .site-content picture img {
+  margin-inline: 0;
+}
+
+@layer utilities {
   @media (min-width: 768px) {
     .feed-masonry[data-masonry-ready] {
-      grid-auto-rows: var(--feed-row-height, 16px);
+      grid-auto-rows: var(--feed-row-height, 2px);
+      row-gap: 0;
+      align-items: start;
       grid-auto-flow: dense;
     }
   }
+}
+
+@layer components {
 
   .feed-card {
     break-inside: avoid;
