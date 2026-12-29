@@ -322,7 +322,7 @@ When I say I run several engines, I don't mean several big engines on the GPU at
 
 | Model | Role | Engine |
 | --- | --- | --- |
-| [Qwen4-35B-A3B](/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/) | Daily driver, loaded at startup | Strata (engine 0.1.89) |
+| [Qwen4-35B-A3B](/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/) | Daily driver, loaded at startup | Strata (engine 0.1.97) |
 | [Qwen3.8-Flash-Next](/blog/local-inference/strata-on-an-rtx-4070/) | Hardest one-shot reasoning | Strata 0.1.66 from my lean PolyStrata cut |
 | [Gemma 4 26B QAT](/blog/local-inference/gemma-4-26b-qat-mtp/) | Reading images, fast general chat | Mainline `llama-server` |
 | [Inkling 2 Mini](/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/) | Prose, second opinions | PolyStrata (`strata-poly`) |

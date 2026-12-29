@@ -4,7 +4,7 @@ description: "Qwen4-35B-A3B at 230 tok/s sampled (240.5 greedy) on 12 GB VRAM wi
 image: /img/blog-sketches/unique/running-qwen4-35b-a3b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU beside an NVMe SSD and an analog speedometer"
 date: 2026-12-04
-updated: 2026-12-23
+updated: 2026-12-29
 giscusTerm: "/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/"
 authored_by: ai-assisted
 tags:
@@ -12,8 +12,10 @@ tags:
   - Self-Host
 ---
 
-{% update "2026-12-23", "December 23 update: now on Strata 0.1.89, about 6% faster at reading prompts" %}
-I moved this setup to Strata 0.1.89. Long prompts read about 6% faster (roughly 3,700 tok/s, up from 3,500) and quality is unchanged. Writing is level or slightly faster: my best greedy runs were 249 tok/s on the new engine and 243 on the old one. It also runs on the engine's own defaults, so the switches in [the 0.1.81 section](#strata-0-1-81-655-mib-back-and-zero-quality-loss) aren't needed anymore.
+{% update "2026-12-29", "December 29 update: now on Strata 0.1.97, 10 to 16% faster at reading long prompts" %}
+I moved this setup to Strata 0.1.97. Long prompts now read 10 to 16% faster (about 4,000 to 4,200 tok/s), and writing speed and quality are unchanged. It also includes the fix for a crash I hit on a long prompt with 0.1.89. It runs on the engine's own defaults, so the switches in [the 0.1.81 section](#strata-0-1-81-655-mib-back-and-zero-quality-loss) aren't needed anymore.
+
+I tried Unsloth's new UD-IQ3_XXS too, but it wrote about 10% slower on my 12 GB card with no clear accuracy gain, so I'm staying on GSQ-RCO.
 {% endupdate %}
 
 Alibaba shipped **Qwen4-35B-A3B** today, and it's essentially Qwen3.8-Flash-Next shrunk down to 35B total parameters (~3.8B active per token) with native vision, MTP, and a 20 GB n-gram table.
@@ -269,12 +271,13 @@ Zero quality loss - if anything, the Tier-1 build landed slightly closer to llam
 
 ## How it's wired now
 
-My pinned (`ttl: 0`) `qwen4-35b-a3b` entry in `llama-swap` now runs GSQ-RCO-IQ3_XXS with Q8_0 PLE and DFlash 2 on Strata 0.1.89 at 256k elastic `k8v4` context, with no env switches and no `--pcie-frac`. The 4-bit UD-Q4_K_XL config (`qwen4-35b-a3b-q4`) stays on 0.1.81 with the Tier-1 env block until I've checked its quality on the new engine. One catch: right after switching from the 4-bit model, both engines write about 25% slower and only partly recover on the next run. I don't know why yet. Since Qwen4 supports `reasoning_effort` per request, the `home-assistant` alias still flips thinking off (0.7 / 0.8 / 20, presence penalty 1.5) for instant smart-home commands, while coding and `pi` sessions stay on `high` or `xhigh` with zero model reload.
+My pinned (`ttl: 0`) `qwen4-35b-a3b` entry in `llama-swap` now runs GSQ-RCO-IQ3_XXS with Q8_0 PLE and DFlash 2 on Strata 0.1.97 at 256k elastic `k8v4` context, with no env switches and no `--pcie-frac`. It has read pictures since December 25, with the image part running on the CPU. I've removed the 4-bit UD-Q4_K_XL config. Since Qwen4 supports `reasoning_effort` per request, the `home-assistant` alias still flips thinking off (0.7 / 0.8 / 20, presence penalty 1.5) for instant smart-home commands, while coding and `pi` sessions stay on `high` or `xhigh` with zero model reload.
 
 ## Changelog
 
 | Date | Note |
 | --- | --- |
+| 2026-12-29 | Moved `qwen4-35b-a3b` to Strata 0.1.97 / Control 0.1.97: 10 to 16% faster prefill, decode level, next-token accuracy 67.6% (67.5% to 67.9% on 0.1.89). Tested Unsloth `UD-IQ3_XXS` and skipped it. Removed the `qwen4-35b-a3b-q4` config from the setup section, and noted picture support |
 | 2026-12-23 | Moved `qwen4-35b-a3b` to Strata 0.1.89 / Control 0.1.90 on engine defaults: about 6% faster prefill, decode level or slightly faster, next-token accuracy 67.8% (67.4% to 67.9% on 0.1.81) |
 | 2026-12-15 | Upgraded `qwen4-35b-a3b` to Strata 0.1.81 / Control 0.1.82 with opt-in 0-ULP Tier-1 switches (+655 MiB VRAM / 6,776 expert slots, +9.9% greedy / +6.2% sampled at 240.5 / 229.8 tok/s, 95.28% top-1 and 67.91% next-token acc on the 4,088-position gate), documented why scalar K-quants, BF16 PLE, `STRATA_NV8211=1`, and `STRATA_PCIE_FAST_LINK=1` were skipped |
 | 2026-12-11 | Updated top progression chart and `benchmarks.yaml`, added GSQ-RCO IQ3_XXS + DFlash 2 A/B results (`218.2` tok/s sampled, `240.0` greedy on Strata 0.1.77 `k8v4` vs `260.6` / `271.3` on `qwen4_fast`), teacher-forced quality check, and promoted `qwen4-35b-a3b` with `qwen4-35b-a3b-q4` fallback |
