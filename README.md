@@ -1,6 +1,7 @@
 # carteakey.dev
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/08c07e6f-a368-433c-908f-be5c7b37c60e/deploy-status)](https://app.netlify.com/sites/starlit-brigadeiros-b87f35/deploys)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
 
 My personal website, blog, and digital workbench. A home for technical notes, local AI benchmarks, hardware setups, half-built tools, and thoughts worth saving.
 
@@ -55,6 +56,10 @@ pnpm run check
 # Production build
 pnpm run build
 ```
+
+## License
+
+Original code, prose, benchmarks, and assets in this repository are licensed under [MITNC-1.1](./LICENSE) (`LicenseRef-MITNC-1.1`). Vendored third-party skills, fonts, and attributed assets retain their own licenses under `.agents/skills/`, `src/static/fonts/`, and `config/licenses/`.
 
 ## Credits
 
