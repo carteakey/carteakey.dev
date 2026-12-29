@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.5] - 2026-12-29
+### Added
+- Published "How Much API Usage Do You Get From a $20 AI Subscription?", comparing Tokemon subscription multipliers against API list prices.
+
 ## [2.29.4] - 2026-12-29
 ### Added
 - Published "I Thought I Hit 100k Views, Then I Filtered Out Localhost", auditing GA4 localhost inflation against Cloudflare edge logs.

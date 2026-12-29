@@ -5,10 +5,8 @@ date: 2026-12-24
 tags:
   - AI
   - Agents
-hidden: true
-draft: true
 authored_by: ai-assisted
-giscusTerm: "/posts/ai-subscription-api-forensics/"
+giscusTerm: "/blog/agents/ai-subscription-api-forensics/"
 image: "/img/blog-sketches/unique/ai-subscription-api-forensics-stamp-trim.png"
 imageAlt: "Monochrome ink sketch of a desk balance scale weighing four subscription receipt tickets against a stack of punched token cards and an analog dial meter, with a magnifying glass beside the base."
 sources:
@@ -93,7 +91,7 @@ The model provider sets the API price as well. They can quote a supremely high o
 | Gemini 4 Neon | $3 | $0.15 | $15 |
 | Gemini 4 Hydrogen | $1.50 | $0.075 | $7.50 |
 
-Astra belongs next to Fable, and Sol next to Opus (even though Opus is much better). Astra and Fable cost the same for input and output, though Fable's cached input is half the price ($0.20 vs $0.40) — and most of my usage is cached. Sol is half the price of Opus, so the same amount of work on Sol shows up as fewer API dollars, and OpenAI's multiplier looks smaller. Priors has ChatGPT Plus at 23x on Astra but only 9x on Sol.
+Astra belongs next to Fable, and Sol next to Opus (even though Opus is much better). Astra and Fable cost the same for input and output, though Fable's cached input is half the price ($0.20 vs $0.40) - and most of my usage is cached. Sol is half the price of Opus, so the same amount of work on Sol shows up as fewer API dollars, and OpenAI's multiplier looks smaller. Priors has ChatGPT Plus at 23x on Astra but only 9x on Sol.
 
 That means my 122x against 24x isn't a like-for-like comparison, because it's Opus against Astra. Fable isn't even included in Claude Pro, it runs on paid usage credits, while Plus does give you Astra.
 
