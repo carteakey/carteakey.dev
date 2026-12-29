@@ -45,20 +45,6 @@ Filtering to `carteakey.dev` and `www.carteakey.dev` cuts the raw total by about
 
 The non-production views peak in **December 2022** (2,622 views during the Eleventy migration), with a second wave in late 2025 and early 2026.
 
-{% chart {
-  type: "bars",
-  data: ga4Audit.monthly_dev,
-  x: "month",
-  y: "views",
-  highlight: "max",
-  xTicks: 6,
-  kicker: "GA4 · non-production hostnames (localhost, LAN, previews)",
-  title: "Sixteen percent of raw views came from dev and preview hosts",
-  source: "GA4 Data API · raw minus production hostnames",
-  n: 16106,
-  range: "Oct 2022 – Dec 2026"
-} %}
-
 ## Production engagement by country
 
 Even on the production hostnames alone, the traffic is messy. Canada still accounts for **8,636 views** (about 10% of the production total), averaging 256 seconds a session - and some of those are almost certainly me checking the live site.
@@ -73,7 +59,7 @@ Even on the production hostnames alone, the traffic is messy. Canada still accou
 | Germany | 2,415 | 3,470 | 37.6% | 196s |
 | Canada | 1,232 | 2,554 | 51.5% | 256s |
 
-Singapore and China look heavily automated on duration and engagement, while the Netherlands complicates the picture with 52.5% engaged sessions at only 49.9 seconds average duration. By channel on production hosts, Organic Search (50.8% engaged, 195s avg) and Organic Social (38.2%, 180s) look much more like human reading than Direct (22.5%, 68s). AI Assistant referrals are small so far (259 sessions) but read like real visits (37.5% engaged, 157s avg).
+Singapore and China look heavily automated on duration and engagement, while the Netherlands is harder to read (high engagement, under a minute a session). By channel, Organic Search and Organic Social look far more like human reading than Direct (22.5% engaged, 68s avg), and the small trickle of AI Assistant referrals (259 sessions, 37.5% engaged) behaves like real visits too.
 
 ## Top posts (combining moved URLs)
 
@@ -98,8 +84,6 @@ Earlier posts shifted directories over time, so splitting by exact URL undercoun
 
 GA4 only sees visitors who run JavaScript and don't block Google. On a site about Linux, homelabs, and local LLMs, plenty of real readers block `gtag.js`. So I pulled Cloudflare's edge logs (`cf sql`) for the 19-day window it retains (Dec 6 – Dec 24, 2026) and compared them to GA4 production views.
 
-Two caveats on the window: Dec 24 is a partial day, and GA4 groups days in Pacific time while Cloudflare's `toStartOfDay` uses UTC.
-
 | Metric (Dec 6 – Dec 24, 2026) | Total | Per day | vs GA4 prod |
 | --- | ---: | ---: | ---: |
 | GA4 production views | 3,793 | 200 | 1.0x |
@@ -107,7 +91,7 @@ Two caveats on the window: Dec 24 is a partial day, and GA4 groups days in Pacif
 | Cloudflare HTTP 200 trailing-slash paths (all UAs) | 104,508 | 5,500 | 27.6x |
 | Cloudflare total edge requests (incl. assets) | 674,440 | 35,497 | 177.8x |
 
-Only part of that 27.6x gap is proven: verified bots account for about **24%** of those trailing-slash `200` hits (link previews, search crawlers, AI fetchers). The rest carry ordinary browser User-Agents in roughly even desktop splits (Linux Chrome 16,336, Windows Chrome 15,999, macOS Chrome 15,063) - some mix of unverified scrapers, automated browsers, and real readers blocking GA4. I can't separate those cleanly from the edge logs alone.
+Only part of that 27.6x gap is proven: verified bots account for about **24%** of those trailing-slash `200` hits (link previews, search crawlers, AI fetchers). The rest carry ordinary browser User-Agents in roughly even splits across Linux, Windows, and macOS Chrome - some mix of unverified scrapers, automated browsers, and real readers blocking GA4. I can't separate those cleanly from the edge logs alone.
 
 {% chart {
   type: "multiples",
@@ -123,7 +107,7 @@ Only part of that 27.6x gap is proven: verified bots account for about **24%** o
 
 Both GA4 and Cloudflare jumped sharply on Dec 14 and Dec 15, right when the [SSD wear post](/blog/auditing-my-fleet-for-ssd-wear/) went live. They don't always move together, though: on Dec 20, Cloudflare trailing-slash hits jumped from 4,871 to 7,648 while GA4 production views dipped from 190 to 178.
 
-Across all edge requests in that window, Cloudflare tagged **66,571** as verified bots (the 9 largest categories are below; 6 smaller categories add another 315). AI Search (5,947) and AI Assistant (5,462) combined are already more than half as loud as traditional search crawlers (21,200).
+Across all edge requests in that window, Cloudflare tagged **66,571** as verified bots. AI Search and AI Assistant combined are already more than half as loud as traditional search crawlers.
 
 {% chart {
   type: "rank",

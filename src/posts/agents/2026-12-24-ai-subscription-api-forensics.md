@@ -50,8 +50,6 @@ These are ceilings. They assume you hit the weekly limit every single week, whic
   range: "Nov 16 – Dec 24, 2026"
 } %}
 
-This isn't a strictly like-for-like comparison: Claude Pro is measured on Opus while ChatGPT Plus is measured on Astra (more on the API pricing difference below).
-
 The samples are small. ChatGPT Plus is two full weekly windows and Claude is three, and those three were $332, $561 and $642. So Claude is really somewhere between 72x and 139x, and I used the middle one.
 
 [Priors](https://mypriors.com/subsidies) publishes the same kind of multiplier, and it's good to see we land so close: 26x for both Google plans, and 23x for ChatGPT Plus on GPT-6.3 Astra, which is what I was running. I didn't measure Mistral, but Priors has Vibe Pro at 21x for $14.99.
@@ -68,7 +66,7 @@ Resets used to change this a lot. In July I called [Codex the best value plan](/
 
 ## I'd rather have a fixed number
 
-All of this is only true for now. The providers can shift usage up or down without telling you, which is very sketchy. SemiAnalysis makes the same point, that labs can silently change limits whenever they want.
+All of this is only true for now. The providers can shift usage up or down without telling you, which is very sketchy.
 
 I [posted about this](https://x.com/_carteakey/status/2118485532003168733) in November:
 
@@ -97,7 +95,7 @@ That means my 122x against 24x isn't a like-for-like comparison, because it's Op
 
 Caching matters more than any of these. Over 30 days I used 16.33 billion tokens, worth about $5,530 at API prices. Without cache discounts it would have been about $50,000. If your work doesn't reuse context the way coding agents do, you'll get different numbers.
 
-The better measure would be tasks per plan, but that's really hard to measure. A dollar of Opus and a dollar of Neon don't get the same amount of work done. API value is one dimension, and it feels like a good starting point.
+The better measure would be tasks per plan, but that's really hard to measure. A dollar of Opus and a dollar of Neon don't get the same amount of work done.
 
 ## Why I still pay for these
 
