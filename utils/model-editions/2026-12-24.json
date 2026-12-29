@@ -1,0 +1,24 @@
+[
+  {
+    "id": "nemochonk-95b-a7b-iq3s-vision",
+    "post": "nemochonk-95b-on-an-rtx-4070",
+    "model": "NemoChonk 95B",
+    "edition": "2026-12-24",
+    "tps": 74.7,
+    "context": "128K",
+    "quant": "GSQ-RCO IQ3_S (3.25 bpw) + Vision pack",
+    "kv": "q8_0",
+    "draft": "DMTP-5",
+    "engine": "strata-ncx",
+    "vram": 11.5,
+    "ram": 39.2,
+    "prefill": 1565,
+    "pp8k": false,
+    "benchmark": "https://github.com/carteakey/l3ms/blob/a22939789c3909864f9d11862249307aad210d1b/logs/results/nemochonk-iq3s-vision-20261224/README.md",
+    "settings": "https://github.com/carteakey/l3ms/blob/a22939789c3909864f9d11862249307aad210d1b/docs/generated-models.js#L904",
+    "highlight": [
+      "IMAGE ENCODE",
+      "2.0 s"
+    ]
+  }
+]

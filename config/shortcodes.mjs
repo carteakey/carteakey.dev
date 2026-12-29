@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { load } from "js-yaml";
 import { chart } from "../utils/charts.mjs";
-import { wrapCard } from "../utils/wrap-cards.mjs";
+import { modelPrint, wrapCard } from "../utils/wrap-cards.mjs";
 import { escapeHtml } from "./text.mjs";
 
 import { renderVibeCat } from "./vibe-cat.mjs";
@@ -21,6 +21,7 @@ import { renderVibeCat } from "./vibe-cat.mjs";
 // The Markdown library is passed in so the paired shortcodes render their
 // inner Markdown with the same settings as templates.
 export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
+  eleventyConfig.addShortcode("modelPrint", modelPrint);
   const normalizeCalloutKind = (kind) => {
     const normalized = String(kind || "note")
       .trim()

@@ -863,3 +863,47 @@ figure.gallery-figure {
   .feed-clamp:has(img) ul,
   .feed-clamp:has(img) ol { display: none; }
 }
+
+/* Dated prints keep their paper, cobalt or night palette in both themes. */
+.model-wall, .model-edition {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+  margin-block: 1.5rem;
+  align-items: start;
+}
+figure.model-print {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+.model-print > a { display: block; }
+.model-print img.wrap-card { width: 100%; height: auto; margin: 0; }
+.model-print figcaption, .model-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-style: normal;
+}
+.model-print figcaption, .folder-hub .model-links { justify-content: space-between; }
+.model-print figcaption a, .model-links a { color: var(--accent-color); }
+.model-edition section { min-width: 0; }
+.model-spec {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem 1rem;
+  margin-block: 1.5rem;
+}
+.model-spec dt, .model-inset summary { font-family: var(--font-mono); }
+.model-spec dd { overflow-wrap: anywhere; margin: 0; }
+.model-inset { margin-bottom: 1.5rem; }
+.model-inset summary { cursor: pointer; color: var(--accent-color); font-size: 0.875rem; }
+.model-inset[open] summary { margin-bottom: 1rem; }
+@media (max-width: 700px) {
+  .model-wall, .model-edition { grid-template-columns: minmax(0, 1fr); }
+}

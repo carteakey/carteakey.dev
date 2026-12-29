@@ -1,0 +1,33 @@
+---
+layout: layouts/base.njk
+title: Model Cards
+description: Dated speed tests and serving profiles for local models on one RTX 4070 with 12 GB of VRAM.
+permalink: /models/
+collectionArchetype: wall
+---
+{% from "components/model-card.njk" import printCard %}
+{% include "components/breadcrumbs.njk" %}
+{% set pageEyebrow = "Local inference / RTX 4070" %}
+{% set pageTitle = title %}
+{% set activeCards = modelCards | rejectattr("archive") | list %}
+{% set olderCards = modelCards | selectattr("archive") | list %}
+{% set itemCount = activeCards.length %}
+{% set itemLabel = "cards" %}
+{% set pageDescription = "One 12 GB GPU, an i5-12600K and 64 GB of RAM. Each card captures one setup. Prompts and sampling vary, so the speeds are a rough comparison." %}
+{% set pageActions = [
+  { label: "Inference guides →", href: "/blog/local-inference/", accent: true },
+  { label: "Current settings on L3MS ↗", href: "https://l3ms.carteakey.dev/", external: true }
+] %}
+{% include "components/page-header.njk" %}
+<div class="model-wall not-prose">
+  {% for card in activeCards %}{{ printCard(card) }}{% endfor %}
+</div>
+{% if olderCards.length %}
+<section class="not-prose">
+  <h2 class="home-panel-kicker">Previous editions</h2>
+  {% for card in olderCards %}
+    <p><a class="accent-link" href="{{ card.path }}">{{ card.model }} · {{ card.edition }} · {{ card.tps }} tok/s →</a></p>
+  {% endfor %}
+</section>
+{% endif %}
+<script defer src="/static/js/model-download.js?v={{ versions.version }}"></script>

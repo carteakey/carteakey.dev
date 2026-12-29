@@ -1,0 +1,138 @@
+[
+  {
+    "id": "qwen4-35b-a3b",
+    "post": "running-qwen4-35b-a3b-on-an-rtx-4070",
+    "model": "Qwen4-35B-A3B",
+    "edition": "2026-12-29",
+    "tps": 241.9,
+    "context": "256K",
+    "quant": "ISTA-DASLab GSQ-RCO-IQ3_XXS + Q8_0 PLE",
+    "kv": "k8v4",
+    "draft": "dflash2",
+    "engine": "strata-q4-next",
+    "vram": 11,
+    "ram": 21,
+    "prefill": 3859,
+    "pp8k": true,
+    "benchmark": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/logs/results/qwen4-strata0197-20261229/README.md",
+    "settings": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/docs/generated-models.js#L364",
+    "highlight": [
+      "PREFILL · 16K",
+      "4,237 tok/s"
+    ]
+  },
+  {
+    "id": "inkling-2-mini",
+    "post": "optimizing-inkling-2-mini-on-an-rtx-4070",
+    "model": "Inkling 2 Mini",
+    "edition": "2026-12-29",
+    "tps": 113,
+    "context": "256K",
+    "quant": "GSQ-RCO IQ3_S + DFlash 2 Q8_0 + mmproj-F16",
+    "kv": "fp8",
+    "draft": "dflash2",
+    "engine": "polystrata-4070",
+    "vram": 11.7,
+    "ram": 6.9,
+    "prefill": 2477,
+    "pp8k": true,
+    "benchmark": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/logs/results/inkling-quality-20261210/README.md",
+    "settings": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/docs/generated-models.js#L502",
+    "highlight": [
+      "RECALL PASS",
+      "20.7K tokens"
+    ],
+    "evidence": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/logs/results/inkling-adastrata-qualify-20261229/README.md"
+  },
+  {
+    "id": "gemma-4-26b-qat-mtp",
+    "post": "gemma-4-26b-qat-mtp",
+    "model": "Gemma 4 26B",
+    "edition": "2026-12-29",
+    "tps": 66.5,
+    "context": "128K",
+    "quant": "UD-Q4_K_XL (QAT)",
+    "kv": "f16",
+    "draft": "draft-mtp",
+    "engine": "llama.cpp-master",
+    "vram": 10.8,
+    "ram": 6.4,
+    "prefill": null,
+    "pp8k": false,
+    "benchmark": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/logs/results/q4-switch-20261226/README.md",
+    "settings": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/docs/generated-models.js#L1002",
+    "highlight": [
+      "DRAFT ACCEPT",
+      "60–82%"
+    ],
+    "screenshot": "5.2–5.3 s"
+  },
+  {
+    "id": "qwen38-flash-next-plat",
+    "post": "strata-on-an-rtx-4070",
+    "model": "Qwen3.8-Flash-Next",
+    "edition": "2026-12-29",
+    "tps": 76.7,
+    "context": "128K",
+    "quant": "Unsloth UD-IQ2_XS + Q8_0 PLE",
+    "kv": "k8v4",
+    "draft": "mtp",
+    "engine": "polystrata-4070",
+    "vram": 11.6,
+    "ram": 39.4,
+    "prefill": 1784,
+    "pp8k": true,
+    "benchmark": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/docs/strata-tuning-matrix.md",
+    "settings": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/docs/generated-models.js#L729",
+    "highlight": [
+      "DRAFT ACCEPT",
+      "77–90%"
+    ]
+  },
+  {
+    "id": "muse-glimmer-1.5-30b",
+    "post": "muse-glimmer-30b-on-an-rtx-4070",
+    "model": "Muse Glimmer 1.5 30B",
+    "edition": "2026-12-29",
+    "tps": 50.9,
+    "context": "64K",
+    "quant": "GSQ-RCO IQ3_XXS",
+    "kv": "q4_1",
+    "draft": "dflash2",
+    "engine": "strata-glimmer 0.1.90",
+    "vram": 11.6,
+    "ram": null,
+    "prefill": 1284,
+    "pp8k": false,
+    "benchmark": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/logs/results/muse-glimmer-kld-20261222/README.md",
+    "settings": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/docs/generated-models.js#L1198",
+    "highlight": [
+      "CODE",
+      "77.8 tok/s"
+    ]
+  },
+  {
+    "id": "nemochonk-95b-a7b-iq3s-vision",
+    "post": "nemochonk-95b-on-an-rtx-4070",
+    "model": "NemoChonk 95B",
+    "edition": "2026-12-29",
+    "tps": 78.66,
+    "context": "128K",
+    "quant": "GSQ-RCO IQ3_S (3.25 bpw) + Vision pack",
+    "kv": "q8_0",
+    "draft": "DMTP-5",
+    "engine": "strata-ncx",
+    "vram": 11.5,
+    "ram": 39.2,
+    "prefill": 1995,
+    "pp8k": false,
+    "benchmark": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/logs/results/adastrata-integration-20261229/summary.jsonl",
+    "settings": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/docs/generated-models.js#L631",
+    "highlight": [
+      "IMAGE ENCODE",
+      "2.05–2.19 s"
+    ],
+    "evidence": "https://github.com/carteakey/l3ms/blob/65fb472027db00d611b30112880ac36c086275af/logs/results/nemo-stop-gpu-20261229/README.md",
+    "ttft": "9.47"
+  }
+]

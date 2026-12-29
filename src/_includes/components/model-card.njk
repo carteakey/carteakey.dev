@@ -1,0 +1,12 @@
+{% macro printCard(card, detail=false) %}
+<figure class="model-print not-prose">
+  <a href="{{ card.art if detail else card.path }}" aria-label="{{ card.model }} · {{ card.edition }} · {{ 'Full-size SVG' if detail else 'Open model card' }}">
+    <img class="wrap-card" width="1080" height="1350" loading="lazy" src="{{ card.art }}" alt="{{ card.model }} on RTX 4070, {{ card.tps }} tokens per second, {{ card.context }} context, {{ card.quant }}">
+  </a>
+  <figcaption>
+    <a href="{{ card.guide }}">Guide ↗</a>
+    <a href="{{ card.path if not detail else card.art }}">{{ 'Full size' if detail else 'Details' }}</a>
+    <a href="{{ card.art }}" data-model-download="{{ card.id }}-{{ card.edition }}" download="{{ card.id }}-{{ card.edition }}.svg">SVG ↓</a>
+  </figcaption>
+</figure>
+{% endmacro %}

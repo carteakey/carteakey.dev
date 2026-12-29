@@ -55,6 +55,9 @@ export const getSafeContent = (item) => {
 
 // Registers the filters above plus the plain inline filters.
 export function registerFilters(eleventyConfig) {
+  eleventyConfig.addFilter("cardForPost", (cards, slug) =>
+    cards.find((card) => card.post === slug),
+  );
   eleventyConfig.addFilter("absoluteUrl", (url, base) => {
     if (!url) return base;
     try {

@@ -57,6 +57,11 @@
       label: Projects
       icon: box
       desc: Things I've built
+    - path: /models/
+      label: Model Cards
+      icon: grid
+      desc: Measured on one RTX 4070
+      footer: false
     - path: /ai/
       label: AI
       icon: cpu

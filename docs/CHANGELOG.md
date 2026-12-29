@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.30.0] - 2026-12-29
+### Added
+- Six downloadable RTX 4070 model cards at /models/, linked from the local inference guides and the series table.
+### Fixed
+- The NemoChonk row now follows the daily IQ3_S vision profile. The guide still covers native MXFP4.
+
 ## [2.29.7] - 2026-12-29
 ### Added
 - Adopted the MIT + No Capture License (MITNC-1.1) in LICENSE, package.json, and README.md.

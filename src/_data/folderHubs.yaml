@@ -29,7 +29,7 @@ local-inference:
   models:
     - model: Qwen4-35B-A3B
       l3ms: qwen4-35b-a3b
-      speed: "225"
+      speed: "242"
       context: 256K
       post: running-qwen4-35b-a3b-on-an-rtx-4070
     - model: Inkling 2 Mini
@@ -39,7 +39,7 @@ local-inference:
       post: optimizing-inkling-2-mini-on-an-rtx-4070
     - model: Gemma 4 26B
       l3ms: gemma-4-26b-qat-mtp
-      speed: "101"
+      speed: "67"
       context: 128K
       post: gemma-4-26b-qat-mtp
     - model: Qwen3.8-Flash-Next
@@ -53,8 +53,8 @@ local-inference:
       context: 64K
       post: muse-glimmer-30b-on-an-rtx-4070
     - model: NemoChonk 95B
-      l3ms: nemochonk-95b-a7b
-      speed: "49"
+      l3ms: nemochonk-95b-a7b-iq3s-vision
+      speed: "78"
       context: 128K
       post: nemochonk-95b-on-an-rtx-4070
 

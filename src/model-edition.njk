@@ -1,0 +1,47 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: modelCards
+  size: 1
+  alias: card
+permalink: "{{ card.path }}"
+eleventyComputed:
+  title: "{{ card.model }} · {{ card.edition }}"
+  description: "{{ card.model }} on an RTX 4070 with 12 GB VRAM. {{ card.tps }} tokens per second, {{ card.context }} context."
+---
+{% from "components/model-card.njk" import printCard %}
+<div class="model-edition not-prose">
+  <section>
+    <a class="accent-link" href="/models/">← All model cards</a>
+    {% set pageTitle = card.model %}
+    {% set pageEyebrow = card.edition %}
+    {% set pageDescription = description %}
+    {% include "components/page-header.njk" %}
+    <dl class="model-spec">
+      <dt>Profile</dt><dd>{{ card.id }}</dd>
+      <dt>Quant</dt><dd>{{ card.quant }}</dd>
+      <dt>Engine</dt><dd>{{ card.engine }}</dd>
+      <dt>KV cache</dt><dd>{{ card.kv }}</dd>
+      {% if card.ram %}<dt>RAM</dt><dd>{{ card.ram }} GB</dd>{% endif %}
+      {% if card.highlight %}<dt>{{ card.highlight[0] }}</dt><dd>{{ card.highlight[1] }}</dd>{% endif %}
+      {% if card.ttft %}
+        <dt>First token at 18K</dt><dd>{{ card.ttft }} s</dd>
+        <dt>Decode at 116K</dt><dd>70–73 tok/s on the earlier Strata v0.2.44 build</dd>
+      {% endif %}
+    </dl>
+    <p class="meta-text">This snapshot keeps its original measurements as the serving settings change.</p>
+    <nav class="model-links" aria-label="Model references">
+      <a href="{{ card.guide }}">Read the guide →</a>
+      <a href="{{ card.benchmark }}">Benchmark ↗</a>
+      {% if card.evidence %}<a href="{{ card.evidence }}">Additional test ↗</a>{% endif %}
+      <a href="{{ card.settings }}">L3MS settings ↗</a>
+    </nav>
+    {% for other in modelCards %}
+      {% if other.id == card.id and other.path != card.path %}
+        <a class="accent-link" href="{{ other.path }}">Edition {{ other.edition }}</a>
+      {% endif %}
+    {% endfor %}
+  </section>
+  {{ printCard(card,true) }}
+</div>
+<script defer src="/static/js/model-download.js?v={{ versions.version }}"></script>

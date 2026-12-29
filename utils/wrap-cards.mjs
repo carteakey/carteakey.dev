@@ -454,3 +454,137 @@ export function wrapCard(data, id) {
   ];
   return `<svg class="wrap-card" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(card.alt)}">${parts.join("")}</svg>`;
 }
+
+// The standalone prints carry their own fonts so PNG export works offline.
+let modelFonts;
+function modelFontCss() {
+  return (modelFonts ??= [
+    ["Fraunces", "fraunces/Fraunces-latin", "300 900"],
+    ["Ioskeley Mono", "ioskeley-mono/IoskeleyMono-Regular", 400],
+    ["Iosevka Aile", "iosevka-aile/iosevka-aile-500-normal", 500],
+    ["Press Start 2P", "press-start-2p/press-start-2p", 400],
+  ]
+    .map(([family, file, weight]) => {
+      const url = new URL(
+        "../src/static/fonts/" + file + ".woff2",
+        import.meta.url,
+      );
+      return `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(url).toString("base64")}) format("woff2")}`;
+    })
+    .join(""));
+}
+
+export function modelPrint(card) {
+  const t = TONES[card.tone],
+    d = t.dim,
+    b = t.dot,
+    k = t.ink;
+  const a = [`<rect width="${W}" height="${H}" fill="${t.bg}"/>`];
+  function put(x, y, s, size = 30, fill = k, font = MONO, anchor, ls = 0) {
+    const weight = font === SERIF ? 600 : font === SANS ? 500 : 400;
+    a.push(text(x, y, s, { fill, size, font, anchor, weight, ls }));
+  }
+  function end(y, s, size = 30, c = k, f) {
+    put(W - M, y, s, size, c, f, "end");
+  }
+  const nemo =
+    card.id === "nemochonk-95b-a7b-iq3s-vision" &&
+    card.edition === "2026-12-29";
+  const date = new Date(card.edition + "T00:00:00Z")
+    .toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+    .toUpperCase();
+  put(M, 94, "L3MS", 29, b, PIXEL);
+  put(220, 94, "LOCAL INFERENCE", 30);
+  end(94, date, 29, d);
+  a.push(rule(125, t));
+  const mark = readFileSync(
+    "src/static/assets/providers/" + card.provider + ".svg",
+    "utf8",
+  )
+    .replace(/<svg[^>]*>|<\/svg>|<defs>[\s\S]*?<\/defs>/g, "")
+    .replace(/fill="(?!none")[^"]+"/g, 'fill="currentColor"');
+  a.push(
+    `<g transform="translate(72 164) scale(3.1)" color="${b}" fill="${b}">${mark}</g>`,
+  );
+  put(
+    164,
+    234,
+    card.title,
+    card.title.length > 10 ? 68 : 90,
+    k,
+    SERIF,
+    undefined,
+    -3,
+  );
+  put(74, 299, card.params, 36, k, SANS);
+  put(74, 350, "RTX 4070  ·  12 GB", 33, d);
+  a.push(screen(graphicsCard(58, 58), 58, 58, 654, 62, 6.25, b), rule(406, t));
+  put(M, 466, "DECODE", 28, b);
+  put(61, 621, card.tps, 177, k, SERIF, undefined, -7);
+  put(String(card.tps).length > 4 ? 534 : 432, 612, "tok/s", 44, b);
+  put(740, 499, "CONTEXT", 26, d);
+  put(736, 569, card.context, 68, k, SERIF);
+  put(740, 618, "tokens", 30, d);
+  a.push(rule(670, t));
+  const stats = [
+    card.screenshot
+      ? ["SCREENSHOT", card.screenshot]
+      : [
+          nemo ? "PREFILL*" : card.pp8k ? "PREFILL · 8K" : "PREFILL",
+          card.prefill
+            ? card.prefill.toLocaleString("en-US") + " tok/s"
+            : "Unreported",
+        ],
+    ["VRAM", card.vram + " GB"],
+    card.highlight ?? ["RAM", card.ram ? card.ram + " GB" : "Unreported"],
+  ];
+  stats.forEach(([label, value], i) => {
+    const x = [M, 430, 755][i];
+    put(x, 729, label, 26, d);
+    put(x, 786, value, 43, k, SANS);
+  });
+  a.push(rule(831, t));
+  put(M, 891, "SERVING PROFILE", 28, b);
+  end(891, nemo ? "adastrata / e48a72cf4" : card.engine, 27, d);
+  const rows = nemo
+    ? [
+        ["Weights", "GSQ-RCO IQ3_S  ·  2,849 resident experts"],
+        ["Context", "128K  ·  elastic Q8_0 KV  ·  DMTP-5"],
+        ["Vision", "Borrowed GPU memory  ·  1,288 × 728 px"],
+        ["Chat cache", "6 GiB  ·  8 slots  ·  3 checkpoints"],
+      ]
+    : [
+        ["Weights", card.quant.replace("ISTA-DASLab ", "")],
+        ["KV cache", card.kv.toUpperCase()],
+        [
+          "Draft",
+          card.draft === "dflash2"
+            ? "DFlash 2"
+            : card.draft === "draft-mtp"
+              ? "MTP"
+              : card.draft.toUpperCase(),
+        ],
+        ["Profile", card.id],
+      ];
+  rows.forEach(([s, v], i) => {
+    put(M, 954 + i * 58, s, 31, d, SANS);
+    end(954 + i * 58, v, v.length > 38 ? 27 : 32, k, SANS);
+  });
+  a.push(rule(1174, t));
+  if (nemo) {
+    put(M, 1227, "61.4% less parked RAM  ·  2× faster restore", 31, k, SANS);
+    end(1227, "KLD 0.000000¹", 27, b);
+    put(M, 1274, "¹ Prior engine, 1,024 positions. 100% top-1 match.", 24, d);
+    put(M, 1312, "* Earlier Strata v0.2.44 build.", 24, d);
+  } else {
+    put(M, 1234, "Intel Core i5-12600K  /  64 GB DDR5", 30, k, SANS);
+    put(M, 1312, "Measured on one RTX 4070", 26, d);
+  }
+  end(1312, SITE, 27, b);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"><title>${esc(card.model)} on RTX 4070, ${card.tps} tokens per second</title><style>${modelFontCss()}</style>${a.join("")}</svg>`;
+}

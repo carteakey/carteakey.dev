@@ -1,0 +1,10 @@
+---
+pagination:
+  data: modelCards
+  size: 1
+  alias: card
+permalink: "{{ card.art }}"
+eleventyExcludeFromCollections: true
+sitemap: false
+---
+{% modelPrint card %}

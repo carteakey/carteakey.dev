@@ -285,3 +285,9 @@ devices:
   archetype: wall
   engine: false
   why: Linkable machine and gear entity directory with persistent grid/list view toggle and automatic backlink mention counts.
+
+models:
+  page: src/models.njk
+  archetype: wall
+  engine: false
+  why: Dated benchmark prints need their own aspect ratio, download controls and links to individual measurements.

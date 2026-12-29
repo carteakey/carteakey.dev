@@ -3,6 +3,8 @@
   Expects `folder` (from collections.postFolders) and `hub`.
 #}
 {% from "components/feed-card.njk" import postListRow %}
+{% from "components/model-card.njk" import printCard %}
+{% from "components/view-toggle.njk" import viewToggle %}
 {% set h = hub | folderHub(folder) %}
 
 <div class="folder-hub not-prose">
@@ -35,12 +37,12 @@
   </section>
   {% endif %}
 
-  <section aria-labelledby="hub-models">
+  <section aria-labelledby="hub-models" x-data="collectionView('local-models-view', 'list', ['list','grid'])">
     <div class="home-panel-head">
       <h2 id="hub-models" class="home-panel-kicker">Models I still run</h2>
-      <a href="https://l3ms.carteakey.dev/" class="home-panel-link">Exact settings on L3MS →</a>
+      {{ viewToggle([{value:"list", label:"Current table", icon:"list"}, {value:"grid", label:"Dated cards", icon:"grid"}]) }}
     </div>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" x-show="view === 'list'">
       <table class="hub-table">
         <thead>
           <tr><th scope="col">Model</th><th scope="col">Tok/s now</th><th scope="col">Context</th></tr>
@@ -48,7 +50,7 @@
         <tbody>
           {% for row in h.models %}
           <tr>
-            <th scope="row"><a href="{{ row.post.url | url }}">{{ row.model }}</a></th>
+            <th scope="row"><a href="{{ row.post.url | url }}">{{ row.model }}{% if row.l3ms == "nemochonk-95b-a7b-iq3s-vision" %} · IQ3_S{% endif %}</a></th>
             <td>{{ l3msSpeeds[row.l3ms] or row.speed }}</td>
             <td>{{ row.context or '-' }}</td>
           </tr>
@@ -56,7 +58,18 @@
         </tbody>
       </table>
     </div>
-    <p class="meta-text mt-2">Each model links to its guide. Speeds are the latest from L3MS, so they can be ahead of the guide. The tests differ, so treat these as a rough order.</p>
+    <div class="model-wall" x-cloak x-show="view === 'grid'">
+      {% for row in h.models %}
+        {% set card = modelCards | cardForPost(row.post.fileSlug) %}
+        {% if card %}{{ printCard(card) }}{% endif %}
+      {% endfor %}
+    </div>
+    <p class="meta-text mt-2">The table follows L3MS. Cards preserve dated runs. Prompts and sampling vary across models.</p>
+    <div class="model-links">
+      <a href="/models/">All model cards →</a>
+      <a href="https://l3ms.carteakey.dev/">Exact settings on L3MS ↗</a>
+    </div>
+    <script defer src="/static/js/model-download.js?v={{ versions.version }}"></script>
   </section>
 
   <section aria-labelledby="hub-latest">

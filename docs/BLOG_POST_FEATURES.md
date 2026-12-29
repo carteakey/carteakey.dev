@@ -297,3 +297,17 @@ For tall flowcharts with small labels, pass `"sketch-draw sketch-tall"` as the c
 
 - Source card shortcode for inline references that need richer metadata than frontmatter attribution.
 - Pull quote primitive.
+
+## Local inference model cards
+
+The gallery at `/models/` and the inference guides share dated snapshots in
+`utils/model-editions/`. Run `node utils/snapshot-models.mjs ../l3ms YYYY-MM-DD origin/main`
+from the site root after fetching the public L3MS commit. Append a profile ID
+to capture just one model. The script refuses to overwrite an existing date.
+Review the pinned settings and benchmark links before committing the JSON.
+
+Add new profiles to the local inference hub and the style map in
+`src/_data/modelCards.js`. Use an existing provider SVG with a 24-unit viewBox.
+Keep decode and context in the headline. The second row shows input speed,
+VRAM and a profile-specific result. Record any extra measured result and its
+source in the snapshot script for that edition. Older cards keep their URLs.

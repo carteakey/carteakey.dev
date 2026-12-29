@@ -218,6 +218,16 @@ hasEthicalAds: false
     </details>
     {% endif %}
 
+    {% set modelCard = modelCards | cardForPost(page.fileSlug) %}
+    {% if modelCard %}
+      {% from "components/model-card.njk" import printCard %}
+      <details class="model-inset not-prose">
+        <summary>RTX 4070 model card · {{ modelCard.model }} · {{ modelCard.edition }}</summary>
+        {{ printCard(modelCard) }}
+      </details>
+      <script defer src="/static/js/model-download.js?v={{ versions.version }}"></script>
+    {% endif %}
+
     {% set postSnapshot = postSnapshots[page.fileSlug] if postSnapshots else null %}
     {% if postSnapshot %}
       {% include "components/post-diff-workbench.njk" %}
