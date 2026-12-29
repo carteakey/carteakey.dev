@@ -573,7 +573,7 @@
         ]
       },
       {
-        "label": "CF HTTP 200 / (unverified)",
+        "label": "CF 200 / (unverified)",
         "values": [
           1.0,
           0.94,

@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.29.4] - 2026-12-29
+### Added
+- Published "I Thought I Hit 100k Views, Then I Filtered Out Localhost", auditing GA4 localhost inflation against Cloudflare edge logs.
+
 ## [2.29.3] - 2026-12-26
 ### Added
 - Updated the hidden NemoChonk draft with source-verified Mistral 5 Nano specifications, published and independent benchmark context including Plotly's 38/43 Nano data-analytics result, concise attributed community reports, official GGUF and MTP packaging, current engine PR status, and license terms. Removed repetitive startup and community notes.
