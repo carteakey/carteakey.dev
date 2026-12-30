@@ -20,4 +20,4 @@ My [Tokemon](https://github.com/carteakey/tokemon) numbers back that up - 5.5 bi
 
 {% image_cc "./src/static/img/notes/tokemon-gemini-3-8-flash.png", "Tokemon model usage table showing Opus 5.5 at 7.1B tokens (15.7%), gemini-3.8-flash at 5.5B (12.2%), glm-5.3-flash at 5.4B (12.0%), GPT-5.6 Luna at 4.4B (9.7%), and deepseek-v4-1-flash at 3.4B (7.4%)", "max-w-sm border border-surface-border", "Tokemon lifetime model share, with Gemini 3.8 Flash at #2 (5.5B tokens)." %}
 
-Neon is a great handoff and I'm already using it a lot, so I'm glad people are seeing the appeal. 3.8 Flash was a special model for me before the hype, and it deserves a proper send-off.
+Neon is a great handoff and I'm already using it a lot, so I'm glad people are seeing the appeal. 3.8 Flash was a special model for me before the hype.

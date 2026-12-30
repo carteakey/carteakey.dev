@@ -8,6 +8,7 @@ Flags that control visibility, display, and listing behaviour for content in `sr
 - Local/dev builds still render the page (preview by URL only, unlisted) so the draft can be checked before publishing.
 - Shows the hidden-preview banner at the top of the post in dev.
 - Use for: fully private drafts you don't want indexed, listed, or shipped.
+- Works the same on notes (`src/notes/`). To take a published note down, set it and add a 302 to `/notes/` in `src/_redirects`. The file stays readable in the public repo.
 
 ## Future-dated posts (`date` after the build time)
 

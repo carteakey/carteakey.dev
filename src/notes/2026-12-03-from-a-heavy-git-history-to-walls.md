@@ -25,5 +25,3 @@ Then it became a full Imgur alternative for just me:
 **[walls.carteakey.dev](https://walls.carteakey.dev), a home for my wallpapers.** Folders of halftone, dither, and anime plates were scattered across four machines, and then came the posters and album covers. Walls is a separate bucket and Worker, set in this site's paper, type, and cobalt, with collections, palette strips, a contact sheet, and a share card for every plate.
 
 Every machine follows it now. [`/today/desktop`](https://walls.carteakey.dev/today/desktop) and [`/today/phone`](https://walls.carteakey.dev/today/phone) return the wallpaper of the day. Every desktop shows the same plate, and the phone gets one from the same collection, so they match. A small `walls` script sets it on my Mac each morning; the Linux boxes and an iPhone Shortcut are next.
-
-The site is lighter, the wallpapers finally have a home, and my desktop changes every morning.

@@ -5,6 +5,7 @@ permalink: /notes/{{ page.fileSlug }}/
 description: Muse and DeepSeek are fighting over API prices while Luna gets bundled into increasingly ridiculous subscriptions.
 date: 2026-08-05
 authored_by: ai-assisted
+hidden: true
 tags:
   - AI
   - Agents

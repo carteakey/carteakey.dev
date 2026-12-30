@@ -17,5 +17,3 @@ The main reason: frequent session resets, banked reset credits that carry forwar
 {% image "./src/static/img/notes/codex-value-dark.png", "Codex usage stats: $414.25 30-day API cost, 487M tokens, 3 banked limit reset credits", "max-w-md rounded-lg shadow-md border border-surface-border" %}
 
 The pricing isn't an accident. Plans like this are the gateway drug — cheap enough to get you hooked, generous enough to make you dependent, and carefully designed so you can't imagine going back to writing code without an agent sitting next to you. And it's working.
-
-Enjoying it while it lasts — these things have a way of getting quietly squeezed once the dependency is locked in.

@@ -16,10 +16,8 @@ To solve this friction, I've added a **"Copy as Markdown"** and **"View Raw"** b
 
 {% image_cc "./src/static/img/unsloth-copy-example.png", "Copying the Unsloth local inference guide as markdown", "rounded-lg border border-gray-200 dark:border-gray-700 w-full mt-4 mb-4", "The new 'Copy as Markdown' button in action on the Unsloth Gemma 4 post." %}
 
-This serves two crucial purposes:
+This serves two purposes:
 1. **Frictionless PKM:** Saving tutorials (like the Unsloth example above) directly into your knowledge base without re-formatting code blocks and mangled links.
 2. **LLM Context:** Quickly copying an entire guide or snippet into ChatGPT, Claude, or local LLMs to ask questions, debug setups, or request modifications.
 
 It uses a small Eleventy template to generate a `.txt` file containing the raw, unparsed `.md` content. A simple Alpine.js component fetches that file and copies the pure Markdown directly into your clipboard. No more re-formatting text just to save a useful tutorial. 
-
-Every technical blog that expects to be referenced by its readers should adopt this pattern. It respects the reader's time and acknowledges how developers actually consume and store knowledge today.
