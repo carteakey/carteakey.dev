@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.7] - 2026-12-30
+### Fixed
+- Comments load the site font: its URLs carry the version, so the CDN's older copies without the cross-origin header are skipped.
+
 ## [2.31.6] - 2026-12-30
 ### Changed
 - Comments use the site's font, colours and thin borders. Signed-out readers see a sign-in button instead of an editor they can't use.
