@@ -311,3 +311,11 @@ Add new profiles to the local inference hub and the style map in
 Keep decode and context in the headline. The second row shows input speed,
 VRAM and a profile-specific result. Record any extra measured result and its
 source in the snapshot script for that edition. Older cards keep their URLs.
+
+The daily **Check qualified model editions** workflow runs at 05:17 UTC.
+It creates a review artifact for faster decode results on existing profiles
+when L3MS records a passing `cardQualification` for the same profile signature
+and speed. See L3MS Dashboard Development for the fields. To reproduce it
+locally, fetch L3MS and run `node utils/snapshot-models.mjs ../l3ms --qualified origin/main`.
+Review the benchmark and qualification links before committing the new JSON
+in `utils/model-editions/`. The workflow never pushes or deploys.

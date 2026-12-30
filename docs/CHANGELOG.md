@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.30.1] - 2026-12-29
+### Added
+- Stable gallery links for each L3MS profile and a daily check for faster qualified editions.
+
 ## [2.30.0] - 2026-12-29
 ### Added
 - Six downloadable RTX 4070 model cards at /models/, linked from the local inference guides and the series table.

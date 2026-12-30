@@ -39,3 +39,35 @@ test("Model prints share a metric order and embed their artwork", () => {
     }
   }
 });
+
+import { qualifiedEdition } from "../utils/qualified-edition.mjs";
+
+test("require an explicit pass for this measurement and a newer faster edition", () => {
+  const date = "2027-01-01";
+  const previous = { edition: "2026-12-29", tps: 78.66 };
+  const gate = {
+    date,
+    passed: true,
+    profileSignature: "sig",
+    tps: 79,
+    report: "logs/results/run/README.md",
+  };
+  const check = (changes = {}, read = () => "report") =>
+    qualifiedEdition(
+      { profileSignature: "sig", tps: 79, cardQualification: gate, ...changes },
+      previous,
+      date,
+      read,
+    );
+  assert.equal(check(), true);
+  for (const changes of [
+    { cardQualification: null },
+    { profileSignature: "other" },
+    { tps: 80 },
+    { tps: 78, cardQualification: { ...gate, tps: 78 } },
+    { cardQualification: { ...gate, passed: false } },
+    { cardQualification: { ...gate, date: previous.edition } },
+  ])
+    assert.equal(check(changes), false);
+  assert.throws(() => check({}, () => ""), /Missing qualification/);
+});
