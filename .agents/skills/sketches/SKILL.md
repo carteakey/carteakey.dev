@@ -26,7 +26,7 @@ sketches; C is exact, data-driven Excalidraw (Part C below).
 | Size | Readable at 44px and 64px | Readable at ~640px wide |
 | Dir | `src/static/img/blog-sketches/unique/` | `src/static/img/diagrams/` |
 | File | `{slug}-stamp-trim.png` | `{post-slug}-{what}.png` |
-| Cleanup | chroma-key + grayscale + trim | `utils/prepare-diagram.mjs` |
+| Cleanup | `npm run review:thumbnail` | `utils/prepare-diagram.mjs` |
 | Required? | **Required, exactly one per post** (`check:content` enforces it) | Only where it beats prose, a table, or a fenced code block |
 
 # Part A: Thumbnails
@@ -35,15 +35,20 @@ sketches; C is exact, data-driven Excalidraw (Part C below).
 
 Read the opening and the payoff. A traffic chart fits a hundred posts. A man studying his own reflection through binoculars belongs to the one where the author counted his own visits.
 
-**One idea at 44px.** Start with this prompt and let the post set the mood. A quiet detail can carry a personal essay without a joke.
-
-> [One concrete scene.] Small editorial woodcut, square composition. Bold, uneven black ink on transparency. Strong silhouette, open space, a few tapered marks. Leave a narrow clear margin. No lettering, colour, frame, shadow or paper background.
-
-**Two ideas, one choice.** For every new post, try a detail from the story and a visual metaphor. Generate each separately with the built-in image tool or the local raster workflow below. For replacements, keep the current sketch as A unless blank. Check the archive. If either drawing could swap places with three others, try again.
-
-Run the [local A/B review](../../../docs/BLOG_SKETCH_IMAGES.md#local-ab-review). Send the owner the link. Neither means redraw. Only the chosen PNG and its alt text go into the site.
+**Two ideas, one choice.** Try a detail from the story and a visual metaphor. For replacements, keep the current sketch as A unless blank. If the drawing could swap places with three others in the archive, try again.
 
 **Keep the evidence intact.** Preserve photos, screenshots, charts and attribution inside the post. Adjust their prominence through layout.
+
+## Codex thumbnail recipe
+
+Use built-in `image_gen` with `transparent_background: true`, one fresh call per drawing. Use the [batch prompt](thumbnail-prompt.txt) for both. Replace `[SCENE]` with one concrete action. For a quiet essay, drop the request for a pun and keep the ink treatment. Use ComfyUI for thumbnails only when requested.
+
+If available, open `~/Downloads/carteakey-thumbnails/all-pairs-44px.png` with `view_image`. Compare against the right-hand drawings in pairs 03 (mirror), 08 (cat) and 27 (pigeon) for line weight, negative space and scale. Keep that private sheet local.
+
+1. Record each returned PNG path against its slug and letter immediately. Calls can finish out of order. Inspect the drawing with `view_image` before writing alt text.
+2. Pass the raw transparent PNGs straight to the [local A/B review](../../../docs/BLOG_SKETCH_IMAGES.md#local-ab-review). It turns light areas transparent and fits the ink into 600px on a 640px square. Skip extra trimming and sharpening.
+3. **Can you see the action at 44px?** Inspect the proof in both themes. Look for solid blacks, open gaps and a few tapered cuts. Redraw if the shapes merge or a pale box appears. Check 64px and enlarged too.
+4. Send the local link. Neither means redraw. Only the chosen proof PNG and matching alt text go into the site.
 
 ---
 
@@ -77,8 +82,7 @@ JSON has an unlinked `images.image_1` slot that fails the UI validator). If a
 submit returns HTTP 400, print the response body: it names the missing input.
 Check node schemas with `curl :8188/object_info/<NodeName>` before trusting any
 documented workflow. A 1280x896 image takes ~30 s on the 4070. See
-"ComfyUI API workflow" under Part B; thumbnails may also use the built-in
-`image_gen` tool.
+"ComfyUI API workflow" under Part B.
 
 The full stop/start procedure, orphan cleanup, and recovery steps live in the `gpu-handoff` skill; use it for any GPU job.
 

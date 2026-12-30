@@ -20,21 +20,32 @@ async function stamp(file, current) {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  let ink = false;
+  const { width, height } = info;
+  let left = width,
+    right = -1,
+    top = height,
+    bottom = -1;
   let clear = false;
   for (let i = 0; i < data.length; i += 4) {
     if (data[i + 3] === 0) clear = true;
-    const grey = (data[i] + data[i + 1] + data[i + 2]) / 3;
+    const grey = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
     const alpha = Math.round(data[i + 3] * (1 - grey / 255));
-    if (alpha > 32) ink = true;
-    data.fill(0, i, i + 3);
+    data[i] = data[i + 1] = data[i + 2] = 0;
     data[i + 3] = alpha > 9 ? alpha : 0;
+    // Keep soft strokes inside the drawing, but don't let faint haze set its scale.
+    if (alpha < 60) continue;
+    const x = (i / 4) % width;
+    const y = Math.floor(i / (4 * width));
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
   }
-  if (!ink || !clear) throw new Error(`Blank or opaque sketch: ${file}`);
+  if (right < 0 || !clear) throw new Error(`Blank or opaque sketch: ${file}`);
   if (current) return input;
   const background = "#00000000";
   return sharp(data, { raw: info })
-    .trim({ background })
+    .extract({ left, top, width: right - left + 1, height: bottom - top + 1 })
     .resize(600, 600, { fit: "contain", background })
     .extend({ top: 20, right: 20, bottom: 20, left: 20, background })
     .png({ compressionLevel: 9 })

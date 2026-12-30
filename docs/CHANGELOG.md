@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.9] - 2026-12-30
+### Changed
+- New thumbnail proofs use the same woodcut prompt, ink treatment and framing as the first 94 sketches.
+
 ## [2.31.8] - 2026-12-30
 ### Added
 - A local A/B review for each new post lets me compare two thumbnail ideas at feed size and choose either or ask for another pair.

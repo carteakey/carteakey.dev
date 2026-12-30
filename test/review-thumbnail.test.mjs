@@ -51,6 +51,24 @@ test("a local proof preserves the post, separates redraws and escapes text", asy
   assert.deepEqual(await readFile(post), before);
 });
 
+test("faint marks outside the ink leave the framing unchanged", async (t) => {
+  const { dir, a, b } = await setup(t);
+  const haze = path.join(dir, "haze.png");
+  await sharp(a)
+    .composite([
+      {
+        input: Buffer.from(
+          '<svg width="70" height="70"><rect x="55" y="55" width="10" height="10" opacity=".2"/></svg>',
+        ),
+      },
+    ])
+    .png()
+    .toFile(haze);
+  const proof = (input) =>
+    reviewThumbnail([post, input, "Tall", b, "Square"], dir);
+  assert.equal(await proof(haze), await proof(a));
+});
+
 test("current A stays byte-identical and invalid pairs are rejected", async (t) => {
   const { dir, a } = await setup(t);
   const { image } = load((await readFile(post, "utf8")).split("---")[1]);
