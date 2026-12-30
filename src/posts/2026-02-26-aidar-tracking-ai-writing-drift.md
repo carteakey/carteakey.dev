@@ -97,18 +97,6 @@ This tool was built by Claude. The codebase has em dashes in the comments. If yo
 
 I find this funny.
 
-## What's coming
-
-The leaderboard site (aidar.lol) will show stylistic drift over time. Once there's enough historical data - using the article publish date that trafilatura extracts from each page - you can plot a domain's stylistic drift as a time series.
-
-The TODO has things like:
-- Dead Metaphor, One-Point Dilution, and Content Duplication detectors (the three that need NLP/semantic analysis rather than regex)
-- Real perplexity scoring via GPT-2
-- Wayback Machine integration for pre-AI baselines
-- An embed badge for your site
-
-If you want to contribute patterns or calibration data, the [GitHub repo](https://github.com/carteakey/aidar) is open.
-
 ## Running it yourself
 
 ```bash

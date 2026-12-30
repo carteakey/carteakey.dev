@@ -2,7 +2,7 @@
 title: "From a Heavy Git History to Walls"
 layout: layouts/note.njk
 permalink: /notes/{{ page.fileSlug }}/
-description: "How images bloating this site's repo turned into my own image store, and then a wallpaper archive that every machine I own now follows."
+description: "How images bloating this site's repo turned into my own image store, and then a home for my wallpapers."
 date: 2026-12-03
 authored_by: ai-assisted
 tags:
@@ -10,18 +10,10 @@ tags:
   - Meta
 ---
 
-How a side quest turned into two services.
+The images on this site were making the repo slow to clone, so I moved them out. That somehow turned into two services.
 
-**`img.carteakey.dev`, my own image store.** Every meme, vibe, and screenshot on this site used to live in the repo, so clones got slow and the history kept growing. Now images live in Cloudflare R2 behind a small Worker, and the site keeps URLs, not bytes.
+**`img.carteakey.dev` is my own little Imgur.** Every meme, vibe and screenshot used to live in git. Now they sit in Cloudflare R2 and the site just links to them. I can drag, drop or paste an image, or send one from my phone's share sheet. A vision model names it, tags it and reads any text in it, so I can find a screenshot by what it says. Coding agents can search it too ("that Postgres error screenshot"). Anything with GPS data stays private until I say otherwise.
 
-Then it became a full Imgur alternative for just me:
+**[walls.carteakey.dev](https://walls.carteakey.dev) is where my wallpapers live.** I had folders of halftone, dither and anime ones scattered across four machines, and then came the posters and album covers.
 
-- Drag, drop, or paste to upload.
-- A vision model writes the slug, alt text, and tags, and reads any text in the image so I can search screenshots by what they say.
-- It records dimensions and EXIF, and catches duplicates by hash.
-- My phone's share sheet drops captures into a private inbox. Anything with GPS data stays private until I say otherwise, and private images get expiring share links.
-- Coding agents get an MCP endpoint, so they can find "that Postgres error screenshot" on their own.
-
-**[walls.carteakey.dev](https://walls.carteakey.dev), a home for my wallpapers.** Folders of halftone, dither, and anime plates were scattered across four machines, and then came the posters and album covers. Walls is a separate bucket and Worker, set in this site's paper, type, and cobalt, with collections, palette strips, a contact sheet, and a share card for every plate.
-
-Every machine follows it now. [`/today/desktop`](https://walls.carteakey.dev/today/desktop) and [`/today/phone`](https://walls.carteakey.dev/today/phone) return the wallpaper of the day. Every desktop shows the same plate, and the phone gets one from the same collection, so they match. A small `walls` script sets it on my Mac each morning; the Linux boxes and an iPhone Shortcut are next.
+It also picks a [wallpaper of the day](https://walls.carteakey.dev/today/desktop), with [one for my phone](https://walls.carteakey.dev/today/phone) from the same collection so they match. A small script sets it on my Mac each morning. The Linux boxes and the iPhone are next.
