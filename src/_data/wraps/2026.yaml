@@ -123,17 +123,17 @@ cards:
     type: field
     tone: cobalt
     kicker: "Tokens"
-    title: ["2.35 billion tokens", "in 24 hours."]
+    title: ["1.4 billion tokens", "in two days."]
     unit: "One dot is a million tokens"
     suffix: "M"
     data:
-      - ["L3MS", 765]
-      - ["Tokemon", 516]
-      - ["Everything else", 1066]
-    source: "Tokemon, 24 hours, Dec 22 to 23"
+      - ["L3MS", 457]
+      - ["Tokemon", 191]
+      - ["Everything else", 764]
+    source: "Tokemon, Dec 22 and 23"
     alt: >-
-      A field of 2,347 dots, one per million tokens used in 24 hours. 765 went to L3MS,
-      516 to Tokemon and 1,066 to everything else.
+      A field of 1,412 dots, one per million tokens used in two days. 457 went to L3MS,
+      191 to Tokemon and 764 to everything else.
   - id: tickets
     type: lead
     tone: paper
