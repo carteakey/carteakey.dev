@@ -360,19 +360,28 @@ See `docs/BLOG_POST_FEATURES.md` for the current inventory and syntax.
 
 ### Sketches and diagrams in posts
 
-Spatial structure in a post (tiers, pipelines, loops, comparisons) is drawn, not typed. ASCII box art is replaced by a hand-drawn whiteboard sketch made with the `sketches` skill (`.agents/skills/sketches/`, Part B). The sketch is ink on a truly transparent background, black plus the accent blue, placed with `{% image_cc %}`, with no rounded corners, border, or shadow. Text that must stay copyable (file trees, logs, terminal output) stays a fenced block, rows and columns stay a table, and numeric series use `{% chart %}` (or its older `{% progression_chart %}` form). Per-post thumbnails are a separate job with their own rules (Part A of the same skill).
+Spatial structure in a post (tiers, pipelines, loops, comparisons) is drawn, not typed. ASCII box art is replaced by a hand-drawn whiteboard sketch made with the `sketches` skill (`.agents/skills/sketches/`, Part B). The sketch is ink on a truly transparent background, black plus the accent blue, placed with `{% image_cc %}`, with no rounded corners, border, or shadow. Text that must stay copyable (file trees, logs, terminal output) stays a fenced block, rows and columns stay a table, and numeric series use `{% chart %}`. Per-post thumbnails are a separate job with their own rules (Part A of the same skill).
 
-Charts and structured figures render through the shared `.data-card` / `.chart-*` classes: flat, square, accent-led, mono kicker, display title. Do not hand-write them in post markdown. Pages and posts share one renderer, `{% chart %}` (build-time SVG, no Chart.js). Its grammar is "ink and dots": grey context, one accent for the point, hairline axes, halftone dots for areas and heatmaps, and Fraunces italic notes on a hand-drawn leader. The title states the finding, and the footer gives source, n and range. `/lab/charts/` shows every type.
+Charts and structured figures render through the shared `.data-card` / `.chart-*` classes: flat, square, mono kicker, display title. Do not hand-write them in post markdown. Pages and posts share one renderer, `{% chart %}` (build-time SVG, no Chart.js). Its grammar is "ink and dots": grey context, one accent for the point, hairline axes, halftone dots for areas and heatmaps, and Fraunces italic notes on a hand-drawn leader. The title states the finding, and the footer gives source, n and range. `/lab/charts/` shows every type. The kicker is grey and the title is larger, so the finding is read first and the accent stays with the data.
 
 Hand-drawn Excalidraw charts have their own look: handwritten font, arrow axes, plenty of white space, and friendly Excalidraw colours. Several colours are fine. This is a theme, not a rule set: use a legend, a grid, or a highlighter band when it helps the chart. Charts drawn by `{% chart %}` keep ink plus the accent.
 
-#### Working Guideline: Native SVG vs. Excalidraw Sketches (Lab Ledger vs. Whiteboard)
+#### Numbers are charts, ideas are sketches
 
-We use both build-time SVG (`{% chart %}`) and hand-drawn Excalidraw (`chart-to-excalidraw.mjs`), sometimes interchangeably. The split is still evolving, so treat this as a practical guideline rather than a strict boundary:
+One way to make a chart, so nobody has to choose:
 
-- **Reach for Native SVG (`{% chart %}`)** when presenting empirical measurements, benchmark tables, hardware evaluations, or dense time series where reader inspection, selectable text, and raw data tables add rigor.
-- **Reach for Excalidraw sketches** when presenting mental models, decision trees, architecture pipelines, conceptual curves, or personal workbench snapshots (like the `/now/` shipping section) where whiteboard marker lines and authored hand-feel fit the narrative.
-- **Pairing consistency:** When placing visual data elements side-by-side or within a single card block, keep them in the same medium so their proportions, titles, and baselines stay balanced.
+- **Measured or counted numbers use `{% chart %}`.** Benchmarks, polls, time series, shares, all of it. Readers get selectable text, tooltips, the data table and a source line.
+- **Ideas and structure use an Excalidraw sketch.** Architecture, decision trees, pipelines, and conceptual curves that have no data behind them.
+- **A hand-drawn chart is for when the shape is the argument**: an opening overview or a map across a series, where the reader should remember the picture, not a value. At most one per post, and the exact numbers also appear as a table or `{% chart %}`. If someone would hover it for a value, use `{% chart %}`. `/now/` may use them freely.
+- Keep visuals that sit side by side in one medium.
+
+*Enforced* by `check:design` (rules and exceptions in `utils/chart-rules.mjs`):
+
+- A post or note cannot use a drawing that has a `diagrams/*.spec.json` unless `HAND_DRAWN` lists it with a reason. Drawings without a spec are not detected, so judge those in review.
+- Every chart in a post or note has a `title` and a `source`.
+- No chart sets its own colour, and nothing loads a charting library. The `/cv/` skills radar is the one listed exception.
+
+Each wide chart is drawn twice, and the card's width picks the drawing: under 500px, `steps` becomes one row per step and the others get fewer ticks and readable text. Nothing scrolls sideways.
 
 ### Lists
 
@@ -514,6 +523,20 @@ as standing layout craft across every page:
   grid), keep the title on its own non-wrapping line and move secondary
   location/station labels onto the `.meta-line` row below so headers stay
   aligned across the row.
+- **Boxes are for things you compare or click.** Cards in a wall, a tile that
+  links out, a data card. Everything else is open: `.open-list` (hairline-divided
+  rows), `.open-panel` (a block between two hairlines) or `.open-cell` (a grid
+  cell under one hairline).
+- **Page section headings use `.section-title`** (Fraunces, 1.4rem). Row and card
+  titles use `.editorial-title*`; `.editorial-kicker` is a small label, not a
+  section heading, on the pages converted so far.
+- **The accent is for links and the point of a chart.** Project status is a
+  neutral badge, project authorship is plain text (`.authorship-note`), and tags
+  are plain mono text.
+- **One frame per table.** A table directly inside `.surface` (or its
+  `.overflow-x-auto` child) drops its own margin and border; the surface is the
+  frame. Record tables with a prose column use `.ledger-table`, with
+  `.ledger-prose` on that column, instead of per-cell utility stacks.
 - **Snug editorial drop caps.** Float `.ed-prose` drop caps tight to line 1
   and the opening word (`line-height: 0.82; padding: 0.14rem 0.35rem 0 0`)
   rather than leaving a wide gap beside the first letter.
@@ -550,6 +573,8 @@ These are the current shared typography primitives for sweeping passes:
 
 - `.editorial-kicker`
   - mono uppercase section labels, year markers, mini headings
+- `.section-title`
+  - page section headings (h2)
 - `.editorial-title` / `.editorial-title-link`
   - primary row/item titles
 - `.editorial-title-compact` / `.editorial-title-link-compact`

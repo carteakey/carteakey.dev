@@ -3,7 +3,7 @@ name: dataviz
 description: >
   Design, build, and maintain data visualizations, charts, and metric displays across
   carteakey.dev using the build-time SVG chart system ({% chart %}, utils/charts.mjs,
-  and chartSvg()). Covers the "ink and dots" editorial grammar, all 8 chart types,
+  and chartSvg()). Covers the "ink and dots" editorial grammar, all 9 chart types,
   data wiring from cartebase or 11ty collections, sparklines on stat tiles, and
   verification via /lab/charts/ and check:design. Use whenever adding or editing charts,
   dashboards, stat pages, or progression graphs in posts and pages.
@@ -30,11 +30,12 @@ All charts on `carteakey.dev` render at build time as pure SVG through `utils/ch
    - Axis ticks and metadata: Mono (`ui-monospace, SFMono-Regular, Menlo, monospace`).
    - Annotations & Notes: Fraunces italic on a hand-drawn leader line and ink ring.
 
-### 🧭 Working Guideline: Native SVG vs. Excalidraw Sketches
-We use both Native SVG (`{% chart %}`) and hand-drawn Excalidraw (`chart-to-excalidraw.mjs`). Treat this as a flexible guide, not a rigid boundary:
-- **Native SVG (`{% chart %}`):** Lean toward this for empirical benchmarks, data tables, multi-seed metrics, or large datasets where reader verification, copyable text, and collapsible data tables matter.
-- **Excalidraw sketches:** Lean toward this for conceptual curves, architecture mental models, decision trees, and authored workbench moments (like `/now/`).
-- **Visual parity:** When placing charts side-by-side, keep them in the same medium so their titles, baselines, and heights balance naturally.
+### 🧭 Rule: numbers are charts, ideas are sketches
+- **Measured or counted numbers** always use `{% chart %}`, whatever the post. No chart screenshots.
+- **Ideas and structure** (architecture, decision trees, conceptual curves without data) use an Excalidraw sketch.
+- **A hand-drawn chart is for when the shape is the argument**: an opening overview or a map across a series, where the reader should remember the picture, not a value. At most one per post, and the exact numbers also appear as a table or `{% chart %}`. If someone would hover it for a value, use `{% chart %}`. `/now/` may use them freely.
+- **Phones:** every wide chart is drawn twice and a container query shows the narrow one under 500px. `steps` becomes rows. Check `notes` at both widths.
+- **Enforced** by `check:design` (`utils/chart-rules.mjs`): `title` and `source` on post charts, no `color`, no chart libraries, no unlisted hand-drawn data.
 
 ---
 
@@ -77,11 +78,12 @@ When embedding sparklines inside macro parameters (such as `cb.stat_tile`):
 
 ---
 
-## 📊 The 8 Chart Types
+## 📊 The 9 Chart Types
 
 | Type | Best For | Key Parameters |
 |---|---|---|
 | `line` | Change over time, trends | `data`, `x`, `y`, `area`, `yMin`, `yMax`, `highlight`, `mark`, `ref`, `notes`, `count`, `digits`, `unit` |
+| `scatter` | Two measured numbers, or an uneven x axis | `data` + `x` + `y` + `label`, or `series: [{ label, points: [[x, y, label]], line, highlight }]`; `log`, `xMin`, `xMax`, `xTicks: [values]`, `xUnit`, `notes: [{ at: [x, y] }]` |
 | `bars` | Magnitudes across categories or bins | `data`, `x`, `y`, `highlight: "max"` or array, `xTicks`, `barWidth`, `ref`, `notes`, `digits`, `unit` |
 | `rank` | Top-N lists, distributions | `data`, `x`, `y`, `total` (computes share %), `sub` (secondary label), `limit`, `unit`, `highlight` |
 | `heatmap` | 2D rhythm (e.g. hour × weekday) | `matrix` (2D array), `rows`, `cols`, `unit`, `colEvery`, `colSuffix` |
@@ -123,7 +125,6 @@ When embedding sparklines inside macro parameters (such as `cb.stat_tile`):
 - Shares uniform y-scale across all panels. Peak value and timestamp automatically highlighted on each card.
 
 ### 7. `steps` (Progression Benchmarks)
-- Formerly `{% progression_chart %}` (which remains supported as an alias).
 - Designed for engineering benchmarks (tok/s over optimization stages, latency reductions).
 - `points`: Array of `{ val: 24.5, lbl: "Tuned", sub: "MTP draft", highlight: true }`.
 

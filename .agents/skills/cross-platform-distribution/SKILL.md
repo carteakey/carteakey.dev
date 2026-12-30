@@ -32,7 +32,7 @@ Substack subscribers want the full technical post directly in their reader/inbox
 - **Opener**: Prepend a 1-2 sentence personal context note (*"From the workbench: I spent the last few weeks testing..."*).
 - **Eleventy Shortcode Swap**:
   - Replace `{% image "./src/static/img/..." %}` with the direct image.
-  - Replace `{% progression_chart %}` with a clean markdown table or progression snapshot.
+  - Replace `{% chart %}` with a clean markdown table or progression snapshot.
 - **Email Clipping Guard**:
   - If the post is under ~3,000 words: Paste verbatim.
   - If the post is over ~3,500 words: Post the first ~1,500 words (the problem, architecture, and benchmark results) and add a clear button link: *"Read the complete reproduction recipe and exact build flags on carteakey.dev →"* to prevent Gmail's 102KB email clipping.

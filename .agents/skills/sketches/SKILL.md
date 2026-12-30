@@ -336,7 +336,7 @@ a pipeline, a before/after comparison, a topology.
 Leave it alone when it is **text that must stay text**: terminal output, logs,
 file trees, directory listings, config, a budget or arithmetic column, anything
 a reader might copy. A drawn picture of a file tree is worse than the fenced
-block. Also do not draw a chart: use `{% progression_chart %}` or a table.
+block. Also do not draw a chart: use `{% chart %}` or a table.
 
 Decision order: table first if it's rows and columns, fenced code if it's
 copyable, sketch only if spatial relationships carry the meaning.
@@ -599,9 +599,13 @@ with arrows via `startElementId` / `endElementId` and a `text` label:
 
 ## Charts from data
 
+New posts and pages plot measured numbers with `{% chart %}` (see the `dataviz`
+skill). Use this renderer for `/now/`, or when the shape itself is the argument: one per
+post at most, with the exact numbers also in a table or `{% chart %}`.
+
 `utils/chart-to-excalidraw.mjs spec.json > elements.json` turns a spec into bars
-(`bars`) or a line chart (`points`, the same shape as the `{% progression_chart %}`
-shortcode), with axis, ticks, grid and value labels, so every position is
+(`bars`) or a line chart (`points`, the same shape as `{% chart %}`
+type `steps`), with axis, ticks, grid and value labels, so every position is
 computed from the data. Bar chart:
 
 ```json

@@ -76,7 +76,6 @@ AI-assisted posts:
 
 - [ ] **Qwen4 35B** (~50%): top update box, Qwen's 12-row benchmark table, Loop section, draft window tests, K-quant and BF16 detail, one of the two quality tables.
 - [ ] **Inkling 2 Mini** (~50%): "What early testers are running into", the section Inkling wrote about itself, published benchmarks, hardware ceiling, the Qwen3.8 asides.
-- [ ] **Local LLM optimization guide** (~40%): preface, glossary, "why run locally", multi-GPU (untested here), custom engines section, and either the 20-step checklist or the TL;DR.
 - [ ] **Strata on an RTX 4070**, draft (~45%): four-part update box, most of the 10-row speed table, half the 60K table.
 - [ ] **Running Qwen3.8-Flash-Next**, draft (~50%): 15-row quant list, prefill table, anything the Strata post already covers.
 - [x] **Strata vs llama.cpp**: trimmed 2026-12-23. Both settings tables stay (owner's call).

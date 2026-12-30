@@ -161,7 +161,7 @@ Grammar ("ink and dots"): grey ink for context and the accent for the one thing 
 
 ```md
 {% chart {
-  type: "line",                       // line | bars | rank | heatmap | waffle | multiples | steps
+  type: "line",                       // line | scatter | bars | rank | heatmap | waffle | multiples | steps
   data: cartebase.photo_aesthetics.monthly, x: "month", y: "mean",
   kicker: "Apple Photos · mean score by month",
   title: "Winter photos score lower",
@@ -176,20 +176,18 @@ Grammar ("ink and dots"): grey ink for context and the accent for the one thing 
 | Type | For | Key options |
 |---|---|---|
 | `line` | change over time | `area`, `yMin`/`yMax`, `highlight`, `mark`, `ref`, `notes`, `count` (adds n to tooltips) |
-| `bars` | magnitude across categories or bins | `highlight`, `xTicks`, `ref`, `notes` |
-| `rank` | top-N lists | `total` (adds a share), `sub` (secondary key), `limit`, `unit` |
+| `scatter` | two measured numbers, or an uneven x axis | `data` + `x` + `y` + `label`, or `series: [{ label, points: [[x, y, label]], line, highlight }]`; `log`, `xLabel`, `xUnit`, `xMin`/`xMax`, `xTicks` (values), `notes` with `at: [x, y]` |
+| `bars` | magnitude across categories or bins | `labelAll`, `total` (adds a share), `highlight`, `xTicks`, `ref`, `notes` |
+| `rank` | top-N lists | `total` (adds a share), `sub` (secondary key), `high` (key for the top of a range), `limit`, `unit` |
 | `heatmap` | two-way rhythm (weekday × hour) | `matrix`, `rows`, `cols`, `unit` |
 | `waffle` | one share out of 100 | `value` (percent), `label` |
 | `multiples` | several series, one accent | `labels`, `series`, `start`, `unit` |
+| `spark` | trend inside a stat tile (`chartSvg()`, no frame) | `yMin` |
 | `steps` | a few measured values in sequence | `points: [{ val, lbl, sub, highlight }]`, `unit` |
 
 Data comes from `data` + `x` + `y` (rows and key names; global data such as `cartebase.*` works) or from `labels` + `values`. Keep it to one or two notes per chart. Never put more than one series in an accent hue: use `multiples` instead. Pass `table: false` only when the figure already prints every value.
 
-`{% progression_chart { kicker, title, unit, points } %}` is the original name for `steps` and still works:
-
-```md
-{% progression_chart { kicker: "...", title: "...", unit: "t/s", points: [ { val: 6.5, lbl: "Baseline", sub: "stock" }, { val: 20.8, lbl: "Tuned", highlight: true } ] } %}
-```
+Use `{% chart %}` for every measured or counted number, and a sketch for ideas and structure. A hand-drawn chart is for the rare case where the shape is the argument (see `DESIGN_LANGUAGE.md`). Every chart needs a `title` and a `source` (`check:design` fails without them). Narrow cards get their own drawing, so nothing scrolls sideways; if two `notes` would collide there, only the first one is drawn, so list the important one first.
 
 ### Wrap Cards
 

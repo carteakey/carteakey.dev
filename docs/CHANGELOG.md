@@ -5,6 +5,41 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.0] - 2026-12-29
+### Added
+- `check:design` fails on any template class that no stylesheet or script defines (`utils/undefined-classes.mjs`). No baseline; the 20-odd leftovers it found are removed.
+- `check:design` enforces the chart rules: a title and source on post charts, one accent, no chart libraries, and no unlisted hand-drawn data charts (`utils/chart-rules.mjs`).
+- `scatter` chart type, ranges on `rank`, value labels on every bar (`labelAll`), and room for 12 points in `steps`.
+- `/lab/charts/` shows the new options and when a hand-drawn chart is the right call.
+- `.section-title` for page section headings, and `.open-list`, `.open-panel`, `.open-cell` for unboxed structure.
+### Changed
+- `ai-subscription-api-forensics`: Claude Pro corrected from 122x to 57x after a Tokemon double-counting fix, plus new charts and Tokemon screenshots.
+- 2026 in review: the December token count is 1.4 billion over two days, recounted after the same fix.
+- `/about/`: Things I've Learned folds into Operating Heuristics, so `/CARTEAKEY.md` and `llms-full.txt` carry the full list of 15.
+- `/projects/` and `/uses/`: boxes only around things you compare or click. The status key, homelab section, device list, tools and changelog are open, hairline-divided blocks.
+- Larger Fraunces section headings on `/ai/`, `/stats/`, `/projects/`, `/uses/`, `/bookmarks/`, device pages and the data dashboards.
+- Project status badges are neutral, and authorship and tags on `/projects/` are plain text, so the accent is left for links.
+- One rule for charts: numbers use `{% chart %}`, ideas use a sketch, and a hand-drawn chart is for when the shape is the argument. The template follows it.
+- Chart titles are larger and their labels grey, so the finding reads first.
+- Six hand-drawn benchmark and poll charts in five older posts are now `{% chart %}`, with the same numbers.
+- Phones: charts get their own narrow drawing instead of scrolling sideways. `steps` becomes one row per step.
+- `/stats/`: local builds no longer count hidden pages or shift Jan 1 dates into the previous year, and "Posts per year" states its finding.
+### Removed
+- The `{% progression_chart %}` alias. Its five uses are now `{% chart { type: "steps" } %}`.
+### Fixed
+- `rank` charts accept a label in `highlight`, and line charts within one year label their months instead of showing a single year.
+- `/stats/` names Google Analytics instead of claiming there are no analytics.
+
+## [2.30.2] - 2026-12-29
+### Fixed
+- Tables inside a `.surface` no longer stack a second margin and border (`/ai/`, `/projects/`, integration health).
+- `/ai/` tables use a shared `.ledger-table` style: words no longer split mid-word, and narrow screens scroll sideways instead of crushing the Role column.
+- Defined `.meta-line` and `.editorial-title-sm`, which were used across `/devices/`, `/uses/`, `/more/` and `/bookmarks/` with no CSS behind them.
+- Spacing utilities next to `.editorial-kicker` work again, so section labels no longer touch the content below.
+- Phones: long inline code wraps instead of widening nine posts past the screen or printing over the next table column.
+- Phones: columns no longer shrink to one letter wide (`/page-list/`, integration health, `/bookmarks/` domains, `/projects/` timeline).
+- `/devices/` card paragraphs are spaced apart, small project icons are centred in their tiles, and the `/stats/` month grid skips years with no posts.
+
 ## [2.30.1] - 2026-12-29
 ### Added
 - Stable gallery links for each L3MS profile and a daily check for faster qualified editions.

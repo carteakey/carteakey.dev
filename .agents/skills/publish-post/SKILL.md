@@ -35,7 +35,7 @@ was wrong by 5x). Run the steps in order; stop and report on any failure.
 ## 2. Structure and primitives (AGENTS.md rule 6)
 
 - Only documented primitives (callout, update, define, sidenote, annotate, wide,
-  analysis, gallery, progression/diagram chart, `image_cc`, tables, fenced code).
+  analysis, gallery, chart, diagram card, `image_cc`, tables, fenced code).
   No raw HTML or utility classes in the body.
 - Blockquotes only for real quoted material, not as callouts or italic asides.
 - ASCII box diagrams become sketches (`sketches` skill); copyable text stays in
