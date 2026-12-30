@@ -202,3 +202,56 @@ What carries over to the rest of the site:
   Aile, and page names stay solid: Fraunces lists and halftone page titles were
   both tried and dropped.
 - Fewer distractions around the text, and posts that are easy to follow.
+
+## Why we chose two columns (2026-12-30)
+
+The year in review is built around a series of cards. Qwen4 needs room to
+follow an argument. Kartikey kept coming back to the way Jonathan Huang
+separates text and illustrations in [How LLMs work](https://www.jonathanlhuang.com/llms/).
+That gave us a different way to use the space. On wide screens, give the
+writing a continuous column on the left. Put the chart, picture or command
+beside the passage that needs it. Leave the space empty when the words can
+stand on their own.
+
+### Kartikey, on reading his own site
+
+> My first reaction was "it's....worse".
+
+> But it grew on me. Pulling the images away from the text makes a post less
+> overwhelming, and it makes me realize what to cut. The text side is also
+> almost the mobile view, so I get to experience both in one go.
+
+Starting over was tempting. It also meant losing years of small choices
+that would be hard to make twice. The typewriter, the jumble of posts on
+the homepage and the landscape at the bottom can all stay. Once you open
+a post, you should be able to forget about the site for a while.
+
+### What the agent building the layout noticed
+
+The gaps turned out to be useful. Three graphics beside one short paragraph
+leave a lot of blank space under the words. Which of those graphics earns
+its place? And if the paragraph just reads the numbers back to you, what
+did the writer learn that the chart can’t tell you?
+
+That’s where “one graphic per idea” came from. The automated check can
+spot a stack of graphics. Only the writer can decide what’s worth keeping.
+Sometimes the whole note is a photo and a few words beside it.
+
+### What the second agent found while reading
+
+An image can interrupt a thought even from the margin. In *Notes on AI
+(Unsorted)*, the screen-time EEG image was still there several sections
+later, beside a passage about coding agents. It looked like evidence for
+an unrelated claim. That’s why a picture should let go when the subject
+changes.
+
+On a 390 × 844 phone viewport, the first paragraph of Qwen4 started 1,193px
+down the page. Folding the opening update under its headline brought it up
+to 687px. Inkling went from 1,015px to 641px. Both openings now fit on the
+first screen. Corrections stay visible. Readers need to know when an
+earlier claim was wrong.
+
+The same guide has two readers. One wants to know what surprised Kartikey.
+The other wants the exact settings to try, or the Markdown to hand to an
+agent. Both can use the same post. That’s the practical meaning of
+[letting depth be discovered](../MANIFESTO.md#let-depth-be-discovered).
