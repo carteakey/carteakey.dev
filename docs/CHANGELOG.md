@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.35.0] - 2026-12-30
+### Added
+- Reviews: *Dune: Part Three Is Supposed to Make You Turn on Paul* (`/reviews/dune-part-three/`).
+- Shared `.review-scorecard` post header block for `rating` and `verdict` frontmatter, with a Fraunces numeral and a 10-dot ink meter.
+- Dev-only inline draft TODOs (`<!-- TODO: ... -->`) rendered as inline markers and a header checklist locally and stripped automatically in production HTML and `raw.txt`.
+
 ## [2.34.0] - 2026-12-30
 ### Changed
 - The homepage gets denser as you scroll. Start here moves up with larger woodcuts and now opens with Notes on AI, Now shipping is a single strip of six projects, and the workbench cards have lighter frames. The intro is unchanged.
