@@ -1,9 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   📰 Editorial Mode - minimal opt-in layer
-   `theme: editorial` frontmatter gives a post:
-     • drop cap on the first paragraph
-     • optional free-form sidebar (via `sidebar:` frontmatter)
-   Companion shortcodes (work anywhere):
+   📰 Editorial shortcodes for posts and notes:
      {% wide %}      full-bleed scrollable wrapper for wide tables
      {% callout %}   compact semantic note/warning/example/todo blocks
      {% update %}    dated inline update blocks
@@ -12,17 +8,6 @@
      {% annotate %}  handwritten-note callout with squiggly arrow
    ═══════════════════════════════════════════════════════════════════════════ */
 @layer components {
-  /* ── Editorial wrapper: drop cap only, inherits everything else ── */
-  .ed-prose > p:first-of-type::first-letter {
-    font-family: var(--font-serif);
-    font-size: 3.1rem;
-    float: left;
-    line-height: 0.82;
-    font-weight: 700;
-    padding: 0.14rem 0.35rem 0 0;
-    color: var(--accent-color);
-  }
-
   /* ── Editorial callouts ── */
   .editorial-callout,
   .editorial-update {
@@ -70,6 +55,30 @@
     line-height: 1.3;
     font-weight: 700;
     color: rgb(17 24 39);
+  }
+
+  /* An update that opens a post is folded (foldOpeningUpdate in two-column.mjs). */
+  summary.editorial-update-label {
+    margin: 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary.editorial-update-label::-webkit-details-marker {
+    display: none;
+  }
+
+  summary.editorial-update-label::before {
+    content: "▶";
+    font-size: 0.7em;
+  }
+
+  [open] > summary.editorial-update-label {
+    margin-bottom: 0.4rem;
+  }
+
+  [open] > summary.editorial-update-label::before {
+    content: "▼";
   }
 
   .editorial-update-label > span:first-child {
@@ -424,13 +433,8 @@
     }
   }
 
-  /* At xl+ the sidebar rails appear (.post-rail-left/-right in the
-     .post-wrap grid, ~L2791) and the article column is no longer centered
-     on the viewport, so the 100vw breakout above would paint straight
-     over them. Bleed only as far as the rail's actual edge - measured in
-     JS (post.njk) into --wide-bleed-left/-right on .post-wrap - falling
-     back to a fixed 1.5rem gutter (always empty, always safe) until that
-     measurement lands. */
+  /* At xl+ the page has less room beside the text, so a wide table only bleeds
+     a little. Two-column posts set both to 0 and span the columns instead. */
   @media (min-width: 1280px) {
     .wide-wrap {
       width: auto;

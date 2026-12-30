@@ -42,17 +42,15 @@ hasEthicalAds: false
 
 {# Year-in-review posts: the cards are the picture, so nothing sits beside or above them. #}
 {% set isWrap = (theme == 'wrap') %}
-{% set showSidebar = not fullWidth and not isWrap %}
 {% set tocHtml = (content | toc) | default('') %}
 {% set conversationPlacement = conversationPlacement or 'sidebar' %}
 {% set showAds = false %}
-{% set isEditorial = (theme == 'editorial') %}
-{% set isQuiet = not isWrap and not isEditorial %}
 {% set modelCard = modelCards | cardForPost(page.fileSlug) %}
 {# Posts people copy from: a model card or several code blocks. They keep the copy button up top. #}
 {% set isGuide = modelCard or ((content | split('<pre')) | length) > 3 %}
 {% if isWrap %}{% include "components/breadcrumbs.njk" %}{% endif %}
-{% set edPair = pair or 'teal-rose' %}
+{# Long two-column posts keep the outline with the reader: static/js/post-outline.js. #}
+{% set followOutline = not isWrap and ((tocHtml | split('<li')) | length) > 12 %}
 
 {# Reading progress: thin accent bar tracking scroll position through the
    post body specifically (not the whole page - the sidebar/footer
@@ -60,19 +58,10 @@ hasEthicalAds: false
    in long technical posts, no visual weight beyond a 2px line. #}
 <div class="reading-progress" aria-hidden="true"><div id="readingProgressBar" class="reading-progress-bar"></div></div>
 
-<div class="post-wrap{% if isWrap %} post-wrap-wide{% elif isQuiet %} post-quiet{% endif %} relative"{% if isEditorial %} data-pair="{{ edPair }}"{% endif %}>
-  {# Left rail: only editorial posts with a meta-sidebar have one #}
-  {% if showSidebar and isEditorial and sidebar %}
-  <aside class="hidden xl:block post-rail-left">
-    <div class="post-rail-inner sticky top-24 space-y-4">
-      {% include "components/editorial-sidebar.njk" %}
-    </div>
-  </aside>
-  {% endif %}
-
+<div class="post-wrap{% if isWrap %} post-wrap-wide{% else %} post-quiet{% endif %} relative">
   <article class="post-shell min-w-0 space-y-4 px-4 sm:px-5 xl:px-0 animate-enter">
-    {% set opening = content | twoColumn | splitOpening %}
-    <div class="{% if isQuiet %}post-row {% endif %}post-opening{% if image %} has-sketch{% endif %}">
+    {% set opening = content | foldOpeningUpdate | twoColumn | splitOpening %}
+    <div class="{% if not isWrap %}post-row {% endif %}post-opening{% if image %} has-sketch{% endif %}">
     <header class="post-header space-y-2.5">
       {% if image and not isWrap %}
         <figure class="post-sketch not-prose">
@@ -159,7 +148,7 @@ hasEthicalAds: false
       {% if tocHtml | trim %}
       <details class="post-outline surface surface-compact">
         <summary class="post-panel-title">Outline</summary>
-        <div class="post-outline-list">{{ tocHtml | safe }}</div>
+        <div class="post-outline-list{% if followOutline %} toc-list{% endif %}">{{ tocHtml | safe }}</div>
       </details>
       {# Open beside the text on wide screens, folded above it on small ones. #}
       <script>
@@ -192,20 +181,25 @@ hasEthicalAds: false
     {% if postSnapshot %}
       {% include "components/post-diff-workbench.njk" %}
     {% else %}
-    <div class="post-body{% if isEditorial %} ed-prose{% endif %}">
-      {{ (opening[0] if isQuiet else content) | safe }}
+    <div class="post-body">
+      {{ (content if isWrap else opening[0]) | safe }}
     </div>
     {% endif %}
     </div>
     </div>
-    {% if isQuiet and opening[1] and not postSnapshot %}
-    <div class="post-body">{{ opening[1] | safe }}</div>
+    {% if not isWrap and opening[1] and not postSnapshot %}
+    <div class="post-rest">
+      {% if followOutline %}<div class="post-outline-lane not-prose"></div>{% endif %}
+      <div class="post-body">{{ opening[1] | safe }}</div>
+    </div>
     {% endif %}
+
+    {% if followOutline %}<script defer src="/static/js/post-outline.js?v={{ versions.version }}"></script>{% endif %}
 
     {% if isWrap %}{{ authorshipNotice | safe }}{% endif %}
 
     {# Wide screens: about this post and comments on the left, what to read next on the right. #}
-    <div class="post-end{% if isQuiet %} post-row{% endif %}">
+    <div class="post-end{% if not isWrap %} post-row{% endif %}">
     <div>
     {% if sources and sources.length %}
       <section class="surface surface-padding" aria-labelledby="post-sources-title">
@@ -833,34 +827,6 @@ hasEthicalAds: false
       requestAnimationFrame(update);
       window.addEventListener("scroll", update, { passive: true });
       window.addEventListener("resize", update);
-    })();
-  </script>
-
-  <script>
-    (() => {
-      // Wide-table breakouts bleed past the article column at xl+, but
-      // the column isn't centered on the viewport there (see .post-wrap
-      // grid) - measure the real gap to the sidebar rails so the bleed
-      // stops at their edge instead of painting over them (see
-      // .wide-wrap's xl+ override in tailwind.css).
-      const postWrap = document.querySelector(".post-wrap");
-      const shell = document.querySelector(".post-shell");
-      const leftRail = document.querySelector(".post-rail-left");
-      if (!postWrap || !shell) return;
-
-      const SAFETY_GAP = 8; // px of breathing room before the rail card
-
-      const updateBleed = () => {
-        if (window.innerWidth < 1280) return;
-        const shellRect = shell.getBoundingClientRect();
-        if (leftRail && leftRail.offsetParent) {
-          const gap = shellRect.left - leftRail.getBoundingClientRect().right - SAFETY_GAP;
-          postWrap.style.setProperty("--wide-bleed-left", Math.max(0, gap) + "px");
-        }
-      };
-
-      requestAnimationFrame(updateBleed);
-      window.addEventListener("resize", updateBleed);
     })();
   </script>
 

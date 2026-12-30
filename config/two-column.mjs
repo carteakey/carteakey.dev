@@ -16,6 +16,8 @@ const VISUAL_TAGS = new Set([
   "video",
 ]);
 const SECTION_TAGS = new Set(["h1", "h2", "h3", "hr"]);
+// Some posts title their sections with a bold line instead of a heading.
+const BOLD_TITLE = /^\s*<p[^>]*>\s*<strong>[^<]+<\/strong>\s*<\/p>$/;
 const MAX_COLUMNS = 5; // a table with more needs both columns
 
 // Rough rendered sizes in px. They only decide how much text sits beside a visual.
@@ -77,14 +79,15 @@ function classify(block) {
     (block.tag === "p" && block.hasImage && !text);
 
   if (!visual) {
-    const isHeading = /^h\d$/.test(block.tag);
+    const isBoldTitle = BOLD_TITLE.test(block.html);
+    const isHeading = isBoldTitle || /^h\d$/.test(block.tag);
     const lines = Math.ceil(text.split(" ").length / WORDS_PER_LINE);
     return {
       html: block.html,
       type: "text",
       isHeading,
       isChangelog: isHeading && /^changelog\b/i.test(text),
-      startsSection: SECTION_TAGS.has(block.tag),
+      startsSection: isBoldTitle || SECTION_TAGS.has(block.tag),
       height: text ? lines * LINE + 16 : 0,
     };
   }
@@ -205,4 +208,18 @@ export function twoColumn(html) {
 export function splitOpening(html) {
   const at = html.search(/<div class="post-(?:row|band|log)/);
   return at === -1 ? [html, ""] : [html.slice(0, at), html.slice(at)];
+}
+
+const OPENING_UPDATE =
+  /^\s*<aside class="editorial-update">\s*<p class="editorial-update-label"><span>(.*?)<\/span>(.*?)<\/p>(.*?)<\/aside>/s;
+
+// An update before the first paragraph folds to its headline, so the post starts
+// sooner. A correction stays open: readers should see what was wrong. So does an
+// update without a headline of its own.
+export function foldOpeningUpdate(html) {
+  return html.replace(OPENING_UPDATE, (whole, title, date, body) =>
+    title === "Update" || /\bcorrect/i.test(title)
+      ? whole
+      : `<details class="editorial-update"><summary class="editorial-update-label"><span>${title}</span>${date}</summary>${body}</details>`,
+  );
 }

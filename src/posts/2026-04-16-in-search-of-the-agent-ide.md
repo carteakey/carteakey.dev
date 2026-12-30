@@ -7,12 +7,6 @@ date: 2026-04-16
 giscusTerm: "/blog/in-search-of-the-agent-ide/"
 updated: 2026-08-09
 authored_by: human
-theme: editorial
-sidebar:
-  label: "SIDE NOTES"
-  title: "On this piece"
-  content: |
-   A new post view, apparently blessed by the vibe-coding gods and stitched together from a long list of older ideas. First outing for this design.
 tags:
   - AI
   - Agents

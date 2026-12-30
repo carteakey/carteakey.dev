@@ -101,47 +101,11 @@
     padding-bottom: 2rem;
   }
 
-  /* Give post rails their own desktop columns instead of squeezing them into
-     the reading measure or floating them outside the viewport. */
-  @media (min-width: 1280px) {
-    .post-wrap {
-      display: grid;
-      grid-template-columns: minmax(13rem, 15rem) minmax(0, 52rem) minmax(13rem, 15rem);
-      column-gap: 1.5rem;
-      width: min(calc(100vw - 3rem), 88rem);
-      max-width: none;
-      margin: 0;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    .post-rail-left {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .post-rail-inner {
-      width: 100%;
-    }
-
-    .post-shell {
-      grid-column: 2;
-      grid-row: 1;
-      max-width: none;
-      margin: 0;
-    }
-
-  }
-
-  /* Year-in-review posts have no rails: the column fills the site width so the
+  /* Year in review: the column fills the site width so the
      text beside a card gets a comfortable measure. */
   .post-wrap-wide,
   .post-wrap-wide .post-shell {
-    display: block;
-    width: auto;
     max-width: none;
-    left: auto;
-    transform: none;
   }
 
   /* Reading layout: title, date, then writing. On wide screens the writing keeps
@@ -158,10 +122,7 @@
       --both: calc(100% + var(--visual) + var(--gutter));
       --wide-bleed-left: 0px;
       --wide-bleed-right: 0px;
-      display: block;
-      left: auto;
-      width: auto;
-      transform: none;
+      max-width: none;
     }
 
     .post-quiet .post-shell {
@@ -222,7 +183,7 @@
       object-position: left top;
     }
 
-    .post-opening.has-sketch > .post-visual {
+    .post-quiet .post-opening.has-sketch > .post-visual {
       padding-top: 15.25rem;
     }
 
@@ -235,6 +196,40 @@
       position: sticky;
       top: 2rem;
       margin-bottom: 1.5rem;
+    }
+  }
+
+  .post-rest {
+    position: relative;
+  }
+
+  .post-outline-lane {
+    display: none;
+  }
+
+  /* An empty lane beside the text. The outline shows in it when nothing else does. */
+  @media (min-width: 1280px) {
+    .post-outline-lane {
+      display: block;
+      position: absolute;
+      inset-block: 0;
+      left: calc(100% + var(--gutter));
+      width: var(--visual);
+      pointer-events: none;
+    }
+
+    .post-outline-lane > .post-outline {
+      position: sticky;
+      top: 2rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+    }
+
+    .post-outline-lane.is-clear > .post-outline {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
   }
 
@@ -630,6 +625,16 @@
     color: rgb(212 212 216 / 1);
   }
 
+  /* Current section, set by static/js/post-outline.js. Keep it in this layer:
+     a components rule can never beat the utilities rules above. */
+  .tmpl-post .toc a.toc-active {
+    color: var(--accent-color);
+    font-weight: 600;
+    padding-left: 0.5rem;
+    margin-left: -0.5rem;
+    border-left: 2px solid var(--accent-color);
+  }
+
   .breadcrumb-link,
   .breadcrumb-current {
     font-family: var(--font-mono);
@@ -889,6 +894,12 @@
     width: 100%;
     max-width: none;
     margin: 0.4rem 0 0;
+  }
+
+  /* A picture keeps the reader company for a while; a chart or table is something
+     to look back at, so it stays for its whole section. */
+  .post-quiet .post-track:has(> div > :is(p, figure:not(.data-card))) {
+    max-height: calc(80vh + 30rem);
   }
 
   /* !important: remote images carry their full pixel width inline. */

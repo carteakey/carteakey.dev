@@ -19,9 +19,6 @@
     "src/_includes/components/data/workouts.njk": {
       "inline-style": 1
     },
-    "src/_includes/components/editorial-sidebar.njk": {
-      "utility-text-stack": 1
-    },
     "src/_includes/components/ethical-ads.njk": {
       "utility-text-stack": 3
     },

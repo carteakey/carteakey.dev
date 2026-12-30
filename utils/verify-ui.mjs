@@ -22,6 +22,7 @@ const STACKED_GRAPHICS = new Set([
   "local-inference/unsloth-dynamic-vs-gsq-quants",
   "notes-on-ai-unsorted",
   "sortling/the-unforwarder-how-i-stopped-backing-up-junk-photos",
+  "template", // shows every element on purpose
 ]);
 const failures = [];
 const passes = [];

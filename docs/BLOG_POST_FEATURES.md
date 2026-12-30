@@ -40,6 +40,8 @@ Added a new section and clarified the benchmark notes.
 {% endupdate %}
 ```
 
+An update that opens the post folds to its headline, so give it one that says what changed. Corrections and updates further down stay open.
+
 Use frontmatter `updated:` for the post-level modified date; use `{% update %}` for visible inline change notes.
 
 ### Definition Popovers
@@ -88,19 +90,6 @@ Use for wide tables or content that should break out of the article measure.
 | --- | --- |
 | Example | Wide table |
 {% endwide %}
-```
-
-### Editorial Sidebar
-
-Use `theme: editorial` and `sidebar:` frontmatter for a post-level side panel.
-
-```yaml
-theme: editorial
-sidebar:
-  label: "SIDE NOTES"
-  title: "On this piece"
-  content: |
-    Markdown content works here.
 ```
 
 ### Source / Author Attribution

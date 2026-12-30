@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { splitOpening, twoColumn } from "../config/two-column.mjs";
+import {
+  foldOpeningUpdate,
+  splitOpening,
+  twoColumn,
+} from "../config/two-column.mjs";
 
 const p = (id, words = 60) => `<p>${id} ${"word ".repeat(words)}</p>`;
 const img =
@@ -56,12 +60,32 @@ test("a wide table does not drag its neighbours out of the right column", () => 
   assert.match(out, /class="post-visual".*a\.png.*class="post-band"/s);
 });
 
+test("a visual does not follow the reader past a bold section title", () => {
+  const next = `<p><strong>On Coding</strong></p>${p("c")}`;
+  const out = twoColumn(p("a") + img + p("b") + next);
+  assert.ok(out.endsWith(next));
+});
+
 test("the opening stops at the first visual", () => {
   const html = twoColumn(p("a") + p("b") + img + p("c"));
   const [opening, rest] = splitOpening(html);
   assert.match(opening, /^<p>a [^<]*<\/p>$/);
   assert.match(rest, /^<div class="post-row/);
   assert.deepEqual(splitOpening(p("a")), [p("a"), ""]);
+});
+
+test("only an opening update folds, and never a correction", () => {
+  const update = (title) =>
+    `<aside class="editorial-update">\n<p class="editorial-update-label"><span>${title}</span><time>d</time></p>\n<div class="editorial-update-body"><p>x</p></div>\n</aside>`;
+  const folded = foldOpeningUpdate(update("Now faster") + p("a"));
+  assert.match(folded, /^<details.*<summary[^>]*><span>Now faster<\/span>/s);
+  assert.match(folded, /<p>x<\/p>.*<\/details><p>a/s);
+  for (const html of [
+    update("Correction"),
+    update("Update"),
+    p("a") + update("Now faster"),
+  ])
+    assert.equal(foldOpeningUpdate(html), html);
 });
 
 test("nothing is lost, repeated or reordered", () => {

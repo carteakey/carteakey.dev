@@ -316,6 +316,35 @@ Post pages should feel like a reading surface with margin structure.
 - keep side panels flat and square
 - avoid playful UI treatment around serious writing
 
+#### Two columns (December 2026)
+
+On screens from 1280px, posts and notes keep the text on the left and everything to look at on the right. `config/two-column.mjs` builds the rows; the source order never changes, so phones read one column.
+
+Why: text that isn't interrupted is easier to read and less overwhelming, and a paragraph that only repeats its chart is easy to spot. The text column is close to the phone view, so writing on a desktop shows both.
+
+Rules:
+
+- **No exceptions by taste.** Every image, chart, table, gallery and code block goes right. Moving only some of them is jarring. Tables with more than five columns and `{% wide %}` span both columns. Changelogs are writing, so they stay left.
+- **One graphic per piece of text.** `utils/verify-ui.mjs` fails a new post that stacks two. Older posts are listed there; take one off when it is trimmed.
+- **A gap on the left is a signal.** It means too much to look at for the words beside it. Edit the post, don't fill the gap.
+- **Visuals stay with their section.** Charts, tables and code follow the reader to the end of it. Pictures let go sooner. A bold line on its own counts as a section title.
+- **Reorganise, don't reskin.** Moving an element doesn't change its type, colour or border.
+- Posts with 12 or more headings keep the outline beside the text whenever no graphic is there (`static/js/post-outline.js`).
+- An update that opens a post folds to its headline. Corrections never fold.
+- `theme: wrap` (year in review) keeps its own rows, the other way round: card left, text right.
+
+What the change removed from posts:
+
+- the outline that stayed on screen for the whole post (kept on long posts, beside the opening on the rest)
+- the "Join the conversation" box in the right rail
+- the divider under the header
+- the editorial layout (`theme: editorial`), with its drop cap and `sidebar:` box, an earlier try at the same idea
+- the "AI Assisted" and "AI Generated" badges, because the box above already says it
+- the previous and next links under a series box, which repeated it and could be mislabelled
+- the longer AI notice, including the line that credits are listed separately
+
+Moved or resized: the header sketch is a thumbnail beside the title; tag links and breadcrumbs are at the end; Copy as Markdown is at the end except on guides.
+
 ## Components
 
 ### Panels
@@ -353,7 +382,7 @@ Article-only helpers should feel like flat paper marks, not app widgets.
 - Use `{% define %}` for short term explanations.
 - Use `{% sidenote %}` for quiet factual side context.
 - Use `{% annotate %}` only for handwritten commentary.
-- Use `{% wrap %}` for year-in-review cards only. They are the one place where text sits beside a picture in a post. Set `theme: wrap` on the post so the cards have the page to themselves.
+- Use `{% wrap %}` for year-in-review cards only. They pair each card with its own text, separately from the two-column layout. Set `theme: wrap` on the post so the cards have the page to themselves.
 - Keep blockquotes for quoted material, not generic callouts.
 
 See `docs/BLOG_POST_FEATURES.md` for the current inventory and syntax.
@@ -537,9 +566,6 @@ as standing layout craft across every page:
   `.overflow-x-auto` child) drops its own margin and border; the surface is the
   frame. Record tables with a prose column use `.ledger-table`, with
   `.ledger-prose` on that column, instead of per-cell utility stacks.
-- **Snug editorial drop caps.** Float `.ed-prose` drop caps tight to line 1
-  and the opening word (`line-height: 0.82; padding: 0.14rem 0.35rem 0 0`)
-  rather than leaving a wide gap beside the first letter.
 
 ## Anti-Patterns
 
