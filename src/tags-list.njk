@@ -11,7 +11,7 @@ collectionArchetype: ledger
 {% for tagItem in sortedTags %}
   {% set tagUrl %}/tags/{{ tagItem.name | slugify }}/{% endset %}
   <li class="flex items-center justify-between">
-    <a href="{{ tagUrl | url }}" class="post-tag accent-link">{{ tagItem.name }}</a>
+    <a href="{{ tagUrl | url }}" class="accent-link">{{ tagItem.name }}</a>
     <span class="editorial-support-compact ml-2">({{ tagItem.count }})</span>
   </li>
 {% endfor %}

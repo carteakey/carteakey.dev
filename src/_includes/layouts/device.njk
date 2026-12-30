@@ -49,7 +49,7 @@ layout: layouts/base.njk
 
     {% if log and log.length %}
       <section class="not-prose" aria-labelledby="log-heading">
-        <h2 id="log-heading" class="editorial-title mb-3">Timeline</h2>
+        <h2 id="log-heading" class="section-title mb-3">Timeline</h2>
         <ol class="device-log">
           {% for entry in log %}
             <li>
@@ -63,7 +63,7 @@ layout: layouts/base.njk
 
     {% if mentions.length %}
       <section class="not-prose" aria-labelledby="mentions-heading">
-        <h2 id="mentions-heading" class="editorial-title mb-3">Mentioned in</h2>
+        <h2 id="mentions-heading" class="section-title mb-3">Mentioned in</h2>
         <ul class="device-log">
           {% for item in mentions %}
             <li>

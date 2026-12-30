@@ -59,7 +59,7 @@ hasEthicalAds: false
 <div class="post-wrap{% if isWrap %} post-wrap-wide{% endif %} relative"{% if isEditorial %} data-pair="{{ edPair }}"{% endif %}>
   {# Left Sidebar - editorial meta-sidebar; kept empty otherwise so the prose column stays centred #}
   {% if showSidebar %}
-  <aside class="hidden xl:block post-rail post-rail-left">
+  <aside class="hidden xl:block post-rail-left">
     <div class="post-rail-inner sticky top-24 space-y-4">
       {% if isEditorial and sidebar %}
         {% include "components/editorial-sidebar.njk" %}
@@ -71,7 +71,7 @@ hasEthicalAds: false
   {# Right Sidebar - TOC & Comments #}
 
   {% if showSidebar %}
-  <aside class="hidden xl:block post-rail post-rail-right text-sm">
+  <aside class="hidden xl:block post-rail-right text-sm">
     <div class="post-rail-inner sticky top-24 space-y-4">
       {% if tocHtml | trim %}
       <section class="surface surface-padding">
@@ -317,7 +317,7 @@ hasEthicalAds: false
         </button>
       </section>
       <!-- Upvote Section -->
-      <div class="upvote-section flex items-center">
+      <div class="flex items-center">
         <button id="upvoteButton" type="button" class="upvote-button post-action-button" aria-busy="false">
           {% feather "thumbs-up", class="w-4 h-4 text-gray-500 dark:text-gray-400" %}
           <span class="sr-only">Upvote this post: </span>
@@ -672,7 +672,7 @@ hasEthicalAds: false
 
       {%- if currentFolder %}
         <hr class="my-8" />
-        <section class="series-callout" aria-label="Series navigation">
+        <section aria-label="Series navigation">
           <div class="not-prose surface surface-padding editorial-support-compact flex flex-col gap-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-3">
@@ -711,7 +711,7 @@ hasEthicalAds: false
         {%- if not currentFolder %}
         <hr class="my-8" />
         {%- endif %}
-        <section class="related-posts mt-8">
+        <section class="mt-8">
           <h2 class="post-panel-title mb-3 flex items-center gap-2">
             {% feather "link", class="w-4 h-4" %}
             Related Posts
@@ -759,7 +759,7 @@ hasEthicalAds: false
       {{ commentPointer({ variant: 'inline' }) | safe }}
     {% endif %}
 
-    <div class="comments" id="post-comments">
+    <div id="post-comments">
       <script>
         (() => {
           const container = document.getElementById("post-comments");

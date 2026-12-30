@@ -41,7 +41,7 @@ collectionArchetype: wall
   {% if wallsArchive.shelf | length %}
   <div class="columns-2 md:columns-3 lg:columns-4 gap-3 px-4 md:px-0">
     {% for plate in wallsArchive.shelf %}
-    <a href="{{ plate.page }}" class="block mb-3 break-inside-avoid border border-surface-border">
+    <a href="{{ plate.page }}" class="block mb-3 break-inside-avoid border border-gray-200 dark:border-gray-800">
       <img src="{{ plate.thumb }}" alt="{{ plate.title }}" width="{{ plate.width }}" height="{{ plate.height }}" loading="lazy" decoding="async" class="block w-full h-auto">
       <span class="meta-line block px-2 py-1">{{ plate.collection }} · {{ plate.title }}</span>
     </a>

@@ -8,6 +8,7 @@ permalink: /page-list/{% if pagination.pageNumber > 0 %}{{ pagination.pageNumber
 collectionArchetype: ledger
 ---
 
+<div class="table-scroll" role="region" aria-label="All pages" tabindex="0">
 <table>
   <thead>
     <tr>
@@ -28,3 +29,4 @@ collectionArchetype: ledger
     {%- endfor %}
   </tbody>
 </table>
+</div>

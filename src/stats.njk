@@ -15,22 +15,26 @@ collectionArchetype: ledger
 {% include "components/page-header.njk" %}
 
 {# ── Compute stats using filters ── #}
-{% set totalWords = collections.posts | sumWordCounts %}
+{% set publicPosts = collections.posts | withoutHidden %}
+{% set publicNotes = collections.notes | withoutHidden %}
+{% set publicSnippets = collections.snippets | withoutHidden %}
+{% set totalWords = publicPosts | sumWordCounts %}
 {% set avgWords = 0 %}
-{% if collections.posts.length > 0 %}
-  {% set avgWords = (totalWords / collections.posts.length) | round %}
+{% if publicPosts.length > 0 %}
+  {% set avgWords = (totalWords / publicPosts.length) | round %}
 {% endif %}
-{% set byYear = collections.posts | countByYear %}
+{% set byYear = publicPosts | countByYear %}
 {% set years = byYear | keys | sort | reverse %}
 {% set maxPerYear = 1 %}
+{% set busiestYear = years | first %}
 {% for yr in years %}
-  {% if byYear[yr] > maxPerYear %}{% set maxPerYear = byYear[yr] %}{% endif %}
+  {% if byYear[yr] >= maxPerYear %}{% set maxPerYear = byYear[yr] %}{% set busiestYear = yr %}{% endif %}
 {% endfor %}
 
 {% set currentYear = "now" | date("Y") %}
 {% set currentMonth = "now" | date("n") %}
 {% set postsThisYear = byYear[currentYear] | default(0) %}
-{% set postsThisMonth = collections.posts | countInYearMonth(currentYear, currentMonth) %}
+{% set postsThisMonth = publicPosts | countInYearMonth(currentYear, currentMonth) %}
 
 {% set totalUpvotes = 0 %}
 {% for slug, count in upvotes.posts %}
@@ -47,9 +51,9 @@ collectionArchetype: ledger
 
 {# ── Hero stat tiles with sparkline ── #}
 <div class="not-prose grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
-  {{ cb.stat_tile("Posts", collections.posts.length | localeNumber, "since " ~ (years | last), chartSvg({ type: "spark", data: postsPerYearData, x: "year", y: "count" })) }}
+  {{ cb.stat_tile("Posts", publicPosts.length | localeNumber, "since " ~ (years | last), chartSvg({ type: "spark", data: postsPerYearData, x: "year", y: "count" })) }}
   {{ cb.stat_tile("Words", (totalWords | numberString), (avgWords | numberString) ~ " avg / post") }}
-  {{ cb.stat_tile("Snippets", collections.snippets.length | localeNumber, (collections.notes.length | localeNumber) ~ " notes") }}
+  {{ cb.stat_tile("Snippets", publicSnippets.length | localeNumber, (publicNotes.length | localeNumber) ~ " notes") }}
   {{ cb.stat_tile("Upvotes", totalUpvotes | localeNumber, "all-time total") }}
 </div>
 
@@ -62,11 +66,11 @@ collectionArchetype: ledger
     x: "year",
     y: "count",
     kicker: "Archive · posts per year",
-    title: "Publishing cadence, " ~ (years | last) ~ "–" ~ (years | first),
+    title: busiestYear ~ " was the busiest year: " ~ maxPerYear ~ " of " ~ publicPosts.length ~ " posts",
     highlight: "max",
     xTicks: 8,
     source: "carteakey.dev collections",
-    n: collections.posts.length,
+    n: publicPosts.length,
     range: (years | last) ~ " – " ~ (years | first),
     xLabel: "year",
     yLabel: "posts",
@@ -99,7 +103,7 @@ collectionArchetype: ledger
         <span class="editorial-title-compact">{{ postsThisMonth }}</span>
       </div>
 
-      {% set latestPost = collections.posts | sortByDate | first %}
+      {% set latestPost = publicPosts | sortByDate | first %}
       {% if latestPost %}
       <div class="py-2.5 flex items-baseline justify-between gap-4">
         <span class="editorial-support shrink-0">Latest</span>
@@ -114,7 +118,7 @@ collectionArchetype: ledger
 
       <div class="py-2.5 flex items-baseline justify-between">
         <span class="editorial-support">Notes</span>
-        <span class="editorial-title-compact">{{ collections.notes.length | localeNumber }}</span>
+        <span class="editorial-title-compact">{{ publicNotes.length | localeNumber }}</span>
       </div>
 
       <div class="py-2.5 flex items-baseline justify-between">
@@ -131,7 +135,7 @@ collectionArchetype: ledger
 
   <div>
     <h3 class="editorial-kicker mb-4">Authorship breakdown</h3>
-    {% set authStats = collections.posts | computeAuthorship(collections.snippets, collections.notes) %}
+    {% set authStats = publicPosts | computeAuthorship(publicSnippets, publicNotes) %}
     
     <div class="flex h-3 w-full bg-gray-100 dark:bg-gray-800 rounded-sm overflow-hidden mb-6">
       {% if authStats.pctHuman > 0 %}
@@ -188,7 +192,7 @@ collectionArchetype: ledger
 </div>
 
 {# ── Recent writings timeline ── #}
-{% set rhythm = collections.posts | countByYearMonth(collections.notes, collections.snippets) %}
+{% set rhythm = publicPosts | countByYearMonth(publicNotes, publicSnippets) %}
 <div class="mb-12">
   {% chart {
     type: "heatmap",
@@ -202,13 +206,13 @@ collectionArchetype: ledger
     title: "Busiest month: " ~ rhythm.peak.label ~ ", with " ~ rhythm.peak.count ~ " pieces",
     caption: "Bigger dot = more published that month.",
     source: "carteakey.dev collections",
-    n: collections.posts.length + collections.notes.length + collections.snippets.length
+    n: publicPosts.length + publicNotes.length + publicSnippets.length
   } %}
 </div>
 
 {{ cb.section_header("Recent writings", "Latest posts, snippets and notes with authorship", "clock") }}
 
-{% set timeline = collections.posts | writingsTimeline(collections.snippets, collections.notes, 12) %}
+{% set timeline = publicPosts | writingsTimeline(publicSnippets, publicNotes, 12) %}
 <div class="not-prose mb-12">
   <div class="flex flex-col">
     {% for item in timeline %}
@@ -308,6 +312,6 @@ collectionArchetype: ledger
     <div class="py-2.5 flex justify-between"><span class="editorial-support">JS</span><span class="meta-text">Alpine.js</span></div>
     <div class="py-2.5 flex justify-between"><span class="editorial-support">Hosting</span><span class="meta-text">Netlify</span></div>
     <div class="py-2.5 flex justify-between"><span class="editorial-support">Comments</span><span class="meta-text">Giscus</span></div>
-    <div class="py-2.5 flex justify-between"><span class="editorial-support">Analytics</span><span class="meta-text">None (privacy-first)</span></div>
+    <div class="py-2.5 flex justify-between"><span class="editorial-support">Analytics</span><span class="meta-text">Google Analytics</span></div>
   </div>
 </div>

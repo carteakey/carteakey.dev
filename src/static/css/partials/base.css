@@ -148,6 +148,16 @@ code[class*="language-"] {
   font-family: var(--font-mono);
 }
 
+/* Prism's unlayered `white-space: pre` beats every layered rule, so on phones
+   long inline code widened the page and printed over the next table column.
+   Unlayered here on purpose. */
+@media (max-width: 767px) {
+  :not(pre) > code[class*="language-"] {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
 /* hide quotes for quote blocks */
 blockquote p::before {
   display: none;

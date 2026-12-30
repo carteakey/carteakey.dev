@@ -16,7 +16,7 @@ collectionArchetype: ledger
 {# ── Machine snapshots ── #}
 <div class="not-prose mb-12">
   <div class="flex items-baseline justify-between gap-4 mb-4">
-    <h2 class="editorial-title">Machine snapshots</h2>
+    <h2 class="section-title">Machine snapshots</h2>
     <span class="meta-line">Fastfetch + Freeze</span>
   </div>
   <div class="grid gap-6 lg:grid-cols-2">
@@ -43,16 +43,16 @@ collectionArchetype: ledger
 {# ── Homelab ── #}
 <section id="homelab" class="not-prose mb-14 scroll-mt-20" aria-labelledby="homelab-heading">
   <div class="flex items-baseline justify-between gap-4 mb-4">
-    <h2 id="homelab-heading" class="editorial-title">🏠 {{ uses.homelab.name }}</h2>
+    <h2 id="homelab-heading" class="section-title">🏠 {{ uses.homelab.name }}</h2>
     <span class="meta-line">{{ uses.homelab.network.name }} · {{ uses.homelab.hosts | enabled | length }} hosts</span>
   </div>
   <p class="editorial-support mb-5">{{ uses.homelab.description }}</p>
-  <div class="surface surface-padding">
-    {% image_cc "./src/static/img/diagrams/homelab-map.png", "Map of the homelab: a Tailscale mesh connects two desks, x86 Desk (Yeti, Steam Deck, FX505) and ARM Desk (M3 Pro, M2 Air, M1 Air); the Raspberry Pi wakes Yeti over Wake-on-LAN and FX505 shares the Glowdesk NAS over Ethernet and NFS", "sketch-draw", "Hand-drawn map of the fleet. Cards below have the details." %}
+  <div>
+    {% image_cc "./src/static/img/diagrams/homelab-map.png", "Map of the homelab: a Tailscale mesh connects two desks, x86 Desk (Yeti, Steam Deck, FX505) and ARM Desk (M3 Pro, M2 Air, M1 Air); the Raspberry Pi wakes Yeti over Wake-on-LAN and FX505 shares the Glowdesk NAS over Ethernet and NFS", "sketch-draw", "Hand-drawn map of the fleet. Details are below." %}
     {% if uses.homelab.stations %}
-      <div class="grid gap-4 md:grid-cols-2 mb-6">
+      <div class="grid gap-x-8 gap-y-6 md:grid-cols-2 mb-8">
         {% for station in uses.homelab.stations | enabled %}
-          <div class="surface-flat p-4">
+          <div class="open-cell">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <p class="editorial-title-sm"><span aria-hidden="true">{{ station.emoji }}</span> {{ station.name }}</p>
               <span class="meta-line">{{ station.tagline }}</span>
@@ -62,9 +62,9 @@ collectionArchetype: ledger
         {% endfor %}
       </div>
     {% endif %}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-5">
       {% for host in uses.homelab.hosts | enabled %}
-        <article class="surface-flat p-4">
+        <article class="open-cell">
           <p class="editorial-title-sm whitespace-nowrap"><span aria-hidden="true">{{ host.emoji }}</span> {% if host.device %}<a class="device-link" href="/devices/{{ host.device }}/">{{ host.name }}</a>{% else %}{{ host.name }}{% endif %}</p>
           <p class="mt-1.5 meta-line">{% if host.station %}{{ host.station }} · {% endif %}{{ host.role }}</p>
           <p class="mt-2 editorial-support-compact">{{ host.description }}</p>
@@ -87,13 +87,13 @@ collectionArchetype: ledger
 {# ── Hardware & Devices Ledger ── #}
 <section id="hardware" class="not-prose mb-14 scroll-mt-20" aria-labelledby="hardware-heading">
   <div class="flex items-baseline justify-between gap-4 mb-3">
-    <h2 id="hardware-heading" class="editorial-title">🖥️ Devices & Hardware Spec Sheets</h2>
+    <h2 id="hardware-heading" class="section-title">🖥️ Devices & Hardware Spec Sheets</h2>
     <a href="/devices/" class="editorial-meta-link no-underline">All {{ collections.devices | length }} devices →</a>
   </div>
   <p class="editorial-support mb-4">Each machine and peripheral has a dedicated spec sheet with components, notes, and a hardware timeline.</p>
-  <ul class="surface divide-y divide-gray-200 dark:divide-gray-800 list-none p-0 m-0">
+  <ul class="open-list">
     {% for d in collections.devices %}
-      <li class="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3">
+      <li class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <a href="{{ d.url }}" class="editorial-title-sm no-underline hover:underline">
           {% if d.data.emoji %}<span aria-hidden="true">{{ d.data.emoji }}</span> {% endif %}{{ d.data.title }}
         </a>
@@ -107,7 +107,7 @@ collectionArchetype: ledger
 {# ── Main software & gear categories in multi-column text layout ── #}
 <section id="software" class="not-prose mb-14 scroll-mt-20" aria-labelledby="software-heading">
   <div class="flex items-baseline justify-between gap-4 mb-6">
-    <h2 id="software-heading" class="editorial-title">🧰 Software, Peripherals & Stack</h2>
+    <h2 id="software-heading" class="section-title">🧰 Software, Peripherals & Stack</h2>
     <span class="meta-line">{{ uses.categories | enabled | length }} categories</span>
   </div>
   <p class="editorial-support mb-6">Why these and not the usual heavy apps: <a href="/sheets/app-swaps/" class="accent-link">App Swaps</a>, native replacements measured on an M3 Pro.</p>
@@ -145,13 +145,13 @@ collectionArchetype: ledger
 {# ── Personal Software & Tools (folded from /tools/) ── #}
 <section id="tools" class="not-prose mb-14 scroll-mt-20" aria-labelledby="tools-heading">
   <div class="flex items-baseline justify-between gap-4 mb-3">
-    <h2 id="tools-heading" class="editorial-title">🔧 Personal Tools & Utilities</h2>
+    <h2 id="tools-heading" class="section-title">🔧 Personal Tools & Utilities</h2>
     <span class="meta-line">{{ tools.tools | length }} published</span>
   </div>
   <p class="editorial-support mb-4">Small software utilities and CLI tools I have built and published for specific, niche workflows.</p>
-  <ul class="surface divide-y divide-gray-200 dark:divide-gray-800 list-none p-0 m-0">
+  <ul class="open-list">
     {% for tool in tools.tools %}
-      <li class="group flex items-start gap-4 px-4 py-3.5">
+      <li class="group flex items-start gap-4">
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="{% if tool.url %}{{ tool.url }}{% else %}{{ tool.github }}{% endif %}" title="View Tool" class="editorial-title-link inline-flex items-center gap-1">
@@ -176,7 +176,7 @@ collectionArchetype: ledger
 
 {# ── Retired section ── #}
 <div class="not-prose mt-14">
-  <h2 class="editorial-title mb-4 flex items-center gap-2">
+  <h2 class="section-title mb-4 flex items-center gap-2">
     <span>🪦</span> Retired
   </h2>
   <div class="grid md:grid-cols-2 gap-x-12 gap-y-4">
@@ -197,10 +197,10 @@ collectionArchetype: ledger
 
 {# ── Changelog section ── #}
 <div id="changelog" class="not-prose mt-14 scroll-mt-20">
-  <h2 class="editorial-title mb-4 flex items-center gap-2">
+  <h2 class="section-title mb-4 flex items-center gap-2">
     <span>📋</span> Uses Changelog
   </h2>
-  <div class="surface surface-padding space-y-3">
+  <div class="open-panel space-y-3">
     {% for entry in uses.changelog %}
       <div class="flex flex-col sm:flex-row gap-1 sm:gap-4 group">
         <span class="meta-line shrink-0 sm:pt-0.5 sm:w-20">{{ entry.date }}</span>

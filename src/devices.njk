@@ -38,14 +38,14 @@ collectionArchetype: wall
             <span class="meta-line">{{ d.data.kind | default("machine") }}{% if d.data.station %} · {{ d.data.station }}{% endif %}</span>
             {% if d.data.state %}<span class="data-card-badge">{{ d.data.state }}</span>{% endif %}
           </div>
-          <h2 class="editorial-title-sm m-0">
+          <h2 class="editorial-title-sm">
             <a href="{{ d.url }}" class="no-underline hover:underline">
               {% if d.data.emoji %}<span aria-hidden="true">{{ d.data.emoji }}</span> {% endif %}{{ d.data.title }}
             </a>
           </h2>
-          {% if d.data.aka %}<p class="meta-line m-0">aka {{ d.data.aka }}</p>{% endif %}
-          {% if d.data.role %}<p class="editorial-support-compact m-0">{{ d.data.role }}</p>{% endif %}
-          {% if d.data.description %}<p class="editorial-support-compact m-0">{{ d.data.description }}</p>{% endif %}
+          {% if d.data.aka %}<p class="meta-line">aka {{ d.data.aka }}</p>{% endif %}
+          {% if d.data.role %}<p class="editorial-support-compact">{{ d.data.role }}</p>{% endif %}
+          {% if d.data.description %}<p class="editorial-support-compact">{{ d.data.description }}</p>{% endif %}
         </div>
 
         <div class="pt-3 border-t border-gray-200 dark:border-gray-800 flex items-center justify-between gap-2">

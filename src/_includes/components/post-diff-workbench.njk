@@ -59,7 +59,7 @@
           <span class="diff-metric-label" x-text="m.label"></span>
           <span class="diff-metric-vals">
             <span class="diff-val-before" x-text="m.before"></span>
-            <span class="diff-arrow">→</span>
+            <span>→</span>
             <strong class="diff-val-after" x-text="m.after"></strong>
             <span class="diff-val-delta" x-text="m.delta"></span>
           </span>
@@ -74,7 +74,7 @@
   <script type="application/json" id="post-before-metrics-json">{{ postSnapshot.beforeMetrics | dump | safe }}</script>
 
   {# 1. Section-Aligned Side-by-Side View #}
-  <div x-show="mode === 'split-aligned'" x-cloak class="diff-aligned-container">
+  <div x-show="mode === 'split-aligned'" x-cloak>
     <div class="diff-col-headers not-prose">
       <div class="diff-col-header-cell">BEFORE (ORIGINAL SNAPSHOT)</div>
       <div class="diff-col-header-cell is-after">AFTER (LIVE REWRITE)</div>
@@ -94,7 +94,7 @@
   </div>
 
   {# 2. Continuous Two-Column Side-by-Side View #}
-  <div x-show="mode === 'split-full'" x-cloak class="diff-full-container">
+  <div x-show="mode === 'split-full'" x-cloak>
     <div class="diff-col-headers not-prose">
       <div class="diff-col-header-cell">BEFORE (ORIGINAL SNAPSHOT)</div>
       <div class="diff-col-header-cell is-after">AFTER (LIVE REWRITE)</div>
@@ -106,14 +106,14 @@
   </div>
 
   {# 3. Word-Level Inline Diff View #}
-  <div x-show="mode === 'word-diff'" x-cloak class="diff-word-container">
+  <div x-show="mode === 'word-diff'" x-cloak>
     <template x-for="(pair, idx) in alignedSections" :key="'wd-' + idx">
       <div class="diff-word-section surface surface-padding">
         <div class="diff-section-bar not-prose">
           <span class="diff-section-title" x-text="pair.title"></span>
           <span class="diff-section-stats" x-text="pair.stats"></span>
         </div>
-        <div class="diff-word-body post-body" x-html="pair.wordDiffHtml"></div>
+        <div class="post-body" x-html="pair.wordDiffHtml"></div>
       </div>
     </template>
   </div>

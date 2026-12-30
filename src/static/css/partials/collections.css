@@ -99,6 +99,13 @@ figure.gallery-figure {
     }
   }
 
+  /* /projects/ timeline: the thumbnail column is hidden on phones. */
+  @media (max-width: 639px) {
+    .feed-list-row-project {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
   .dark .feed-list-row {
     border-bottom-color: rgb(39 39 42 / 0.85);
   }
@@ -553,7 +560,7 @@ figure.gallery-figure {
   }
 
   .project-tile-media picture {
-    display: flex;
+    display: flex !important; /* base.css sets an unlayered picture display */
     align-items: center;
     justify-content: center;
     width: 100%;
@@ -578,15 +585,6 @@ figure.gallery-figure {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
-    padding: 0.45rem 0.6rem;
-    border: 1px solid rgb(214 207 193 / 0.75);
-    border-radius: 0.16rem;
-    background: rgb(255 255 255 / 0.35);
-  }
-
-  .dark .project-status-legend-item {
-    border-color: rgb(63 63 70 / 0.85);
-    background: rgb(24 24 27 / 0.45);
   }
 
   .project-status-legend-item dt {

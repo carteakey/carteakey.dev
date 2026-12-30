@@ -259,7 +259,6 @@
   }
 
   .editorial-kicker {
-    margin: 0;
     font-family: var(--font-mono);
     font-size: 0.78rem;
     font-weight: 700;
@@ -272,10 +271,27 @@
     color: rgb(161 161 170 / 1);
   }
 
+  /* Page section headings (h2). Same Fraunces voice as post h2s, one clear step
+     above row and card titles. Margin reset sits in components.css. */
+  .section-title {
+    font-family: var(--font-monument);
+    font-variation-settings: "opsz" 72;
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: rgb(17 24 39);
+  }
+
+  .dark .section-title {
+    color: rgb(250 250 250);
+  }
+
   .editorial-title,
   .editorial-title-link,
   .editorial-title-compact,
-  .editorial-title-link-compact {
+  .editorial-title-link-compact,
+  .editorial-title-sm {
     letter-spacing: 0;
     color: rgb(17 24 39 / 1);
   }
@@ -283,7 +299,8 @@
   .dark .editorial-title,
   .dark .editorial-title-link,
   .dark .editorial-title-compact,
-  .dark .editorial-title-link-compact {
+  .dark .editorial-title-link-compact,
+  .dark .editorial-title-sm {
     color: rgb(250 250 250 / 1);
   }
 
@@ -301,6 +318,13 @@
     font-size: 1.08rem;
     font-weight: 700;
     line-height: 1.14;
+  }
+
+  .editorial-title-sm {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
   .editorial-title-link,

@@ -25,7 +25,7 @@ collectionArchetype: index
       <p class="editorial-support changelog-summary">{{ month.summary | safe }}</p>
     {% endif %}
 
-    <details class="changelog-releases">
+    <details>
       <summary class="meta-text changelog-count">
         {%- if c.releases -%}
           {{ c.releases }} release{% if c.releases != 1 %}s{% endif %}

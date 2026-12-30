@@ -9,7 +9,9 @@
     font-size: 0.92rem;
     line-height: 1.52;
     color: rgb(17 24 39);
-    word-break: break-word;
+    /* Not word-break: break-word, which lets table columns and flex items
+       shrink to one letter wide. */
+    overflow-wrap: break-word;
   }
 
   .dark .site-content {
@@ -474,6 +476,7 @@
     }
 
     .site-content th,
+    .site-content thead th,
     .site-content td {
       padding: 0.45em 0.65em;
       max-width: 20rem;
@@ -669,5 +672,34 @@
 
   .site-content .not-prose table {
     font-size: inherit;
+  }
+
+  /* A table inside a .surface already has a frame: drop its own margin,
+     border and fill so the two do not stack into a double gap. */
+  .site-content .surface > table,
+  .site-content .surface > .overflow-x-auto > table {
+    margin: 0;
+    border: 0;
+    background: none;
+  }
+
+  /* Framed record table (/ai/). Words never split mid-word, the prose column
+     keeps a readable measure, and narrow screens scroll inside the frame. */
+  .site-content .ledger-table {
+    min-width: 100%;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .site-content .ledger-table td {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .site-content .ledger-table .ledger-prose {
+    width: 36%;
+    min-width: 18rem;
   }
 }

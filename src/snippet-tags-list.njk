@@ -17,7 +17,7 @@ collectionArchetype: ledger
 <ul class="not-prose grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
 {% for tag in collections.snippetTags | sort %}
   <li>
-    <a href="/snippets/tags/{{ tag | slugify }}/" class="post-tag accent-link">#{{ tag }}</a>
+    <a href="/snippets/tags/{{ tag | slugify }}/" class="accent-link">#{{ tag }}</a>
   </li>
 {% endfor %}
 </ul>

@@ -24,6 +24,8 @@
     <span class="authorship-badge-compact badge badge-compact badge-status inline-flex items-center justify-center w-fit flex-none align-middle" data-tooltip="{{ title }}">
       {% feather icon, class="w-2.5 h-2.5" %}
     </span>
+  {% elif kind == "project" %}
+    <span class="authorship-note" title="{{ title }}">{% feather icon, class="w-2.5 h-2.5" %} {{ label }}</span>
   {% else %}
     <span class="badge badge-compact badge-status inline-flex items-center gap-0.5 align-middle" title="{{ title }}">
       {% feather icon, class="w-2.5 h-2.5 inline" %} {{ label }}

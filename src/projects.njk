@@ -48,7 +48,7 @@ collectionArchetype: wall
   {% if projects.current | enabled | length or projects.coming_soon | enabled | length %}
     <section class="mb-12" aria-labelledby="current-work-heading" data-ai-filter-section>
       <div class="mb-4">
-        <h2 id="current-work-heading" class="editorial-kicker">Now shipping</h2>
+        <h2 id="current-work-heading" class="section-title">Now shipping</h2>
         <p class="editorial-support-compact mt-1">Projects in active development or getting ready for a public release.</p>
       </div>
 
@@ -79,7 +79,7 @@ collectionArchetype: wall
                 {% endif %}
                 {{ statusBadge(project.status) }}
                 {% if isComingSoon %}
-                  <span class="badge badge-compact badge-accent" title="Not released yet">Coming soon</span>
+                  <span class="badge badge-compact badge-tag" title="Not released yet">Coming soon</span>
                 {% endif %}
               </div>
               <p class="mt-1 editorial-support-compact">{{ project.description }}</p>
@@ -101,7 +101,7 @@ collectionArchetype: wall
   <div data-ai-filter-section>
     <div class="collection-view-toolbar">
       <div>
-        <h2 class="editorial-kicker">Selected projects</h2>
+        <h2 class="section-title">Selected projects</h2>
         <p class="editorial-support-compact mt-1">A wall of shipped tools, experiments, and useful side quests.</p>
       </div>
       {{ viewToggle([
@@ -113,7 +113,7 @@ collectionArchetype: wall
     {# Grid view #}
     <div
       x-show="view === 'grid'" x-cloak
-      class="projects-collection projects-collection-grid feed-masonry not-prose"
+      class="projects-collection-grid feed-masonry not-prose"
       data-feed-masonry
     >
       {% for project in projects.projects | enabled %}
@@ -140,8 +140,8 @@ collectionArchetype: wall
             </div>
             <p class="mt-1 editorial-support-compact">{{ project.description }}</p>
             {% if project.tags | length %}
-              <div class="flex flex-wrap items-center gap-1 mt-2">
-                {% for tag in project.tags %}<span class="badge badge-tag badge-compact">#{{ tag }}</span>{% endfor %}
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-2">
+                {% for tag in project.tags %}<span class="meta-line">#{{ tag }}</span>{% endfor %}
               </div>
             {% endif %}
             <div class="project-tile-footer">
@@ -161,7 +161,7 @@ collectionArchetype: wall
     <ul class="feed-list not-prose list-none m-0 p-0" x-show="view === 'list'" x-cloak>
       {% for project in projects.projects | enabled %}
         {% set projectHref = project.url or project.github %}
-        <li class="feed-list-row"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
+        <li class="feed-list-row feed-list-row-project"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
           <span class="hidden sm:block">
             {% if project.image_path %}
               {% image project.image_path, project.title, "project-row-thumb block h-11 w-16 object-cover rounded-sm" ~ (" stamp-cobalt" if project.sketch else "") %}
@@ -180,7 +180,7 @@ collectionArchetype: wall
             <p class="feed-list-desc">{{ project.description }}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0 justify-end">
-            {% for tag in project.tags %}<span class="badge badge-tag badge-compact hidden md:inline-flex">#{{ tag }}</span>{% endfor %}
+            {% for tag in project.tags %}<span class="meta-line hidden md:inline">#{{ tag }}</span>{% endfor %}
             {% if project.github %}<a class="editorial-meta-link inline-flex items-center" title="View code for {{ project.title }}" aria-label="View code for {{ project.title }}" href="{{ project.github }}">{% feather "github", class="w-3.5 h-3.5" %}</a>{% endif %}
           </div>
         </li>
@@ -189,14 +189,14 @@ collectionArchetype: wall
   </div>
 
 <div class="mt-12 mb-8" data-ai-filter-section>
-  <h2 class="editorial-kicker mb-1">How I got here</h2>
+  <h2 class="section-title mb-1">How I got here</h2>
   <p class="editorial-support-compact mb-6">Older projects, grouped by the phases in <a href="/blog/four-phases-of-a-builder/" class="editorial-meta-link">Four Phases of a Builder</a>. The label shows how each one was built, so you can see what changed once AI tools were part of the loop.</p>
 
   {% for phase in projects.past | enabled %}
   {% set phaseItems = phase.items | enabled %}
   <section class="mb-8" aria-labelledby="past-{{ loop.index }}">
     <div class="project-phase-head">
-      <span class="badge badge-status badge-compact">{{ phase.phase }}</span>
+      <span class="meta-line">{{ phase.phase }}</span>
       <h3 id="past-{{ loop.index }}" class="editorial-title-compact m-0">{{ phase.title }}</h3>
       {% if phaseItems | length %}
         <span class="meta-text ml-auto">{{ phaseItems | length }} {{ 'project' if (phaseItems | length) == 1 else 'projects' }}</span>
@@ -207,7 +207,7 @@ collectionArchetype: wall
     <ul class="feed-list not-prose list-none m-0 p-0">
       {% for project in phaseItems %}
         {% set projectHref = project.url or project.github %}
-        <li class="feed-list-row"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
+        <li class="feed-list-row feed-list-row-project"{% if project.authored_by %} data-authored-by="{{ project.authored_by }}"{% endif %}>
           <span class="hidden sm:block">
             {% if project.image_path %}
               {% image project.image_path, project.title, "project-row-thumb block h-11 w-16 object-cover rounded-sm" ~ (" stamp-cobalt" if project.sketch else "") %}
@@ -226,7 +226,7 @@ collectionArchetype: wall
             <p class="feed-list-desc">{{ project.description }}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0 justify-end">
-            {% for tag in project.tags %}<span class="badge badge-tag badge-compact hidden md:inline-flex">#{{ tag }}</span>{% endfor %}
+            {% for tag in project.tags %}<span class="meta-line hidden md:inline">#{{ tag }}</span>{% endfor %}
             {% if project.github %}<a class="editorial-meta-link inline-flex items-center" title="View code for {{ project.title }}" aria-label="View code for {{ project.title }}" href="{{ project.github }}">{% feather "github", class="w-3.5 h-3.5" %}</a>{% endif %}
           </div>
         </li>
@@ -238,10 +238,10 @@ collectionArchetype: wall
 </div>
 
 <div class="mt-12 mb-8">
-  <h2 class="editorial-kicker mb-4">GitHub Profile</h2>
+  <h2 class="section-title mb-4">GitHub Profile</h2>
   <div class="not-prose">
     <a href="https://github.com/carteakey" target="_blank" rel="noopener" class="block no-underline">
-      <div class="surface surface-hover surface-padding cursor-pointer rounded-sm">
+      <div class="open-panel">
 
         {# Avatar + name #}
         <div class="flex items-center gap-3 mb-4">
@@ -281,9 +281,9 @@ collectionArchetype: wall
         {% if githubCard.topLanguages | length %}
           <div>
             <p class="meta-text text-[0.78rem] mb-1.5 m-0">Top Languages</p>
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-x-3 gap-y-1">
               {% for lang in githubCard.topLanguages %}
-                <span class="badge badge-tag badge-compact">{{ lang.name }}</span>
+                <span class="meta-line">{{ lang.name }}</span>
               {% endfor %}
             </div>
           </div>
@@ -294,7 +294,7 @@ collectionArchetype: wall
 </div>
 
 <div class="mt-12 mb-8">
-  <h2 class="editorial-kicker mb-4">GitHub Activity</h2>
+  <h2 class="section-title mb-4">GitHub Activity</h2>
   <div class="not-prose mb-8">
     {% chart {
       type: "line",
@@ -323,7 +323,7 @@ collectionArchetype: wall
     <p class="editorial-support mb-4">
       Contribution rhythm across the past 52 weeks.
     </p>
-    <div class="surface surface-padding rounded-sm not-prose">
+    <div class="open-panel not-prose">
       {% include "components/github-contributions.njk" %}
       <p class="editorial-support-compact mt-4 text-center">
         Data sourced live from <a href="https://github.com/carteakey" class="editorial-meta-link">GitHub activity</a>.
@@ -333,11 +333,11 @@ collectionArchetype: wall
 </div>
 
 <div class="mt-12 mb-8">
-  <h2 class="editorial-kicker mb-4">Projects on GitHub</h2>
+  <h2 class="section-title mb-4">Projects on GitHub</h2>
   <p class="editorial-support mb-4">
     Here are the rest of my projects on <a href="https://github.com/carteakey?tab=repositories" class="editorial-meta-link">GitHub</a>.
   </p>
-  <div class="not-prose border border-gray-200 dark:border-gray-800 rounded-sm overflow-hidden">
+  <div class="not-prose surface overflow-hidden">
   <table class="w-full">
     <thead>
       <tr class="bg-gray-50 dark:bg-gray-900/50">

@@ -19,35 +19,35 @@ collectionArchetype: ledger
 {# ── 1. Model tiers (rows in _data/aiStack.yaml) ── #}
 <section class="not-prose mb-12" aria-labelledby="tiers-heading">
   <div class="flex items-baseline justify-between gap-4 mb-3">
-    <h2 id="tiers-heading" class="editorial-title">Model Tiers</h2>
+    <h2 id="tiers-heading" class="section-title">Model Tiers</h2>
     <span class="meta-line">{{ aiStack.monthly }}</span>
   </div>
   <p class="editorial-support-compact mb-3">Three tiers by cost. A frontier model plans and reviews, cheap hosted models do the building, and a local model catches whatever falls through.</p>
 
   <div class="surface overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-xs md:text-sm font-sans">
+    <div class="overflow-x-auto" role="region" aria-label="Model tiers table" tabindex="0">
+      <table class="ledger-table">
         <thead>
-          <tr class="border-b border-gray-200 dark:border-gray-800 bg-stone-100/60 dark:bg-stone-900/60 font-mono text-[0.78rem] uppercase tracking-wider text-stone-600 dark:text-stone-400">
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Tier</th>
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Service</th>
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Access</th>
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Role</th>
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Models</th>
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Harness</th>
+          <tr>
+            <th scope="col">Tier</th>
+            <th scope="col">Service</th>
+            <th scope="col">Access</th>
+            <th scope="col">Role</th>
+            <th scope="col">Models</th>
+            <th scope="col">Harness</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+        <tbody>
           {% for row in aiStack.tiers | enabled %}
           <tr>
-            <td class="py-3 px-3 md:px-4 font-mono whitespace-nowrap"><strong>{{ row.tier }}</strong> <span class="meta-text">{{ row.label }}</span></td>
-            <td class="py-3 px-3 md:px-4 font-mono font-semibold">{% if row.href %}<a href="{{ row.href }}" class="accent-link">{{ row.service }}</a>{% else %}{{ row.service }}{% endif %}</td>
-            <td class="py-3 px-3 md:px-4 meta-text">{{ row.cost }}</td>
-            <td class="py-3 px-3 md:px-4 editorial-support-compact">{{ row.role }}</td>
-            <td class="py-3 px-3 md:px-4 font-mono text-[0.8rem]">
+            <td><strong>{{ row.tier }}</strong> <span class="meta-text">{{ row.label }}</span></td>
+            <td class="font-semibold">{% if row.href %}<a href="{{ row.href }}" class="accent-link">{{ row.service }}</a>{% else %}{{ row.service }}{% endif %}</td>
+            <td class="meta-text">{{ row.cost }}</td>
+            <td class="ledger-prose">{{ row.role }}</td>
+            <td class="meta-text">
               {% for m in row.models %}{% if loop.first %}<strong>{{ m.name }}</strong>{% else %}, {{ m.name }}{% endif %}{% if m.rank %} <span class="meta-text">({{ m.rank }})</span>{% endif %}{% endfor %}
             </td>
-            <td class="py-3 px-3 md:px-4 meta-text">{{ row.harness }}</td>
+            <td class="meta-text">{{ row.harness }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -59,10 +59,10 @@ collectionArchetype: ledger
 {# ── 2. Team workflow ── #}
 <section class="not-prose mb-12" aria-labelledby="orcherd-heading">
   <div class="flex items-baseline justify-between gap-4 mb-3">
-    <h2 id="orcherd-heading" class="editorial-title">Team Workflow</h2>
+    <h2 id="orcherd-heading" class="section-title">Team Workflow</h2>
     <a href="https://orcherd.xyz" class="home-panel-link">orcherd.xyz →</a>
   </div>
-  <div class="surface surface-padding">
+  <div class="open-panel">
     <p class="editorial-support-compact m-0">
       Team work runs on <a href="https://github.com/carteakey/orcherd" class="accent-link">Orcherd</a>: one small Rust binary over a SQLite store that holds a supervisor, worker seats, and a reviewer that cannot review its own work. Opus takes the supervisor seat and turns a goal into a task DAG on the shared board. Every seat gets its own child git worktree with <code>.env</code>, <code>.venv</code>, and <code>node_modules</code> linked in, so parallel builders never collide. DeepSeek through Vibe takes the build tasks, and pi on the local model picks up anything left when the hosted quotas run dry.
     </p>
@@ -78,29 +78,29 @@ collectionArchetype: ledger
 {# ── 3. Hermes agents (rows in _data/aiStack.yaml) ── #}
 <section class="not-prose mb-12" aria-labelledby="hermes-heading">
   <div class="flex items-baseline justify-between gap-4 mb-3">
-    <h2 id="hermes-heading" class="editorial-title">Hermes Agents</h2>
+    <h2 id="hermes-heading" class="section-title">Hermes Agents</h2>
     <span class="meta-line">{{ aiStack.hermes | enabled | length }} machines</span>
   </div>
   <p class="editorial-support-compact mb-3">Two always-on Hermes agents, one for life admin and one for the lab. Each runs on a cheap default and falls back down the chain in order when a provider fails or runs out.</p>
 
   <div class="surface overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-xs md:text-sm font-sans">
+    <div class="overflow-x-auto" role="region" aria-label="Hermes agents table" tabindex="0">
+      <table class="ledger-table">
         <thead>
-          <tr class="border-b border-gray-200 dark:border-gray-800 bg-stone-100/60 dark:bg-stone-900/60 font-mono text-[0.78rem] uppercase tracking-wider text-stone-600 dark:text-stone-400">
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Host</th>
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Work</th>
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Primary</th>
-            <th class="py-2.5 px-3 md:px-4 font-semibold">Fallbacks, in order</th>
+          <tr>
+            <th scope="col">Host</th>
+            <th scope="col">Work</th>
+            <th scope="col">Primary</th>
+            <th scope="col">Fallbacks, in order</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+        <tbody>
           {% for agent in aiStack.hermes | enabled %}
           <tr>
-            <td class="py-3 px-3 md:px-4 font-mono font-semibold">{{ agent.host }}</td>
-            <td class="py-3 px-3 md:px-4 meta-text">{{ agent.work }}</td>
-            <td class="py-3 px-3 md:px-4 font-mono text-[0.8rem]"><strong>{{ agent.primary }}</strong></td>
-            <td class="py-3 px-3 md:px-4 font-mono text-[0.8rem]">{% for f in agent.fallbacks %}{{ loop.index }}. {{ f }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+            <td class="font-semibold">{{ agent.host }}</td>
+            <td class="meta-text">{{ agent.work }}</td>
+            <td class="meta-text"><strong>{{ agent.primary }}</strong></td>
+            <td class="meta-text">{% for f in agent.fallbacks %}{{ loop.index }}. {{ f }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -116,12 +116,12 @@ collectionArchetype: ledger
     {# Evaluation Prompts (/ai/prompts/) #}
     <div>
       <div class="flex items-baseline justify-between gap-4 mb-3">
-        <h2 class="editorial-title">Prompts</h2>
+        <h2 class="section-title">Prompts</h2>
         <a href="/ai/prompts/" class="home-panel-link">All {{ collections.prompts | length }} prompts →</a>
       </div>
-      <div class="surface divide-y divide-gray-200 dark:divide-gray-800">
+      <div class="open-list">
         {% for prompt in collections.prompts | reverse | head(5) %}
-          <article class="p-3.5">
+          <article>
             <div class="flex items-baseline justify-between gap-2">
               <a href="{{ prompt.url }}" class="editorial-title-link-compact title-hover no-underline">{{ prompt.data.title }}</a>
               {% if prompt.data.category %}<span class="badge badge-tag badge-compact shrink-0">{{ prompt.data.category }}</span>{% endif %}
@@ -137,13 +137,13 @@ collectionArchetype: ledger
     {# Agent Skills (/ai/skills/) #}
     <div>
       <div class="flex items-baseline justify-between gap-4 mb-3">
-        <h2 class="editorial-title">Skills</h2>
+        <h2 class="section-title">Skills</h2>
         <a href="/ai/skills/" class="home-panel-link">Skills page →</a>
       </div>
       {% if collections.agentSkills | length %}
-        <div class="surface divide-y divide-gray-200 dark:divide-gray-800">
+        <div class="open-list">
           {% for skill in collections.agentSkills | reverse | head(5) %}
-            <article class="p-3.5">
+            <article>
               <div class="flex items-baseline justify-between gap-2">
                 <a href="{{ skill.url }}" class="editorial-title-link-compact title-hover no-underline">{{ skill.data.title }}</a>
                 {% if skill.data.sourceName %}<span class="meta-text shrink-0">{{ skill.data.sourceName }}</span>{% endif %}

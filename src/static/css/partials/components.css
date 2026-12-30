@@ -446,10 +446,74 @@
 
 /* Monospace metadata text for dates, tags, counters */
 @layer components {
-  .meta-text {
+  .meta-text,
+  .meta-line {
     font-family: var(--font-mono);
     font-size: 0.78rem;
     letter-spacing: 0.02em;
+  }
+
+  .meta-line {
+    color: rgb(82 82 91);
+  }
+
+  .dark .meta-line {
+    color: rgb(161 161 170);
+  }
+
+  /* Reset lives here, not in utilities, so mb-* next to a kicker still works. */
+  .site-content .editorial-kicker,
+  .site-content .section-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* Open (unboxed) structure: hairlines instead of frames. Boxes are for things
+     you compare or click; everything else uses these. */
+  .site-content .open-panel,
+  .site-content .open-list {
+    margin: 0;
+    padding: 0;
+    border-block: 1px solid rgb(214 207 193 / 0.8);
+    list-style: none;
+  }
+
+  .site-content .open-panel {
+    padding-block: 0.95rem;
+  }
+
+  .site-content .open-list > * {
+    margin: 0;
+    padding: 0.72rem 0;
+  }
+
+  .open-list > * + * {
+    border-top: 1px solid rgb(229 223 211 / 0.95);
+  }
+
+  .open-cell {
+    padding-top: 0.6rem;
+    border-top: 1px solid rgb(214 207 193 / 0.8);
+  }
+
+  .dark :is(.open-panel, .open-list, .open-cell),
+  .dark .open-list > * + * {
+    border-color: rgb(63 63 70 / 0.8);
+  }
+
+  /* Project authorship: a plain label, so the accent stays for links. */
+  .authorship-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: rgb(82 82 91);
+  }
+
+  .dark .authorship-note {
+    color: rgb(161 161 170);
   }
 }
 

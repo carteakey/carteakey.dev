@@ -278,7 +278,9 @@ uses:
   page: src/uses.njk
   archetype: ledger
   engine: false
-  why: Gear and software ledger.
+  why: >-
+    Gear and software ledger. Open hairline lists; only the machine snapshots
+    are boxed, because they are framed as terminal windows.
 
 devices:
   page: src/devices.njk
