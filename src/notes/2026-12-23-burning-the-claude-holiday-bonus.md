@@ -2,7 +2,7 @@
 title: "Burning the Claude Holiday Bonus"
 layout: layouts/note.njk
 permalink: /notes/{{ page.fileSlug }}/
-description: "Anthropic doubled Claude usage for the holidays. I burned 2.35B tokens in 24 hours, draining every subscription to 0%."
+description: "Anthropic doubled Claude usage for the holidays. I burned 1.4B tokens in two days, draining every subscription to 0%."
 date: 2026-12-23
 authored_by: ai-assisted
 tweet_url: "https://x.com/_carteakey/status/2135885220276539731"
@@ -10,6 +10,10 @@ tags:
   - AI
   - Self-Host
 ---
+
+{% update "2026-12-29", "Correction" %}
+The token and dollar numbers below are too high. Tokemon was [counting some Claude Code messages more than once](https://github.com/carteakey/tokemon/pull/95). The corrected total for December 22 and 23 is 1.41B tokens: 457M on l3ms, 191M on tokemon and 133M on vanshavali. I've left the original text and screenshots as they were.
+{% endupdate %}
 
 Anthropic is running a [holiday promotion](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion) - usage counts at half rate until January 3, plus a one-time limit reset up for grabs until December 24. I did the only sensible thing with a doubled allowance: I used it.
 
