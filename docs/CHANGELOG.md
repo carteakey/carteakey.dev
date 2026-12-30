@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.7] - 2026-12-30
+### Changed
+- The contributor guide makes clear that the manifesto’s editing questions never override the site’s protected personality.
+
 ## [2.31.6] - 2026-12-30
 ### Changed
 - The manifesto now covers independent thinking, ownership, and play. Its first question gives character and delight as much weight as usefulness.

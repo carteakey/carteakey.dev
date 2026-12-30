@@ -6,6 +6,8 @@ The branch is `main`. This is where you should make all your changes.
 
 Read [MANIFESTO.md](./MANIFESTO.md) first. It guides what belongs on the site, from writing and illustration to features and how we use AI. Apply its two questions when deciding what to add, keep, or leave out.
 
+The [Protected Personality](./docs/DESIGN_LANGUAGE.md#protected-personality) list overrides the manifesto's cut question: never remove or tone down anything on it unless the owner asks for that specific change.
+
 ## Planning & Workflow Split
 
 - **GitHub Issues** ([carteakey/carteakey.dev](https://github.com/carteakey/carteakey.dev/issues)): Site engineering & maintenance backlog (bugs, UI/CSS, performance/Lighthouse, accessibility, Eleventy tooling). Anything closed by a code commit or PR.
