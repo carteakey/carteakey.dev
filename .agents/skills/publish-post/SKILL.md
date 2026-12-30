@@ -65,6 +65,30 @@ Use the two workflows in `human-writer` (`Workflow 1: Writing, Fine-Tuning & Rew
    Review in the browser's `[READABILITY WORKBENCH]` (`Split (Aligned)`, `Word Diff`, `After (Clean)`). Once approved by the owner, clear the local snapshot (`node utils/snapshot-post.mjs --clear <slug>` or `--clear-all`).
 5. Deliberate voice stays (rare, earned swearing is not edited out), and the no-fabrication rule applies to all edits: never change a fact, and keep reproduction commands. Modes A, C and D also keep all facts and tables unless they repeat each other. Mode B may cut detail under "What may be cut" in `human-writer`; report what went.
 
+### The cringe gate (posts and notes)
+
+Last read before it goes out. It's a judgment call, so there's no script and no score. Read
+it as a friend who knows the owner, and ask:
+
+- **Would they say this out loud?** "Constraints are the only reason computing advances" fails.
+  "I know no one reads it" passes.
+- **Is it praising itself, a tool or a person harder than the facts do?** "Battletested by the
+  GOAT himself", "in the purest hacker sense".
+- **Is it telling everyone else what to do?** "Every technical blog should adopt this pattern."
+- **Does the last line try to be a quote?** Cut it and see if anything is missing.
+- **Is there anything of the owner's in it?** A model's summary of their year, or three sentences
+  around someone else's link, has nothing to be cringe about and still fails.
+
+Being earnest, silly or excited is not cringe. Neither are their own jokes, slang and typos.
+
+**Check it isn't a bit first.** "Worth stating plainly, saying the quiet part out loud: ... the
+load-bearing issue of Claude's lingo" is the owner mocking Claude in Claude's own words. If the
+overdone phrasing is what the piece is making fun of, leave it. If you can't tell, ask.
+
+Give one verdict: **pass**, **trim** (quote the exact lines to cut) or **leave it unposted**, with
+a one-line reason. Cutting a line follows the mode chosen above; new wording is the owner's. On
+`authored_by: human` text, only point. The owner can overrule any of it.
+
 ## 4. Fact-check
 
 The humanizer's no-fabrication rule applies to your edits; this step catches the

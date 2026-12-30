@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.31.1] - 2026-12-29
+### Changed
+- Notes: `science-is-compression` rewritten in plainer words, and `tps-over-quality` updated and its image removed.
+- Notes: `ai-notes`, `begun-the-price-wars-have` and `chatgpt-three-themes` are hidden and redirect to `/notes/`.
+- Notes: trimmed overdone lines from six more notes.
+- `docs/POST_FRONTMATTER.md` covers hiding a note.
+- Skills (`publish-post`): added the cringe gate, a last read-through for posts and notes.
+- Notes stream: images are small thumbnails to the right of the text. Image-only notes keep the full-size image.
+
 ## [2.31.0] - 2026-12-29
 ### Added
 - `check:design` fails on any template class that no stylesheet or script defines (`utils/undefined-classes.mjs`). No baseline; the 20-odd leftovers it found are removed.
