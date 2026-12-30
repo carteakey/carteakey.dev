@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.34.0] - 2026-12-30
+### Changed
+- The homepage gets denser as you scroll. Start here moves up with larger woodcuts and now opens with Notes on AI, Now shipping is a single strip of six projects, and the workbench cards have lighter frames. The intro is unchanged.
+- Homepage section headings sit evenly between their rules, all at the same height.
+- The colophon covers redesign #8, two columns and woodcuts, and links the manifesto.
+
 ## [2.33.1] - 2026-12-30
 ### Added
 - [A quiet corner of the internet](https://github.com/carteakey/carteakey.dev/blob/main/MANIFESTO.md) sets out what belongs on the site and why. The contributor guide keeps the site's protected quirks intact.
