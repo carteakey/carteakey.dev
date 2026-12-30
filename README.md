@@ -5,6 +5,8 @@
 
 My personal site: blog posts, short notes, local AI benchmarks, and whatever else I'm tinkering with.
 
+[A quiet corner of the internet](./MANIFESTO.md) is the manifesto for what I write, build, and share here.
+
 Live at [carteakey.dev](https://carteakey.dev). [/more/](https://carteakey.dev/more/) lists every section.
 
 ## What's in it

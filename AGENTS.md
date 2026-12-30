@@ -4,6 +4,8 @@ You're working at the `carteakey.dev` codebase, a personal blog and portfolio si
 
 The branch is `main`. This is where you should make all your changes.
 
+Read [MANIFESTO.md](./MANIFESTO.md) first. It guides what belongs on the site, from writing and illustration to features and how we use AI. Apply its two questions when deciding what to add, keep, or leave out.
+
 ## Planning & Workflow Split
 
 - **GitHub Issues** ([carteakey/carteakey.dev](https://github.com/carteakey/carteakey.dev/issues)): Site engineering & maintenance backlog (bugs, UI/CSS, performance/Lighthouse, accessibility, Eleventy tooling). Anything closed by a code commit or PR.
