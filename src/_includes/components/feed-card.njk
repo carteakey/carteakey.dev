@@ -75,7 +75,7 @@
     <div class="flex flex-col md:flex-row md:gap-8">
       {# Left column: Date & Type #}
       <div class="shrink-0 md:w-28 pt-1 flex flex-row md:flex-col gap-3 md:gap-1.5 items-center md:items-start mb-3 md:mb-0">
-        <time class="meta-text" datetime="{{ (opts.date or item.date) | htmlDateString }}">{% if item.isUpdated and not opts.date %}Updated {% endif %}{{ (opts.date or item.date) | readableDate }}</time>
+        <a href="{{ item.url | url }}" class="no-underline title-hover"><time class="meta-text" datetime="{{ (opts.date or item.date) | htmlDateString }}">{% if item.isUpdated and not opts.date %}Updated {% endif %}{{ (opts.date or item.date) | readableDate }}</time></a>
         
         <div class="flex items-center gap-1.5 md:mt-0.5">
           {% if opts.showType is not defined or opts.showType %}<span class="badge badge-type badge-compact {{ typeBadgeClass }}">{{ badgeLabel }}</span>{% endif %}
@@ -84,7 +84,6 @@
           {% endif %}
         </div>
         
-        <a href="{{ item.url | url }}" class="hidden md:inline-block mt-2 editorial-meta-link no-underline">Permalink →</a>
       </div>
 
       {# Right column: Content #}
@@ -129,11 +128,14 @@
           {% if isNote or isNow or isTil or isLexicon %}
             <div x-data="{ expanded: false, isOverflowing: false }"
                  x-init="const measure = () => { if ($refs.content) isOverflowing = $refs.content.scrollHeight > 360; }; setTimeout(measure, 50); $refs.content.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', measure, { once: true }); })">
-              <div x-ref="content" :class="!expanded && isOverflowing ? 'max-h-[20rem] overflow-hidden relative feed-clip-fade' : ''">
+              <div x-ref="content" :class="!expanded && isOverflowing ? 'max-h-[14rem] overflow-hidden relative feed-clip-fade' : ''">
                 {% set noteParts = (item.original.templateContent | splitNoteMedia) if isNote else {} %}
                 {% if noteParts.media %}
                   <div class="note-split">
-                    <div class="note-split-media">{{ noteParts.media | safe }}</div>
+                    <div class="note-split-media">
+                      {{ noteParts.media | safe }}
+                      {% if noteParts.more %}<a href="{{ item.url | url }}" class="meta-text no-underline title-hover">+{{ noteParts.more }} more</a>{% endif %}
+                    </div>
                     <div>{{ noteParts.body | safe }}</div>
                   </div>
                 {% else %}

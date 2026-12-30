@@ -11,23 +11,6 @@ draft: true
 hidden: true
 pinned: false
 permalink: /blog/local-inference/local-llm-optimization-v2/
-theme: editorial
-pair: teal-rose
-sidebar:
-  label: Tested box
-  title: RTX 4070 12GB node
-  content: |
-    - RTX 4070 12GB, non-Super
-    - i5-12600K
-    - 32GB DDR5-6000
-    - Linux + CUDA
-    - recent llama.cpp builds
-
-    Evidence labels:
-
-    - **Tested here**: measured on this box.
-    - **Upstream behavior**: documented llama.cpp behavior.
-    - **Needs testing**: plausible, but not promoted yet.
 tags:
   - AI
   - Self-Host

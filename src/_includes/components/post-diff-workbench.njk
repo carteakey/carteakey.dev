@@ -86,8 +86,8 @@
           <span class="diff-section-stats" x-text="pair.stats"></span>
         </div>
         <div class="diff-split-grid">
-          <div class="diff-split-col is-before post-body{% if isEditorial %} ed-prose{% endif %}" x-html="pair.beforeHtml || '<p class=\'diff-empty-note\'>[New section in rewrite]</p>'"></div>
-          <div class="diff-split-col is-after post-body{% if isEditorial %} ed-prose{% endif %}" x-html="pair.afterHtml || '<p class=\'diff-empty-note\'>[Section removed or merged into prose above]</p>'"></div>
+          <div class="diff-split-col is-before post-body" x-html="pair.beforeHtml || '<p class=\'diff-empty-note\'>[New section in rewrite]</p>'"></div>
+          <div class="diff-split-col is-after post-body" x-html="pair.afterHtml || '<p class=\'diff-empty-note\'>[Section removed or merged into prose above]</p>'"></div>
         </div>
       </div>
     </template>
@@ -100,8 +100,8 @@
       <div class="diff-col-header-cell is-after">AFTER (LIVE REWRITE)</div>
     </div>
     <div class="diff-split-grid">
-      <div class="diff-split-col is-before post-body{% if isEditorial %} ed-prose{% endif %}" x-html="beforeRawHtml"></div>
-      <div class="diff-split-col is-after post-body{% if isEditorial %} ed-prose{% endif %}" x-html="afterRawHtml"></div>
+      <div class="diff-split-col is-before post-body" x-html="beforeRawHtml"></div>
+      <div class="diff-split-col is-after post-body" x-html="afterRawHtml"></div>
     </div>
   </div>
 
@@ -122,7 +122,7 @@
   <div
     x-show="mode === 'before'"
     x-cloak
-    class="post-body{% if isEditorial %} ed-prose{% endif %}"
+    class="post-body"
     x-html="beforeRawHtml"
   ></div>
 </div>
@@ -130,7 +130,7 @@
 {# 5. Standard Live After Post Body (kept in normal DOM location for TOC & progress bar) #}
 <div
   id="post-after-live"
-  class="post-body{% if isEditorial %} ed-prose{% endif %}"
+  class="post-body"
 >
   {{ content | safe }}
 </div>

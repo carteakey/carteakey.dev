@@ -41,9 +41,6 @@
 
       const label = button.querySelector('[data-learning-label]')
       if (label) label.textContent = complete ? 'Read' : 'Mark as read'
-
-      const state = button.closest('[data-learning-item], [data-learning-panel]')?.querySelector('[data-learning-state]')
-      if (state) state.textContent = complete ? 'Read' : 'Unread'
     }
   }
 
@@ -114,6 +111,11 @@
 
       saveProgress()
       syncToggles()
+      const saved = document.querySelector('[data-learning-saved]')
+      if (saved) {
+        saved.hidden = !isComplete(id)
+        setTimeout(() => { saved.hidden = true }, 4000)
+      }
       syncDashboard()
     })
   }

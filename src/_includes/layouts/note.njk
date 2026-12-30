@@ -4,7 +4,9 @@ layout: layouts/base.njk
 {% include "components/breadcrumbs.njk" %}
 {% from "components/authorship-badge.njk" import authorshipBadge %}
 
-<article class="site-content note-content">
+{# Same two columns as posts: config/two-column.mjs. The note keeps its own look. #}
+<article class="site-content note-content post-quiet">
+<div class="post-shell">
   <header class="not-prose mb-4">
     <div class="flex items-center gap-2 mb-1 flex-wrap">
       <span class="inline-block w-1.5 h-1.5 rounded-full bg-purple-400"></span>
@@ -32,11 +34,14 @@ layout: layouts/base.njk
   </div>
 
   <div>
-    {{ content | safe }}
+    {{ content | twoColumn | safe }}
   </div>
 
-  <footer class="not-prose mt-8 pt-4 border-t border-gray-200 dark:border-gray-800">
-    <a href="{{ '/feed/' | url }}" class="note-entry-backlink">← Back to feed</a>
-  </footer>
-  {% include "components/backlinks.njk" %}
+  <div class="post-end post-row">
+    <footer class="not-prose pt-4 border-t border-gray-200 dark:border-gray-800">
+      <a href="{{ '/feed/' | url }}" class="note-entry-backlink">← Back to feed</a>
+    </footer>
+    <div class="post-visual">{% include "components/backlinks.njk" %}</div>
+  </div>
+</div>
 </article>

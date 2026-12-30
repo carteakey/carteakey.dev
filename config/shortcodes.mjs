@@ -92,18 +92,12 @@ export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
   );
 
   // {% annotate "handwritten comment here" %}phrase to highlight{% endannotate %}
-  // Renders highlighted text with a Caveat-font note and squiggly arrow.
-  eleventyConfig.addPairedShortcode(
-    "annotate",
-    function (content, comment, side = "right") {
-      const safeComment = escapeHtml(comment || "");
-      const normalizedSide = String(side || "right")
-        .trim()
-        .toLowerCase();
-      const sideClass = normalizedSide === "left" ? "note-left" : "note-right";
-      return `<span class="note ${sideClass}"><span class="note-target">${content}</span><span class="note-comment" aria-label="Note">${safeComment}</span></span>`;
-    },
-  );
+  // Highlighted text with a handwritten note. two-column.mjs moves the note to the
+  // end of its paragraph, so it can sit in the margin or under the text.
+  eleventyConfig.addPairedShortcode("annotate", function (content, comment) {
+    const safeComment = escapeHtml(comment || "");
+    return `<span class="note"><span class="note-target">${content}</span><span class="note-comment" aria-label="Note">${safeComment}</span></span>`;
+  });
 
   // {% vibe_cat %}
   // Transparent LeChat braille animation with a reduced-motion static pose.

@@ -5,30 +5,51 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.31.10] - 2026-12-30
-### Changed
-- Every post has a new black ink illustration and matching alt text. The four pairs that shared artwork now have separate covers.
-- The custom Qwen social card gives the illustration its own column to keep it clear of the title.
-
-## [2.31.9] - 2026-12-30
-### Changed
-- New thumbnail proofs use the same woodcut prompt, ink treatment and framing as the first 94 sketches.
-
-## [2.31.8] - 2026-12-30
+## [2.33.1] - 2026-12-30
 ### Added
-- A local A/B review for each new post lets me compare two thumbnail ideas at feed size and choose either or ask for another pair.
+- [A quiet corner of the internet](https://github.com/carteakey/carteakey.dev/blob/main/MANIFESTO.md) sets out what belongs on the site and why. The contributor guide keeps the site's protected quirks intact.
+- A local A/B review lets me compare two sketches for each post at feed size and pick either or ask for another pair.
+
+### Changed
+- Every post has its own black ink illustration and matching alt text. The four pairs that shared artwork now have separate covers.
+- The sketch workflow keeps the same woodcut prompt and framing across posts. The custom Qwen social card gives the illustration its own column to keep it clear of the title.
+
+## [2.33.0] - 2026-12-30
+### Changed
+- Handwritten notes no longer split a sentence. They sit in the right margin beside their phrase, or under the paragraph when something else is there.
+- Notes stream: text at reading width with space between paragraphs, one larger picture beside it with a count of the rest, and the date links to the note. Long notes fold sooner.
+- End of a post: Mark as read, upvote and Ask agentcart fit on one row. "Saved only in this browser" shows after you mark a post as read.
+### Fixed
+- Handwritten notes show on phones.
+
+## [2.32.0] - 2026-12-30
+### Added
+- Posts and notes read in two columns on wide screens: text on the left; images, charts, tables and code on the right, beside the paragraph they belong to. They follow the scroll and fade in and out. Phones keep one column in the original order.
+- Posts with 12 or more headings keep the outline beside the text wherever no graphic is, with the current section marked.
+- `verify-ui` fails a new post that stacks two graphics without text between them.
+- Notes: `another-day-of-hope`.
+### Changed
+- Posts open with the thumbnail and outline on the right, a shorter AI notice, and both tags above the title.
+- An update that opens a post folds to its headline. Corrections stay open.
+- The end of a post is split too: sources, author and comments on the left, series and related posts on the right.
+### Removed
+- The editorial layout (`theme: editorial`) and its `sidebar:` box. `docs/DESIGN_LANGUAGE.md` lists everything else the redesign cut.
+### Fixed
+- A post in a series no longer links the same post as both previous and next.
 
 ## [2.31.7] - 2026-12-30
-### Changed
-- The contributor guide makes clear that the manifesto’s editing questions never override the site’s protected personality.
+### Fixed
+- Comments load the site font: its URLs carry the version, so the CDN's older copies without the cross-origin header are skipped.
 
 ## [2.31.6] - 2026-12-30
 ### Changed
-- The manifesto now covers independent thinking, ownership, and play. Its first question gives character and delight as much weight as usefulness.
+- Comments use the site's font, colours and thin borders. Signed-out readers see a sign-in button instead of an editor they can't use.
+### Fixed
+- Comments follow the system dark setting, not only the saved theme choice.
 
 ## [2.31.5] - 2026-12-30
-### Added
-- [A quiet corner of the internet](https://github.com/carteakey/carteakey.dev/blob/main/MANIFESTO.md) sets out what belongs on the site and why.
+### Removed
+- Unreferenced and duplicate local media assets: 10 duplicate `chatgpt-manual.png` copies under `image-generator-battle/`, duplicate `photography/real/lakefront-serenity-at-sunset.jpeg`, 3 unreferenced `projects/` images (`cv.png`, `folderal.png`, `assethetic.png`), and 6 unreferenced `folio/ai-memes/` images.
 
 ## [2.31.4] - 2026-12-29
 ### Changed

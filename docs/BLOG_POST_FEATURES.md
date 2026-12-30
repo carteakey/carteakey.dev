@@ -40,6 +40,8 @@ Added a new section and clarified the benchmark notes.
 {% endupdate %}
 ```
 
+An update that opens the post folds to its headline, so give it one that says what changed. Corrections and updates further down stay open.
+
 Use frontmatter `updated:` for the post-level modified date; use `{% update %}` for visible inline change notes.
 
 ### Definition Popovers
@@ -73,10 +75,10 @@ Put sentence-ending punctuation inside the paired shortcode when the sidenote en
 Use sparingly for personal commentary. Below the fold, the highlight sweeps across and the comment writes itself in on scroll (`src/static/js/ink.js`; static with no JS or reduced motion).
 
 ```md
-{% annotate "probably for the best", "left" %}sane product manager{% endannotate %}
+{% annotate "probably for the best" %}sane product manager{% endannotate %}
 ```
 
-This renders with the handwritten `.note` treatment. On wide screens, the left/right option controls the note's in-flow ordering and alignment so it stays clear of the surrounding sentence.
+The phrase stays highlighted in the sentence. On wide screens the handwriting sits in the right margin beside it, or under the paragraph when something else is there. On phones it is always under the paragraph.
 
 ### Wide Blocks
 
@@ -88,19 +90,6 @@ Use for wide tables or content that should break out of the article measure.
 | --- | --- |
 | Example | Wide table |
 {% endwide %}
-```
-
-### Editorial Sidebar
-
-Use `theme: editorial` and `sidebar:` frontmatter for a post-level side panel.
-
-```yaml
-theme: editorial
-sidebar:
-  label: "SIDE NOTES"
-  title: "On this piece"
-  content: |
-    Markdown content works here.
 ```
 
 ### Source / Author Attribution

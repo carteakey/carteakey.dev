@@ -1,5 +1,10 @@
 // Site configuration entry point: wires the config modules, the passthroughs
 // and the top-level options. Behaviour lives in config/*.mjs.
+import {
+  foldOpeningUpdate,
+  splitOpening,
+  twoColumn,
+} from "./config/two-column.mjs";
 import "dotenv/config";
 
 import { readFileSync } from "fs";
@@ -64,6 +69,9 @@ export default function (eleventyConfig) {
   // Backlinks: "Linked from" lists, built once per build from content entries.
   const backlinks = createBacklinks({ shouldHide: shouldHideContent });
   eleventyConfig.on("eleventy.before", () => backlinks.reset());
+  eleventyConfig.addFilter("twoColumn", twoColumn);
+  eleventyConfig.addFilter("splitOpening", splitOpening);
+  eleventyConfig.addFilter("foldOpeningUpdate", foldOpeningUpdate);
   eleventyConfig.addFilter("backlinks", (url, all) =>
     backlinks.lookup(url, all),
   );

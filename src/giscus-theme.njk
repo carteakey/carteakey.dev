@@ -1,0 +1,100 @@
+---
+pagination:
+  data: modes
+  size: 1
+  alias: mode
+modes: [light, dark]
+permalink: "/css/giscus-{{ mode }}.css"
+eleventyExcludeFromCollections: true
+---
+{% set dark = mode == "dark" %}
+/* Comments theme, loaded inside the Giscus iframe (see layouts/post.njk). Generated once per mode. */
+@import url("https://giscus.app/themes/{{ mode }}.css");
+
+@font-face {
+  font-family: "Iosevka Aile";
+  src: url("/static/fonts/iosevka-aile/iosevka-aile-400-normal.woff2?v={{ versions.version }}") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Iosevka Aile";
+  src: url("/static/fonts/iosevka-aile/iosevka-aile-600-normal.woff2?v={{ versions.version }}") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+main {
+  --ink: {{ "#e4e4e7" if dark else "#18181b" }};
+  --muted: {{ "#a1a1aa" if dark else "#52525b" }};
+  --line: {{ "#3f3f46" if dark else "#d6cfc1" }};
+  --accent: {{ "#8080ff" if dark else "#2323e6" }};
+  --color-fg-default: var(--ink);
+  --color-fg-muted: var(--muted);
+  --color-fg-subtle: var(--muted);
+  --color-canvas-default: transparent;
+  --color-canvas-inset: transparent;
+  --color-canvas-subtle: transparent;
+  --color-canvas-overlay: {{ "#1c1c1e" if dark else "#fbf9f4" }};
+  --color-border-default: var(--line);
+  --color-border-muted: var(--line);
+  --color-accent-fg: var(--accent);
+  --color-accent-emphasis: var(--accent);
+  --color-btn-text: var(--ink);
+  --color-btn-bg: transparent;
+  --color-btn-border: var(--line);
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+}
+
+main,
+main :is(button, textarea, .btn, .markdown) {
+  font-family: "Iosevka Aile", ui-sans-serif, system-ui, sans-serif;
+}
+
+main :is(.gsc-comment-box, .gsc-comment > div, .btn, .form-control, .gsc-reply-box) {
+  border-radius: 2px !important; /* beats Giscus's utility classes */
+}
+
+main .btn-primary,
+main .btn-primary:disabled {
+  border-color: var(--line);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+main .btn-primary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+/* Signed out: the editor can't be used, so show only the sign-in button. */
+main .gsc-comment-box:has(a.btn-primary) {
+  border: 0;
+}
+
+main .gsc-comment-box:has(a.btn-primary) :is(.gsc-comment-box-tabs, .gsc-comment-box-main) {
+  display: none;
+}
+
+main .gsc-comment-box:has(a.btn-primary) .gsc-comment-box-bottom {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+}
+
+main .gsc-comment-box:has(a.btn-primary) .gsc-comment-box-buttons {
+  margin: 0;
+}
+
+main .gsc-comment-box a.btn-primary {
+  margin-left: 0 !important;
+}
+
+main .gsc-comment-box a.btn-primary::after {
+  content: "to comment";
+  margin-left: 0.4em;
+}
