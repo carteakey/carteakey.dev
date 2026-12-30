@@ -60,7 +60,8 @@ hasEthicalAds: false
 
 <div class="post-wrap{% if isWrap %} post-wrap-wide{% else %} post-quiet{% endif %} relative">
   <article class="post-shell min-w-0 space-y-4 px-4 sm:px-5 xl:px-0 animate-enter">
-    {% set opening = content | foldOpeningUpdate | twoColumn | splitOpening %}
+    {% set postTodos = content | draftTodos %}
+    {% set opening = content | renderDraftTodos | foldOpeningUpdate | twoColumn | splitOpening %}
     <div class="{% if not isWrap %}post-row {% endif %}post-opening{% if image %} has-sketch{% endif %}">
     <header class="post-header space-y-2.5">
       {% if image and not isWrap %}
@@ -119,6 +120,39 @@ hasEthicalAds: false
         <p class="post-dek">{{ description }}</p>
       {% endif %}
 
+      {% if rating is number or verdict %}
+      <aside class="review-scorecard surface surface-compact not-prose" aria-label="{% if rating is number %}Rated {{ rating }} out of 10{% else %}Review verdict{% endif %}">
+        {% if rating is number %}
+        <div class="review-score-block">
+          <span class="review-score-num">{{ rating }}</span><span class="review-score-denom">/10</span>
+        </div>
+        {% endif %}
+        <div class="review-score-body">
+          <div class="review-score-top">
+            {% if rating is number %}
+            <span class="review-score-dots" aria-hidden="true">
+              {% for i in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] %}
+                {% if rating >= i %}
+                <span class="review-score-dot is-filled"></span>
+                {% elif rating >= (i - 0.5) %}
+                <span class="review-score-dot is-half"></span>
+                {% else %}
+                <span class="review-score-dot"></span>
+                {% endif %}
+              {% endfor %}
+            </span>
+            {% endif %}
+            <span class="review-score-kicker">
+              {% if category %}{{ category }}{% if kind %} · {% endif %}{% endif %}{% if kind %}{{ kind }}{% else %}Score{% endif %}{% if pricePaid %} · {{ pricePaid }}{% endif %}
+            </span>
+          </div>
+          {% if verdict %}
+          <p class="review-score-verdict">{{ verdict }}</p>
+          {% endif %}
+        </div>
+      </aside>
+      {% endif %}
+
       {% if isDraft %}
       <div class="surface surface-compact">
         <div class="flex items-start gap-2.5">
@@ -131,6 +165,17 @@ hasEthicalAds: false
           </div>
         </div>
       </div>
+      {% endif %}
+
+      {% if isDev and postTodos.length %}
+      <aside class="draft-todo-summary surface surface-compact not-prose" aria-label="Open draft TODOs">
+        <p class="draft-todo-summary-label">Open TODOs ({{ postTodos.length }}) · local preview only</p>
+        <ul class="draft-todo-summary-list">
+          {% for todo in postTodos %}
+          <li>{{ todo }}</li>
+          {% endfor %}
+        </ul>
+      </aside>
       {% endif %}
 
       {# Older guides listed in folderHubs.yaml point at their hub's current picks. #}

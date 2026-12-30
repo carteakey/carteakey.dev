@@ -1,6 +1,11 @@
 // Site configuration entry point: wires the config modules, the passthroughs
 // and the top-level options. Behaviour lives in config/*.mjs.
 import {
+  extractDraftTodos,
+  renderDraftTodos,
+  stripDraftTodos,
+} from "./config/draft-todos.mjs";
+import {
   foldOpeningUpdate,
   splitOpening,
   twoColumn,
@@ -72,6 +77,11 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("twoColumn", twoColumn);
   eleventyConfig.addFilter("splitOpening", splitOpening);
   eleventyConfig.addFilter("foldOpeningUpdate", foldOpeningUpdate);
+  eleventyConfig.addFilter("draftTodos", extractDraftTodos);
+  eleventyConfig.addFilter("renderDraftTodos", (html) =>
+    renderDraftTodos(html, { isDev: !IS_PRODUCTION_BUILD }),
+  );
+  eleventyConfig.addFilter("stripDraftTodos", stripDraftTodos);
   eleventyConfig.addFilter("backlinks", (url, all) =>
     backlinks.lookup(url, all),
   );

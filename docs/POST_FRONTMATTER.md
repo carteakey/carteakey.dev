@@ -59,6 +59,7 @@ Flags that control visibility, display, and listing behaviour for content in `sr
 | `theme: wrap`               | Year-in-review posts only. No sidebar, top sketch, outline or copy button; the text column is wider and the AI notice moves to the end (the badge stays on top) |
 | `conversationPlacement`     | Where to show comments - `sidebar` (default) or `bottom`                                                                                  |
 | `featuredAt` / `pinnedAt`   | Override the date used for featured sort order                                                                                            |
+| `rating` / `verdict`        | Optional review score (`0`–`10`, supports `.5`) and one-line verdict; renders the shared `.review-scorecard` header block in `post.njk` and the score badge on feed cards. |
 
 ## Key Files
 

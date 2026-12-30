@@ -5,4 +5,4 @@ pagination:
   alias: item
 eleventyExcludeFromCollections: true
 ---
-{{ item.page.rawInput | safe }}
+{% if isDev %}{{ item.page.rawInput | safe }}{% else %}{{ item.page.rawInput | stripDraftTodos | safe }}{% endif %}

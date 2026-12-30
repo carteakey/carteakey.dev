@@ -978,3 +978,63 @@
     grid-row: 1 / 3;
   }
 }
+
+/* Inline author draft TODOs (<!-- TODO: ... -->). Dev preview only; stripped in production. */
+.draft-todo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-inline: 0.25rem;
+  padding: 0.08rem 0.42rem;
+  border: 1px dashed var(--accent-color);
+  border-radius: 0.16rem;
+  background: color-mix(in srgb, var(--accent-color) 8%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.76em;
+  line-height: 1.4;
+  vertical-align: baseline;
+}
+
+.draft-todo-tag {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+.draft-todo-text {
+  color: rgb(39 39 42 / 1);
+}
+
+.dark .draft-todo-text {
+  color: rgb(228 228 231 / 1);
+}
+
+.draft-todo-summary {
+  border-left: 2px dashed var(--accent-color);
+  padding: 0.65rem 0.85rem;
+}
+
+.draft-todo-summary-label {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-color);
+}
+
+.draft-todo-summary-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: square;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgb(63 63 70 / 1);
+}
+
+.dark .draft-todo-summary-list {
+  color: rgb(212 212 216 / 1);
+}

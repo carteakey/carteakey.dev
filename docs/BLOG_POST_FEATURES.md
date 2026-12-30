@@ -30,6 +30,22 @@ This machine will run out of RAM if all experts are moved to CPU.
 
 Supported kinds: `note`, `warning`, `example`, `todo`, `aside`.
 
+### Inline Draft TODOs
+
+Use standard HTML comments to leave unfinished author reminders right inside a draft:
+
+```md
+If I have a gripe with it, the ending feels abrupt.<!-- TODO: add second weak point -->
+```
+
+- **Local / dev preview (`isDev`):** renders inline as a dashed cobalt `.draft-todo` marker chip, and lists every open TODO in a `.draft-todo-summary` box at the top of the post header.
+- **Production builds:** stripped automatically from both rendered HTML and `raw.txt` (code blocks are untouched), so unfinished reminders never leak to readers.
+- **When to use the others:** use `{% annotate "to write" %}[...]{% endannotate %}` when you want a visible handwritten placeholder in the prose rhythm (e.g. a visual piece or public `draft: true`); use `{% callout "todo" %}` for reader-facing follow-up tasks that stay published.
+
+### Review Scorecard
+
+Set `rating` (`0`–`10`, supports `.5`) and/or `verdict` in frontmatter (plus optional `category`, `kind`, `pricePaid`) to render the shared `.review-scorecard` block in the post header (Fraunces score numeral, 10-dot ink meter, mono kicker, and verdict line). Feed cards also pick up `rating` automatically.
+
 ### Inline Updates
 
 Use for dated changes inside posts that have evolved after publication.
