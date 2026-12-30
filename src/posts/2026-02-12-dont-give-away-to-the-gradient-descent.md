@@ -2,7 +2,7 @@
 title: Don't give away to the gradient descent
 description: Ramblings on what gets quietly lost when intelligence becomes a utility.
 image: /img/blog-sketches/unique/dont-give-away-to-the-gradient-descent-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of handmade tools pushing against a smooth optimization curve"
+imageAlt: "A wood plane rounds a square peg above a circular hole."
 date: 2026-02-12T01:42:23.935Z
 giscusTerm: "/blog/dont-give-away-to-the-gradient-descent/"
 authored_by: human

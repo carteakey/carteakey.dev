@@ -2,7 +2,7 @@
 title: "Strata on an RTX 4070: 75 tok/s from a 176B Model at 128k Context"
 description: "75 tok/s with a 128k context window on a 12 GB RTX 4070: how I run it, how the expert cache works, and what's unproven."
 image: /img/blog-sketches/unique/strata-on-an-rtx-4070-stamp-trim.png
-imageAlt: "Monochrome pencil sketch of a graphics card beside a tray of cached chips, a larger chip pile, a RAM stick, and a stopwatch"
+imageAlt: "A stack of computer chips lies mostly below the waterline."
 date: 2026-10-03
 giscusTerm: "/blog/local-inference/strata-on-an-rtx-4070/"
 updated: 2026-11-28

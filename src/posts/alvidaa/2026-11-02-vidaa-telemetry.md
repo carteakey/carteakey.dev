@@ -4,8 +4,8 @@ description: "26 hours of kernel-level connection logging with every telemetry s
 seoDescription: "Kernel-level iptables logging on a rooted 2024 Hisense VIDAA TV: with all telemetry settings off, the TV still connected to a Fluentd log collector 14 times and tried DNS-over-HTTPS 447 times. Evidence, method, and the layered fix."
 date: 2026-11-02T00:00:00.000Z
 updated: 2026-11-02T00:00:00.000Z
-image: /img/blog-sketches/unique/alvidaa-stamp-trim.png
-imageAlt: "Monochrome sketch of a TV emitting log lines toward a small server"
+image: /img/blog-sketches/unique/vidaa-telemetry-stamp-trim.png
+imageAlt: "A stethoscope listens through the side of a television."
 authored_by: ai-assisted
 hidden: true
 giscusTerm: "/blog/alvidaa/vidaa-telemetry/"

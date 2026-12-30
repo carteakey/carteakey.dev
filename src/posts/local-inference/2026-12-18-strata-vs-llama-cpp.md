@@ -2,7 +2,7 @@
 title: "Strata vs llama.cpp: Does It Actually Lose Quality?"
 description: "Where the Strata quality rumors came from, which env vars change routing, and what testing against llama.cpp shows."
 image: /img/blog-sketches/unique/strata-vs-llama-cpp-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a dual-fan GPU beside a magnifying glass over token blocks, a stopwatch, and a checked notebook"
+imageAlt: "A magnifying glass reveals a break in one of two fingerprints."
 date: 2026-12-18
 updated: 2026-12-23
 giscusTerm: "/blog/local-inference/strata-vs-llama-cpp/"

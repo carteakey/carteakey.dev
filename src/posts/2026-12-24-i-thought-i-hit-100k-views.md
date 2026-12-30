@@ -4,7 +4,7 @@ description: "GA4 said 100,710 views. After filtering out localhost and checking
 date: 2026-12-24
 giscusTerm: "/blog/i-thought-i-hit-100k-views/"
 image: /img/blog-sketches/unique/i-thought-i-hit-100k-views-stamp-trim.png
-imageAlt: "Monochrome ink stamp sketch of a magnifying glass examining a jagged traffic curve beside a tiny localhost terminal icon"
+imageAlt: "A man looks through binoculars at his own reflection."
 authored_by: ai-assisted
 tags:
   - Data

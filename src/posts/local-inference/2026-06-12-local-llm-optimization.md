@@ -2,7 +2,7 @@
 title: "Local LLM Inference Optimization: The Complete Guide"
 description: "A practical guide to hardware, OS, and llama.cpp tuning, from a year of experiments on one consumer CUDA workstation."
 image: /img/blog-sketches/unique/local-llm-optimization-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a workstation PC tower with exposed GPU fans, monitor displaying tuning parameters, and dials measuring tokens-per-second performance"
+imageAlt: "A pocket multitool with a wrench, blade, screwdriver and folding ruler."
 date: 2026-06-12
 updated: 2026-12-26
 giscusTerm: "/blog/local-inference/local-llm-optimization/"

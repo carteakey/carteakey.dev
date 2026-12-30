@@ -2,7 +2,7 @@
 title: "Notes on AI (Unsorted)"
 description: "Brain dump of fleeting thoughts on AI, agents, attention, intelligence, and navigating this zeitgeist."
 image: /img/blog-sketches/unique/notes-on-ai-unsorted-stamp-trim.png
-imageAlt: "Monochrome pencil sketch of a box spilling loose index cards across a desk, with notes pinned to a corkboard, an open notebook, and a pencil"
+imageAlt: "A pigeon carries a long, looping strip of printer paper in its beak."
 date: 2026-09-25
 giscusTerm: "/blog/notes-on-ai-unsorted/"
 authored_by: human

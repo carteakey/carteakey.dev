@@ -2,7 +2,7 @@
 title: "Running Qwen4-35B-A3B on an RTX 4070: 230 tok/s With Full Q8_0 PLE"
 description: "Qwen4-35B-A3B at 230 tok/s sampled (240.5 greedy) on 12 GB VRAM with Strata 0.1.81 and full Q8_0 PLE."
 image: /img/blog-sketches/unique/running-qwen4-35b-a3b-on-an-rtx-4070-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU beside an NVMe SSD and an analog speedometer"
+imageAlt: "A magician pulls a filing cabinet out of a top hat."
 date: 2026-12-04
 updated: 2026-12-29
 giscusTerm: "/blog/local-inference/running-qwen4-35b-a3b-on-an-rtx-4070/"

@@ -2,7 +2,7 @@
 title: Running Qwen3.8-Flash-Next locally on a 12GB VRAM card (yes, the 176B one)
 description: "The 51B n-gram table on SSD via lazy mmap: 27 tok/s with MTP and up to 96k context on an RTX 4070 + 64 GB RAM."
 image: /img/blog-sketches/unique/running-qwen3-8-flash-next-locally-stamp-trim.png
-imageAlt: Transparent monochrome sketch of a GPU offloading to an NVMe SSD drive next to a token speed gauge and architecture notebook
+imageAlt: "A single strand runs from a huge spool through the eye of a needle."
 date: 2026-08-27
 updated: 2026-10-18
 authored_by: ai-assisted

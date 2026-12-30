@@ -122,15 +122,16 @@ export async function generateOgCardForPost(postPath) {
 
     try {
       await fs.access(sketchPath);
+      // Reserve a separate column for the sketch, including its widest strokes.
       const sketchBuffer = await sharp(sketchPath)
-        .resize(500, 500, { fit: "inside" })
+        .resize(400, 400, { fit: "contain", background: "#00000000" })
         .negate({ alpha: false }) // white lines on dark
         .toBuffer();
 
       composites.push({
         input: sketchBuffer,
-        top: 65,
-        left: 650,
+        top: 115,
+        left: 750,
       });
     } catch {
       console.warn(`Could not load sketch image: ${sketchPath}`);

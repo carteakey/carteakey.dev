@@ -7,7 +7,7 @@ giscusTerm: "/blog/agents/agentic-analytics/"
 # content check passes. Generate the real stamp with the sketches skill (Part A), keep
 # the same filename, and update imageAlt to describe it.
 image: /img/blog-sketches/unique/agentic-analytics-stamp-trim.png
-imageAlt: Placeholder thumbnail, sketch not generated yet
+imageAlt: "A hand turns the crank of a printing press that produces bar charts."
 authored_by: ai-assisted
 tags:
   - Agents

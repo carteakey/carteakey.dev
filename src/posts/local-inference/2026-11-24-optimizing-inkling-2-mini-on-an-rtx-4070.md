@@ -2,7 +2,7 @@
 title: "Optimizing Inkling 2 Mini on an RTX 4070: From 5.9 to 109.6 tok/s"
 description: "Getting Inkling 2 Mini from 5.9 to 109.6 tok/s decode and 2,431 tok/s prefill at 256k context on 12 GB VRAM."
 image: /img/blog-sketches/unique/optimizing-inkling-2-mini-on-an-rtx-4070-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a dual-fan RTX 4070 GPU with a three-loop ribbon and tachometer"
+imageAlt: "A roller coaster races upside down around a loop."
 date: 2026-11-24
 updated: 2026-11-28
 giscusTerm: "/blog/local-inference/optimizing-inkling-2-mini-on-an-rtx-4070/"

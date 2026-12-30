@@ -2,8 +2,8 @@
 title: Running Qwen3.6-35B-A3B locally with text + vision
 description: Practical Qwen3.6 setup on 12 GB VRAM using llama.cpp.
 seoDescription: "Practical Qwen3.6-35B-A3B setup on 12 GB VRAM with llama.cpp, including text, vision, and local inference notes."
-image: /img/blog-sketches/unique/qwen-3.6-stamp-trim.png
-imageAlt: Transparent monochrome sketch of a workstation with a GPU tower
+image: /img/blog-sketches/unique/running-qwen3-6-35b-a3b-locally-stamp-trim.png
+imageAlt: "A reader peers through a hole in a book beside a mountain picture."
 date: 2026-04-17
 updated: 2026-04-17
 giscusTerm: "/blog/running-qwen3-6-35b-a3b-locally/"

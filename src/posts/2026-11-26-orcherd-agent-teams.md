@@ -10,7 +10,7 @@ giscusTerm: "/blog/orcherd-agent-teams/"
 #   production yet).
 # - Confirm the binary size and the v0.1 status at publish time.
 image: /img/blog-sketches/unique/orcherd-agent-teams-stamp-trim.png
-imageAlt: Placeholder thumbnail, sketch not generated yet
+imageAlt: "A wind-up metronome ticks."
 authored_by: ai-assisted
 tags:
   - AI

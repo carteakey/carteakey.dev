@@ -5,7 +5,7 @@ date: 2026-04-25T00:00:00.000Z
 giscusTerm: "/blog/what-obsidian-shouldnt-be/"
 updated: 2026-05-07T00:00:00.000Z
 image: /img/blog-sketches/unique/what-obsidian-shouldnt-be-stamp-trim.png
-imageAlt: Monochrome sketch of a person at a laptop being overwhelmed by folders, PDFs, medical records, and receipts.
+imageAlt: "A plant grows from an open filing cabinet drawer."
 tags:
   - Obsidian
   - PKM

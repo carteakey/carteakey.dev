@@ -2,7 +2,7 @@
 title: "One day, eight repos, $171.55"
 description: "What shipped on 2026-04-16 across my stack, what it cost, and the one line item that ate 99% of the bill."
 image: /img/blog-sketches/unique/one-day-eight-repos-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of an agent coding cost ledger spanning many repositories"
+imageAlt: "Pages turn into paper planes beside a calendar and stacks of coins."
 date: 2026-04-16
 giscusTerm: "/blog/meta/one-day-eight-repos/"
 authored_by: ai-assisted

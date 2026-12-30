@@ -8,8 +8,8 @@ tags:
   - Agents
 authored_by: ai-assisted
 giscusTerm: "/blog/agents/ai-subscription-api-forensics/"
-image: "/img/blog-sketches/unique/ai-subscription-api-forensics-stamp-trim.png"
-imageAlt: "Monochrome ink sketch of a desk balance scale weighing four subscription receipt tickets against a stack of punched token cards and an analog dial meter, with a magnifying glass beside the base."
+image: /img/blog-sketches/unique/ai-subscription-api-forensics-stamp-trim.png
+imageAlt: "A coin drops into an adding machine wrapped in a long receipt."
 sources:
   - title: "AI subscription plan subsidies"
     author: "Priors"

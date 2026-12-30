@@ -2,7 +2,7 @@
 title: I Tried to Ghiblify a Trailer - Loganime
 description: A messy still-frame trailer experiment, and the weirdly practical lessons hiding inside it.
 image: /img/blog-sketches/unique/loganime-test-v1-stamp-trim.png
-imageAlt: Transparent monochrome sketch of a classic film strip containing individual anime/Ghibli-style landscape frames
+imageAlt: "A strip of film unspools into leaves."
 date: 2026-05-17
 giscusTerm: "/blog/loganime-test-v1/"
 updated: 2026-05-17

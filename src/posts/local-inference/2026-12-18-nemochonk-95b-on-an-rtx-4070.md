@@ -2,7 +2,7 @@
 title: "Running NemoChonk 95B on a 12 GB GPU Without Quantizing It Further"
 description: "Why Mistral 5 Nano is the perfect size for my RTX 4070 and 64 GB of RAM, and how I got it running well."
 image: /img/blog-sketches/unique/nemochonk-95b-on-an-rtx-4070-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a dotted LeChat cat sitting on two stacked books beside a dual-fan RTX 4070 GPU and a speedometer dial"
+imageAlt: "A contented cat spills over the sides of a small cardboard box."
 date: 2026-12-18
 updated: 2026-12-23
 giscusTerm: "/blog/local-inference/nemochonk-95b-on-an-rtx-4070/"

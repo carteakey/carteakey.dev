@@ -2,7 +2,7 @@
 title: "How much intelligence can we preserve per gigabyte of VRAM, per dollar of hardware, and per second of inference?"
 description: "I can measure tokens per second on my RTX 4070. I'd like to know how many working fixes I get in an hour."
 image: /img/blog-sketches/unique/intelligence-per-gigabyte-stamp-trim.png
-imageAlt: "Black ink sketch of a balance scale weighing a graphics card against a stack of checked test results"
+imageAlt: "A brain and a small weight balance on a pair of scales."
 date: 2026-12-19
 giscusTerm: "/blog/local-inference/intelligence-per-gigabyte/"
 authored_by: ai-generated

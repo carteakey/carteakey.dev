@@ -11,7 +11,7 @@ giscusTerm: "/blog/meta/repo-names-ranked/"
 #   purpose), and the last paragraph.
 # - Add GitHub links only for repos that are public.
 image: /img/blog-sketches/unique/repo-names-ranked-stamp-trim.png
-imageAlt: Placeholder thumbnail, sketch not generated yet
+imageAlt: "Three blank tags on a winners’ podium, the tallest crowned with laurels."
 authored_by: ai-assisted
 tags:
   - Meta

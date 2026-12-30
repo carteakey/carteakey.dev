@@ -5,41 +5,44 @@
   url: /blog/local-inference/
   note: "The three models I'd pick, how fast each one runs, and every guide behind them."
   image: /img/blog-sketches/unique/local-llm-optimization-stamp-trim.png
+  imageAlt: "A pocket multitool with a wrench, blade, screwdriver and folding ruler."
 
 - title: "The Rise of Overfit Inference Engines"
   url: /blog/local-inference/the-rise-of-overfit-inference-engines/
   note: "Napkin runtimes: why disposable, overfit inference engines are coming."
   image: /img/blog-sketches/unique/the-rise-of-overfit-inference-engines-stamp-trim.png
+  imageAlt: "A measuring tape cinches a fitted jacket on a dress form."
 
 - title: "alvidaa: root access to VIDAA OS"
   url: /blog/alvidaa/alvidaa/
   note: "A custom launcher and root shell on my Hisense VIDAA TV."
-  image: /img/blog-sketches/unique/alvidaa-v3-stamp-trim.png
+  image: /img/blog-sketches/unique/alvidaa-stamp-trim.png
+  imageAlt: "A ladder leads to an open door in a television screen."
 
 - title: "In Search of the Agent IDE for Data"
   url: /blog/in-search-of-the-agent-ide/
   note: "A data analyst's mostly futile quest for the perfect workflow."
-  image: /img/blog-sketches/unique/agent-ide-stamp-trim.png
-  imageAlt: Transparent monochrome sketch of an AI coding workspace
+  image: /img/blog-sketches/unique/in-search-of-the-agent-ide-stamp-trim.png
+  imageAlt: "Binoculars show mountains above a map marked with a bar chart and a dotted trail."
   enabled: false
 
 - title: "What Obsidian Shouldn't Be"
   url: /blog/what-obsidian-shouldnt-be/
   note: "Obsidian can be anything but if it tries to be everything, it becomes nothing."
   image: /img/blog-sketches/unique/what-obsidian-shouldnt-be-stamp-trim.png
-  imageAlt: Monochrome sketch of a person at a laptop being overwhelmed by folders, PDFs, medical records, and receipts.
+  imageAlt: "A plant grows from an open filing cabinet drawer."
   enabled: false
 
 - title: "I built a tool to measure how AI-like a website writes"
   url: /blog/aidar-tracking-ai-writing-drift/
   note: "Then I scanned my own site. Uncomfortable."
   image: /img/blog-sketches/unique/aidar-tracking-ai-writing-drift-stamp-trim.png
-  imageAlt: "Transparent monochrome sketch of a web page under a scanner for AI writing signals"
+  imageAlt: "A fountain pen casts the shadow of a mechanical claw on a sheet of paper."
   enabled: false
 
 - title: "Local LLM Inference Optimization: The Complete Guide"
   url: /blog/local-inference/local-llm-optimization/
   note: "A living deep-dive into every layer of local LLM inference on consumer hardware."
   image: /img/blog-sketches/unique/local-llm-optimization-stamp-trim.png
-  imageAlt: "Transparent monochrome sketch of a workstation PC tower with exposed GPU fans, monitor displaying tuning parameters, and dials measuring tokens-per-second performance"
+  imageAlt: "A pocket multitool with a wrench, blade, screwdriver and folding ruler."
   enabled: false

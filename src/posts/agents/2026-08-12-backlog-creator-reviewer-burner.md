@@ -2,7 +2,7 @@
 title: My Coding Agents Now Have a Review Board and a Night Shift
 description: "How I turn repo reviews into verified PRs with an adversarial backlog loop and an unattended Night Shift."
 image: /img/blog-sketches/unique/backlog-creator-reviewer-burner-stamp-trim.png
-imageAlt: "Monochrome pencil sketch of a stack of ticket cards inspected with a magnifying glass, a small stove burning one card, and a checkmark on the top card"
+imageAlt: "A reader checks a page by a lantern hanging from the crescent moon."
 seoDescription: "Inside my agent development pipeline: repo reviews, Backlog Creator and Reviewer, interactive Burner, and unattended Night Shift on Orcherd."
 date: 2026-08-12
 updated: 2026-12-15

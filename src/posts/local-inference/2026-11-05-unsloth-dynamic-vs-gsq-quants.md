@@ -1,8 +1,8 @@
 ---
 title: "Unsloth Dynamic vs GSQ-RCO: Testing Qwen3.8-Flash-Next on an RTX 4070"
 description: "Benchmarking Unsloth Dynamic V3.1 vs GSQ-RCO on an RTX 4070: memory fit, Q5_0 down projections, and token throughput."
-image: /img/blog-sketches/unique/running-qwen3-8-flash-next-locally-stamp-trim.png
-imageAlt: "Monochrome sketch representing Qwen3.8-Flash-Next local inference on an RTX 4070"
+image: /img/blog-sketches/unique/unsloth-dynamic-vs-gsq-quants-stamp-trim.png
+imageAlt: "A long pencil and a stub race around a spiral."
 date: 2026-11-05
 giscusTerm: "/blog/local-inference/unsloth-dynamic-vs-gsq-quants/"
 authored_by: ai-assisted

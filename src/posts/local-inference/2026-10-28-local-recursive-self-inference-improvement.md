@@ -1,8 +1,8 @@
 ---
 title: "Local recursive self inference improvement: how an agent tunes the model it runs on"
 description: "How an agent safely benchmarks its own GPU during a blackout, separates fake gains, and promotes real speedups."
-image: /img/blog-sketches/unique/strata-on-an-rtx-4070-stamp-trim.png
-imageAlt: "Monochrome pencil sketch of a graphics card beside a tray of cached chips, a larger chip pile, a RAM stick, and a stopwatch"
+image: /img/blog-sketches/unique/local-recursive-self-inference-improvement-stamp-trim.png
+imageAlt: "A bird turns its own wind-up key with its beak."
 date: 2026-10-28
 giscusTerm: "/blog/local-inference/local-recursive-self-inference-improvement/"
 authored_by: ai-assisted

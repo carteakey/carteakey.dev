@@ -4,75 +4,32 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { DateTime } from "luxon";
 
-import {
-  KNOWN_DUPLICATE_THUMBNAILS,
-  findDuplicateImageIssues,
-} from "../utils/check-content.mjs";
+import { findDuplicateImageIssues } from "../utils/check-content.mjs";
 
 describe("findDuplicateImageIssues", () => {
-  it("fails on a new duplicate thumbnail and names both posts", () => {
-    const { problems, warnings } = findDuplicateImageIssues(
-      [
-        { rel: "src/posts/a.md", image: "/img/blog-sketches/unique/dup.png" },
-        { rel: "src/posts/b.md", image: "/img/blog-sketches/unique/dup.png" },
-      ],
-      [],
-    );
+  it("rejects even the former shared thumbnails and names both posts", () => {
+    const image = "/img/blog-sketches/unique/alvidaa-stamp-trim.png";
+    const problems = findDuplicateImageIssues([
+      { rel: "src/posts/alvidaa/2026-11-02-vidaa-telemetry.md", image },
+      {
+        rel: "src/posts/alvidaa/2026-11-05-alvidaa-firmware-telemetry.md",
+        image,
+      },
+    ]);
     assert.equal(problems.length, 1);
-    assert.match(problems[0], /src\/posts\/a\.md/);
-    assert.match(problems[0], /src\/posts\/b\.md/);
-    assert.deepEqual(warnings, []);
-  });
-
-  it("warns instead of failing for an allowlisted exact pair", () => {
-    const known = KNOWN_DUPLICATE_THUMBNAILS[0];
-    const entries = known.files.map((rel) => ({ rel, image: known.image }));
-    const result = findDuplicateImageIssues(entries);
-    // Other allowlisted pairs are absent here, so they surface as stale
-    // warnings; the pair under test itself must not be a problem.
-    assert.deepEqual(result.problems, []);
-    assert.ok(
-      result.warnings.some((warning) => warning.includes(known.image)),
-      result.warnings.join("\n"),
-    );
-  });
-
-  it("fails when a new post joins an allowlisted image", () => {
-    const known = KNOWN_DUPLICATE_THUMBNAILS[0];
-    const entries = [
-      ...known.files.map((rel) => ({ rel, image: known.image })),
-      { rel: "src/posts/new-post.md", image: known.image },
-    ];
-    const { problems } = findDuplicateImageIssues(entries);
-    assert.equal(problems.length, 1);
-    assert.match(problems[0], /new-post\.md/);
-  });
-
-  it("warns about stale allowlist entries without failing", () => {
-    const { problems, warnings } = findDuplicateImageIssues(
-      [],
-      [
-        {
-          image: "/img/blog-sketches/unique/gone.png",
-          files: ["src/posts/a.md", "src/posts/b.md"],
-        },
-      ],
-    );
-    assert.deepEqual(problems, []);
-    assert.ok(warnings.some((warning) => warning.includes("stale")));
+    assert.match(problems[0], /2026-11-02-vidaa-telemetry/);
+    assert.match(problems[0], /2026-11-05-alvidaa-firmware-telemetry/);
   });
 
   it("ignores unique and missing images", () => {
-    const { problems, warnings } = findDuplicateImageIssues(
-      [
+    assert.deepEqual(
+      findDuplicateImageIssues([
         { rel: "src/posts/a.md", image: "/img/a.png" },
         { rel: "src/posts/b.md", image: "/img/b.png" },
         { rel: "src/posts/c.md", image: "" },
-      ],
+      ]),
       [],
     );
-    assert.deepEqual(problems, []);
-    assert.deepEqual(warnings, []);
   });
 });
 

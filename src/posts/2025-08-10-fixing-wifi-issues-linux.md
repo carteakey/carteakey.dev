@@ -3,7 +3,7 @@ title: Fixing Wi-Fi Issues on Linux (draft)
 description: A practical, battle-tested guide
 seoDescription: "A practical Linux Wi-Fi troubleshooting guide covering adapters, drivers, power saving, DNS, and NetworkManager recovery."
 image: /img/blog-sketches/unique/fixing-wifi-issues-linux-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a Linux laptop troubleshooting Wi-Fi"
+imageAlt: "A penguin strides along carrying a wireless USB adapter."
 date: 2025-08-10T09:00:00.000Z
 giscusTerm: "/blog/fixing-wifi-issues-linux/"
 authored_by: ai-assisted

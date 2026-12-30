@@ -5,7 +5,7 @@ date: 2026-12-14
 updated: 2026-12-23
 giscusTerm: "/blog/auditing-my-fleet-for-ssd-wear/"
 image: /img/blog-sketches/unique/auditing-my-fleet-for-ssd-wear-stamp-trim.png
-imageAlt: "Monochrome ink sketch of an M.2 NVMe SSD under a magnifying glass beside a dial gauge and stacked machines"
+imageAlt: "A pencil carves a long curling shaving from a solid-state drive."
 authored_by: ai-assisted
 tags:
   - Agents

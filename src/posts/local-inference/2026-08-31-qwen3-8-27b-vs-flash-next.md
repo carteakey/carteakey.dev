@@ -2,7 +2,7 @@
 title: "Qwen3.8-27B vs Qwen3.8-Flash-Next: Which One to Run Locally?"
 description: "Dense vs MoE on an RTX 4070: measured throughput on llama.cpp and Strata, estimated intelligence, and when to pick each."
 image: /img/blog-sketches/unique/qwen3-8-27b-vs-flash-next-stamp-trim.png
-imageAlt: "Monochrome pencil sketch of a balance scale weighing a compact solid block against a large hollow lattice cube"
+imageAlt: "A hare and a tortoise break the finish tape together."
 date: 2026-08-31
 updated: 2026-10-18
 authored_by: ai-assisted

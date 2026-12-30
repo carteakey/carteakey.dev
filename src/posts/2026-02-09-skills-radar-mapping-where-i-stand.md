@@ -2,7 +2,7 @@
 title: "Skills Radar: Mapping Where I Stand in the Data Landscape (draft)"
 description: "How I built an interactive radar chart to visualize my skills across different data roles - and what it revealed."
 image: /img/blog-sketches/unique/skills-radar-mapping-where-i-stand-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a laptop showing a data skills radar chart"
+imageAlt: "A paper boat carries a compass and a radar chart on its sail."
 date: 2026-02-09
 giscusTerm: "/blog/skills-radar-mapping-where-i-stand/"
 authored_by: ai-assisted

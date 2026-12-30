@@ -43,7 +43,7 @@ Read the opening and the payoff. A traffic chart fits a hundred posts. A man stu
 
 Use built-in `image_gen` with `transparent_background: true`, one fresh call per drawing. Use the [batch prompt](thumbnail-prompt.txt) for both. Replace `[SCENE]` with one concrete action. For a quiet essay, drop the request for a pun and keep the ink treatment. Use ComfyUI for thumbnails only when requested.
 
-If available, open `~/Downloads/carteakey-thumbnails/all-pairs-44px.png` with `view_image`. Compare against the right-hand drawings in pairs 03 (mirror), 08 (cat) and 27 (pigeon) for line weight, negative space and scale. Keep that private sheet local.
+Before drawing, inspect the [mirror](../../../src/static/img/blog-sketches/unique/i-thought-i-hit-100k-views-stamp-trim.png), [cat](../../../src/static/img/blog-sketches/unique/nemochonk-95b-on-an-rtx-4070-stamp-trim.png) or [pigeon](../../../src/static/img/blog-sketches/unique/notes-on-ai-unsorted-stamp-trim.png) with `view_image`. Match the line weight, open space and scale. Invent a new scene.
 
 1. Record each returned PNG path against its slug and letter immediately. Calls can finish out of order. Inspect the drawing with `view_image` before writing alt text.
 2. Pass the raw transparent PNGs straight to the [local A/B review](../../../docs/BLOG_SKETCH_IMAGES.md#local-ab-review). It turns light areas transparent and fits the ink into 600px on a 640px square. Skip extra trimming and sharpening.

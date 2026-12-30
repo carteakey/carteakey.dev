@@ -2,7 +2,7 @@
 title: "The Rise of Overfit Inference Engines"
 description: "Napkin runtimes: why disposable, overfit inference engines are coming."
 image: /img/blog-sketches/unique/the-rise-of-overfit-inference-engines-stamp-trim.png
-imageAlt: "Monochrome pencil sketch of a graphics card with a small hand-built engine block bolted on, a crumpled napkin blueprint, and a wrench, beside a bulky unused universal engine"
+imageAlt: "A measuring tape cinches a fitted jacket on a dress form."
 date: 2026-09-30
 updated: 2026-12-23
 authored_by: ai-assisted

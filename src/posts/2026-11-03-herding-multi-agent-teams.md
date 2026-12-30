@@ -4,7 +4,7 @@ description: "How I built Herding in Herdr UI: SQLite state, harness-neutral ter
 date: 2026-11-03
 giscusTerm: "/blog/herding-multi-agent-teams/"
 image: /img/blog-sketches/unique/herding-multi-agent-teams-stamp-trim.png
-imageAlt: Transparent monochrome sketch of an AI agent team coordinating around a central task board
+imageAlt: "A sheepdog and three sheep run in a tight circle."
 authored_by: ai-assisted
 tags:
   - AI

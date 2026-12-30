@@ -2,7 +2,7 @@
 title: "I built a tool to measure how AI-like a website writes. Then I scanned my own."
 description: aidar tracks stylistic signals associated with AI-era writing across the web
 image: /img/blog-sketches/unique/aidar-tracking-ai-writing-drift-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a web page under a scanner for AI writing signals"
+imageAlt: "A fountain pen casts the shadow of a mechanical claw on a sheet of paper."
 date: 2026-02-26
 giscusTerm: "/blog/aidar-tracking-ai-writing-drift/"
 authored_by: ai-generated

@@ -4,8 +4,8 @@ description: "26 hours of kernel logs, a Fluentd collector, 447 hardcoded DNS hi
 seoDescription: "Kernel-level connection logging on a rooted 2024 Hisense VIDAA TV, plus the firmware internals that explain it: a mode-indexed file bridge with no path logic, a permissive SELinux policy, a root package-manager socket, and a consent plane the settings screen only pretends to control."
 date: 2026-11-05T00:00:00.000Z
 updated: 2026-11-05T00:00:00.000Z
-image: /img/blog-sketches/unique/alvidaa-stamp-trim.png
-imageAlt: "Monochrome sketch of a TV emitting log lines toward a small server"
+image: /img/blog-sketches/unique/alvidaa-firmware-telemetry-stamp-trim.png
+imageAlt: "A large ear fills the screen of an unplugged television."
 authored_by: ai-assisted
 hidden: true
 giscusTerm: "/blog/alvidaa/firmware-and-telemetry/"

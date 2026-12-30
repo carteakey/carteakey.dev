@@ -2,7 +2,7 @@
 title: "MarioBench: can a model write a Mario clone worth playing?"
 description: "Five generated Mario clones, inspected line by line: which run, which finish, and why none of them feel like Mario."
 image: /img/blog-sketches/unique/mariobench-initial-observations-stamp-trim.png
-imageAlt: "Monochrome pencil sketch of a retro CRT television showing a pixel platformer runner, with a game controller and a cartridge in front"
+imageAlt: "A joystick leaps over a hurdle between two brick pillars."
 date: 2026-09-15
 giscusTerm: "/blog/mariobench-initial-observations/"
 updated: 2026-10-01

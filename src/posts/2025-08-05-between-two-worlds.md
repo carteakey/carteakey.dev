@@ -3,7 +3,7 @@ title: Between Two Worlds (draft)
 description: My experiences as a first-generation immigrant
 seoDescription: "A personal Toastmasters speech about moving from India to Canada and learning to live honestly between two cultures."
 image: /img/blog-sketches/unique/between-two-worlds-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of two cities connected by notes and travel papers"
+imageAlt: "Steam forms a maple leaf above a cup in a snowy boot print."
 date: 2025-08-05T21:19:59.349Z
 giscusTerm: "/blog/between-two-worlds/"
 authored_by: human

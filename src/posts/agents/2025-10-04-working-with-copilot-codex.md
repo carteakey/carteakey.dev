@@ -3,7 +3,7 @@ title: Working with Copilot & Codex on carteakey.dev (draft)
 description: The workflow behind using AI agents effectively
 seoDescription: "A draft walkthrough of how I use Copilot and Codex on carteakey.dev, from prompts and repo rules to review loops."
 image: /img/blog-sketches/unique/working-with-copilot-codex-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of AI coding agents editing an Eleventy blog"
+imageAlt: "Two mechanical hands fold a paper crane."
 date: 2025-10-04
 authored_by: ai-generated
 giscusTerm: "/blog/meta/working-with-copilot-codex/"

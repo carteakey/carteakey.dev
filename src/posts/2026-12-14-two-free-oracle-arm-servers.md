@@ -5,7 +5,7 @@ date: 2026-12-14
 hidden: true
 giscusTerm: "/blog/two-free-oracle-arm-servers/"
 image: /img/blog-sketches/unique/two-free-oracle-arm-servers-stamp-trim.png
-imageAlt: "Monochrome ink sketch of two cloud server boxes linked across a small globe beside a Raspberry Pi and padlock"
+imageAlt: "Two miniature servers sit on the trigger of a padlocked mousetrap."
 authored_by: ai-assisted
 tags:
   - Self-Host

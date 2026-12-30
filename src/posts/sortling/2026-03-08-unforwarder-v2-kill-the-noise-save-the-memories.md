@@ -2,7 +2,7 @@
 title: "Unforwarder v2: Cleaning WhatsApp at the Source"
 description: Pruning spam links, chain forwards, and chat clutter directly inside WhatsApp before saving media.
 image: /img/blog-sketches/unique/unforwarder-v2-kill-the-noise-save-the-memories-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a photo stream being filtered into trash and memories"
+imageAlt: "A feather duster sweeps three pictures out of a speech bubble."
 date: 2026-03-08T00:00:00.000Z
 authored_by: ai-assisted
 giscusTerm: "/blog/unforwarder-v2-kill-the-noise-save-the-memories/"

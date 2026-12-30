@@ -2,7 +2,7 @@
 title: "Fitting a Dense 30B on a 12 GB GPU: An Early Look at Muse Glimmer 1.5"
 description: "A 3-bit quant and some budgeting got a dense 30B running at 50 to 80 tok/s on my RTX 4070."
 image: /img/blog-sketches/unique/muse-glimmer-30b-on-an-rtx-4070-stamp-trim.png
-imageAlt: "Monochrome sketch of an overpacked suitcase strapped shut, with a graphics card sticking out between folded clothes"
+imageAlt: "A large fish squeezed into a sardine tin with its tail sticking out."
 date: 2026-12-22
 updated: 2026-12-22
 giscusTerm: "/blog/local-inference/muse-glimmer-30b-on-an-rtx-4070/"

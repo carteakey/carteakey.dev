@@ -3,7 +3,7 @@ title: "The Unforwarder: How i stopped backing up junk photos"
 description: Taming the WhatsApp chaos
 seoDescription: "How I used a local vision model to sort WhatsApp forwards from real photos before backing them up to Immich."
 image: /img/blog-sketches/unique/the-unforwarder-how-i-stopped-backing-up-junk-photos-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of duplicate photos being filtered into a clean archive"
+imageAlt: "A sieve catches three similar pictures as a mountain photograph slips through."
 date: 2025-03-22T22:20:08.060Z
 authored_by: human
 giscusTerm: "/blog/the-unforwarder-how-i-stopped-backing-up-junk-photos/"

@@ -3,7 +3,7 @@ title: GPT‑OSS vs GPT‑5 on GPT‑5’s example prompts
 description: A side-by-side benchmark on web dev tasks
 seoDescription: "A side-by-side benchmark comparing GPT-OSS 120B and GPT-5 on three single-file web app generation prompts."
 image: /img/blog-sketches/unique/gpt-oss-vs-gpt-5-benchmarks-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of side-by-side GPT-OSS and GPT-5 web app benchmark panes"
+imageAlt: "Two wind-up sprinters at the starting line, one with exposed gears."
 date: 2025-10-04T00:00:00.000Z 
 authored_by: ai-assisted
 updated: 2025-10-04T00:00:00.000Z

@@ -3,7 +3,7 @@ title: Running Qwen3-Coder-Next at 40 t/s on consumer hardware (draft)
 description: Squeezing every token per second - the sequel
 seoDescription: "A local inference tuning draft for Qwen3-Coder-Next on consumer hardware, with llama.cpp flags, KV quantization, and benchmarks."
 image: /img/blog-sketches/unique/optimizing-qwen3-coder-next-local-inference-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of Qwen3-Coder-Next local inference tuning with KV cache blocks"
+imageAlt: "A typewriter puffs smoke from a motorcycle exhaust."
 date: 2026-02-18
 authored_by: human
 updated: 2026-03-15

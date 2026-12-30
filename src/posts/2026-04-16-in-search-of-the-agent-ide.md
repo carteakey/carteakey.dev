@@ -1,8 +1,8 @@
 ---
 title: "In Search of the Agent IDE for Data"
 description: A data analyst's mostly futile quest for the perfect workflow.
-image: /img/blog-sketches/unique/agent-ide-stamp-trim.png
-imageAlt: Transparent monochrome sketch of an AI coding workspace
+image: /img/blog-sketches/unique/in-search-of-the-agent-ide-stamp-trim.png
+imageAlt: "Binoculars show mountains above a map marked with a bar chart and a dotted trail."
 date: 2026-04-16
 giscusTerm: "/blog/in-search-of-the-agent-ide/"
 updated: 2026-08-09

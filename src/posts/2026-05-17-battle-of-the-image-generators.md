@@ -2,7 +2,7 @@
 title: Battle of the Image Generators
 description: I burned API credits comparing ChatGPT Images 2.0, Nano Banana, and Imagen on prompts designed to be annoying.
 image: /img/blog-sketches/unique/battle-of-the-image-generators-stamp-trim.png
-imageAlt: Transparent monochrome sketch of a scoreboard chart comparing different image models with checkmarks and cross marks
+imageAlt: "Two fencers cross paintbrushes in a splash of ink."
 date: 2026-05-17
 giscusTerm: "/blog/battle-of-the-image-generators/"
 updated: 2026-05-17

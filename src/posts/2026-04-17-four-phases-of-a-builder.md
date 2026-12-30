@@ -2,7 +2,7 @@
 title: "Four Phases of a Builder"
 description: "A retrospective on going from Kaggle notebooks to AI pipelines - and what changed along the way."
 image: /img/blog-sketches/unique/four-phases-of-a-builder-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of four stages of building software around a laptop"
+imageAlt: "A cottage with one half finished and the other still a timber frame."
 date: 2026-04-17
 updated: 2026-12-23
 giscusTerm: "/blog/four-phases-of-a-builder/"

@@ -2,7 +2,7 @@
 title: "Steam Deck Switch Emulation Guide 2026"
 description: "Rights-conscious Steam Deck emulation setup: EmuDeck, Eden, migrating game files and saves, hashes, and tuning."
 image: /img/blog-sketches/unique/playing-the-games-i-own-on-steam-deck-stamp-trim.png
-imageAlt: "Monochrome pencil sketch of a handheld gaming PC showing pixel clouds alongside a microSD card, a retro game cartridge, and a game disc"
+imageAlt: "A game cartridge and controller peek out of a hiking backpack."
 date: 2026-09-24
 giscusTerm: "/blog/playing-the-games-i-own-on-steam-deck/"
 authored_by: ai-assisted

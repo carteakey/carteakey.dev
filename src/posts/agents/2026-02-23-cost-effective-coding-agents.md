@@ -3,7 +3,7 @@ title: Agent-Hopping - A Cost-Effective Way to Access Coding Agents
 description: You probably don't need >$100 plans for coding nowadays.
 seoDescription: "A cost-aware guide to rotating coding agents, subscriptions, and API providers without jumping straight to expensive max plans."
 image: /img/blog-sketches/unique/cost-effective-coding-agents-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of coding agent windows connected by cost-aware arrows"
+imageAlt: "A frog leaps between two coin-shaped lily pads."
 date: 2026-02-23
 authored_by: human
 giscusTerm: "/blog/cost-effective-coding-agents/"

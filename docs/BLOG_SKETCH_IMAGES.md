@@ -7,7 +7,7 @@ For repeated work, use the local skill at `.agents/skills/sketches/` (Part A: th
 Use `image` front matter for post thumbnails, structured data, and the lead image on the post page:
 
 ```yaml
-image: /img/blog-sketches/unique/agent-ide-stamp-trim.png
+image: /img/blog-sketches/unique/in-search-of-the-agent-ide-stamp-trim.png
 imageAlt: Binoculars rest on a map marked with a bar chart and a dotted trail.
 ```
 
@@ -55,5 +55,5 @@ directly at a transparent sketch.
 Use the project image shortcode only when you want to place a sketch manually inside post content:
 
 ```njk
-{% image "./src/static/img/blog-sketches/unique/agent-ide-stamp-trim.png", "Binoculars rest on a map marked with a bar chart and a dotted trail.", "" %}
+{% image "./src/static/img/blog-sketches/unique/in-search-of-the-agent-ide-stamp-trim.png", "Binoculars rest on a map marked with a bar chart and a dotted trail.", "" %}
 ```

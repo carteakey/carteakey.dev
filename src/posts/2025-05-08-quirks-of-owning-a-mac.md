@@ -3,7 +3,7 @@ title: Quirks of Owning a Mac (draft)
 description: which side are you on?
 seoDescription: "A draft rant about the small macOS quirks that still manage to annoy me despite the brilliance of Apple Silicon hardware."
 image: /img/blog-sketches/unique/quirks-of-owning-a-mac-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a laptop with adapter dongles and system quirks"
+imageAlt: "A charging cable plugs into the underside of an upturned mouse."
 date: 2025-05-03T22:01:26.448Z
 giscusTerm: "/blog/quirks-of-owning-a-mac/"
 authored_by: human

@@ -2,7 +2,7 @@
 title: "New Entity: Folio"
 description: "Introducing /folio/: themed, standalone pages for things I obsess over. Part deep-dive, part visual essay."
 image: /img/blog-sketches/unique/new-entity-folio-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of a folded folio becoming a curated browser page"
+imageAlt: "A buckled leather portfolio holds a photograph, a pencil and a maple leaf."
 date: 2026-03-03
 giscusTerm: "/blog/new-entity-folio/"
 authored_by: ai-assisted

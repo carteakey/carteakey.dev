@@ -5,7 +5,7 @@ date: 2026-10-16
 giscusTerm: "/blog/cartebase/has-my-photography-gotten-better/"
 authored_by: ai-assisted
 image: /img/blog-sketches/unique/has-my-photography-gotten-better-stamp-trim.png
-imageAlt: Transparent monochrome sketch of a phone camera viewfinder over a scatter of small dots
+imageAlt: "A twin-lens camera studies a strip of mountain photographs."
 tags:
   - Data
   - Photography

@@ -2,7 +2,7 @@
 title: "L3MS: The Stack Behind My 12GB Local LLM Workbench"
 description: "How I download, benchmark, tune, serve, and track local LLMs with L3MS on an RTX 4070."
 image: /img/blog-sketches/unique/the-12gb-vram-miracle-l3ms-stack-stamp-trim.png
-imageAlt: Transparent monochrome sketch of a massive server rack warping and shrinking to plug directly into a small desktop computer tower
+imageAlt: "A rolling tool chest holds a wrench and a coil of cable."
 date: 2026-06-12
 updated: 2026-06-24
 authored_by: ai-generated

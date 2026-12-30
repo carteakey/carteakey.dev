@@ -3,7 +3,7 @@ title: Personal Braumgartner Restoration
 description: Bringing old photos back to life.
 seoDescription: "Using Gemini image generation to restore old family photos while trying to preserve the people and details that matter."
 image: /img/blog-sketches/unique/personal-braumgartner-restoration-stamp-trim.png
-imageAlt: "Transparent monochrome sketch of old family photos being restored on a desk"
+imageAlt: "A needle and thread mend a torn portrait of an older man."
 date: 2025-10-05T00:00:00.000Z
 giscusTerm: "/blog/personal-braumgartner-restoration/"
 authored_by: human
