@@ -59,7 +59,7 @@ Parked by the owner. The goal is smaller posts by **cutting, not rewriting**. Th
 
 Usual fat: update boxes above the intro, the same result in the intro, chart, table and changelog, changelogs that retell the post, settings that made no difference, and other people's benchmarks copied in full.
 
-Status on 2026-12-23: three posts handled, the rest parked. AIDAR is next because nothing blocks it. Qwen4, Strata on a 4070 and Inkling 2 Mini still have unfinished edits in the main checkout, so sort those out before trimming them.
+Status on 2026-12-23: three posts handled, the rest parked. Qwen4, Strata on a 4070 and Inkling 2 Mini still have unfinished edits in the main checkout, so sort those out before trimming them.
 
 Checklist for each post:
 
@@ -82,7 +82,7 @@ AI-assisted posts:
 - [ ] **Alvidaa** (~30%): timeline, partition table, telemetry (has its own post), late launcher detail.
 - [x] **Overfit inference engines**: no cuts (owner's call). Prediction update added 2026-12-23; check it again in April 2027.
 - [x] **SSD wear**: light trim 2026-12-23, including the before/after table.
-- [ ] **AIDAR** (~40%, next): the 26-item pattern list (keep about five), "What's coming".
+- [x] **AIDAR**: "What's coming" cut 2026-12-29. The full pattern list stays because it's the joke (owner's call, PR #200 closed).
 - [ ] **Four phases of a builder** (~25%): the general advice in each phase; keep the owner's own projects.
 - [ ] **When computers finally speak human** (~15%): "Closing Thoughts", old drafts hidden in comments.
 
