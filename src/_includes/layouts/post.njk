@@ -765,12 +765,18 @@ hasEthicalAds: false
           const container = document.getElementById("post-comments");
           if (!container) return;
 
+          // The page's own class is the truth: it covers the saved choice and the system setting.
+          // Our stylesheet has to be reachable by the Giscus iframe, so only the live site uses it.
+          const giscusTheme = () => {
+            const mode = document.documentElement.classList.contains("dark") ? "dark" : "light";
+            return location.hostname === "carteakey.dev"
+              ? `${location.origin}/css/giscus-${mode}.css?v={{ versions.version }}`
+              : mode;
+          };
+
           const loadGiscus = () => {
             if (container.dataset.loaded) return;
             container.dataset.loaded = "true";
-
-            const getTheme = window.localStorage && window.localStorage.getItem("theme");
-            const theme = getTheme === "dark" ? "dark" : "light";
 
             const script = document.createElement("script");
             script.src = "https://giscus.app/client.js";
@@ -784,7 +790,7 @@ hasEthicalAds: false
             script.setAttribute("data-reactions-enabled", "0");
             script.setAttribute("data-emit-metadata", "0");
             script.setAttribute("data-input-position", "bottom");
-            script.setAttribute("data-theme", theme);
+            script.setAttribute("data-theme", giscusTheme());
             script.setAttribute("data-lang", "en");
             script.crossOrigin = "anonymous";
             script.async = true;
@@ -813,9 +819,8 @@ hasEthicalAds: false
               if (mutation.attributeName === "class") {
                 const iframe = document.querySelector(".giscus-frame");
                 if (iframe) {
-                  const theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
                   iframe.contentWindow.postMessage(
-                    { giscus: { setConfig: { theme } } },
+                    { giscus: { setConfig: { theme: giscusTheme() } } },
                     "https://giscus.app"
                   );
                 }
