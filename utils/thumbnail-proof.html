@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Thumbnail proof · carteakey.dev</title>
+<style>
+  :root { --ink:#211e1c; --paper:#fbfaf6; --rule:#d8d4ca; --accent:#2323e6 }
+  :root.dark { --ink:#f0eee7; --paper:#151515; --rule:#423f39; --accent:#acacff }
+  body { color:var(--ink); background:var(--paper); font:1rem/1.5 system-ui,sans-serif; max-width:44rem; margin:4vh auto; padding:0 1rem }
+  header,footer,nav,section { display:flex; justify-content:space-between; align-items:center; gap:.65rem }
+  header,footer { font: .86rem monospace; flex-wrap:wrap }
+  h1 { font: bold clamp(1.8rem,5vw,2.7rem)/1.1 Georgia,serif; letter-spacing:-.035em; text-wrap:balance; margin:1.5rem 0 .7rem }
+  p { margin:0 0 1.5rem }
+  button { font:inherit; color:inherit; background:none; border:1px solid transparent; cursor:pointer; padding:.4rem .2rem; min-height:44px }
+  button:hover,button[aria-pressed=true],output { color:var(--accent) }
+  button[aria-pressed=true] { border-color:currentColor }
+  button[aria-pressed=true]::after { content:" ✓" }
+  section button { width:50%; border-color:var(--rule); padding:.9rem 0 }
+  img { display:block; object-fit:contain; width:100%; height:auto; aspect-ratio:1; margin:0 auto 1rem }
+  .dark img { filter:invert(1) brightness(1.1) }
+  img.list { width:44px }
+  img.card { width:64px }
+  img.large { max-width:min(92%,16rem) }
+  nav { justify-content:center; margin: .6rem 0 1rem }
+  footer { border-top:1px solid var(--rule); padding-top:.7rem }
+  small { display:block; margin-top:1.25rem }
+</style>
+<header>carteakey.dev / thumbnail proof <button id="theme">Dark</button></header>
+<h1></h1>
+<p id="description"></p>
+<section aria-label="Choose a thumbnail">
+  <button data-pick="A"></button>
+  <button data-pick="B"></button>
+</section>
+<nav><button data-pick="X">Neither</button></nav>
+<footer><output aria-live="polite"></output><button id="export">Export pick ↓</button></footer>
+<small>Press A, B or X to choose. Repeat to clear. Picks stay in this browser. Only the exported file or your reply tells the editor which one you chose.</small>
+<script type="application/json" id="proof">PROOF_DATA</script>
+<script>
+  const proof = JSON.parse(document.querySelector("#proof").textContent);
+  const key = "carteakey.proof." + proof.slug + "." + proof.id;
+  const buttons = document.querySelectorAll("[data-pick]");
+  const download = document.querySelector("#export");
+  const theme = document.querySelector("#theme");
+  document.querySelector("h1").textContent = proof.title;
+  document.querySelector("#description").textContent = proof.description || "";
+  function setDark(dark) {
+    document.documentElement.classList.toggle("dark",dark);
+    theme.textContent = dark ? "Light" : "Dark";
+  }
+  setDark(matchMedia("(prefers-color-scheme:dark)").matches);
+  theme.onclick = () => setDark(!document.documentElement.classList.contains("dark"));
+  let pick = "", storage = true;
+  try { pick = localStorage.getItem(key) || ""; } catch { storage = false; }
+  function draw() {
+    for (const button of buttons) button.setAttribute("aria-pressed",String(button.dataset.pick === pick));
+    download.disabled = !pick;
+    document.querySelector("output").textContent = !pick ? "No pick yet" :
+      (pick === "X" ? "Neither" : pick) + (storage ? " · saved locally" : " · export before closing");
+  }
+  function choose(letter) {
+    pick = letter === pick ? "" : letter;
+    try { localStorage.setItem(key,pick); } catch { storage = false; }
+    draw();
+  }
+  for (const button of buttons) {
+    const letter = button.dataset.pick;
+    if (letter !== "X") {
+      for (const size of ["list","card","large"]) {
+        const img = new Image();
+        img.src = letter + ".png";
+        img.className = size;
+        img.alt = size === "large" ? proof.alt[letter] : "";
+        button.append(img);
+      }
+      button.append(letter + (proof.current && letter === "A" ? " · Current" : " · New"));
+    }
+    button.onclick = () => choose(letter);
+  }
+  document.addEventListener("keydown", e => {
+    if (!e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && /^[abx]$/i.test(e.key)) choose(e.key.toUpperCase());
+  });
+  download.onclick = () => {
+    const result = { file:proof.file, slug:proof.slug, id:proof.id, pick, alt:proof.alt[pick] || null };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));
+    a.download = proof.slug + "-pick.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href),10000);
+  };
+  draw();
+</script>
+</html>

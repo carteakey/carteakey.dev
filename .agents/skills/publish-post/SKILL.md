@@ -23,9 +23,7 @@ was wrong by 5x). Run the steps in order; stop and report on any failure.
   added to the registry deliberately (`check:design`).
 - `authored_by`: exactly `human`, `ai-assisted`, or `ai-generated`. Not `hybrid`.
   Ask the owner if unsure; do not guess.
-- **`image` and `imageAlt` are required** and the file must exist
-  (`src/static/img/blog-sketches/unique/<slug>-stamp-trim.png`). Make it with the
-  `sketches` skill, Part A.
+- **Post thumbnails.** For a new post or replacement, check the owner's [local A/B pick](../../../docs/BLOG_SKETCH_IMAGES.md#local-ab-review) before marking Stamp complete or making the post public. If pending, show the proof. Neither calls for a fresh pair. Verify that `image`, `imageAlt` and `src/static/img/blog-sketches/unique/<slug>-stamp-trim.png` match the choice. Keep earlier picks on routine edits. Short notes are exempt.
 - Visibility: `hidden: true` = private (excluded from collections, banner shows);
   `draft: true` = public and listed but flagged, never featured. Publishing means
   `draft: false` and no `hidden`. Pinning/featuring is the owner's call.

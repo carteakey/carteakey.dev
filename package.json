@@ -1,6 +1,6 @@
 {
   "name": "carteakey.dev",
-  "version": "2.31.7",
+  "version": "2.31.8",
   "description": "",
   "type": "module",
   "packageManager": "pnpm@11.5.0",
@@ -29,6 +29,7 @@
     "lint": "prettier --check \"*.{js,mjs,cjs,json}\" \"config/**/*.{js,mjs,cjs}\" \"test/**/*.{js,mjs,cjs}\" \"utils/**/*.{js,mjs,cjs}\" \"netlify/functions/**/*.{js,mjs}\" \"src/_data/**/*.{js,yaml}\"",
     "format": "prettier --write \"*.{js,mjs,cjs,json}\" \"config/**/*.{js,mjs,cjs}\" \"test/**/*.{js,mjs,cjs}\" \"utils/**/*.{js,mjs,cjs}\" \"netlify/functions/**/*.{js,mjs}\" \"src/_data/**/*.{js,yaml}\"",
     "images:check": "node ./utils/compress-pngs.mjs --check src/static/img",
+    "review:thumbnail": "node ./utils/review-thumbnail.mjs",
     "images:optimize": "node ./utils/compress-pngs.mjs src/static/img",
     "metrics:merge-check": "node ./utils/check-engagement-merge.mjs",
     "newsletter:test": "node ./utils/send-newsletter-test.mjs",

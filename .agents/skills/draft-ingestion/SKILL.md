@@ -22,7 +22,7 @@ This skill defines the workflow for turning raw text files (like Perplexity thre
    - Decide if the content is a short-form `note` (goes in `src/notes/`) or a long-form `post` (goes in `src/posts/`).
    - Add standard frontmatter (`title`, `description`, `date`, `tags`, `authored_by`).
    - If third-party attribution is needed, use `author`, `source`, `authorUrl`, `sourceUrl` frontmatter instead of hardcoded HTML callouts.
-5. **Cleanup:**
-   - Delete the raw file from the `inbox/` directory once successfully ingested.
-6. **Assets:**
-   - If the new content would benefit from an illustration, generate one with the `sketches` skill (Part A). Every post needs a thumbnail and `check:content` fails without one.
+5. **Assets:**
+   - For every new post, run the [local A/B review](../../../docs/BLOG_SKETCH_IMAGES.md#local-ab-review) in `sketches` Part A. Keep the source in the inbox while the choice is pending. Short notes are exempt.
+6. **Cleanup:**
+   - Delete the raw file from the inbox only after successful ingestion.
