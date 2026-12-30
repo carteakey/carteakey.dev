@@ -66,6 +66,16 @@ test("a visual does not follow the reader past a bold section title", () => {
   assert.ok(out.endsWith(next));
 });
 
+test("a scribble moves after its paragraph's words", () => {
+  const note = '<span class="note-comment" aria-label="Note">ha</span>';
+  const phrase = (inner) =>
+    `<span class="note"><span class="note-target">x</span>${inner}</span>`;
+  assert.equal(
+    twoColumn(`<p>a ${phrase(note)}, b.</p>`),
+    `<p>a ${phrase("")}, b.${note}</p>`,
+  );
+});
+
 test("the opening stops at the first visual", () => {
   const html = twoColumn(p("a") + p("b") + img + p("c"));
   const [opening, rest] = splitOpening(html);

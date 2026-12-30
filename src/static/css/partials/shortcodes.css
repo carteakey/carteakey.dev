@@ -479,44 +479,50 @@
     background-position: left 55%;
   }
 
-  @media (max-width: 48rem) {
-    .note-comment {
-      display: none;
-    }
+  /* In posts and notes the scribble comes after its paragraph's words. */
+  .post-quiet p > .note-comment {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0.4rem 0 0;
+    padding-left: 1.9rem;
+    background: none;
+    line-height: 1.15;
+    transform: rotate(-1deg);
+  }
+
+  /* A hand-drawn arrow, pointing up at the text or left at the phrase. */
+  .post-quiet p > .note-comment::before {
+    content: "";
+    position: absolute;
+    left: 0.2rem;
+    top: 0;
+    width: 1.4rem;
+    height: 1.1rem;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M26 17C18 20 9 17 4 8M3 15L3.5 7L11 9'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
   @media (min-width: 1280px) {
-    /* Keep annotations in the paragraph's flow so they cannot cover later text. */
-    .tmpl-post .note {
-      display: inline-flex;
-      align-items: baseline;
-      max-width: 100%;
-      vertical-align: baseline;
-    }
+    /* The margin is free for a paragraph outside a row. Two scribbles in one
+       paragraph would land on each other, so those stay underneath. */
+    .post-rest > .post-body > p:has(> .note-comment):not(:has(.note ~ .note)) {
+      position: relative;
+      anchor-scope: --scribble;
 
-    .tmpl-post .note-comment {
-      flex: 0 1 10rem;
-      width: 10rem;
-      margin-left: 0;
-      max-width: 10rem;
-    }
+      .note-target {
+        anchor-name: --scribble;
+      }
 
-    .tmpl-post .note-left {
-      flex-direction: row-reverse;
-    }
-
-    .tmpl-post .note-left .note-comment {
-      padding: 0 1.55rem 0 0;
-      text-align: right;
-      transform: rotate(-2deg);
-      background-position: right 55%;
-    }
-
-    .tmpl-post .note-right .note-comment {
-      padding: 0 0 0 1.55rem;
-      text-align: left;
-      transform: rotate(2deg);
-      background-position: left 55%;
+      > .note-comment {
+        position: absolute;
+        position-anchor: --scribble;
+        top: anchor(top);
+        left: calc(100% + 0.6rem);
+        width: max-content;
+        max-width: 17rem;
+        margin: 0;
+      }
     }
   }
 }

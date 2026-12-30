@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.33.0] - 2026-12-30
+### Changed
+- Handwritten notes no longer split a sentence. They sit in the right margin beside their phrase, or under the paragraph when something else is there.
+- Notes stream: text at reading width with space between paragraphs, one larger picture beside it with a count of the rest, and the date links to the note. Long notes fold sooner.
+- End of a post: Mark as read, upvote and Ask agentcart fit on one row. "Saved only in this browser" shows after you mark a post as read.
+### Fixed
+- Handwritten notes show on phones.
+
 ## [2.32.0] - 2026-12-30
 ### Added
 - Posts and notes read in two columns on wide screens: text on the left; images, charts, tables and code on the right, beside the paragraph they belong to. They follow the scroll and fade in and out. Phones keep one column in the original order.

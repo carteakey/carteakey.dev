@@ -52,7 +52,9 @@
       { rootMargin: `0px 0px ${Math.min(0, bottom - innerHeight)}px 0px` },
     );
     document
-      .querySelectorAll(".post-rest :is(.post-track > div, .post-band)")
+      .querySelectorAll(
+        ".post-rest :is(.post-track > div, .post-band, .note-comment)",
+      )
       .forEach((visual) => blocked.observe(visual));
   };
 

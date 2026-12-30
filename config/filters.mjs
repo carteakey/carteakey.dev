@@ -53,23 +53,23 @@ export const getSafeContent = (item) => {
   }
 };
 
-// Splits a rendered note into its images and its text, so the notes stream can
-// show the images as small thumbnails beside the text. A note that is only an
-// image keeps it in the body at full size.
+// Splits a rendered note into its first image and its text, so the notes stream
+// can show one picture beside the text. `more` counts the images left on the
+// note's own page. A note that is only an image keeps it in the body.
 export function splitNoteMedia(html) {
   const source = String(html ?? "");
   const media = [];
   const body = source.replace(
     /<figure\b[^>]*>(?:(?!<\/figure>)[\s\S])*?<img\b[\s\S]*?<\/figure>|<p>\s*(?:<picture\b[^>]*>(?:(?!<\/picture>)[\s\S])*<\/picture>|<img\b[^>]*>)\s*<\/p>/g,
     (block) => {
-      media.push(block.replace(/\bsizes="[^"]*"/g, 'sizes="176px"'));
+      media.push(block.replace(/\bsizes="[^"]*"/g, 'sizes="320px"'));
       return "";
     },
   );
   if (!media.length || !stripHtmlToText(body).trim()) {
-    return { media: "", body: source };
+    return { media: "", more: 0, body: source };
   }
-  return { media: media.join(""), body };
+  return { media: media[0], more: media.length - 1, body };
 }
 
 // Registers the filters above plus the plain inline filters.

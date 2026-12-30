@@ -1,19 +1,6 @@
 /* Post layout, rails, reading progress, meta, body, byline, endbar, TOC */
 @layer utilities {
-  .learning-post-panel {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem;
-    border-block: 1px solid rgb(214 207 193 / 0.95);
-  }
-
-  .dark .learning-post-panel {
-    border-color: rgb(63 63 70 / 0.95);
-  }
-
-  /* Reading tracker and upvote share one row at the end of a post. */
+  /* Reading tracker, upvote and agentcart share one row at the end of a post. */
   .post-endbar {
     display: flex;
     flex-wrap: wrap;
@@ -26,22 +13,6 @@
 
   .dark .post-endbar {
     border-color: rgb(63 63 70 / 0.95);
-  }
-
-  /* Let the tracker's text and button join the bar's own row: text first, then
-     Mark as read and the upvote together (wrapping under the text on phones). */
-  .post-endbar .learning-post-panel {
-    display: contents;
-  }
-
-  .post-endbar .learning-post-panel > div {
-    flex: 1 1 100%;
-  }
-
-  @media (min-width: 640px) {
-    .post-endbar .learning-post-panel > div {
-      flex: 1 1 auto;
-    }
   }
 
   .learning-toggle {
@@ -80,13 +51,6 @@
   .dark .learning-toggle.is-complete {
     border-color: var(--accent-color);
     color: var(--accent-color);
-  }
-
-  @media (max-width: 639px) {
-    .learning-post-panel {
-      align-items: flex-start;
-      flex-direction: column;
-    }
   }
 
   .post-wrap {

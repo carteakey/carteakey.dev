@@ -330,6 +330,8 @@ Rules:
 - **Visuals stay with their section.** Charts, tables and code follow the reader to the end of it. Pictures let go sooner. A bold line on its own counts as a section title.
 - **Reorganise, don't reskin.** Moving an element doesn't change its type, colour or border.
 - Posts with 12 or more headings keep the outline beside the text whenever no graphic is there (`static/js/post-outline.js`).
+- Scribbles (`{% annotate %}`) sit in the right margin level with their phrase, or under the paragraph when something else is there. They are for asides in the author's voice, one or two per post.
+- The notes stream follows the same split: text at reading width, one picture beside it.
 - An update that opens a post folds to its headline. Corrections never fold.
 - `theme: wrap` (year in review) keeps its own rows, the other way round: card left, text right.
 

@@ -194,6 +194,7 @@ function renderSection(blocks) {
 }
 
 export function twoColumn(html) {
+  html = scribblesLast(html);
   if (!html) return html;
   const { blocks, rest } = splitBlocks(html);
   const sections = [[]];
@@ -222,4 +223,19 @@ export function foldOpeningUpdate(html) {
       ? whole
       : `<details class="editorial-update"><summary class="editorial-update-label"><span>${title}</span>${date}</summary>${body}</details>`,
   );
+}
+
+const PARAGRAPH = /<p\b[^>]*>(?:(?!<\/p>)[\s\S])*<\/p>/g;
+const SCRIBBLE = /<span class="note-comment"[^>]*>[^<]*<\/span>/g;
+
+// A handwritten note goes after its paragraph's words instead of splitting the
+// sentence. CSS puts it in the free margin, level with the phrase, or underneath.
+function scribblesLast(html) {
+  return html.replace(PARAGRAPH, (paragraph) => {
+    const notes = paragraph.match(SCRIBBLE);
+    if (!notes) return paragraph;
+    return paragraph
+      .replace(SCRIBBLE, "")
+      .replace(/<\/p>$/, `${notes.join("")}</p>`);
+  });
 }

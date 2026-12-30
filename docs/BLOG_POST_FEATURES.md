@@ -75,10 +75,10 @@ Put sentence-ending punctuation inside the paired shortcode when the sidenote en
 Use sparingly for personal commentary. Below the fold, the highlight sweeps across and the comment writes itself in on scroll (`src/static/js/ink.js`; static with no JS or reduced motion).
 
 ```md
-{% annotate "probably for the best", "left" %}sane product manager{% endannotate %}
+{% annotate "probably for the best" %}sane product manager{% endannotate %}
 ```
 
-This renders with the handwritten `.note` treatment. On wide screens, the left/right option controls the note's in-flow ordering and alignment so it stays clear of the surrounding sentence.
+The phrase stays highlighted in the sentence. On wide screens the handwriting sits in the right margin beside it, or under the paragraph when something else is there. On phones it is always under the paragraph.
 
 ### Wide Blocks
 
