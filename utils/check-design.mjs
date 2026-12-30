@@ -10,6 +10,14 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { load } from "js-yaml";
+import {
+  chartColourProblems,
+  handDrawnProblems,
+  libraryPackages,
+  loadsLibrary,
+  postChartProblems,
+} from "./chart-rules.mjs";
+import { findUndefinedClasses } from "./undefined-classes.mjs";
 
 const BASELINE = "utils/design-baseline.json";
 const args = new Set(process.argv.slice(2));
@@ -115,8 +123,10 @@ function findUndimensionedImgs(text) {
 }
 
 // ── 1. Templates ───────────────────────────────────────────────────────────
+const templates = new Map();
 for (const file of await walk("src", [".njk"])) {
   const text = await readFile(file, "utf8");
+  templates.set(file, text);
   for (const [rule, re] of Object.entries(TEMPLATE_RULES))
     add(file, rule, count(text, re));
   if (IMG_DIMENSION_SCOPE(file)) {
@@ -126,6 +136,42 @@ for (const file of await walk("src", [".njk"])) {
       );
     }
   }
+}
+
+// A class nobody defines styles nothing and says nothing. No baseline: always fails.
+for (const { file, name } of await findUndefinedClasses(
+  templates,
+  await walk("src/static", [".css", ".js"]),
+)) {
+  hardErrors.push(
+    `${file}: class "${name}" is not defined in any stylesheet or script (define it, fix the typo, or drop it)`,
+  );
+}
+
+// ── Charts: one renderer, one accent, sourced numbers ──────────────────────
+// No baseline: these always fail. Exceptions live in utils/chart-rules.mjs.
+for (const file of await walk("src/static/js", [".js"]))
+  if (!file.includes("/vendor/"))
+    templates.set(file, await readFile(file, "utf8"));
+for (const dir of ["src/posts", "src/notes"]) {
+  for (const file of await walk(dir, [".md"])) {
+    const text = stripCode(await readFile(file, "utf8"));
+    templates.set(file, text);
+    for (const p of [...postChartProblems(text), ...handDrawnProblems(text)])
+      hardErrors.push(`${file}: ${p}`);
+  }
+}
+for (const [file, text] of templates) {
+  for (const p of chartColourProblems(text)) hardErrors.push(`${file}: ${p}`);
+  if (loadsLibrary(file, text))
+    hardErrors.push(`${file}: loads a charting library; use {% chart %}`);
+}
+for (const name of libraryPackages(
+  JSON.parse(await readFile("package.json", "utf8")),
+)) {
+  hardErrors.push(
+    `package.json: "${name}" is a charting library; use {% chart %}`,
+  );
 }
 
 // ── 2. Posts and notes: markup, frontmatter, changelog ─────────────────────

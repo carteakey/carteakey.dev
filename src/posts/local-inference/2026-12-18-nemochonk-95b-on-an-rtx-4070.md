@@ -94,9 +94,11 @@ After that it was mostly about fitting more experts on the card, and picking the
 
 With that fixed, only about 15% of the experts fit on the GPU, but the one it needed was already there 77% of the time.
 
-{% progression_chart {
+{% chart {
+  type: "steps",
   kicker: "Short replies · RTX 4070 12 GB · MXFP4_MOE",
   title: "Writing the same six short replies, from 19 to 42 tok/s on Strata",
+  source: "my runs on Yeti",
   unit: "t/s",
   points: [
     { val: 19.36, lbl: "llama.cpp", sub: "GPU cache" },
@@ -118,9 +120,11 @@ My patch pins as many layers as will safely fit and leaves the rest to Linux. Wi
 
 I keep it in a fork called [MegaChonk](https://github.com/carteakey/megachonk), because at 50 GiB on a 12 GB card, regular chonk didn't quite cover it. I've been sending my changes back to chonk.cpp too, and [this one](https://github.com/V3sr/chonk.cpp/pull/15) is still in review.
 
-{% progression_chart {
+{% chart {
+  type: "steps",
   kicker: "Reading a 4,325-token prompt · RTX 4070",
   title: "Reading the same prompt went from 6.6 to 3.6 seconds",
+  source: "my runs on Yeti",
   unit: "t/s",
   points: [
     { val: 656.4, lbl: "chonk.cpp", sub: "Not pinned" },

@@ -100,7 +100,28 @@ With the magic of llama.cpp and some tinkering, I've managed to get it running o
 
 [According to reddit](https://www.reddit.com/r/LocalLLaMA/comments/162pgx9/what_do_yall_consider_acceptable_tokens_per/), 10 tok/s is the bare minimum for general use.
 
-{% image_cc "./src/static/img/diagrams/gpt-oss-120b-acceptable-tps.png", "Bar chart of r/LocalLLaMA community poll with 903 votes on acceptable tokens per second: under 1 tok/s 15 (2%), 1 to 5 tok/s 198 (22%), 7 to 10 tok/s 257 (28%), 10 to 20 tok/s 163 (18%), over 20 tok/s 105 (12%), just results 165 (18%)", "sketch-draw", "7–10 tok/s was the clear winner in the 903-vote community poll — matching natural reading speed." %}
+{% chart {
+  type: "bars",
+  data: [
+    { speed: "< 1", votes: 15 },
+    { speed: "1–5", votes: 198 },
+    { speed: "7–10", votes: 257 },
+    { speed: "10–20", votes: 163 },
+    { speed: "> 20", votes: 105 },
+    { speed: "Just results", votes: 165 }
+  ],
+  x: "speed",
+  y: "votes",
+  xLabel: "Acceptable tok/s",
+  unit: "votes",
+  labelAll: true,
+  total: 903,
+  highlight: "7–10",
+  kicker: "Reddit poll · acceptable tok/s for general use",
+  title: "7–10 tok/s was the clear winner, matching natural reading speed",
+  source: "r/LocalLLaMA poll",
+  n: 903
+} %}
 
 7-10 tps is around the human reading speed as well
 

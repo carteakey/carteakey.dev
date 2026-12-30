@@ -1,0 +1,28 @@
+{
+  "y": { "label": "Decode (tok/s)", "min": 0, "max": 240, "ticks": [0, 40, 80, 120, 160, 200, 240] },
+  "x": { "label": "Prefill (tok/s)", "log": true, "min": 300, "max": 4500, "ticks": [300, 500, 1000, 2000, 4000] },
+  "highlight": [[534, 37], [3024, 118.9], [3444, 229.8]],
+  "series": [
+    { "color": "orange", "big": true, "points": [[534, 37], [3024, 118.9], [3444, 229.8]],
+      "labels": [
+        { "text": "Qwen4 · llama.cpp", "at": 0, "dx": 30, "dy": 10 },
+        { "text": "Strata 0.1.74", "at": 1, "dx": 30, "dy": 6 },
+        { "text": "Qwen4 · Strata 0.1.81\nsmaller quant + DFlash 2", "at": 2, "dx": -32, "dy": 0, "align": "right", "size": 26 }
+      ] },
+    { "color": "green", "points": [[1100, 109.1], [2431, 109.6]],
+      "labels": [{ "text": "Inkling 2 Mini (IQ3_S)\nStrata to PolyStrata", "at": 0, "dx": -6, "dy": -44, "align": "center" }] },
+    { "color": "green", "points": [[2442, 96.9]],
+      "labels": [{ "text": "no draft model", "at": 0, "dx": 80, "dy": 22, "leader": true, "size": 21 }] },
+    { "color": "blue", "points": [[820, 68.7], [2285, 78.6]],
+      "labels": [{ "text": "Inkling 2 Mini (Q4_K_XL)\nllama.cpp to PolyStrata", "at": 1, "dx": 30, "dy": 24 }] },
+    { "color": "purple", "points": [[874, 63.8]],
+      "labels": [{ "text": "Project Maya", "at": 0, "dx": 40, "dy": 50, "leader": true, "size": 21 }] },
+    { "color": "grey", "points": [[350, 20.7]],
+      "labels": [{ "text": "Qwen3.8-Flash-Next · llama.cpp", "at": 0, "dx": 18, "dy": 8 }] }
+  ],
+  "note": [
+    "Each dot = one measured setup on my RTX 4070 12 GB. A line = one model, changing engine.",
+    "Highlighted = Qwen4, the fastest on both axes. Its last step also changes the quant.",
+    "Contexts differ: mostly 256k, but 32k to 128k for three setups."
+  ]
+}

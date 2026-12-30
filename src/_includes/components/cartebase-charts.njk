@@ -11,10 +11,10 @@
 {% endmacro %}
 
 {% macro section_header(title, sub="", icon="") %}
-<div class="flex items-baseline justify-between mt-10 mb-4 not-prose">
+<div class="flex items-baseline justify-between gap-4 mt-10 mb-4 not-prose">
   <div class="flex items-center gap-2">
     {% if icon %}<span class="text-gray-400 dark:text-gray-500">{% feather icon, class="w-4 h-4" %}</span>{% endif %}
-    <h2 class="editorial-title m-0">{{ title }}</h2>
+    <h2 class="section-title">{{ title }}</h2>
   </div>
   {% if sub %}<span class="meta-text">{{ sub }}</span>{% endif %}
 </div>

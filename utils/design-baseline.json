@@ -39,9 +39,6 @@
       "off-palette-colour": 1,
       "utility-text-stack": 3
     },
-    "src/_includes/layouts/snippet.njk": {
-      "utility-text-stack": 1
-    },
     "src/_includes/layouts/til.njk": {
       "pill-or-circle": 1,
       "off-palette-colour": 1,

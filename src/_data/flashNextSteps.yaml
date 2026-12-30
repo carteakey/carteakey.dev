@@ -1,0 +1,14 @@
+# Qwen3.8-Flash-Next decode speed on Yeti (RTX 4070 12 GB, 64 GB DDR5), one row
+# per tuning step. Three posts plot this with {% chart { type: "steps" } %}.
+- { val: 6.5, lbl: "Power\nsave", sub: "Aug 27" }
+- { val: 12.2, lbl: "CPU\ngovernor", sub: "+88%" }
+- { val: 15.2, lbl: "SSD\nmmap", sub: "#27794" }
+- { val: 18.9, lbl: "q8 KV\n+ fit", sub: "64k ctx" }
+- { val: 19.35, lbl: "Master\nrefresh", sub: "fused MoE" }
+- { val: 20.65, lbl: "MTP\nV1", sub: "ncmoe 45" }
+- { val: 27.06, lbl: "MTP\nV2", sub: "#28243" }
+- { val: 60.3, lbl: "Strata\ncache", sub: "new engine", highlight: true }
+- { val: 65.8, lbl: "DDR5\n5800", sub: "RAM OC", highlight: true }
+- { val: 69.6, lbl: "strata\nlean", sub: "sm_89", highlight: true }
+- { val: 73.5, lbl: "kv-grow", sub: "3.2k slots", highlight: true }
+- { val: 70.4, lbl: "IQ2_XS\n+ adapt", sub: "+11.5 SWE", highlight: true }

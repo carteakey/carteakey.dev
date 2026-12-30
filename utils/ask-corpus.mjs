@@ -52,7 +52,7 @@ function cleanMarkdown(raw) {
     .replace(/^---[\s\S]*?\n---\s*/, "")
     .replace(/\{#[\s\S]*?#\}/g, "")
     .replace(
-      /\{%-?\s*(?:image|image_cc|remote_image|remote_image_cc|gallery|chart|progression_chart)\b[\s\S]*?-?%\}/g,
+      /\{%-?\s*(?:image|image_cc|remote_image|remote_image_cc|gallery|chart)\b[\s\S]*?-?%\}/g,
       "",
     )
     .replace(/\{%-?[\s\S]*?-?%\}/g, "")

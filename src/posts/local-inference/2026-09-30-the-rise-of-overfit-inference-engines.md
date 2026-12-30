@@ -59,11 +59,15 @@ Same box, 60,000 tokens of context: **53 tok/s**. About twice my best llama.cpp 
 
 My unfiltered reaction was: *what in the fuck?*
 
-{% diagram_card {
-  src: "./src/static/img/diagrams/qwen38-flash-next-throughput-progression.png",
-  alt: "Line chart of Qwen3.8-Flash-Next decode throughput on an RTX 4070 12GB across tuning steps up to strata-lean 69.6, --kv-grow 73.5, and UD-IQ2_XS + ADAPT_FETCH at 70.4 tok/s.",
+{% chart {
+  type: "steps",
+  points: flashNextSteps,
+  unit: "tok/s",
+  minY: 0,
+  maxY: 100,
   kicker: "Decode · RTX 4070 12GB + 64GB DDR5",
   title: "Seven Tuning Steps, Then One Runtime Swap",
+  source: "my runs on Yeti",
   badge: "27.06 → 73.5 tok/s (70.4 UD-IQ2_XS)",
   caption: "The first seven points are tuning steps on llama.cpp. Strata dynamic cache pushed past 60 t/s, my strata-lean fork reached 69.6 t/s, --kv-grow hit 73.5 t/s, and the current UD-IQ2_XS + ADAPT_FETCH tier runs at 70.4 t/s (+11.5 DeepSWE)."
 } %}

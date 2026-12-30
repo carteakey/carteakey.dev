@@ -31,6 +31,34 @@ sources:
     author: "Frotag"
     url: "https://news.ycombinator.com/item?id=50945755"
     contribution: "An example of a model special-casing a visible test."
+  - title: "Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws"
+    author: "Zeyuan Allen-Zhu and Yuanzhi Li"
+    url: "https://arxiv.org/abs/2404.05405"
+    contribution: "The 2-bits-per-parameter factual storage bound and its int8 quantization behavior."
+  - title: "Andrej Karpathy on Dwarkesh Podcast"
+    author: "Andrej Karpathy and Dwarkesh Patel"
+    url: "https://www.dwarkesh.com/p/andrej-karpathy"
+    contribution: "The 'cognitive core' framing for separating reasoning circuits from memorized facts."
+  - title: "Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models"
+    author: "Xin Cheng et al. (DeepSeek AI)"
+    url: "https://arxiv.org/abs/2601.07372"
+    contribution: "Engram N-gram lookup tables, U-shaped compute-vs-memory scaling, 27B gains, and host-RAM prefetching."
+  - title: "Scaling Latent Reasoning via Looped Language Models"
+    author: "Rui-Jie Zhu et al."
+    url: "https://arxiv.org/abs/2510.25741"
+    contribution: "Ouro 1.4B and 2.6B matching up to 12B baselines via recurrent latent depth rather than extra stored facts."
+  - title: "Better Harnesses, Smaller Models: Building 90% Cheaper Agents via Automated Harness Adaptation"
+    author: "Chenyang Yang, Xinran Zhao, Tongshuang Wu, and Christian Kästner (CMU)"
+    url: "https://arxiv.org/abs/2607.08938"
+    contribution: "Automated harness optimization recovering up to 89.7% of frontier LLM performance at 4% of the cost."
+  - title: "Towards Understanding Ensemble, Knowledge Distillation and Self-Distillation in Deep Learning"
+    author: "Zeyuan Allen-Zhu and Yuanzhi Li"
+    url: "https://arxiv.org/abs/2012.09816"
+    contribution: "Why distilling an ensemble back into a single network of the same size beats training the single network directly."
+  - title: "What is the theoretical intelligence limit of small models?"
+    author: "r/LocalLLaMA community"
+    url: "https://www.reddit.com/r/LocalLLaMA/comments/1yuvaqf/"
+    contribution: "The December 2026 thread that sparked this research pass on small-model ceilings, knowledge vs reasoning, and externalized memory."
 ---
 
 I went back through the predictions I'd saved from two different quants of Qwen4. Out of 4,088 chances to guess the next token, they disagreed **426 times**. The smaller file got four more right.
@@ -65,6 +93,26 @@ I also measured how far the whole list of next-token probabilities moved. The me
 I did the same count with [Strata and llama.cpp on the same IQ3 file](https://github.com/carteakey/l3ms/blob/main/logs/results/qwen4-strp-20261216/README.md). They disagreed 191 times. llama.cpp alone was right 42 times, Strata alone was right 30 times and they both missed 119. That's where the gap between 68.05% and 67.76% next-token accuracy comes from.
 
 There's a blind spot here. Every mistake introduced by the conversion that both engines reproduce counts as agreement.
+
+## Facts vs. reasoning: where the gigabytes go
+
+Before measuring intelligence per gigabyte on one card, it helps to separate two things current models pack into the same weights: **memorized facts** and **reasoning**.
+
+Factual storage has a measured ceiling. In [Physics of Language Models: Part 3.3](https://arxiv.org/abs/2404.05405), Zeyuan Allen-Zhu and Yuanzhi Li tested controlled datasets and found that language models store about **2 bits of factual knowledge per parameter**, and that capacity still holds down to int8. By their estimate, a 7B model can store 14B bits of facts - more than English Wikipedia and textbooks combined.
+
+Reasoning has no clean bound like that yet. On the [Dwarkesh Podcast](https://www.dwarkesh.com/p/andrej-karpathy), Andrej Karpathy argued that cramming encyclopedic trivia and reasoning circuits into the same parameters holds small models back; push static facts out to lookup and tools, and the remaining "cognitive core" could fit in far fewer weights. Several recent papers (collected in a [December r/LocalLLaMA thread](https://www.reddit.com/r/LocalLLaMA/comments/1yuvaqf/)) attack that split from different angles:
+
+| Lever | What it saves | What it trades | Evidence |
+| --- | --- | --- | --- |
+| Conditional memory ([Engram](https://arxiv.org/abs/2601.07372)) | VRAM and early-layer compute | Host RAM for static lookup tables | 27B Engram beat an iso-FLOPs MoE baseline (BBH +5.0, MMLU +3.4, NIAH 84.2 to 97.0) |
+| Looped layers ([Ouro](https://arxiv.org/abs/2510.25741)) | Total parameter count / VRAM | Extra compute per token (latency) | Ouro 1.4B and 2.6B matched up to 12B SOTA models via latent depth, not extra memory |
+| Adapted harnesses ([CMU](https://arxiv.org/abs/2607.08938)) | Model size needed for agent tasks | Up-front engineering or meta-agent tuning | Improved 16 of 21 task-SLM pairs; best SLM hit 89.7% of frontier score at 4% of the cost |
+
+[DeepSeek's Engram](https://arxiv.org/abs/2601.07372) pairs MoE compute with constant-time hashed N-gram lookup tables and finds a U-shaped scaling law for the split. Offloading local pattern lookup helped reasoning benchmarks (ARC-Challenge +3.7, HumanEval +3.0) even more than trivia, because early layers stopped spending depth reconstructing static phrases. Because the addresses are deterministic, the lookup table can live in host RAM and prefetch with almost no overhead.
+
+[Ouro](https://arxiv.org/abs/2510.25741) trades **per second** directly against **per gigabyte**. Looping a smaller stack of layers let 1.4B and 2.6B models match 12B baselines, and controlled tests traced the gain to better knowledge manipulation rather than extra stored facts. [Yang et al. at CMU](https://arxiv.org/abs/2607.08938) moved work out of the weights a different way: small models often fail because they're dropped into harnesses built for frontier models, and adapting the prompts, tool list, and retry loops closed much of that gap.
+
+Even on fixed architectures, [ensemble distillation](https://arxiv.org/abs/2012.09816) shows that distilling multiple models back into a single network of the same size beats training that network directly. Standard training is still leaving capacity unused in small weights, so we don't know where the reasoning floor sits yet.
 
 ## How long am I going to leave the model loaded?
 

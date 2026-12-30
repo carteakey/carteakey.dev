@@ -115,12 +115,6 @@ export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
   // Same renderer as a function, for markup passed into macros (stat tile sparklines).
   eleventyConfig.addNunjucksGlobal("chartSvg", (opts = {}) => chart(opts));
 
-  // {% progression_chart { kicker: "...", title: "...", points: [...] } %}
-  // Kept for existing posts: the "steps" chart type with the same options.
-  eleventyConfig.addShortcode("progression_chart", (opts = {}) =>
-    chart({ ...opts, type: "steps" }),
-  );
-
   // {% wrap_card "2026", "commits" %}
   // One year-in-review card (utils/wrap-cards.mjs) from src/_data/wraps/<year>.yaml.
   // An unknown year or card throws, so a typo fails the build.

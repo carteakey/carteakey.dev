@@ -2,7 +2,7 @@
 // Spec JSON -> Excalidraw elements JSON (stdout). Geometry is computed from the data.
 // Bar chart:  { title, unit, max, step, bars: [{ label, value, text, range?, accent? }] }
 // Line chart: { title, unit, minY, maxY, step, points: [{ val, lbl, sub?, highlight? }] }
-//             (same points shape as the {% progression_chart %} shortcode)
+//             (same points shape as {% chart %} type "steps")
 // Panels:     { title, labels: [{ lbl, sub? }], panels: [{ name, maxY, step, values, accent?, highlight?, partialLast? }] }
 //             (stacked lines on one shared x axis, for series on different scales)
 // Scatter:    { x: { label, min, max, ticks, log? }, y: { ... }, series: [{ color, points: [[x, y]], line?,

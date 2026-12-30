@@ -334,9 +334,9 @@ export function registerImages(eleventyConfig) {
   eleventyConfig.addAsyncShortcode("thumbnail", galleryImageShortcode);
 
   // {% diagram_card { src: "./src/static/img/diagrams/x.png", alt: "...", kicker: "...", title: "...", badge: "...", caption: "..." } %}
-  // Frames a hand-drawn diagram/chart image in the same card as progression_chart
+  // Frames a hand-drawn diagram in the same card as {% chart %}
   // (kicker, title, badge, footer caption) so it can be annotated. kicker/title/
-  // badge/caption are trusted HTML, like progression_chart; alt is escaped.
+  // badge/caption are trusted HTML, like {% chart %}; alt is escaped.
   eleventyConfig.addAsyncShortcode("diagram_card", async function (opts = {}) {
     const {
       src,

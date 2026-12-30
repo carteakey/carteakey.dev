@@ -12,8 +12,8 @@ collectionArchetype: ledger
 {% set photoAes = cartebase.photo_aesthetics %}
 {% set pageEyebrow = "Hidden workbench" %}
 {% set pageTitle = "Chart lab" %}
-{% set pageDescription = "Every chart on the site is SVG rendered at build time by one shortcode, <code>&#123;% chart %&#125;</code>. Two choices are still open: the ink wobble on annotation rings and leaders, and the halftone dot fills. The default turns both on. A variant follows you around the site for this tab until you turn it off." %}
-{% set itemCount = 8 %}
+{% set pageDescription = "Almost every chart on the site is SVG rendered at build time by one shortcode, <code>&#123;% chart %&#125;</code>. Two choices are still open: the ink wobble on annotation rings and leaders, and the halftone dot fills. The default turns both on. A variant follows you around the site for this tab until you turn it off." %}
+{% set itemCount = 9 %}
 {% set itemLabel = "chart types" %}
 {% include "components/page-header.njk" %}
 
@@ -38,7 +38,7 @@ collectionArchetype: ledger
   </tbody>
 </table>
 
-<h2 class="editorial-title">Line, with annotations</h2>
+<h2 class="section-title">Line, with annotations</h2>
 <p class="editorial-support">For change over time. The title states the finding. One or two notes in Fraunces italic point at the data. Hover a column for its value. Every chart has a footer with source, n and date range, plus the data table and query behind it.</p>
 
 {% chart {
@@ -78,7 +78,53 @@ collectionArchetype: ledger
   query: photoAes.sql.monthly
 } %}
 
-<h2 class="editorial-title">Bars</h2>
+<h2 class="section-title">Scatter</h2>
+<p class="editorial-support">For two measured numbers, or a bottom axis with uneven gaps. <code>log</code> spreads out wide ranges.</p>
+
+{% chart {
+  type: "scatter",
+  data: [
+    { setup: "Qwen4 · llama.cpp", prefill: 534, decode: 37 },
+    { setup: "Qwen4 · Strata 0.1.74", prefill: 3024, decode: 118.9 },
+    { setup: "Qwen4 · Strata 0.1.81", prefill: 3444, decode: 229.8 },
+    { setup: "Inkling 2 Mini · llama.cpp", prefill: 820, decode: 68.7 },
+    { setup: "Flash-Next · llama.cpp", prefill: 350, decode: 20.7 }
+  ],
+  x: "prefill",
+  y: "decode",
+  label: "setup",
+  highlight: "Qwen4 · Strata 0.1.81",
+  log: true,
+  unit: "tok/s",
+  xLabel: "Prefill, tok/s",
+  yLabel: "Decode, tok/s",
+  kicker: "Measured setups · RTX 4070 12GB",
+  title: "One setup is fastest at both reading and writing",
+  n: 5
+} %}
+
+<p class="editorial-support">A series can also be joined with <code>line</code>. Gaps in the measurements stay visible, which <code>type: "line"</code> would hide by spacing the points evenly.</p>
+
+{% chart {
+  type: "scatter",
+  series: [
+    { label: "Live decode", line: true, highlight: true, points: [[0.031, 109.6], [24, 100.2], [69.5, 62.5], [72.3, 64.2], [75.7, 70.7], [77.7, 74.5], [98.7, 63.9], [103.6, 57.2], [108.9, 66.9], [115.8, 68.5], [119.9, 59.4], [124.2, 55.2], [127.4, 59.7], [130.5, 46.8], [134.2, 45.2], [136.6, 45.8]] },
+    { label: "Cold first request", points: [[68.9, 27.2]] }
+  ],
+  unit: "tok/s",
+  xUnit: "K tokens",
+  xLabel: "Live context, thousand tokens",
+  yLabel: "Decode (tok/s)",
+  digits: 1,
+  kicker: "Inkling 2 Mini IQ3_S + DFlash 2 · RTX 4070 12GB",
+  title: "Decode fades from 109.6 tok/s fresh to about 45 at 135K live context",
+  notes: [{ at: [68.9, 27.2], text: "cold first request", dx: -70, dy: 24 }],
+  caption: "Each dot is one measured request. Nothing was measured between 24K and 69K.",
+  source: "PolyStrata poly.6 live log and shootout anchors (2026-11-28)",
+  n: 17
+} %}
+
+<h2 class="section-title">Bars</h2>
 <p class="editorial-support">For magnitude across categories or bins. Use <code>highlight</code> to pick out the bar the sentence is about; the rest go grey and get no labels.</p>
 
 {% chart {
@@ -97,7 +143,32 @@ collectionArchetype: ledger
   yLabel: "photos"
 } %}
 
-<h2 class="editorial-title">Ranked rows</h2>
+<p class="editorial-support"><code>labelAll</code> prints every value, and <code>total</code> adds each share. Best for a handful of bars.</p>
+
+{% chart {
+  type: "bars",
+  data: [
+    { speed: "< 1", votes: 15 },
+    { speed: "1–5", votes: 198 },
+    { speed: "7–10", votes: 257 },
+    { speed: "10–20", votes: 163 },
+    { speed: "> 20", votes: 105 },
+    { speed: "Just results", votes: 165 }
+  ],
+  x: "speed",
+  y: "votes",
+  xLabel: "Acceptable tok/s",
+  unit: "votes",
+  labelAll: true,
+  total: 903,
+  highlight: "7–10",
+  kicker: "Reddit poll · acceptable tok/s for general use",
+  title: "7–10 tok/s was the clear winner, matching natural reading speed",
+  source: "r/LocalLLaMA poll",
+  n: 903
+} %}
+
+<h2 class="section-title">Ranked rows</h2>
 <p class="editorial-support">Replaces horizontal bar charts. Built in HTML so long names wrap instead of getting cut off. The first row is in accent unless <code>highlight</code> says otherwise.</p>
 
 {% chart {
@@ -113,7 +184,28 @@ collectionArchetype: ledger
   n: listening.plays_total
 } %}
 
-<h2 class="editorial-title">Heatmap</h2>
+<p class="editorial-support"><code>high</code> names the top of a range: a solid bar to the low end, a thin one to the high end.</p>
+
+{% chart {
+  type: "rank",
+  data: [
+    { setup: "Flash-Next · Strata, burst", sub: "Q2_0 quant", tok_s: 90.2 },
+    { setup: "Flash-Next · Strata, steady", tok_s: 53.2, high: 62.6 },
+    { setup: "27B · llama.cpp", tok_s: 36.7 },
+    { setup: "Flash-Next · llama.cpp + MTP", tok_s: 25.3 },
+    { setup: "Flash-Next · llama.cpp", tok_s: 20.5 }
+  ],
+  x: "setup",
+  y: "tok_s",
+  high: "high",
+  sub: "sub",
+  unit: "tok/s",
+  highlight: [0, 1],
+  kicker: "Decode speed · RTX 4070 12GB",
+  title: "Flash-Next only beats the 27B once it runs on Strata"
+} %}
+
+<h2 class="section-title">Heatmap</h2>
 <p class="editorial-support">Halftone by default: the area of each dot scales with the value. Plain and ink-only variants switch to squares stepped by opacity.</p>
 
 {% chart {
@@ -126,7 +218,7 @@ collectionArchetype: ledger
   n: listening.plays_total
 } %}
 
-<h2 class="editorial-title">Waffle</h2>
+<h2 class="section-title">Waffle</h2>
 <p class="editorial-support">One dot per percent. For a single share that needs to feel like a share.</p>
 
 {% chart {
@@ -139,7 +231,7 @@ collectionArchetype: ledger
   table: false
 } %}
 
-<h2 class="editorial-title">Small multiples</h2>
+<h2 class="section-title">Small multiples</h2>
 <p class="editorial-support">Replaces stacked areas with a rainbow of hues. Each series gets its own panel on a shared scale, so one accent is enough.</p>
 
 {% chart {
@@ -157,10 +249,11 @@ collectionArchetype: ledger
   n: listening.plays_total
 } %}
 
-<h2 class="editorial-title">Steps</h2>
-<p class="editorial-support">The old <code>{% raw %}{% progression_chart %}{% endraw %}</code>, now drawn by the same renderer. For a few measured values in sequence, each one labelled.</p>
+<h2 class="section-title">Steps</h2>
+<p class="editorial-support">For a few measured values in sequence, each one labelled.</p>
 
-{% progression_chart {
+{% chart {
+  type: "steps",
   kicker: "Example · tokens per second",
   title: "Each change, measured",
   unit: "t/s",
@@ -173,7 +266,19 @@ collectionArchetype: ledger
   caption: "Illustrative values for the specimen, not a benchmark."
 } %}
 
-<h2 class="editorial-title">Sparkline</h2>
+<p class="editorial-support">Past eight points the labels tighten up, and <code>\n</code> in a label breaks the line. Twelve is the limit.</p>
+
+{% chart {
+  type: "steps",
+  points: flashNextSteps,
+  unit: "tok/s",
+  minY: 0,
+  maxY: 100,
+  kicker: "Qwen3.8-Flash-Next · RTX 4070 12GB",
+  title: "The jump to Strata added more speed than all the llama.cpp steps combined"
+} %}
+
+<h2 class="section-title">Sparkline</h2>
 <p class="editorial-support">Inline, inside a stat tile. It has no frame or footer, because the tile already gives the context.</p>
 
 <div class="not-prose grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
@@ -181,5 +286,12 @@ collectionArchetype: ledger
   {{ stat_tile("Spotify plays", listening.plays_total | localeNumber, "since 2016", chartSvg({ type: "spark", data: listening.plays_per_month, x: "month", y: "plays" })) }}
   {{ stat_tile("Photos scored", photoAes.photos | localeNumber, "2022 onward", chartSvg({ type: "spark", data: photoAes.monthly, x: "month", y: "photos" })) }}
 </div>
+
+<h2 class="section-title">Hand-drawn, the exception</h2>
+<p class="editorial-support">Not a <code>&#123;% chart %&#125;</code> type. Draw one only when the shape is the argument and the reader should remember the picture, not a value. One per post at most, with the exact numbers in a table or chart nearby.</p>
+
+{% image_cc "./src/static/img/diagrams/rtx-4070-engines.png", "Hand-drawn chart of decode against prefill speed for models on an RTX 4070 12 GB. A highlighted path follows Qwen4 from 37 tok/s decode on llama.cpp to 118.9 on Strata 0.1.74 and 229.8 on Strata 0.1.81. Inkling 2 Mini, Project Maya and Qwen3.8-Flash-Next sit below it.", "sketch-draw", "My RTX 4070 setups on one map. The highlighted path is the argument: change the engine, then the quant." %}
+
+{% image_cc "./src/static/img/diagrams/gpt-oss-attractive-quadrant.png", "Hand-drawn scatter plot of model intelligence against active parameters, with gpt-oss-120b and Qwen3 30B-A3B inside a marked attractive quadrant", "sketch-draw", "From the gpt-oss-120b post: the marked corner is the whole point." %}
 
 <p class="editorial-support">Options and examples are documented in <code>docs/BLOG_POST_FEATURES.md</code> under Charts. The renderer is <code>utils/charts.mjs</code>.</p>

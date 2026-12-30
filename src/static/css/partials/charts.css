@@ -1,5 +1,5 @@
 /* Data cards, device specs/logs, charts, build strip, dot grids & heatmaps */
-/* data cards (progression_chart, diagram_card) are left-aligned blocks, not centred
+/* data cards (chart, diagram_card) are left-aligned blocks, not centred
    tables. Unlayered so it beats the global figure rule above. */
 figure.data-card {
   display: block;
@@ -56,14 +56,15 @@ figure.data-card {
     font-size: 0.78rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent-color);
+    color: var(--chart-dim);
   }
 
-  .data-card-title {
-    margin: 0.15rem 0 0;
+  /* Specific enough to beat `.site-content .not-prose h3`. */
+  .data-card .data-card-head .data-card-title {
+    margin: 0.2rem 0 0;
     font-family: var(--font-display);
-    font-size: 0.92rem;
-    font-weight: 600;
+    font-size: 1.15rem;
+    font-weight: 700;
     line-height: 1.25;
     text-align: left;
     color: var(--chart-ink);
@@ -292,8 +293,8 @@ figure.data-card {
   }
 
   .chart-svg {
+    display: block;
     width: 100%;
-    min-width: 620px;
     height: auto;
   }
   .chart-grid {
@@ -322,6 +323,12 @@ figure.data-card {
     font-size: 10px;
     fill: var(--chart-dim);
   }
+  .chart-text-sm {
+    font-size: 8.5px;
+  }
+  .chart-dot-ctx {
+    fill: var(--chart-dim);
+  }
   .chart-val {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -343,9 +350,6 @@ figure.data-card {
   /* {% chart %} ("ink and dots", utils/charts.mjs). Context in grey ink, the point
      in the accent. Default = ink wobble on frames/leaders/rings + halftone dot fills;
      html[data-chart] (set by /lab/charts/) turns either off: plain | ink | dots. */
-  .chart-card .data-card-scroll .chart-svg {
-    min-width: 540px;
-  }
   .chart-axis {
     stroke: var(--chart-ink);
     stroke-opacity: 0.55;
@@ -570,6 +574,10 @@ figure.data-card {
     stroke: var(--chart-dim);
     stroke-opacity: 0.55;
   }
+  .chart-rank-range {
+    stroke: var(--chart-dim);
+  }
+  .chart-rank-row.is-hl .chart-rank-range,
   .chart-rank-row.is-hl .chart-rank-bar {
     stroke: var(--accent-color);
     stroke-opacity: 1;
@@ -715,6 +723,38 @@ figure.data-card {
   height: auto;
 }
 
+/* {% chart %} draws a wide and a narrow version; the card's own width picks one.
+   Unlayered, because .dot-grid is and would win otherwise. */
+.chart-plot {
+  container-type: inline-size;
+}
+
+.chart-plot > .chart-defs {
+  position: absolute;
+}
+
+/* A thin halo keeps labels readable where they cross a line. */
+.chart-svg :is(.chart-val, .chart-val-hl, .chart-note, .chart-ref-label, .chart-lbl) {
+  paint-order: stroke;
+  stroke: var(--chart-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.chart-plot > .chart-narrow {
+  display: none;
+}
+
+@container (max-width: 500px) {
+  .chart-plot > .chart-wide {
+    display: none;
+  }
+
+  .chart-plot > .chart-narrow {
+    display: block;
+  }
+}
+
 .dot-grid circle {
   color: var(--accent-color);
 }
@@ -722,16 +762,6 @@ figure.data-card {
 .dot-grid-contributions {
   min-width: 44rem;
   max-width: 72rem;
-}
-
-.dot-grid-heatmap {
-  min-width: 34rem;
-}
-
-.dot-grid-heatmap.dot-grid-compact {
-  width: 100%;
-  min-width: 22rem;
-  max-width: 100%;
 }
 
 /* Listening heatmap: square cells, one hue light to dark (sequential). */
@@ -766,6 +796,10 @@ figure.data-card {
   opacity: 0.6;
   font-family: var(--font-mono);
   font-size: 7px;
+}
+
+.chart-narrow .dot-grid-label {
+  font-size: 9px;
 }
 
 .dot-legend {

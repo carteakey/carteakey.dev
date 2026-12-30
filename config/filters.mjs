@@ -246,12 +246,18 @@ export function registerFilters(eleventyConfig) {
     }, 0);
   });
 
-  // Group collection items by year, return { year: count } map
+  // Local builds list hidden pages; published numbers should not count them.
+  eleventyConfig.addFilter("withoutHidden", (items) =>
+    (items || []).filter((item) => item.data?.hidden !== true),
+  );
+
+  // Group collection items by year, return { year: count } map.
+  // Dates are UTC midnights: local getters move Jan 1 into the previous year.
   eleventyConfig.addFilter("countByYear", function (posts) {
     if (!Array.isArray(posts)) return {};
     const map = {};
     for (const post of posts) {
-      const yr = new Date(post.date).getFullYear().toString();
+      const yr = new Date(post.date).getUTCFullYear().toString();
       map[yr] = (map[yr] || 0) + 1;
     }
     return map;
@@ -264,18 +270,14 @@ export function registerFilters(eleventyConfig) {
     for (const item of lists.flat()) {
       if (!item?.date) continue;
       const d = new Date(item.date);
-      const yr = d.getFullYear();
+      const yr = d.getUTCFullYear();
       counts[yr] ??= Array(12).fill(0);
-      counts[yr][d.getMonth()] += 1;
+      counts[yr][d.getUTCMonth()] += 1;
     }
-    const years = Object.keys(counts).map(Number);
-    const minYear = years.length ? Math.min(...years) : 0;
-    const maxYear = years.length ? Math.max(...years) : -1;
-    const rows = [];
-    for (let yr = maxYear; yr >= minYear; yr -= 1) {
-      rows.push(String(yr));
-    }
-    const matrix = rows.map((yr) => counts[yr] || Array(12).fill(0));
+    // Newest first, active years only: one backdated post would otherwise add
+    // decades of blank rows.
+    const rows = Object.keys(counts).sort((a, b) => b - a);
+    const matrix = rows.map((yr) => counts[yr]);
     let peak = { year: "", month: 0, count: 0 };
     rows.forEach((yr, ri) =>
       matrix[ri].forEach((c, mi) => {
@@ -309,8 +311,8 @@ export function registerFilters(eleventyConfig) {
     return posts.filter((p) => {
       const d = new Date(p.date);
       return (
-        d.getFullYear().toString() === year &&
-        (d.getMonth() + 1).toString() === month
+        d.getUTCFullYear().toString() === year &&
+        (d.getUTCMonth() + 1).toString() === month
       );
     }).length;
   });

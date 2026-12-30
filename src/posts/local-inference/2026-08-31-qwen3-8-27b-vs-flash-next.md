@@ -47,7 +47,25 @@ All tests ran on {% device "yeti" %} (i5-12600K, RTX 4070 12 GB, 64 GB DDR5, WD 
 | **Host System RAM Load** | **0 GB** (pure GPU resident) | ~50 GiB RSS | **48 - 52 GiB RSS** |
 | **Desktop Multitasking** | **Effortless** (all 64 GB RAM free) | Tight (desktop spikes risk swap) | Manageable (~12 GB headroom) |
 
-{% image_cc "./src/static/img/diagrams/qwen38-decode-speed-chart.png", "Horizontal bar chart of decode speed on an RTX 4070 12GB in tokens per second: 27B on llama.cpp 36.7, Flash-Next on llama.cpp 20.5, Flash-Next on llama.cpp with MTP 25.3, Flash-Next on Strata steady 53 to 63, Flash-Next on Strata burst 90.2 using a Q2_0 quant", "sketch-draw", "Decode speed across setups on the RTX 4070 12 GB." %}
+{% chart {
+  type: "rank",
+  data: [
+    { setup: "Flash-Next · Strata, burst", sub: "Q2_0 quant", tok_s: 90.2 },
+    { setup: "Flash-Next · Strata, steady", tok_s: 53.2, high: 62.6 },
+    { setup: "27B · llama.cpp", tok_s: 36.7 },
+    { setup: "Flash-Next · llama.cpp + MTP", tok_s: 25.3 },
+    { setup: "Flash-Next · llama.cpp", tok_s: 20.5 }
+  ],
+  x: "setup",
+  y: "tok_s",
+  high: "high",
+  sub: "sub",
+  unit: "tok/s",
+  highlight: [0, 1],
+  kicker: "Decode speed · RTX 4070 12GB",
+  title: "Flash-Next only beats the 27B once it runs on Strata",
+  source: "my runs on Yeti"
+} %}
 
 ## The intelligence gap (~90 vs ~74 estimate)
 

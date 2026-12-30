@@ -59,11 +59,15 @@ At full 128k context with quantized KV (`--kv k8v4`), Strata reserves **1.32 GiB
 
 As a live coding session grows, the expert cache returns physical pages to the KV cache step by step. Even past 114k tokens in my own session, the card still held more experts in VRAM than the static config, only dipping below static near the full 128k ceiling.
 
-{% diagram_card {
-  src: "./src/static/img/diagrams/qwen38-flash-next-throughput-progression.png",
-  alt: "Line chart showing decode throughput progression on an RTX 4070 up to the strata-lean fork at 69.6 t/s, --kv-grow at 73.5 t/s, and UD-IQ2_XS + ADAPT_FETCH at 70.4 t/s.",
+{% chart {
+  type: "steps",
+  points: flashNextSteps,
+  unit: "tok/s",
+  minY: 0,
+  maxY: 100,
   kicker: "Inference Uplift · RTX 4070 12GB + 64GB DDR5",
-  title: "Qwen3.8-Flash-Next Decode Throughput Progression",
+  title: "Decode went from 6.5 to 73.5 tok/s, then settled at 70.4 on a better quant",
+  source: "my runs on Yeti",
   badge: "6.5 → 73.5 tok/s (70.4 UD-IQ2_XS)",
   caption: "Early unoptimized baseline (6.5 t/s) → llama.cpp MTP (27.06 t/s) → Strata dynamic cache (60.3 t/s) → DDR5-5800 tuning (65.8 t/s) → strata-lean fork on stable DDR5-5200 (69.6 t/s) → elastic --kv-grow cache expansion (73.5 t/s) → Unsloth Dynamic UD-IQ2_XS + ADAPT_FETCH (70.4 t/s, +11.5 DeepSWE)."
 } %}

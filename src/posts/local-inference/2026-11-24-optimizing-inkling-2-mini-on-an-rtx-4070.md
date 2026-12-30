@@ -22,9 +22,11 @@ It wouldn't even boot at first. Unsloth's prebuilt binary only knew the older ar
 
 Fourteen sweeps, a custom llama.cpp VRAM patch, and a five-engine shootout later, that same 4-bit GGUF ran at **74.7 tok/s decode** and **2,153 tok/s prefill** with an elastic 256k context and CPU vision loaded. Moving to the newer GSQ-RCO IQ3_S quant with DFlash 2 later pushed the same card to **109.6 tok/s**.
 
-{% progression_chart {
+{% chart {
+  type: "steps",
   kicker: "Decode · Inkling 2 Mini · RTX 4070 12 GB",
   title: "From 5.9 tok/s on llama.cpp master to 74.7 tok/s on Q4 and 109.6 tok/s with IQ3_S + DFlash 2",
+  source: "my runs on Yeti",
   unit: "t/s",
   points: [
     { val: 5.89, lbl: "master", sub: "--fit on" },
@@ -208,7 +210,24 @@ Under PolyStrata's elastic `--vram-pool`, bumping `--max-context` from 128k to *
 
 Here's how live decode holds up on the 12 GB card (GSQ-RCO IQ3_S + DFlash 2 on `poly.6`, using the serving config below) as a real conversation grows:
 
-{% image_cc "./src/static/img/diagrams/inkling-2-mini-decode-context.png", "Hand-drawn line chart of decode speed against live context on an RTX 4070 12 GB: 109.6 tok/s fresh, 100.2 at 24K tokens, between 57 and 75 from 69K to 116K, and about 45 near 135K. A separate grey dot marks the cold first request at 27.2 tok/s.", "sketch-draw sketch-tall", "Fresh decode holds ~109 t/s at 31 tokens, fades to ~45 t/s at 135K live context. IQ3_S + DFlash 2, from the PolyStrata poly.6 live log and shootout anchors (2026-11-28), n=17." %}
+{% chart {
+  type: "scatter",
+  series: [
+    { label: "Live decode", line: true, highlight: true, points: [[0.031, 109.6], [24, 100.2], [69.5, 62.5], [72.3, 64.2], [75.7, 70.7], [77.7, 74.5], [98.7, 63.9], [103.6, 57.2], [108.9, 66.9], [115.8, 68.5], [119.9, 59.4], [124.2, 55.2], [127.4, 59.7], [130.5, 46.8], [134.2, 45.2], [136.6, 45.8]] },
+    { label: "Cold first request", points: [[68.9, 27.2]] }
+  ],
+  unit: "tok/s",
+  xUnit: "K tokens",
+  xLabel: "Live context, thousand tokens",
+  yLabel: "Decode (tok/s)",
+  digits: 1,
+  kicker: "Inkling 2 Mini IQ3_S + DFlash 2 · RTX 4070 12GB",
+  title: "Decode fades from 109.6 tok/s fresh to about 45 at 135K live context",
+  notes: [{ at: [68.9, 27.2], text: "cold first request", dx: -70, dy: 24 }],
+  caption: "Each dot is one measured request. Nothing was measured between 24K and 69K.",
+  source: "PolyStrata poly.6 live log and shootout anchors (2026-11-28)",
+  n: 17
+} %}
 
 | Live context | Decode (tok/s) |
 | :--- | ---: |

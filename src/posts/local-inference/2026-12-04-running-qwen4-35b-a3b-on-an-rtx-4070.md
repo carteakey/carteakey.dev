@@ -24,9 +24,11 @@ I wanted it running on {% device "yeti" %} (12 GB RTX 4070 and 64 GB DDR5) witho
 
 On a fresh `llama.cpp` build, it ran at **37 tok/s** decode. Switching to Strata `0.1.74` (the `v0.2.26` tree) with MTP and elastic K8V4 cache jumped straight to **~119 tok/s** steady decode (peaking around 128 tok/s) and **3,024 tok/s** prefill, all inside 12 GB of VRAM. Moving to ISTA-DASLab's GSQ-RCO IQ3_XXS quant with DFlash 2 on Strata 0.1.77 pushed the card to **218.2 tok/s sampled** (**240.0 tok/s greedy**), and upgrading to **Strata 0.1.81** with its opt-in 0-ULP VRAM switches added another **+6.2% sampled / +9.9% greedy** (**229.8 / 240.5 tok/s** on my standalone 16-prompt A/B, with **3,444 to 3,488 tok/s** prefill).
 
-{% progression_chart {
+{% chart {
+  type: "steps",
   kicker: "Decode · Qwen4-35B-A3B (Q8_0 PLE) · RTX 4070 12 GB",
   title: "From 37 tok/s on llama.cpp to 118.9 on Q4 and 240.5 tok/s greedy (229.8 sampled) on Strata 0.1.81",
+  source: "my runs on Yeti",
   unit: "t/s",
   points: [
     { val: 36.95, lbl: "llama.cpp", sub: "534 t/s pp2k, no MTP" },
