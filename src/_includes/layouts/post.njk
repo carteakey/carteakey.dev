@@ -35,7 +35,6 @@ hasEthicalAds: false
 }
 </script>
 
-{% include "components/breadcrumbs.njk" %}
 {% from "components/comment-pointer.njk" import commentPointer %}
 {% from "components/authorship-badge.njk" import authorshipBadge %}
 
@@ -48,6 +47,11 @@ hasEthicalAds: false
 {% set conversationPlacement = conversationPlacement or 'sidebar' %}
 {% set showAds = false %}
 {% set isEditorial = (theme == 'editorial') %}
+{% set isQuiet = not isWrap and not isEditorial %}
+{% set modelCard = modelCards | cardForPost(page.fileSlug) %}
+{# Posts people copy from: a model card or several code blocks. They keep the copy button up top. #}
+{% set isGuide = modelCard or ((content | split('<pre')) | length) > 3 %}
+{% if isWrap %}{% include "components/breadcrumbs.njk" %}{% endif %}
 {% set edPair = pair or 'teal-rose' %}
 
 {# Reading progress: thin accent bar tracking scroll position through the
@@ -56,56 +60,75 @@ hasEthicalAds: false
    in long technical posts, no visual weight beyond a 2px line. #}
 <div class="reading-progress" aria-hidden="true"><div id="readingProgressBar" class="reading-progress-bar"></div></div>
 
-<div class="post-wrap{% if isWrap %} post-wrap-wide{% endif %} relative"{% if isEditorial %} data-pair="{{ edPair }}"{% endif %}>
-  {# Left Sidebar - editorial meta-sidebar; kept empty otherwise so the prose column stays centred #}
-  {% if showSidebar %}
+<div class="post-wrap{% if isWrap %} post-wrap-wide{% elif isQuiet %} post-quiet{% endif %} relative"{% if isEditorial %} data-pair="{{ edPair }}"{% endif %}>
+  {# Left rail: only editorial posts with a meta-sidebar have one #}
+  {% if showSidebar and isEditorial and sidebar %}
   <aside class="hidden xl:block post-rail-left">
     <div class="post-rail-inner sticky top-24 space-y-4">
-      {% if isEditorial and sidebar %}
-        {% include "components/editorial-sidebar.njk" %}
-      {% endif %}
-    </div>
-  </aside>
-  {% endif %}
-
-  {# Right Sidebar - TOC & Comments #}
-
-  {% if showSidebar %}
-  <aside class="hidden xl:block post-rail-right text-sm">
-    <div class="post-rail-inner sticky top-24 space-y-4">
-      {% if tocHtml | trim %}
-      <section class="surface surface-padding">
-        <p class="post-panel-title flex items-center gap-2">
-          {% feather "list", class="w-5 h-5 opacity-70" %}
-          Outline
-        </p>
-        <div class="toc-list mt-4 max-h-[60vh] overflow-y-auto pr-1 space-y-2">
-          {{ tocHtml | safe }}
-        </div>
-      </section>
-      {% endif %}
-      {% if conversationPlacement != 'inline' and conversationPlacement != 'none' %}
-        {{ commentPointer({ variant: 'sidebar' }) | safe }}
-      {% endif %}
+      {% include "components/editorial-sidebar.njk" %}
     </div>
   </aside>
   {% endif %}
 
   <article class="post-shell min-w-0 space-y-4 px-4 sm:px-5 xl:px-0 animate-enter">
+    {% set opening = content | twoColumn | splitOpening %}
+    <div class="{% if isQuiet %}post-row {% endif %}post-opening{% if image %} has-sketch{% endif %}">
     <header class="post-header space-y-2.5">
-      {% set primaryTag = (tags | filterTagList)[0] %}
-      {% if primaryTag %}
-        {# Small pixel-accent category tag above the title, echoing the
-           homepage's small-pixel-word + big-serif-lead rhythm (inverted:
-           there it's lead-then-accent inline, here it's accent-then-lead
-           stacked). Universal - works for any title regardless of length
-           or content, so the title itself never needs the pixel
-           treatment (that hurts readability on arbitrary long titles,
-           per direct feedback - the touch lives beside the title, not
-           inside it). #}
-        <p class="post-title-eyebrow">[{{ primaryTag }}]</p>
+      {% if image and not isWrap %}
+        <figure class="post-sketch not-prose">
+          {% post_hero image, imageAlt or title, "stamp-cobalt" %}
+        </figure>
+      {% endif %}
+      {% set visibleTags = tags | filterTagList %}
+      {% if visibleTags.length %}
+        <p class="post-title-eyebrow">{% for tag in visibleTags %}[{{ tag }}]{% if not loop.last %} {% endif %}{% endfor %}</p>
       {% endif %}
       <h1 class="post-title">{{ title }}</h1>
+
+      {% set authorshipNotice %}
+      {% if authored_by == 'ai-assisted' %}
+      <div class="not-prose surface surface-compact flex items-start gap-2 post-authorship-banner-assisted">
+        {% feather "zap", class="w-4 h-4 shrink-0 mt-0.5 opacity-70" %}
+        <span class="post-status-copy"><span class="post-status-label">AI Assisted:</span> AI helped with research, drafting or wording, and I edited it.</span>
+      </div>
+      {% elif authored_by == 'ai-generated' %}
+      <div class="not-prose surface surface-compact flex items-start gap-2 post-authorship-banner-generated">
+        {% feather "cpu", class="w-4 h-4 shrink-0 mt-0.5 opacity-70" %}
+        <span class="post-status-copy"><span class="post-status-label">AI Generated:</span> AI wrote most of the words, and I selected and edited them.</span>
+      </div>
+      {% endif %}
+      {% endset %}
+      {% if not isWrap %}{{ authorshipNotice | safe }}{% endif %}
+
+      <div class="post-meta-row meta-text">
+        <div class="post-meta-primary">
+          <time datetime="{{ page.date | htmlDateString }}" class="post-meta-chip">
+            {% feather "calendar", class="w-4 h-4 opacity-60" %}
+            {{ page.date | readableDate }}
+          </time>
+          <span class="post-meta-chip">
+            {% feather "clock", class="w-4 h-4 opacity-60" %}
+            {{ content | readingTime }}
+          </span>
+          <span id="viewCount" class="post-meta-chip" data-view-counter data-view-handled="true" data-view-slug="{{ page.fileSlug }}">
+            {% feather "eye", class="w-4 h-4 opacity-60" %}
+            <span id="viewCountNumber" data-view-count>-</span> views
+          </span>
+          {# The coloured box already says it for AI posts. #}
+          {% if authored_by != 'ai-assisted' and authored_by != 'ai-generated' %}{{ authorshipBadge(authored_by) }}{% endif %}
+          {% set tUrl = tweet_url or tweetUrl %}
+          {% if tUrl %}
+            <a href="{{ tUrl }}" target="_blank" rel="noopener noreferrer" class="post-meta-chip hover:text-[var(--accent-color)] transition-colors">
+              {% feather "external-link", class="w-4 h-4 opacity-60" %}
+              X / Twitter
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if description %}
+        <p class="post-dek">{{ description }}</p>
+      {% endif %}
 
       {% if isDraft %}
       <div class="surface surface-compact">
@@ -128,81 +151,26 @@ hasEthicalAds: false
       </div>
       {% endif %}{% endfor %}
 
-      {% set authorshipNotice %}
-      {% if authored_by == 'ai-assisted' %}
-      <div class="not-prose surface surface-compact flex items-start gap-2 post-authorship-banner-assisted">
-        {% feather "zap", class="w-4 h-4 shrink-0 mt-0.5 opacity-70" %}
-        <span class="post-status-copy"><span class="post-status-label">AI Assisted</span> - Written with AI as a creative partner. AI helped with research, drafting, or wording; I edited the result. Credits for source ideas and adapted material are listed separately.</span>
-      </div>
-      {% elif authored_by == 'ai-generated' %}
-      <div class="not-prose surface surface-compact flex items-start gap-2 post-authorship-banner-generated">
-        {% feather "cpu", class="w-4 h-4 shrink-0 mt-0.5 opacity-70" %}
-        <span class="post-status-copy"><span class="post-status-label">AI Generated</span> - AI wrote most of the words here. I selected and edited the material. Credits for source ideas and adapted material are listed separately.</span>
-      </div>
-      {% endif %}
-      {% endset %}
-      {% if not isWrap %}{{ authorshipNotice | safe }}{% endif %}
-
-
-      {% if description %}
-        <p class="post-dek">
-          {{ description }}
-        </p>
-      {% endif %}
-
-      <div class="post-meta-row meta-text">
-        <div class="post-meta-primary">
-          <time datetime="{{ page.date | htmlDateString }}" class="post-meta-chip">
-            {% feather "calendar", class="w-4 h-4 opacity-60" %}
-            {{ page.date | readableDate }}
-          </time>
-          <span class="post-meta-chip">
-            {% feather "clock", class="w-4 h-4 opacity-60" %}
-            {{ content | readingTime }}
-          </span>
-          <span id="viewCount" class="post-meta-chip" data-view-counter data-view-handled="true" data-view-slug="{{ page.fileSlug }}">
-            {% feather "eye", class="w-4 h-4 opacity-60" %}
-            <span id="viewCountNumber" data-view-count>-</span> views
-          </span>
-          {{ authorshipBadge(authored_by) }}
-          {% set tUrl = tweet_url or tweetUrl %}
-          {% if tUrl %}
-            <a href="{{ tUrl }}" target="_blank" rel="noopener noreferrer" class="post-meta-chip hover:text-[var(--accent-color)] transition-colors">
-              {% feather "external-link", class="w-4 h-4 opacity-60" %}
-              X / Twitter
-            </a>
-          {% endif %}
-        </div>
-
-        {% set visibleTags = tags | filterTagList %}
-        {% if visibleTags.length %}
-          <div class="post-meta-secondary">
-            {% for tag in visibleTags %}
-              {% set tagUrl %}/tags/{{ tag | slugify }}/{% endset %}
-              <a href="{{ tagUrl | url }}" class="badge badge-tag badge-interactive text-xs">
-                #{{ tag }}
-              </a>
-            {% endfor %}
-          </div>
-        {% endif %}
-      </div>
-
-      {% if image and not isWrap %}
-        <figure class="not-prose mt-2 flex justify-center">
-          {% post_hero image, imageAlt or title, "stamp-cobalt block h-auto max-h-[18rem] w-auto max-w-full object-contain" %}
-        </figure>
-      {% endif %}
     </header>
 
-    <hr class="post-divider" />
-
-    {% if not isWrap %}
-    <div class="flex justify-end mt-3 mb-1">
-      {% include "components/copy-markdown.njk" %}
+    <div class="post-visual">
+    {% if not isWrap and (tocHtml | trim or isGuide) %}
+    <div class="post-tools not-prose">
+      {% if tocHtml | trim %}
+      <details class="post-outline surface surface-compact">
+        <summary class="post-panel-title">Outline</summary>
+        <div class="post-outline-list">{{ tocHtml | safe }}</div>
+      </details>
+      {# Open beside the text on wide screens, folded above it on small ones. #}
+      <script>
+        document.querySelector(".post-outline").open = matchMedia("(min-width: 1280px)").matches;
+      </script>
+      {% endif %}
+      {% if isGuide %}{% include "components/copy-markdown.njk" %}{% endif %}
     </div>
     {% endif %}
-
-
+    </div>
+    <div class="space-y-4">
     {% if attribution %}
       <aside class="surface surface-padding" aria-label="Source attribution">
         <h2 class="post-panel-title">{{ attribution.title }}</h2>
@@ -211,14 +179,6 @@ hasEthicalAds: false
       </aside>
     {% endif %}
 
-    {% if tocHtml | trim and not isWrap %}
-    <details class="post-outline-mobile surface surface-compact xl:hidden not-prose">
-      <summary class="post-panel-title">Outline</summary>
-      <div class="post-outline-mobile-list">{{ tocHtml | safe }}</div>
-    </details>
-    {% endif %}
-
-    {% set modelCard = modelCards | cardForPost(page.fileSlug) %}
     {% if modelCard %}
       {% from "components/model-card.njk" import printCard %}
       <details class="model-inset not-prose">
@@ -233,12 +193,20 @@ hasEthicalAds: false
       {% include "components/post-diff-workbench.njk" %}
     {% else %}
     <div class="post-body{% if isEditorial %} ed-prose{% endif %}">
-      {{ content | safe }}
+      {{ (opening[0] if isQuiet else content) | safe }}
     </div>
+    {% endif %}
+    </div>
+    </div>
+    {% if isQuiet and opening[1] and not postSnapshot %}
+    <div class="post-body">{{ opening[1] | safe }}</div>
     {% endif %}
 
     {% if isWrap %}{{ authorshipNotice | safe }}{% endif %}
 
+    {# Wide screens: about this post and comments on the left, what to read next on the right. #}
+    <div class="post-end{% if isQuiet %} post-row{% endif %}">
+    <div>
     {% if sources and sources.length %}
       <section class="surface surface-padding" aria-labelledby="post-sources-title">
         <h2 id="post-sources-title" class="post-panel-title">Sources and acknowledgements</h2>
@@ -277,6 +245,14 @@ hasEthicalAds: false
         Updated <time datetime="{{ updated | htmlDateString }}">{{ updated | readableDate }}</time>
       </p>
     {% endif %}
+
+    <div class="post-endmeta not-prose">
+      {% for tag in tags | filterTagList %}
+        {% set tagUrl %}/tags/{{ tag | slugify }}/{% endset %}
+        <a href="{{ tagUrl | url }}" class="badge badge-tag badge-interactive text-xs">#{{ tag }}</a>
+      {% endfor %}
+      {% if not isGuide and not isWrap %}{% include "components/copy-markdown.njk" %}{% endif %}
+    </div>
 
     {% if not author %}
     <footer class="post-byline not-prose">
@@ -628,6 +604,8 @@ hasEthicalAds: false
       });
     </script>
 
+    </div>
+    <div class="post-visual"><div class="post-end-next">
     {%- if collections.posts %}
       {%- set currentTags = tags | filterTagList %}
       {%- set relatedPosts = [] %}
@@ -730,24 +708,20 @@ hasEthicalAds: false
         <hr class="my-8" />
       {%- endif %}
 
-      {%- if currentFolder %}
-        {%- set nextPost = currentFolder.posts | getNextCollectionItem(page) %}
-        {%- set previousPost = currentFolder.posts | getPreviousCollectionItem(page) %}
-      {%- else %}
-        {%- set nextPost = collections.posts | getNextCollectionItem(page) %}
-        {%- set previousPost = collections.posts | getPreviousCollectionItem(page) %}
-      {%- endif %}
-      {%- if nextPost or previousPost %}
+      {# The series box above already links its neighbours. #}
+      {%- set nextPost = collections.posts | getNextCollectionItem(page) %}
+      {%- set previousPost = collections.posts | getPreviousCollectionItem(page) %}
+      {%- if not currentFolder and (nextPost or previousPost) %}
         <nav aria-label="Post navigation" class="flex flex-col gap-0 text-sm not-prose">
           {%- if nextPost %}
             <a class="post-nav-link title-hover" href="{{ nextPost.url | url }}">
-              <span class="post-nav-kicker">{% if currentFolder %}Next in Series{% else %}Next{% endif %} →</span>
+              <span class="post-nav-kicker">Next →</span>
               <span class="post-nav-title">{{ nextPost.data.title }}</span>
             </a>
           {%- endif %}
           {%- if previousPost %}
             <a class="post-nav-link title-hover" href="{{ previousPost.url | url }}">
-              <span class="post-nav-kicker">← {% if currentFolder %}Previous in Series{% else %}Previous{% endif %}</span>
+              <span class="post-nav-kicker">← Previous</span>
               <span class="post-nav-title">{{ previousPost.data.title }}</span>
             </a>
           {%- endif %}
@@ -755,6 +729,8 @@ hasEthicalAds: false
       {%- endif %}
     {%- endif %}
 
+    </div></div>
+    <div>
     {% if conversationPlacement == 'inline' %}
       {{ commentPointer({ variant: 'inline' }) | safe }}
     {% endif %}
@@ -831,21 +807,25 @@ hasEthicalAds: false
         })();
       </script>
     </div>
+    </div>
+    </div>
     {% include "components/backlinks.njk" %}
+    {% if not isWrap %}{% include "components/breadcrumbs.njk" %}{% endif %}
   </article>
 
   <script>
     (() => {
       const bar = document.getElementById("readingProgressBar");
-      const body = document.querySelector(".post-body");
-      if (!bar || !body) return;
+      const bodies = document.querySelectorAll(".post-shell .post-body");
+      if (!bar || !bodies.length) return;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduceMotion) bar.style.transition = "none";
 
       const update = () => {
-        const rect = body.getBoundingClientRect();
-        const total = rect.height - window.innerHeight;
-        const scrolled = -rect.top;
+        const top = bodies[0].getBoundingClientRect().top;
+        const bottom = bodies[bodies.length - 1].getBoundingClientRect().bottom;
+        const total = bottom - top - window.innerHeight;
+        const scrolled = -top;
         const pct = total > 0 ? Math.min(100, Math.max(0, (scrolled / total) * 100)) : 0;
         bar.style.width = pct + "%";
       };
@@ -853,33 +833,6 @@ hasEthicalAds: false
       requestAnimationFrame(update);
       window.addEventListener("scroll", update, { passive: true });
       window.addEventListener("resize", update);
-
-      // TOC scrollspy: highlight the current section's link in the sticky
-      // desktop outline as headings pass through the top of the reading
-      // area. Scoped to .toc-list (desktop sidebar only) - the mobile
-      // outline isn't persistently visible while scrolling, so there's
-      // nothing for it to orient against.
-      const tocLinks = document.querySelectorAll(".toc-list a[href^='#']");
-      if (tocLinks.length) {
-        const linksById = new Map();
-        tocLinks.forEach((a) => linksById.set(decodeURIComponent(a.getAttribute("href").slice(1)), a));
-        const headings = Array.from(body.querySelectorAll("h2[id], h3[id]")).filter((h) => linksById.has(h.id));
-
-        const setActive = (id) => {
-          tocLinks.forEach((a) => a.classList.remove("toc-active"));
-          const active = linksById.get(id);
-          if (active) active.classList.add("toc-active");
-        };
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            const visible = entries.filter((e) => e.isIntersecting);
-            if (visible.length) setActive(visible[0].target.id);
-          },
-          { rootMargin: "-15% 0px -70% 0px" }
-        );
-        headings.forEach((h) => observer.observe(h));
-      }
     })();
   </script>
 
@@ -893,7 +846,6 @@ hasEthicalAds: false
       const postWrap = document.querySelector(".post-wrap");
       const shell = document.querySelector(".post-shell");
       const leftRail = document.querySelector(".post-rail-left");
-      const rightRail = document.querySelector(".post-rail-right");
       if (!postWrap || !shell) return;
 
       const SAFETY_GAP = 8; // px of breathing room before the rail card
@@ -904,10 +856,6 @@ hasEthicalAds: false
         if (leftRail && leftRail.offsetParent) {
           const gap = shellRect.left - leftRail.getBoundingClientRect().right - SAFETY_GAP;
           postWrap.style.setProperty("--wide-bleed-left", Math.max(0, gap) + "px");
-        }
-        if (rightRail && rightRail.offsetParent) {
-          const gap = rightRail.getBoundingClientRect().left - shellRect.right - SAFETY_GAP;
-          postWrap.style.setProperty("--wide-bleed-right", Math.max(0, gap) + "px");
         }
       };
 

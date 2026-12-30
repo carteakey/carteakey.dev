@@ -9,8 +9,7 @@
     left: 50%;
     transform: translateX(-50%);
   }
-  .post-wrap.post-diff-wide .post-rail-left,
-  .post-wrap.post-diff-wide .post-rail-right {
+  .post-wrap.post-diff-wide .post-rail-left {
     display: none !important;
   }
   .post-wrap.post-diff-wide .post-shell {

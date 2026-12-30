@@ -5,6 +5,24 @@ import sharp from "sharp";
 
 const outputDir = path.resolve(process.argv[2] || "_site");
 const siteOrigin = "https://carteakey.dev";
+// Posts that stacked graphics before the one-graphic rule. Take a post off this
+// list when it is trimmed. Don't add new ones.
+const STACKED_GRAPHICS = new Set([
+  "agents/ai-subscription-api-forensics",
+  "alvidaa/alvidaa",
+  "battle-of-the-image-generators",
+  "building-my-own-windowswap",
+  "i-thought-i-hit-100k-views",
+  "local-inference/local-llm-optimization",
+  "local-inference/optimizing-gpt-oss-120b-local-inference",
+  "local-inference/optimizing-inkling-2-mini-on-an-rtx-4070",
+  "local-inference/qwen3-8-27b-vs-flash-next",
+  "local-inference/running-qwen4-35b-a3b-on-an-rtx-4070",
+  "local-inference/strata-on-an-rtx-4070",
+  "local-inference/unsloth-dynamic-vs-gsq-quants",
+  "notes-on-ai-unsorted",
+  "sortling/the-unforwarder-how-i-stopped-backing-up-junk-photos",
+]);
 const failures = [];
 const passes = [];
 
@@ -522,6 +540,13 @@ async function main() {
 
   for (const file of blogFiles) {
     const html = await readFile(file, "utf8");
+    const slug = path.relative(blogRoot, path.dirname(file));
+    if (html.includes("data-graphics=") && !STACKED_GRAPHICS.has(slug)) {
+      check(
+        false,
+        `Post (${slug}) has one graphic per piece of text: put a paragraph between them, or cut one`,
+      );
+    }
     if (html.includes('"@type": "BlogPosting"')) {
       representativePost ||= html;
       representativePath ||= path.relative(outputDir, file);
