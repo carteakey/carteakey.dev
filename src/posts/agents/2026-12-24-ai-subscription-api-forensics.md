@@ -65,7 +65,7 @@ Claude matches now too. Priors has Claude Pro at 118x on Opus 5.5, which *includ
 
 ## Claude being this high is surprising
 
-I hope they don't take it away. And right now it's even higher, because [Claude usage counts half until January 3](https://support.claude.com/en/articles/19096155). A full five-hour window used to get me around $34. The two I've maxed out since the promotion started were $67 and $76, though I also moved to Opus 5.6 in between.
+I hope they don't take it away. And right now it's even higher, because [Claude usage counts half until January 3](https://support.claude.com/en/articles/19096155). A full five-hour window used to get me around $34. The two I've maxed out since the promotion started were $67 and $76, though I also moved to Opus 5.6 in between. I haven't finished a full week under the promotion yet, but going by my usage so far, I'd put Claude Pro at roughly 80x to 97x while it lasts.
 
 {% chart {
   type: "bars",
@@ -143,4 +143,4 @@ I run a lot of [local AI](/notes/best-local-models-for-a-12gb-gpu/), but most of
 
 | Date | Note |
 | :--- | :--- |
-| 2026-12-29 | Corrected the Claude numbers (122x is now 57x) after fixing double counting in Tokemon. Recalculated the 30-day totals, and added two charts and two screenshots. |
+| 2026-12-29 | Corrected the Claude numbers (122x is now 57x) after fixing double counting in Tokemon. Recalculated the 30-day totals, and added two charts and two screenshots. Added an estimate for the holiday promotion (80x to 97x). |
