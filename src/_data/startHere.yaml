@@ -1,5 +1,18 @@
 # Manually curated canon - the posts that best represent this site.
-# Edit freely. Order matters (top = first shown). The homepage shows the enabled ones.
+# Edit freely. Order matters (top = first shown). The homepage shows the enabled ones:
+# three different windows into the site (thinking, building, experimenting), not three guides.
+
+- title: "Notes on AI (Unsorted)"
+  url: /blog/notes-on-ai-unsorted/
+  note: "Brain dump of fleeting thoughts on attention, intelligence, and navigating this zeitgeist."
+  image: /img/blog-sketches/unique/notes-on-ai-unsorted-stamp-trim.png
+  imageAlt: "A pigeon carries a long, looping strip of printer paper in its beak."
+
+- title: "alvidaa: root access to VIDAA OS"
+  url: /blog/alvidaa/alvidaa/
+  note: "A custom launcher and root shell on my Hisense VIDAA TV."
+  image: /img/blog-sketches/unique/alvidaa-stamp-trim.png
+  imageAlt: "A ladder leads to an open door in a television screen."
 
 - title: "Local AI on a 12 GB GPU"
   url: /blog/local-inference/
@@ -12,12 +25,7 @@
   note: "Napkin runtimes: why disposable, overfit inference engines are coming."
   image: /img/blog-sketches/unique/the-rise-of-overfit-inference-engines-stamp-trim.png
   imageAlt: "A measuring tape cinches a fitted jacket on a dress form."
-
-- title: "alvidaa: root access to VIDAA OS"
-  url: /blog/alvidaa/alvidaa/
-  note: "A custom launcher and root shell on my Hisense VIDAA TV."
-  image: /img/blog-sketches/unique/alvidaa-stamp-trim.png
-  imageAlt: "A ladder leads to an open door in a television screen."
+  enabled: false
 
 - title: "In Search of the Agent IDE for Data"
   url: /blog/in-search-of-the-agent-ide/

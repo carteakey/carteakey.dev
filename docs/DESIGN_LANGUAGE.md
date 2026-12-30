@@ -252,6 +252,8 @@ It should include:
 - a visible current signal
 - recent activity that feels important, not leftover
 
+Sections get denser as you scroll, and each has its own visual weight: intro (personality), Start here (three picks with large sketches: one thinking, one building, one experimenting), Now shipping (one strip of marks and names), From the workbench (the masonry, with light frames and unboxed type labels).
+
 It should not feel like:
 - a startup homepage
 - a portfolio splash screen

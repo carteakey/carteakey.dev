@@ -312,51 +312,6 @@
     }
   }
 
-  /* Homepage Start here shelf: open 3-column index with hairline dividers
-     so it breaks up the boxed Now shipping strip above and the boxed feed
-     masonry below instead of stacking three walls of rectangular cards. */
-  .home-start-shelf {
-    gap: 0;
-  }
-
-  .home-start-shelf > li {
-    padding: 0.65rem 0;
-    border-top: 1px solid rgb(229 223 211 / 0.9);
-  }
-
-  .home-start-shelf > li:first-child {
-    border-top: 0;
-    padding-top: 0.25rem;
-  }
-
-  .dark .home-start-shelf > li {
-    border-color: rgb(39 39 42 / 0.9);
-  }
-
-  @media (min-width: 768px) {
-    .home-start-shelf {
-      gap: 0;
-    }
-
-    .home-start-shelf > li {
-      border-top: 0;
-      padding: 0.25rem 1rem 0.25rem 0;
-    }
-
-    .home-start-shelf > li + li {
-      padding-left: 1rem;
-      border-left: 1px solid rgb(214 207 193 / 0.95);
-    }
-
-    .home-start-shelf > li:last-child {
-      padding-right: 0;
-    }
-
-    .dark .home-start-shelf > li + li {
-      border-left-color: rgb(63 63 70 / 0.95);
-    }
-  }
-
   .home-start-link {
     display: flex;
     align-items: flex-start;
@@ -385,6 +340,53 @@
 
   .dark .home-start-note {
     color: rgb(161 161 170 / 1);
+  }
+
+  /* Homepage Start here shelf: the editorial picks, so the sketches get real
+     size. Sketch above the text on desktop, beside it on a phone. */
+  .home-start-shelf {
+    gap: 1rem;
+  }
+
+  .home-start-shelf .home-start-link {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+  }
+
+  .home-start-sketch {
+    flex: none;
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .home-start-sketch img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  @media (min-width: 768px) {
+    .home-start-shelf {
+      gap: 2rem;
+    }
+
+    .home-start-shelf .home-start-link {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .home-start-sketch {
+      width: 8rem;
+      height: 8rem;
+    }
+
+    .home-start-shelf .home-start-title {
+      text-wrap: balance;
+      font-size: 1.3rem;
+    }
   }
 
   /* Series hub at /blog/{folder}/ (components/folder-hub.njk) */
@@ -566,10 +568,6 @@
     padding: 0.5rem 0.68rem;
   }
 
-  .home-shipping-item-compact {
-    padding: 0.45rem 0.65rem;
-  }
-
   .home-shipping-mark {
     display: inline-flex;
     align-items: center;
@@ -583,6 +581,11 @@
   .home-shipping-mark-compact {
     width: 1.65rem;
     height: 1.65rem;
+  }
+
+  .home-shipping-mark-compact svg {
+    width: 100%;
+    height: 100%;
   }
 
   .dark .home-shipping-mark {
@@ -602,6 +605,77 @@
   .home-shipping-item:has(h3 a):hover .home-shipping-mark {
     color: var(--accent-color);
     transform: translateY(-1px);
+  }
+
+  /* Homepage strip: every current project by mark and name, on one line. */
+  .home-shipping-strip {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-block: 1px solid rgb(214 207 193 / 0.95);
+  }
+
+  .dark .home-shipping-strip {
+    border-color: rgb(63 63 70 / 0.95);
+  }
+
+  .home-shipping-names {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-shipping-names > li {
+    display: flex;
+    margin: 0;
+  }
+
+  .home-shipping-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (min-width: 1024px) {
+    .home-shipping-strip {
+      grid-template-columns: auto 1fr auto;
+      gap: 1.5rem;
+    }
+
+    .home-shipping-names {
+      display: flex;
+      grid-column: auto;
+      grid-row: auto;
+      justify-content: space-between;
+    }
+  }
+
+  /* Homepage feed: lighter frames and unboxed type labels, so the notes,
+     sketches and screenshots supply the variety. */
+  .home-feed-grid > .feed-card {
+    background: transparent;
+    border-color: rgb(214 207 193 / 0.6);
+  }
+
+  .dark .home-feed-grid > .feed-card {
+    border-color: rgb(63 63 70 / 0.6);
+  }
+
+  .home-feed-grid .badge-type {
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
 
   .home-panel-kicker {

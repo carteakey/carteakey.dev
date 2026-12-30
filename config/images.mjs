@@ -201,7 +201,12 @@ const POST_HERO_IMAGE_OPTIONS = {
   sharpWebpOptions: { quality: 68 },
 };
 
-async function postHeroShortcode(src, alt, css) {
+async function postHeroShortcode(
+  src,
+  alt,
+  css,
+  sizes = "(min-width: 768px) 288px, 60vw",
+) {
   const sourcePath = src.startsWith("/img/") ? `./src/static${src}` : src;
 
   const metadata = await cachedImage(sourcePath, POST_HERO_IMAGE_OPTIONS);
@@ -211,7 +216,7 @@ async function postHeroShortcode(src, alt, css) {
     {
       class: css ?? "",
       alt,
-      sizes: "(min-width: 768px) 288px, 60vw",
+      sizes,
       loading: "eager",
       decoding: "async",
       fetchpriority: "high",
