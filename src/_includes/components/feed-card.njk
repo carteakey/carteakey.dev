@@ -130,8 +130,16 @@
             <div x-data="{ expanded: false, isOverflowing: false }"
                  x-init="const measure = () => { if ($refs.content) isOverflowing = $refs.content.scrollHeight > 360; }; setTimeout(measure, 50); $refs.content.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', measure, { once: true }); })">
               <div x-ref="content" :class="!expanded && isOverflowing ? 'max-h-[20rem] overflow-hidden relative feed-clip-fade' : ''">
-                {{ item.original.templateContent | safe }}
-                              </div>
+                {% set noteParts = (item.original.templateContent | splitNoteMedia) if isNote else {} %}
+                {% if noteParts.media %}
+                  <div class="note-split">
+                    <div class="note-split-media">{{ noteParts.media | safe }}</div>
+                    <div>{{ noteParts.body | safe }}</div>
+                  </div>
+                {% else %}
+                  {{ item.original.templateContent | safe }}
+                {% endif %}
+              </div>
               <div x-show="isOverflowing" class="mt-2" x-cloak>
                 <button type="button" @click="expanded = !expanded" class="text-xs font-medium transition-colors hover:underline focus:outline-none accent-text">
                   <span x-show="!expanded">Read full {% if isNote %}note{% elif isNow %}update{% elif isTil %}TIL{% else %}entry{% endif %} &darr;</span>

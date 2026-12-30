@@ -25,6 +25,51 @@ figure.gallery-figure {
   margin-inline: 0;
 }
 
+/* Note images in the stream are small thumbnails to the right of the text.
+   Phones float them so the text wraps; wider screens give them a column.
+   Captions stay on the note's own page. */
+.note-split {
+  display: flow-root;
+}
+
+.note-split-media {
+  float: right;
+  width: 6rem;
+  margin: 0.25rem 0 0.5rem 0.75rem;
+}
+
+.feed-card-stream .note-split-media :is(figure, p) {
+  margin: 0 0 0.5rem;
+}
+
+.feed-card-stream .note-split-media figcaption {
+  display: none;
+}
+
+.feed-card-stream .site-content .note-split-media img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 11rem;
+  margin: 0 0 0 auto;
+}
+
+@media (min-width: 640px) {
+  .note-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .note-split-media {
+    float: none;
+    order: 2;
+    width: auto;
+    margin: 0.25rem 0 0;
+  }
+}
+
 @layer utilities {
   @media (min-width: 768px) {
     .feed-masonry[data-masonry-ready] {
