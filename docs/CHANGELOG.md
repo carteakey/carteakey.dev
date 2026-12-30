@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.32.0] - 2026-12-30
+### Added
+- Posts and notes read in two columns on wide screens: text on the left; images, charts, tables and code on the right, beside the paragraph they belong to. They follow the scroll and fade in and out. Phones keep one column in the original order.
+- Posts with 12 or more headings keep the outline beside the text wherever no graphic is, with the current section marked.
+- `verify-ui` fails a new post that stacks two graphics without text between them.
+- Notes: `another-day-of-hope`.
+### Changed
+- Posts open with the thumbnail and outline on the right, a shorter AI notice, and both tags above the title.
+- An update that opens a post folds to its headline. Corrections stay open.
+- The end of a post is split too: sources, author and comments on the left, series and related posts on the right.
+### Removed
+- The editorial layout (`theme: editorial`) and its `sidebar:` box. `docs/DESIGN_LANGUAGE.md` lists everything else the redesign cut.
+### Fixed
+- A post in a series no longer links the same post as both previous and next.
+
 ## [2.31.7] - 2026-12-30
 ### Fixed
 - Comments load the site font: its URLs carry the version, so the CDN's older copies without the cross-origin header are skipped.

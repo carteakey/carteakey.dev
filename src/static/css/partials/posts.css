@@ -951,11 +951,6 @@
     margin-top: 1rem;
   }
 
-  .post-quiet .post-end-next {
-    position: sticky;
-    top: 2rem;
-  }
-
   .post-quiet .post-end-next > hr {
     display: none;
   }

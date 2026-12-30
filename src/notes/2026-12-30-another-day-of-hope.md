@@ -8,7 +8,6 @@ authored_by: ai-assisted
 tags:
   - Webdev
   - Meta
-hidden: true
 ---
 
 I had destructive thoughts about nuking this site and starting all over. The posts felt heavy, and I didn't think cutting for the sake of cutting would help.
