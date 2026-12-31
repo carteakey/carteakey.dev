@@ -60,7 +60,7 @@ collectionArchetype: ledger
 <section class="not-prose mb-12" aria-labelledby="orcherd-heading">
   <div class="flex items-baseline justify-between gap-4 mb-3">
     <h2 id="orcherd-heading" class="section-title">Team Workflow</h2>
-    <a href="https://orcherd.xyz" class="home-panel-link">orcherd.xyz →</a>
+    <a href="https://orcherd.xyz" class="link-hand link-hand-out">orcherd.xyz</a>
   </div>
   <div class="open-panel">
     <p class="editorial-support-compact m-0">
@@ -117,7 +117,7 @@ collectionArchetype: ledger
     <div>
       <div class="flex items-baseline justify-between gap-4 mb-3">
         <h2 class="section-title">Prompts</h2>
-        <a href="/ai/prompts/" class="home-panel-link">All {{ collections.prompts | length }} prompts →</a>
+        <a href="/ai/prompts/" class="link-hand">All {{ collections.prompts | length }} prompts</a>
       </div>
       <div class="open-list">
         {% for prompt in collections.prompts | reverse | head(5) %}
@@ -138,7 +138,7 @@ collectionArchetype: ledger
     <div>
       <div class="flex items-baseline justify-between gap-4 mb-3">
         <h2 class="section-title">Skills</h2>
-        <a href="/ai/skills/" class="home-panel-link">Skills page →</a>
+        <a href="/ai/skills/" class="link-hand">Skills page</a>
       </div>
       {% if collections.agentSkills | length %}
         <div class="open-list">
