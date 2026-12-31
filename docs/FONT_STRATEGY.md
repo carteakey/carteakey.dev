@@ -2,7 +2,7 @@
 
 The published site uses five families:
 
-- **Iosevka Aile** (self-hosted) for body, card and list titles, and editorial text. It is the quasi-proportional cut of Iosevka, so it shares letterforms with the mono labels.
+- **Iosevka Aile** (self-hosted) for body text, list titles and editorial copy. It is the quasi-proportional cut of Iosevka, so it shares letterforms with the mono labels.
 - **Ioskeley Mono** (self-hosted) for code, labels, dates, and other metadata.
 - **Fraunces** (self-hosted) for page, post, section and card titles, and post `h2`/`h3` headings.
 - **Press Start 2P** (self-hosted) for the pixel name on the homepage.

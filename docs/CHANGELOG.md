@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.36.0] - 2026-12-30
+## [2.36.0] - 2026-12-31
 ### Changed
-- Links that stand alone ("All projects", "Past updates", "How they compare") are handwritten, with a pen-drawn arrow. Links in sentences, lists and tables are unchanged.
+- Links that stand alone ("All projects", "Full reading shelf", "How they compare") are handwritten, with a pen-drawn arrow. Links in sentences, lists and tables are unchanged.
 - Titles on cards and project tiles are in Fraunces, like the section headings. List rows stay in Iosevka Aile.
 - `/data/`: the top artist and most-visited domain are white on a solid blue panel, with their source.
 ### Fixed

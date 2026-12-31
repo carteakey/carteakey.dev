@@ -1,7 +1,7 @@
-{% if strava and strava.length > 0 %}
-  {% set workouts = strava | head(3) %}
-  <div class="space-y-3">
-    <h3 class="editorial-kicker">Recent Workouts</h3>
+<div class="space-y-3">
+  <h3 class="editorial-kicker">Recent Workouts</h3>
+  {% if strava and strava.length > 0 %}
+    {% set workouts = strava | head(3) %}
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {% for activity in workouts %}
         <article class="feed-card-full flex flex-col overflow-hidden p-0">
@@ -42,14 +42,10 @@
         </article>
       {% endfor %}
     </div>
-    <p class="m-0"><a href="/data/#workouts" class="link-hand">All workouts</a></p>
-  </div>
-{% else %}
-  <div class="space-y-3">
-    <h3 class="editorial-kicker">Recent Workouts</h3>
+  {% else %}
     <div class="surface surface-compact">
       <p class="editorial-support-compact m-0">No recent workout data available right now.</p>
     </div>
-    <p class="m-0"><a href="/data/#workouts" class="link-hand">All workouts</a></p>
-  </div>
-{% endif %}
+  {% endif %}
+  <p class="m-0"><a href="/data/#workouts" class="link-hand">All workouts</a></p>
+</div>

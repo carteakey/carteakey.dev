@@ -622,7 +622,9 @@ These are the current shared typography primitives for sweeping passes:
 - `.editorial-support-compact`
   - tighter descriptions/excerpts
 - `.editorial-meta-link`
-  - small mono links such as “View all”, “Full shelf”, “Permalink”
+  - small mono links in metadata, such as “Permalink” and “View code”
+- `.link-hand`
+  - stand-alone links such as “All projects” and “Full reading shelf”
 - `.footer-nav-heading`
   - footer column labels
 - `.footer-nav-link`
