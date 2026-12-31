@@ -385,7 +385,7 @@ Article-only helpers should feel like flat paper marks, not app widgets.
 - Use `{% update %}` for dated inline changes inside posts.
 - Use `{% define %}` for short term explanations.
 - Use `{% sidenote %}` for quiet factual side context.
-- Use `{% annotate %}` only for handwritten commentary.
+- Use `{% annotate %}` only for handwritten commentary. Handwriting appears in one other place, links that stand alone (`.link-hand`).
 - Use `{% wrap %}` for year-in-review cards only. They pair each card with its own text, separately from the two-column layout. Set `theme: wrap` on the post so the cards have the page to themselves.
 - Keep blockquotes for quoted material, not generic callouts.
 
@@ -561,8 +561,16 @@ as standing layout craft across every page:
   rows), `.open-panel` (a block between two hairlines) or `.open-cell` (a grid
   cell under one hairline).
 - **Page section headings use `.section-title`** (Fraunces, 1.4rem). Row and card
-  titles use `.editorial-title*`; `.editorial-kicker` is a small label, not a
+  titles use `.editorial-title*`, which is Fraunces inside a feed card or project
+  tile and Iosevka Aile in rows; `.editorial-kicker` is a small label, not a
   section heading, on the pages converted so far.
+- **Links that stand alone are handwritten.** "All projects", "Past updates", "How
+  they compare": `.link-hand`, plus `.link-hand-out` when it leaves the site. The
+  arrow is drawn in CSS, so leave `→` and `↗` out of the label (`pageActions`
+  labels are stripped for you). Links in sentences, lists and tables stay plain.
+- **One solid blue panel per section, on `/data/` only.** `wrapped_card` draws the
+  headline figure white on `--accent-solid` (`.figure-panel-solid`); its smaller
+  siblings stay on paper. Don't use it for calls to action.
 - **The accent is for links and the point of a chart.** Project status is a
   neutral badge, project authorship is plain text (`.authorship-note`), and tags
   are plain mono text.
@@ -614,7 +622,9 @@ These are the current shared typography primitives for sweeping passes:
 - `.editorial-support-compact`
   - tighter descriptions/excerpts
 - `.editorial-meta-link`
-  - small mono links such as “View all”, “Full shelf”, “Permalink”
+  - small mono links in metadata, such as “Permalink” and “View code”
+- `.link-hand`
+  - stand-alone links such as “All projects” and “Full reading shelf”
 - `.footer-nav-heading`
   - footer column labels
 - `.footer-nav-link`
