@@ -38,12 +38,12 @@ cards:
       - ["S", 341]
       - ["O", 565]
       - ["N", 1261]
-      - ["D", 1443]
-    source: "GitHub, 1 January to 24 December"
+      - ["D", 1782]
+    source: "GitHub, 1 January to 30 December"
     alt: >-
       Dot columns of commits by month in 2026. January 34, February 375, March 378, April
       266, May 79, June 109, July 300, August 195, September 341, October 565, November
-      1,261, December to the 24th 1,443.
+      1,261, December to the 30th 1,782.
   - id: speed
     type: tokens
     tone: cobalt
@@ -64,7 +64,7 @@ cards:
     type: stack
     tone: paper
     kicker: "Writing"
-    title: ["36 posts. 19 are about", "running models at home."]
+    title: ["38 posts. Half are about", "running models at home."]
     legend: ["Local models", "Everything else"]
     data:
       - ["J", 0, 1]
@@ -78,11 +78,11 @@ cards:
       - ["S", 1, 1]
       - ["O", 2, 1]
       - ["N", 2, 0]
-      - ["D", 4, 1]
-    source: "Public posts to Dec 24"
+      - ["D", 4, 3]
+    source: "Public posts to Dec 30"
     alt: >-
-      One dot per public post by month in 2026, 36 in total. Nineteen are about local
-      models and seventeen about everything else. July has none.
+      One dot per public post by month in 2026, 38 in total. Nineteen are about local
+      models and nineteen about everything else. July has none.
   - id: views
     type: columns
     tone: paper
@@ -158,6 +158,23 @@ cards:
       Joji and the December stand-up one day. The other seven, 808 Gate, Matt Rife, Mark
       Farina, the Marlies game, the May stand-up, camping at Emily and the Halloween boat,
       were booked the same day.
+  - id: games
+    type: list
+    tone: cobalt
+    scene: bonfire
+    kicker: "Steam"
+    title: ["39 games"]
+    data:
+      - ["Cyberpunk 2077", "24% of the time, 8 sessions", 1]
+      - ["No Man's Sky", "23%, over 35 sessions", 1]
+      - ["Overcooked! 2", "16%, in one session", 1]
+      - ["Windrose", "5%, first played this year", 1]
+      - ["Disco Elysium", "4%", 1]
+    source: "Steam Replay, to December 14"
+    alt: >-
+      Five of the 39 games I played on Steam in 2026, by share of playtime. Cyberpunk 2077
+      24% in 8 sessions, No Man's Sky 23% in 35 sessions, Overcooked! 2 16% in one session,
+      Windrose 5%, Disco Elysium 4%.
   - id: fav-films
     type: list
     tone: night
@@ -165,16 +182,15 @@ cards:
     kicker: "Favorites"
     title: ["Films"]
     data:
-      - ["Digger", "4.5 of 5, and a heart", 1]
+      - ["Dune: Part Three", "9 of 10, seen twice", 1]
       - ["You Can See Everything", "I drew a diagram", 1]
+      - ["Digger", "4.5 of 5, and a heart", 1]
+      - ["The Odyssey", "70mm IMAX", 1]
       - ["Spider-Man: Brand New Day", "3.5, and a heart", 1]
-      - ["Hope", "2.5, and a heart anyway", 1]
-      - ["The Odyssey", "70mm IMAX", 0]
-      - ["Dune: Part Three", "IMAX, December", 0]
-    source: "Open dots are still undecided"
+    source: "From the ten I logged on Letterboxd"
     alt: >-
-      Favorite films. Digger, You Can See Everything, Spider-Man: Brand New Day and Hope
-      are on the list. The Odyssey and Dune: Part Three are undecided.
+      Five favorite films. Dune: Part Three, You Can See Everything, Digger, The Odyssey
+      and Spider-Man: Brand New Day.
   - id: fav-music
     type: list
     tone: paper
@@ -182,17 +198,17 @@ cards:
     kicker: "Favorites"
     title: ["Music"]
     data:
-      - ["Give Up The Ghost", "Radiohead, 39 plays", 1]
-      - ["The Smoke", "The Smile, 34 plays", 1]
-      - ["Not The Same Anymore", "The Strokes, 32 plays", 1]
-      - ["Decks Dark", "Radiohead, on repeat in April", 1]
-      - ["Joji", "Live at Scotiabank Arena, June", 0]
-      - ["Anuv Jain", "Live at Rebel, May", 0]
-    source: "Plays from January to April"
+      - ["LOVE YOU LESS", "Joji", 1]
+      - ["If You Say the Word", "Radiohead", 1]
+      - ["Why Are Sundays So Depressing", "The Strokes", 1]
+      - ["Nobody Home", "Pink Floyd", 1]
+      - ["Selfless", "The Strokes", 1]
+      - ["Joji, live", "Scotiabank Arena, June", 1]
+    source: "Top songs from Spotify Wrapped"
     alt: >-
-      Favorite music. Give Up The Ghost and Decks Dark by Radiohead, The Smoke by The
-      Smile and Not The Same Anymore by The Strokes are on the list. Joji and Anuv Jain
-      live are undecided.
+      Favorite music. My top five songs on Spotify Wrapped, LOVE YOU LESS by Joji, If You
+      Say the Word by Radiohead, Why Are Sundays So Depressing by The Strokes, Nobody Home
+      by Pink Floyd and Selfless by The Strokes, then Joji live at Scotiabank Arena.
   - id: fav-models
     type: list
     tone: cobalt
