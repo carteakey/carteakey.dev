@@ -324,9 +324,10 @@
 
   .home-start-title {
     display: block;
-    font-family: var(--font-display);
+    font-family: var(--font-monument);
     font-size: 1.05rem;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: -0.01em;
     line-height: 1.25;
   }
 

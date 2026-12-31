@@ -561,7 +561,8 @@ as standing layout craft across every page:
   rows), `.open-panel` (a block between two hairlines) or `.open-cell` (a grid
   cell under one hairline).
 - **Page section headings use `.section-title`** (Fraunces, 1.4rem). Row and card
-  titles use `.editorial-title*`; `.editorial-kicker` is a small label, not a
+  titles use `.editorial-title*`, which is Fraunces inside a feed card or project
+  tile and Iosevka Aile in rows; `.editorial-kicker` is a small label, not a
   section heading, on the pages converted so far.
 - **Links that stand alone are handwritten.** "All projects", "Past updates", "How
   they compare": `.link-hand`, plus `.link-hand-out` when it leaves the site. The
