@@ -93,6 +93,25 @@ test("a favorite is a filled dot and an undecided one is a ring", () => {
   assert.equal(dotCount(list(1)), dotCount(list(0)) + 1);
 });
 
+test("a map draws a dot per place and an arrow for one past the edge", () => {
+  const map = (data) =>
+    wrapCard(card({ type: "map", map: "southern-ontario", data }), "a");
+  const water = dotCount(map([]));
+  // Each place is a dot on a paper-colored halo.
+  assert.equal(dotCount(map([["Park", 43.65, -79.4, 0]])), water + 2);
+  assert.doesNotMatch(map([["Park", 43.65, -79.4, 0]]), />Park</);
+  assert.match(map([["Falls", 43.08, -79.08, 1]]), />Falls</);
+  const arrow = /stroke-width="6"/;
+  assert.doesNotMatch(map([["Falls", 43.08, -79.08, 1]]), arrow);
+  const far = map([["Montreal", 45.5, -73.57, 1]]);
+  assert.match(far, />Montreal</);
+  assert.match(far, arrow);
+  assert.throws(
+    () => wrapCard(card({ type: "map", map: "atlantis", data: [] }), "a"),
+    /Unknown wrap card map/,
+  );
+});
+
 test("text is escaped", () => {
   const svg = wrapCard(
     card({ type: "screen", count: 1, title: ["<b>&"], alt: 'say "hi"' }),

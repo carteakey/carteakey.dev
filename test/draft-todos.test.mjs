@@ -39,9 +39,22 @@ describe("draft-todos", () => {
     );
   });
 
+  it("removes whole reminders containing code but keeps examples of reminders", () => {
+    const md = [
+      "One.<!-- TODO: verify `git log` before sharing --> Two.",
+      "Use `<!-- TODO: example -->`.<!-- todo: compare",
+      "  `a` and `b` -->",
+    ].join("\n");
+    assert.equal(
+      stripDraftTodos(md),
+      "One. Two.\nUse `<!-- TODO: example -->`.",
+    );
+  });
+
   it("strips TODO comments from raw markdown outside fenced code blocks", () => {
     const md = [
       "Paragraph.<!-- TODO: finish this -->",
+      "Write `<!-- TODO: like this -->` inline.",
       "```html",
       "<!-- TODO: example comment -->",
       "```",
@@ -49,9 +62,13 @@ describe("draft-todos", () => {
     const out = stripDraftTodos(md);
     assert.equal(
       out,
-      ["Paragraph.", "```html", "<!-- TODO: example comment -->", "```"].join(
-        "\n",
-      ),
+      [
+        "Paragraph.",
+        "Write `<!-- TODO: like this -->` inline.",
+        "```html",
+        "<!-- TODO: example comment -->",
+        "```",
+      ].join("\n"),
     );
   });
 });

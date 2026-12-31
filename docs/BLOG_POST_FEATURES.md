@@ -219,12 +219,14 @@ The text sits beside the card on wide screens. A heading that opens the block go
 | `screen` | a television made of `count` dots | none | `count`, `unit` |
 | `field` | one field in up to three groups, the last being the rest | `[label, count]` | `unit`, `suffix` |
 | `lead` | days between booking and going | `[label, days]` | `note` (handwritten) |
+| `map` | places on a dot map | `[name, lat, lon, 1 or 0]`: 1 is a trip (big and labelled), 0 is a small dot | `map` (a name in `utils/wrap-maps.json`), `city` (`[name, lat, lon]`), `unit` |
 | `list` | a favorites list with a scene | `[name, note, 1 or 0]`: 1 is in, 0 is an open dot (undecided) | `scene` |
 
 Every card also takes `id`, `kicker`, `title` (a list of lines), `source`, `alt` and `tone`.
 
 - **Tones:** `paper`, `cobalt` and `night`. They are fixed and don't follow the theme, like the halftone avatar. Vary them from card to card.
 - **Scenes:** `bonfire`, `coffee`, `moon`, `projector` and `vinyl` are the site's own halftone scenes; `graphics-card` is drawn for these cards.
+- **Maps:** small dots that would overlap are pushed apart, and a place past the edge gets an arrow that points to it. The data file is public, so list only public places, never a home or a stay.
 - **Titles state the finding.** Lines don't wrap by themselves: about 24 characters a line, and look at the card after changing one.
 
 ### Remote Post Images
