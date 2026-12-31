@@ -17,6 +17,9 @@ import vinyl from "../src/static/js/scenes/vinyl.js";
 const DIGITS = JSON.parse(
   readFileSync(new URL("./wrap-digits.json", import.meta.url), "utf8"),
 );
+const MAPS = JSON.parse(
+  readFileSync(new URL("./wrap-maps.json", import.meta.url), "utf8"),
+);
 
 export const WIDTH = 1080;
 export const HEIGHT = 1350;
@@ -366,6 +369,85 @@ const TYPES = {
         font: HAND,
       });
     return out + dots(trail, t.soft) + dots(big, t.dot);
+  },
+
+  // Places on a dot map. Big labelled dots are trips, small ones are days out.
+  // A place past the edge gets an arrow that points to it.
+  map(card, t) {
+    const map = MAPS[card.map];
+    if (!map) throw new Error(`Unknown wrap card map "${card.map}"`);
+    const rows = map.water.length;
+    const cols = map.water[0].length;
+    const p = W / cols;
+    const y0 = 440;
+    const height = rows * p;
+    const at = (lat, lon) => [
+      ((lon - map.west) / (map.east - map.west)) * W,
+      y0 + ((map.north - lat) / (map.north - map.south)) * height,
+    ];
+    const water = Float32Array.from(map.water.join(""), (c) => (c / 9) * 0.3);
+    const label = (x, y, value, anchor, size = 34) =>
+      `<g stroke="${t.bg}" stroke-width="14" stroke-linejoin="round" paint-order="stroke">` +
+      `${text(x, y, value, { fill: t.ink, size, font: SANS, anchor })}</g>`;
+
+    const trips = [];
+    const small = [];
+    let labels = "";
+    let arrows = "";
+    for (const [name, lat, lon, trip] of card.data) {
+      const [x, y] = at(lat, lon);
+      if (x > 0 && x < W && y > y0 && y < y0 + height) {
+        if (!trip) {
+          small.push([x, y]);
+          continue;
+        }
+        trips.push([x, y, 17]);
+        const left = x > W * 0.6;
+        labels += label(x + (left ? -32 : 32), y + 12, name, left && "end");
+        continue;
+      }
+      // Off the map: walk from the middle toward it and stop at the margin.
+      const [dx, dy] = [x - W / 2, y - (y0 + height / 2)];
+      const k = (W / 2 - M) / Math.max(Math.abs(dx), Math.abs(dy));
+      const [ex, ey] = [W / 2 + dx * k, y0 + height / 2 + dy * k];
+      const length = Math.hypot(dx, dy);
+      const [ux, uy] = [dx / length, dy / length];
+      const [sx, sy] = [ex - ux * 72, ey - uy * 72];
+      const barb = (side) =>
+        `L${r1(ex - ux * 22 - uy * 16 * side)} ${r1(ey - uy * 22 + ux * 16 * side)}`;
+      arrows += `<path d="M${r1(sx)} ${r1(sy)}L${r1(ex)} ${r1(ey)}${barb(1)}M${r1(ex)} ${r1(ey)}${barb(-1)}" fill="none" stroke="${t.dot}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      labels += label(sx + (dx > 0 ? -18 : 18), sy + 12, name, dx > 0 && "end");
+    }
+    // Places in one city would print as a single blob, so near ones are pushed apart.
+    const r = 9;
+    for (let pass = 0; pass < 200; pass++)
+      for (let i = 0; i < small.length; i++)
+        for (let j = 0; j < i; j++) {
+          const [a, b] = [small[i], small[j]];
+          const dx = a[0] - b[0] || 0.1;
+          const dy = a[1] - b[1] || 0.1;
+          const gap = Math.hypot(dx, dy);
+          const push = (r * 2 + 5 - gap) / 2 / gap;
+          if (push <= 0) continue;
+          a[0] += dx * push;
+          a[1] += dy * push;
+          b[0] -= dx * push;
+          b[1] -= dy * push;
+        }
+    const city = card.city
+      ? label(...at(card.city[1], card.city[2]), card.city[0], null, 46)
+      : "";
+    const halo = (list, extra) =>
+      list.map(([x, y, s = r]) => [x, y, s + extra]);
+    return (
+      screen(water, cols, rows, 0, y0, p, t.soft) +
+      unitLine(card, t) +
+      dots([...halo(small, 5), ...halo(trips, 7)], t.bg) +
+      labels +
+      city +
+      arrows +
+      dots([...halo(small, 0), ...trips], t.dot)
+    );
   },
 
   // A favorites list with a halftone scene. Filled dot: in. Open dot: undecided.

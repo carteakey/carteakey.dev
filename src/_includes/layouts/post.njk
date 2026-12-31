@@ -61,7 +61,10 @@ hasEthicalAds: false
 <div class="post-wrap{% if isWrap %} post-wrap-wide{% else %} post-quiet{% endif %} relative">
   <article class="post-shell min-w-0 space-y-4 px-4 sm:px-5 xl:px-0 animate-enter">
     {% set postTodos = content | draftTodos %}
-    {% set opening = content | renderDraftTodos | foldOpeningUpdate | twoColumn | splitOpening %}
+    {% set postBody = content | renderDraftTodos %}
+    {% if not isWrap %}
+      {% set opening = postBody | foldOpeningUpdate | twoColumn | splitOpening %}
+    {% endif %}
     <div class="{% if not isWrap %}post-row {% endif %}post-opening{% if image %} has-sketch{% endif %}">
     <header class="post-header space-y-2.5">
       {% if image and not isWrap %}
@@ -105,7 +108,7 @@ hasEthicalAds: false
             <span id="viewCountNumber" data-view-count>-</span> views
           </span>
           {# The coloured box already says it for AI posts. #}
-          {% if authored_by != 'ai-assisted' and authored_by != 'ai-generated' %}{{ authorshipBadge(authored_by) }}{% endif %}
+          {% if isWrap or (authored_by != 'ai-assisted' and authored_by != 'ai-generated') %}{{ authorshipBadge(authored_by) }}{% endif %}
           {% set tUrl = tweet_url or tweetUrl %}
           {% if tUrl %}
             <a href="{{ tUrl }}" target="_blank" rel="noopener noreferrer" class="post-meta-chip hover:text-[var(--accent-color)] transition-colors">
@@ -227,7 +230,7 @@ hasEthicalAds: false
       {% include "components/post-diff-workbench.njk" %}
     {% else %}
     <div class="post-body">
-      {{ (content if isWrap else opening[0]) | safe }}
+      {{ (postBody if isWrap else opening[0]) | safe }}
     </div>
     {% endif %}
     </div>

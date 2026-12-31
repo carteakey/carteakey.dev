@@ -6,6 +6,7 @@
 #   columns  [label, value]                     tokens  [month, label, count]
 #   stack    [label, filled, open]              field   [label, count], three rows
 #   lead     [label, days ahead]                list    [name, note, 1 = in / 0 = undecided]
+#   map      [name, lat, lon, 1 = trip / 0]
 year: 2026
 cards:
   - id: cover
@@ -38,12 +39,12 @@ cards:
       - ["S", 341]
       - ["O", 565]
       - ["N", 1261]
-      - ["D", 1443]
-    source: "GitHub, 1 January to 24 December"
+      - ["D", 1782]
+    source: "GitHub, 1 January to 30 December"
     alt: >-
       Dot columns of commits by month in 2026. January 34, February 375, March 378, April
       266, May 79, June 109, July 300, August 195, September 341, October 565, November
-      1,261, December to the 24th 1,443.
+      1,261, December to the 30th 1,782.
   - id: speed
     type: tokens
     tone: cobalt
@@ -64,7 +65,7 @@ cards:
     type: stack
     tone: paper
     kicker: "Writing"
-    title: ["36 posts. 19 are about", "running models at home."]
+    title: ["38 posts. Half are about", "running models at home."]
     legend: ["Local models", "Everything else"]
     data:
       - ["J", 0, 1]
@@ -78,11 +79,11 @@ cards:
       - ["S", 1, 1]
       - ["O", 2, 1]
       - ["N", 2, 0]
-      - ["D", 4, 1]
-    source: "Public posts to Dec 24"
+      - ["D", 4, 3]
+    source: "Public posts to Dec 30"
     alt: >-
-      One dot per public post by month in 2026, 36 in total. Nineteen are about local
-      models and seventeen about everything else. July has none.
+      One dot per public post by month in 2026, 38 in total. Nineteen are about local
+      models and nineteen about everything else. July has none.
   - id: views
     type: columns
     tone: paper
@@ -134,30 +135,70 @@ cards:
     alt: >-
       A field of 1,412 dots, one per million tokens used in two days. 457 went to L3MS,
       191 to Tokemon and 764 to everything else.
-  - id: tickets
-    type: lead
+  - id: places
+    type: map
     tone: paper
+    map: southern-ontario
     kicker: "Going out"
-    title: ["9 of 11 bookings,", "a day ahead or less."]
+    title: ["6 trips out of town,", "and a lot of Toronto."]
+    unit: "Big dots are trips, small ones are days out"
+    city: ["Toronto", 43.5, -79.26]
+    # Public venues and parks only: [name, lat, lon, 1 for a trip]
     data:
-      - ["Anuv Jain", 9]
-      - ["Stand-up, May", 0]
-      - ["Trash Dash", 28]
-      - ["Joji", 1]
-      - ["808 Gate", 0]
-      - ["Camping, Emily", 0]
-      - ["Halloween boat", 0]
-      - ["Matt Rife", 0]
-      - ["Marlies game", 0]
-      - ["Mark Farina", 0]
-      - ["Stand-up, Dec", 1]
-    note: "Booked 808 Gate at 7:57 PM for a 10 PM start"
-    source: "From my calendar, minus films"
+      - ["Elora Quarry", 43.68, -80.42, 1]
+      - ["Niagara Falls", 43.08, -79.08, 1]
+      - ["Emily", 44.34, -78.53, 1]
+      - ["Earl Rowe", 44.15, -79.9, 1]
+      - ["Bruce's Mill", 43.95, -79.35, 1]
+      - ["Montreal", 45.5, -73.57, 1]
+      - ["REBEL", 43.641, -79.355, 0]
+      - ["Toronto Islands", 43.621, -79.379, 0]
+      - ["Scotiabank Arena", 43.643, -79.379, 0]
+      - ["Geary Avenue", 43.67, -79.438, 0]
+      - ["Royal Ontario Museum", 43.668, -79.395, 0]
+      - ["Convention Centre", 43.643, -79.387, 0]
+      - ["Coca-Cola Coliseum", 43.635, -79.415, 0]
+      - ["Wiggle Room", 43.652, -79.406, 0]
+      - ["Eglinton Town Centre", 43.724, -79.289, 0]
+      - ["Humber Bay Park", 43.622, -79.478, 0]
+      - ["Downsview Park", 43.743, -79.479, 0]
+      - ["Colonel Samuel Smith Park", 43.594, -79.516, 0]
+      - ["Toronto Zoo", 43.818, -79.186, 0]
+      - ["James Gardens", 43.672, -79.512, 0]
+      - ["Lambton Woods", 43.668, -79.514, 0]
+      - ["Seaton Trail", 43.856, -79.122, 0]
+      - ["Beltline Trail", 43.699, -79.412, 0]
+      - ["Sugar Beach", 43.643, -79.367, 0]
+      - ["Trinity Bellwoods", 43.648, -79.414, 0]
+      - ["Woodbine Beach", 43.663, -79.307, 0]
+      - ["Humber River", 43.632, -79.472, 0]
+      - ["Budapest Park", 43.637, -79.447, 0]
+      - ["HTO Beach", 43.638, -79.388, 0]
+    source: "From my photos and calendar"
     alt: >-
-      How many days ahead eleven outings were booked. Trash Dash 28 days, Anuv Jain 9,
-      Joji and the December stand-up one day. The other seven, 808 Gate, Matt Rife, Mark
-      Farina, the Marlies game, the May stand-up, camping at Emily and the Halloween boat,
-      were booked the same day.
+      A dot map of southern Ontario and its lakes. Five big dots mark trips to Elora
+      Quarry, Niagara Falls, Emily, Earl Rowe and Bruce's Mill, and an arrow points
+      off the map to the sixth, Montreal. Twenty-three small dots, nearly all in
+      Toronto, mark parks, beaches and venues.
+  - id: games
+    type: list
+    tone: cobalt
+    scene: bonfire
+    kicker: "Playtime"
+    title: ["Games"]
+    data:
+      - ["Grand Theft Auto VI", "126 hours on two accounts", 1]
+      - ["Resident Evil 4", "28 hours, finished", 1]
+      - ["Cyberpunk 2077", "24% of Steam time, 8 sessions", 1]
+      - ["No Man's Sky", "23% of Steam time, 35 sessions", 1]
+      - ["Overcooked! 2", "16% of Steam time, 1 session", 1]
+      - ["Easy Delivery Co.", "Special mention", 1]
+    source: "PlayStation, Steam and my own count"
+    alt: >-
+      My games of 2026. Grand Theft Auto VI, 126 hours on two accounts. Resident Evil 4, 28
+      hours and finished. Then by share of my Steam time, Cyberpunk 2077 24% in 8 sessions,
+      No Man's Sky 23% in 35 sessions and Overcooked! 2 16% in one session. Easy Delivery Co.
+      gets a special mention.
   - id: fav-films
     type: list
     tone: night
@@ -165,16 +206,15 @@ cards:
     kicker: "Favorites"
     title: ["Films"]
     data:
-      - ["Digger", "4.5 of 5, and a heart", 1]
+      - ["Dune: Part Three", "9 of 10, seen twice", 1]
       - ["You Can See Everything", "I drew a diagram", 1]
+      - ["Digger", "4.5 of 5, and a heart", 1]
+      - ["The Odyssey", "70mm IMAX", 1]
       - ["Spider-Man: Brand New Day", "3.5, and a heart", 1]
-      - ["Hope", "2.5, and a heart anyway", 1]
-      - ["The Odyssey", "70mm IMAX", 0]
-      - ["Dune: Part Three", "IMAX, December", 0]
-    source: "Open dots are still undecided"
+    source: "From the ten I logged on Letterboxd"
     alt: >-
-      Favorite films. Digger, You Can See Everything, Spider-Man: Brand New Day and Hope
-      are on the list. The Odyssey and Dune: Part Three are undecided.
+      Five favorite films. Dune: Part Three, You Can See Everything, Digger, The Odyssey
+      and Spider-Man: Brand New Day.
   - id: fav-music
     type: list
     tone: paper
@@ -182,17 +222,17 @@ cards:
     kicker: "Favorites"
     title: ["Music"]
     data:
-      - ["Give Up The Ghost", "Radiohead, 39 plays", 1]
-      - ["The Smoke", "The Smile, 34 plays", 1]
-      - ["Not The Same Anymore", "The Strokes, 32 plays", 1]
-      - ["Decks Dark", "Radiohead, on repeat in April", 1]
-      - ["Joji", "Live at Scotiabank Arena, June", 0]
-      - ["Anuv Jain", "Live at Rebel, May", 0]
-    source: "Plays from January to April"
+      - ["LOVE YOU LESS", "Joji", 1]
+      - ["If You Say the Word", "Radiohead", 1]
+      - ["Why Are Sundays So Depressing", "The Strokes", 1]
+      - ["Nobody Home", "Pink Floyd", 1]
+      - ["Selfless", "The Strokes", 1]
+      - ["Joji, live", "Scotiabank Arena, June", 1]
+    source: "Top songs from Spotify Wrapped"
     alt: >-
-      Favorite music. Give Up The Ghost and Decks Dark by Radiohead, The Smoke by The
-      Smile and Not The Same Anymore by The Strokes are on the list. Joji and Anuv Jain
-      live are undecided.
+      Favorite music. My top five songs on Spotify Wrapped, LOVE YOU LESS by Joji, If You
+      Say the Word by Radiohead, Why Are Sundays So Depressing by The Strokes, Nobody Home
+      by Pink Floyd and Selfless by The Strokes, then Joji live at Scotiabank Arena.
   - id: fav-models
     type: list
     tone: cobalt
