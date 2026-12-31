@@ -203,6 +203,16 @@ What carries over to the rest of the site:
   both tried and dropped.
 - Fewer distractions around the text, and posts that are easy to follow.
 
+### What shipped after the redesign (2026-12-30)
+
+Handwritten stand-alone links, Fraunces card titles, and solid blue panels for the
+headline figures on `/data/`. Three pieces were built and left out:
+
+- **Cobalt thumbnail tiles.** The new woodcuts read better as plain black ink.
+- **Larger post titles.** In the two-column layout they often took an extra line.
+- **The ruled card header and footer.** The homepage had just been opened up, and
+  the rules boxed it in again.
+
 ## Why we chose two columns (2026-12-30)
 
 The year in review is built around a series of cards. Qwen4 needs room to
