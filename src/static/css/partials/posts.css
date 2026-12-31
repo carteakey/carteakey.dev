@@ -107,6 +107,16 @@
       width: var(--both);
     }
 
+    .post-row > .shootout-card {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+
+    .post-band > .shootout-card {
+      width: 100%;
+      max-width: min(82rem, calc(100vw - 2rem));
+    }
+
     .post-row > * {
       grid-column: 1;
       min-width: 0;
@@ -153,7 +163,13 @@
 
     /* Short enough that a long outline doesn't push the first section down. */
     .post-quiet .post-outline-list {
-      max-height: 16rem;
+      max-height: none;
+      overflow-y: visible;
+    }
+
+    .post-quiet .post-outline-lane > .post-outline .post-outline-list {
+      max-height: calc(100vh - 6rem);
+      overflow-y: auto;
     }
 
     .post-quiet .post-tools {
@@ -260,9 +276,9 @@
   }
 
   .post-outline-list {
-    max-height: 50vh;
+    max-height: none;
     margin-top: 0.6rem;
-    overflow-y: auto;
+    overflow-y: visible;
     font-size: 0.9rem;
   }
 

@@ -6,7 +6,7 @@ import { Parser } from "htmlparser2";
 // text browsers read the post exactly as it was written. Styles: posts.css.
 
 const VISUAL_CLASS =
-  /(?:^|\s)(?:table-scroll|wide-wrap|post-gallery|battle-wide)(?:\s|$)/;
+  /(?:^|\s)(?:table-scroll|wide-wrap|post-gallery|battle-wide|shootout-card)(?:\s|$)/;
 const VISUAL_TAGS = new Set([
   "figure",
   "img",
@@ -104,7 +104,9 @@ function classify(block) {
     isCode,
     // {% wide %} is the author saying so; otherwise count the columns.
     needsBothColumns:
-      block.cls.includes("wide-wrap") || (isTable && block.cells > MAX_COLUMNS),
+      block.cls.includes("wide-wrap") ||
+      block.cls.includes("shootout-card") ||
+      (isTable && block.cells > MAX_COLUMNS),
     height,
   };
 }

@@ -4,7 +4,7 @@ description: "Why Mistral 5 Nano is the perfect size for my RTX 4070 and 64 GB o
 image: /img/blog-sketches/unique/nemochonk-95b-on-an-rtx-4070-stamp-trim.png
 imageAlt: "A contented cat spills over the sides of a small cardboard box."
 date: 2026-12-18
-updated: 2026-12-23
+updated: 2026-12-30
 giscusTerm: "/blog/local-inference/nemochonk-95b-on-an-rtx-4070/"
 authored_by: ai-assisted
 tags:
@@ -51,6 +51,14 @@ sources:
     author: "V3sr and contributors"
     url: "https://github.com/V3sr/chonk.cpp/releases/tag/v2.1.0"
     contribution: "Upstream v2.1.0 base, on-demand mmproj PR #13, and community GPU benchmarks alongside my upstream PRs #14, #15, and #16."
+  - title: "NimbleChonk"
+    author: "hamb1y"
+    url: "https://github.com/hamb1y/nimblechonk"
+    contribution: "Linux C++20/CUDA/io_uring engine forked from Straull/ChonkStream that runs native MXFP4 NemoChonk with a compact RAM arena and built-in MTP."
+  - title: "4,088-pos full-vocab KLD check and PRs #11 to #13"
+    author: "Kartikey Chauhan"
+    url: "https://github.com/hamb1y/nimblechonk/issues/10"
+    contribution: "Full-vocabulary KLD ablation showing MXFP8 GDP cuts mean KLD 37% over default NVFP4 GDP, plus PRs for Pi compaction/tool images (#12), CLI/tool_choice/schema (#11), and GPU-borrowed vision (#13)."
 ---
 
 I wanted to run [Mistral 5 Nano (NemoChonk 95B-A7B Preview)](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) because it's the perfect size for my machine. With 12 GB of VRAM and 64 GB of RAM, I can run it at the precision Mistral released it in, without quantizing it any further.
@@ -112,7 +120,7 @@ But the model also has to read your prompt before it can answer, and there Strat
 
 ### chonk.cpp: much faster at reading
 
-[chonk.cpp](https://github.com/V3sr/chonk.cpp) is V3sr's version of llama.cpp, tuned for this model. It wrote at about the same speed as Strata and read a similar prompt in about 5 seconds. Its answers also stayed closer to plain llama.cpp, so it's now my preferred engine for NemoChonk.
+[chonk.cpp](https://github.com/V3sr/chonk.cpp) is V3sr's version of llama.cpp, tuned for this model. It wrote at about the same speed as Strata and read a similar prompt in about 5 seconds. Its answers also stayed closer to plain llama.cpp, so it became my preferred engine for NemoChonk at first.
 
 The catch is RAM. To go that fast it locks the experts in place so the GPU can fetch them directly. That's called pinning, it takes 44.6 GiB, and at one point I had 1.52 GiB left. With pinning off I had plenty of RAM, but writing dropped to under 30 tok/s.
 
@@ -140,7 +148,7 @@ Those speeds were with a small context. Going up to 128K takes room on the GPU a
 
 I got most of that back by letting the CPU work on some of the experts that aren't on the GPU, instead of copying them all over. Now it's about 49 tok/s.
 
-Images were harder. The part that reads them is 3.14 GiB, and I didn't want it sitting on the GPU all the time. On the CPU, a single 512x512 image took around 50 seconds. chonk.cpp can now load it onto the GPU only while there's an image to look at, and after a one-line fix to get that working in my build, the same image takes about 2 seconds.
+Images were harder. The part that reads them is 3.14 GiB, and I didn't want it sitting on the GPU all the time. On the CPU, a single 512x512 image took around 50 seconds. chonk.cpp can now load it onto the GPU only while there's an image to look at, and after a one-line fix to get that working in my build, the same image takes about 2 seconds. I later moved MegaChonk vision back to host RAM (`--no-mmproj-offload`, about 5 s on CPU idle) after a 3-image 72K prompt ran out of VRAM.
 
 ### The setting that wasn't doing anything
 
@@ -172,23 +180,32 @@ Then it closes the thinking block and writes completely normal English in the ac
 
 ## What's left
 
-I still have to figure out MTP, where a small add-on guesses the next few words and the main model checks them. It should be a free speedup. So far it's slower, about 34 tok/s against 40 without it, because it takes up VRAM the model needs more. I tried DFlash 2, another add-on like it, and got no gain either. If I can get that right, I think there's more to gain here.
+On MegaChonk, I never got MTP to pay off because it ate VRAM the expert cache needed more: about 34 tok/s against 40 without it. DFlash 2 didn't beat it either.
+
+Then [NimbleChonk](https://github.com/hamb1y/nimblechonk) showed up. It's a Linux fork of Straull's ChonkStream rather than llama.cpp, and it shrinks the dense layers and KV cache enough that built-in MTP actually fits on a 12 GB card alongside ~2,000 hot experts instead of MegaChonk's 1,181. It uses its own `.ncxmodel` bundle instead of GGUF, skips Linux page-cache double buffering with `io_uring` `O_DIRECT`, and drops idle CPU use to zero.
+
+The catch was the quality claim. The README reported 100% top-1 agreement and 0.0027 mean KLD over 256 tokens. When I ran my usual 4,088-position full-vocabulary check against plain llama.cpp f16 KV on the same MXFP4 weights, default `gdp_nvfp4` landed at **0.0123 mean KLD** (95.4% top-1, +0.12% PPL). Still way cleaner than a 3-bit quant (IQ3_S is around 0.042), just not as tight as the 256-token sample made it look. Flipping `gdp_nvfp4` off (keeping GDP in MXFP8) cut KLD 37% to **0.0077** (96.5% top-1, -0.21% PPL) while actually improving warm medians on math, code, and text.
+
+I hit two real bugs in v1.2.5: Pi compaction returning HTTP 400 on consecutive assistant messages, and greedy runs drifting after a cache clear. I filed the [KLD ablation](https://github.com/hamb1y/nimblechonk/issues/10) and sent three PRs upstream: [Pi compaction, tool-result images, and thinking budgets](https://github.com/hamb1y/nimblechonk/pull/12), [`tool_choice`, `json_schema`, and CLI flags](https://github.com/hamb1y/nimblechonk/pull/11), and a [GPU-borrowed Pixtral vision encoder](https://github.com/hamb1y/nimblechonk/pull/13) reusing the engine's own slab-loan hook so non-AVX-512 CPUs don't sit on slow CPU vision.
+
+{# DRAFT NOTE: once /blog/local-inference/nemochonk-95b-engine-shootout/ is un-hidden, add a link here to the 5-engine shootout (Basalt-Ada, Strata ncx, NimbleChonk, MegaChonk, llama.cpp). #}
 
 ## How to run it
 
-This is what I get on {% device "yeti" %} every day:
+Here's where both native MXFP4 engines stand on {% device "yeti" %}:
 
-| | |
-| :--- | :--- |
-| Context | 128K |
-| Writing, short prompts | about 49 tok/s |
-| Writing with 122,000 tokens loaded | about 43 tok/s |
-| Reading a 14,000-token prompt | about 12 to 13 seconds |
-| Asking something new after the same long system prompt | starts in about 0.23 seconds |
-| Reading a 512x512 image | about 2 seconds |
-| Starting up | about 30 seconds |
+| | MegaChonk v2.1.0 | NimbleChonk (`--gdp-nvfp4 off`) |
+| :--- | :--- | :--- |
+| Context | 128K | 128K (supports up to 512K) |
+| Writing, short prompts | about 49 tok/s | 104.2 tok/s matched daily-sampled (`91.8` earlier 4-prompt mean) |
+| 122K prefill / decode | 701 / 43.1 tok/s | 2,109 / 87.1 tok/s |
+| 4,088-pos mean KLD (top-1) | 0.0033 (98.1%) | 0.0077 (96.5%) |
+| Vault codes at 122K | 8 of 8 | 8 of 8 |
+| Idle CPU | 0.01 cores | 0.00 cores |
+| Reading a screenshot | about 5 s on CPU (512px) | 5.21 s on GPU for 1288x728 (`0 s` cached, [PR #13](https://github.com/hamb1y/nimblechonk/pull/13)) |
+| Starting up | about 30 seconds | 86 seconds (0 SSD experts in 100% RAM mode; `0.43 s` 16K chat switch via `/dev/shm`) |
 
-Check your RAM before you start it. It wants about 49 GB free, and with less it keeps rereading parts of the model from disk. Rereading one 40,000-token chat took 199 seconds when RAM was short, and 43 when it wasn't.
+Check your RAM before you start MegaChonk. It wants about 49 GB free, and with less it keeps rereading parts of the model from disk. Rereading one 40,000-token chat took 199 seconds when RAM was short, and 43 when it wasn't. (NimbleChonk takes about 40 GB and leaves 15 to 17 GiB free.)
 
 I also checked that the engine wasn't doing any lobotomy of its own. Given the same text, it picks the same next word as plain llama.cpp 98% of the time. It also found all 8 codes I hid in a 122,000-token prompt.
 
@@ -218,7 +235,7 @@ CHONK_DUAL_PIPE_CPU_FRAC=0.5
 -t 10 -tb 16 --reasoning-effort low
 
 # For images, leave out the CPU lines, add --mmproj MMPROJ_FILE.gguf
-# --mmproj-on-demand, and change to -fitt 768 and LLAMA_MOE_PIN_RESERVE_MIB=9444
+# --no-mmproj-offload, and change to LLAMA_MOE_PIN_RESERVE_MIB=9444
 ```
 
 The full benchmarks and everything that didn't work are in the l3ms repo: [the first runs](https://github.com/carteakey/l3ms/tree/main/logs/results/nemochonk-20261218) and [the current build](https://github.com/carteakey/l3ms/tree/main/logs/results/megachonk-v2.1.0-20261223).
@@ -227,6 +244,7 @@ The full benchmarks and everything that didn't work are in the l3ms repo: [the f
 
 | Date | Note |
 | :--- | :--- |
+| 2026-12-30 | Tested NimbleChonk v1.2.5 (`--gdp-nvfp4 off`, 100% RAM mode at 91.8 mean / 87.1 tok/s at 122K), ran a 4,088-pos full-vocab KLD check, and opened upstream Issue #10 and PRs #11 to #13. |
 | 2026-12-23 | Moved to MegaChonk v2.1.0. Updated the speeds and settings, and added how much free RAM it needs. Added a note on NemoChonk's caveman-style internal thinking. |
 | 2026-12-22 | Rewrote the post to be easier to read, starting with why I run this model. Added the faster prompt reading and the latest MTP result. |
 | 2026-12-21 | Moved to MegaChonk v2.0 with 128K context and vision on the GPU. |

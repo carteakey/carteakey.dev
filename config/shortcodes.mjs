@@ -294,4 +294,235 @@ export function registerShortcodes(eleventyConfig, { markdownLibrary }) {
 </section>
 <script defer src="/static/js/benchmark-table.js"></script>`;
   });
+
+  // {% shootoutCard %} — wide printed-paper HTML comparison matrix (engines as
+  // columns, metrics as rows) using the site's real loaded fonts.
+  eleventyConfig.addShortcode("shootoutCard", function (mode = "inline") {
+    const engines = [
+      {
+        name: "Basalt-Ada",
+        sub: "v0.12.0-ada.2 · fp8 hostkv",
+        tag: "Fastest (text)",
+        badge: "fast",
+        decode: "108.8",
+        greedy: "110.7",
+        decode120k: "96.8–107.6 (8/8)",
+        prefill: "2,458 / 2,578",
+        switch16k: "0.23 s (28.5×)",
+        load: "24.3 s",
+        wall1k: "33.5 s",
+        vision: "off (1.04–1.49 s*)",
+        kld: "0.0240",
+        top1: "93.8%",
+        ppl: "+0.32%",
+        weights: "MXFP4 + MXFP8",
+        kv: "128K fp8 (host)",
+        ssd: "0 GiB · 5.8 GiB free",
+      },
+      {
+        name: "NimbleChonk",
+        sub: "v1.2.5 + PRs · 100% RAM",
+        tag: "Best balance",
+        badge: "hi",
+        decode: "104.2",
+        greedy: "101.6",
+        decode120k: "87.1 (8/8)",
+        prefill: "1,735 / 2,109",
+        switch16k: "0.43 s¶ (22×)",
+        load: "86.1 s",
+        wall1k: "95.7 s",
+        vision: "5.21 s (GPU)",
+        kld: "0.0077",
+        top1: "96.5%",
+        ppl: "-0.21%",
+        weights: "MXFP4 (MXFP8 GDP)",
+        kv: "128K fp8 (VRAM)",
+        ssd: "0 GiB · 16.9 GiB free",
+      },
+      {
+        name: "Strata ncx",
+        sub: "v0.2.44 + v0.2.47 ports",
+        tag: "",
+        badge: "",
+        decode: "74.3",
+        greedy: "79.4",
+        decode120k: "70–73 (8/8)‖",
+        prefill: "2,032 / 1,880‖",
+        switch16k: "0.29 s (26.4×)",
+        load: "54.5 s",
+        wall1k: "68.0 s",
+        vision: "2.17 s (GPU)",
+        kld: "0.0421‡",
+        top1: "92.8%‡",
+        ppl: "+2.7%‡",
+        weights: "IQ3_S (3-bit)",
+        kv: "128K q8_0",
+        ssd: "0 GiB · 16.2 GiB free",
+      },
+      {
+        name: "chonk.cpp",
+        sub: "v2.1.0 · MegaChonk",
+        tag: "Cleanest",
+        badge: "clean",
+        decode: "~49.0",
+        greedy: "~49.0",
+        decode120k: "43.1 (8/8)",
+        prefill: "~1,150 / 701",
+        switch16k: "-",
+        load: "~30.0 s",
+        wall1k: "50.4 s",
+        vision: "CPU (~5 s)§",
+        kld: "0.0033",
+        top1: "98.1%",
+        ppl: "-",
+        weights: "MXFP4 (GGUF)",
+        kv: "128K q8_0",
+        ssd: "0 GiB · ~7 GiB free",
+      },
+      {
+        name: "llama.cpp",
+        sub: "e5d71b5 · Dec 18 2K ref",
+        tag: "",
+        badge: "",
+        decode: "19.4†",
+        greedy: "5.9–9.9 (CPU)",
+        decode120k: "-",
+        prefill: "18.7†",
+        switch16k: "-",
+        load: "25.6 s",
+        wall1k: "~77 s",
+        vision: "-",
+        kld: "0.0000",
+        top1: "100.0%",
+        ppl: "4.7030",
+        weights: "MXFP4 (GGUF)",
+        kv: "2K f16 (ref)",
+        ssd: "0 GiB",
+      },
+    ];
+
+    const groups = [
+      {
+        title: "Speed & Latency",
+        rows: [
+          {
+            key: "decode",
+            label: "Matched decode (T=1.0)",
+            unit: "t/s",
+            cls: "sc-hero-val",
+          },
+          { key: "greedy", label: "Matched greedy (T=0)", unit: "t/s" },
+          { key: "decode120k", label: "120K–122K decode", unit: "t/s" },
+          { key: "prefill", label: "18K / 120K prefill", unit: "t/s" },
+          { key: "switch16k", label: "16K chat switchback", unit: "" },
+          { key: "load", label: "Cold load", unit: "" },
+          { key: "wall1k", label: "1K wall time", unit: "" },
+          { key: "vision", label: "Vision (1288×728)", unit: "" },
+        ],
+      },
+      {
+        title: "Quality vs llama.cpp f16 KV",
+        rows: [
+          { key: "kld", label: "Mean KLD", unit: "4,088 pos", cls: "sc-kld" },
+          { key: "top1", label: "Top-1 agreement", unit: "" },
+          { key: "ppl", label: "PPL vs 4.7030", unit: "" },
+        ],
+      },
+      {
+        title: "Setup & Footprint (64 GB RAM)",
+        rows: [
+          { key: "weights", label: "Weights", unit: "" },
+          { key: "kv", label: "Context & KV", unit: "" },
+          { key: "ssd", label: "SSD spill · RAM left", unit: "" },
+        ],
+      },
+    ];
+
+    const headCols = engines
+      .map(
+        (e) =>
+          `<th scope="col" class="${e.badge === "hi" ? "sc-hi" : ""}">` +
+          (e.tag
+            ? `<span class="sc-tag sc-tag-${e.badge}">${escapeHtml(e.tag)}</span>`
+            : `<span class="sc-tag sc-tag-empty">·</span>`) +
+          `<span class="sc-eng-name">${escapeHtml(e.name)}</span>` +
+          `<span class="sc-eng-sub">${escapeHtml(e.sub)}</span>` +
+          `</th>`,
+      )
+      .join("");
+
+    const colSpan = engines.length + 1;
+    const bodyRows = groups
+      .map((g) => {
+        const headerRow = `<tr class="sc-group-row"><th colspan="${colSpan}" scope="colgroup">${escapeHtml(g.title)}</th></tr>`;
+        const dataRows = g.rows
+          .map((m) => {
+            const cells = engines
+              .map((e) => {
+                const raw = e[m.key];
+                const val = escapeHtml(raw);
+                const classes = [
+                  e.badge === "hi" ? "sc-hi" : "",
+                  m.cls || "",
+                  m.key === "kld" && (e.kld === "0.0033" || e.kld === "0.0077")
+                    ? "sc-good"
+                    : "",
+                  raw === "-" ? "sc-muted" : "",
+                  raw === "to run" ? "sc-todo" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+                return `<td class="${classes}">${val}</td>`;
+              })
+              .join("");
+            const unitHtml = m.unit
+              ? ` <span class="sc-unit">${escapeHtml(m.unit)}</span>`
+              : "";
+            return `<tr><th scope="row">${escapeHtml(m.label)}${unitHtml}</th>${cells}</tr>`;
+          })
+          .join("");
+        return headerRow + dataRows;
+      })
+      .join("");
+
+    const wrapClass =
+      mode === "standalone"
+        ? "shootout-card shootout-card-standalone not-prose"
+        : "shootout-card not-prose";
+    return `<section class="${wrapClass}" aria-label="NemoChonk 95B engine shootout comparison matrix">
+  <header class="sc-top">
+    <div class="sc-kicker-row">
+      <span class="sc-brand">L3MS</span>
+      <span class="sc-kicker">ENGINE SHOOTOUT · MISTRAL 5 NANO (95B-A7B)</span>
+      <span class="sc-date">31 DEC 2026</span>
+    </div>
+    <div class="sc-title-row">
+      <h2 class="sc-title">NemoChonk 95B across five engines</h2>
+      <p class="sc-hw">RTX 4070 12 GB (sm_89) · i5-12600K (AVX-VNNI) · 64 GB DDR5-5200</p>
+    </div>
+  </header>
+  <div class="sc-scroll">
+    <table class="sc-table">
+      <thead>
+        <tr>
+          <th scope="col" class="sc-metric-col">Metric</th>
+          ${headCols}
+        </tr>
+      </thead>
+      <tbody>
+        ${bodyRows}
+      </tbody>
+    </table>
+  </div>
+  <footer class="sc-foot">
+    <div class="sc-notes">
+      <span>*Basalt-Ada 108.8 / 110.7 t/s runs are text-only (52+ GiB RAM needed; even 0.9 GiB SSD spill drops decode to 86.0 / 87.7 t/s). Enabling dynamic vision forces 3.1–3.5 GiB onto SSD on 64 GB RAM and drops decode to 75.0–77.5 t/s (1.04–1.49 s ViT encode). 120K decode: 96.8 t/s on fp8 hostkv, 107.6 on int8 hostkv, 104.5 on int8 GPU KV.</span>
+      <span>¶NimbleChonk restores a 16K chat in 0.43 s (47 ms restore, 110 MiB/chat, zero SSD wear) when --disk-cache-dir points to /dev/shm tmpfs and Turn 1 ends cleanly (EOS). With --no-disk-spillover (or truncated turns), switching back re-ingests in 8.51 s.</span>
+      <span>‡Strata IQ3_S KLD (0.0421, +2.7% PPL) was scored on top-64 logprobs over 4,094 positions (quant loss, not engine loss); all MXFP4 rows are full 262,144-vocab KLD over 4,088 positions. ‖Strata long-context row measured at 116K.</span>
+      <span>§MegaChonk moved from ~2.2 s on-demand GPU vision to ~5 s CPU vision (512px) after a 3-image 72K VRAM OOM. †llama.cpp is an older Dec 18 (e5d71b5) 2K baseline (19.4 t/s with GPU expert cache, 5.9–9.9 CPU-only); newer mainline builds were not retested after reclaiming the 50 GiB GGUF shards.</span>
+    </div>
+    <span class="sc-site">carteakey.dev</span>
+  </footer>
+</section>`;
+  });
 }

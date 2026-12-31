@@ -400,6 +400,347 @@
     text-shadow: none !important;
   }
 
+  /* Printed-paper wide engine shootout card (engines as columns, metrics as rows) */
+  .shootout-card {
+    --sc-bg: #f4f3ee;
+    --sc-group-bg: #ebe9e1;
+    --sc-hover-bg: rgb(28 25 23 / 0.03);
+    --sc-ink: #1c1917;
+    --sc-dim: #5e5851;
+    --sc-rule: #d2cdc2;
+    --sc-rule-strong: #1c1917;
+    --sc-accent: var(--accent-color, #2323e6);
+    --sc-accent-solid: var(--accent-solid, #2323e6);
+    --sc-hi-bg: rgb(35 35 230 / 0.06);
+    --sc-hi-border: rgb(35 35 230 / 0.22);
+    width: 100%;
+    max-width: 100%;
+    margin: 1.75rem 0;
+    padding: 1.35rem 1.45rem 1.05rem;
+    background: var(--sc-bg);
+    color: var(--sc-ink);
+    border: 1px solid var(--sc-rule);
+    font-family: var(--font-sans);
+    box-sizing: border-box;
+    position: relative;
+    z-index: 2;
+  }
+
+  .dark .shootout-card {
+    --sc-bg: #1b1a18;
+    --sc-group-bg: #23211e;
+    --sc-hover-bg: rgb(255 255 255 / 0.035);
+    --sc-ink: #eceae4;
+    --sc-dim: #a19c93;
+    --sc-rule: #34312d;
+    --sc-rule-strong: #d6d3cb;
+    --sc-accent: var(--accent-color, #8080ff);
+    --sc-accent-solid: var(--accent-solid, #3333eb);
+    --sc-hi-bg: rgb(128 128 255 / 0.1);
+    --sc-hi-border: rgb(128 128 255 / 0.3);
+  }
+
+  .shootout-card-standalone {
+    width: min(82rem, calc(100vw - 2rem));
+    max-width: none;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 1.5rem 0;
+    padding: 1.5rem 1.75rem 1.2rem;
+  }
+
+  .sc-kicker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1.5px solid var(--sc-rule);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+  }
+
+  .sc-brand {
+    font-family: "Press Start 2P", var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--sc-accent);
+  }
+
+  .sc-kicker {
+    color: var(--sc-ink);
+    font-weight: 600;
+  }
+
+  .sc-date {
+    margin-left: auto;
+    color: var(--sc-dim);
+  }
+
+  .sc-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1.25rem;
+    padding: 0.75rem 0 0.8rem;
+    border-bottom: 1.5px solid var(--sc-rule);
+  }
+
+  .sc-title {
+    margin: 0 !important;
+    font-family: var(--font-fraunces, Georgia, serif) !important;
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem) !important;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: var(--sc-ink) !important;
+  }
+
+  .sc-hw {
+    margin: 0 !important;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--sc-dim) !important;
+  }
+
+  .sc-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  @media (min-width: 1024px) {
+    .shootout-card-standalone .sc-scroll {
+      overflow-x: visible;
+    }
+  }
+
+  .sc-table {
+    width: 100% !important;
+    margin: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    font-size: 0.78rem;
+    table-layout: auto;
+  }
+
+  .site-content .sc-table tbody tr:nth-child(even),
+  .dark .site-content .sc-table tbody tr:nth-child(even) {
+    background: transparent !important;
+  }
+
+  .sc-table tbody tr:not(.sc-group-row):hover th,
+  .sc-table tbody tr:not(.sc-group-row):hover td:not(.sc-hi) {
+    background: var(--sc-hover-bg) !important;
+  }
+
+  .sc-table th,
+  .sc-table td {
+    padding: 0.48rem 0.7rem !important;
+    border: none !important;
+    border-bottom: 1px solid var(--sc-rule) !important;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+    max-width: none !important;
+    background: transparent !important;
+    color: var(--sc-ink) !important;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sc-table thead th {
+    vertical-align: bottom;
+    padding: 0.7rem 0.55rem 0.58rem !important;
+    border-bottom: 2px solid var(--sc-rule-strong) !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    white-space: normal;
+  }
+
+  .sc-table tbody th,
+  .sc-table thead th.sc-metric-col {
+    width: 11rem;
+    min-width: 10.5rem;
+    text-align: left !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.75rem !important;
+    font-family: var(--font-sans) !important;
+    font-weight: 600;
+    color: var(--sc-dim) !important;
+    position: sticky;
+    left: 0;
+    background: var(--sc-bg) !important;
+    z-index: 2;
+  }
+
+  .sc-table thead th.sc-metric-col {
+    font-family: var(--font-mono) !important;
+    font-size: 0.64rem;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .sc-table tr.sc-group-row th {
+    padding: 0.38rem 0.35rem 0.32rem !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.61rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    color: var(--sc-dim) !important;
+    background: var(--sc-group-bg) !important;
+    border-top: 1px solid var(--sc-rule) !important;
+    border-bottom: 1px solid var(--sc-rule) !important;
+    text-align: left !important;
+    position: static;
+  }
+
+  .sc-eng-name {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--sc-ink);
+    line-height: 1.18;
+  }
+
+  .sc-eng-sub {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    font-weight: 400;
+    color: var(--sc-dim);
+    margin-top: 0.16rem;
+    line-height: 1.25;
+  }
+
+  .sc-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.12rem 0.34rem;
+    margin-bottom: 0.28rem;
+    line-height: 1.2;
+  }
+
+  .sc-tag-empty {
+    visibility: hidden;
+  }
+
+  .sc-tag-hi {
+    background: var(--sc-accent-solid);
+    color: #fff;
+  }
+
+  .sc-tag-fast,
+  .sc-tag-clean {
+    border: 1px solid var(--sc-rule-strong);
+    color: var(--sc-ink);
+  }
+
+  .sc-table .sc-hi {
+    background: var(--sc-hi-bg) !important;
+    border-left: 1px solid var(--sc-hi-border) !important;
+    border-right: 1px solid var(--sc-hi-border) !important;
+  }
+
+  .sc-table thead th.sc-hi {
+    border-top: 3px solid var(--sc-accent) !important;
+    border-bottom: 2px solid var(--sc-accent) !important;
+  }
+
+  .sc-table .sc-hero-val {
+    font-family: var(--font-fraunces, Georgia, serif) !important;
+    font-size: 1.18rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .sc-table .sc-hi.sc-hero-val,
+  .sc-table .sc-good {
+    color: var(--sc-accent) !important;
+    font-weight: 700;
+  }
+
+  .sc-table .sc-muted {
+    color: var(--sc-dim) !important;
+  }
+
+  .sc-table .sc-todo {
+    color: var(--sc-dim) !important;
+    font-style: italic;
+  }
+
+  .sc-unit {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 400;
+    color: var(--sc-dim);
+  }
+
+  .sc-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    padding-top: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    color: var(--sc-dim);
+    line-height: 1.45;
+  }
+
+  .sc-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 64rem;
+  }
+
+  .sc-site {
+    color: var(--sc-accent);
+    font-weight: 700;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 767px) {
+    .shootout-card,
+    .shootout-card-standalone {
+      padding: 0.95rem 0.85rem 0.85rem;
+      margin: 1.25rem 0;
+    }
+
+    .sc-table {
+      font-size: 0.72rem;
+    }
+
+    .sc-table th,
+    .sc-table td {
+      padding: 0.4rem 0.5rem !important;
+    }
+
+    .sc-table tbody th,
+    .sc-table thead th.sc-metric-col {
+      width: 8.25rem;
+      min-width: 8.25rem;
+      white-space: normal;
+      border-right: 1px solid var(--sc-rule) !important;
+    }
+
+    .sc-table .sc-hero-val {
+      font-size: 1rem;
+    }
+  }
+
   /* Unbox first-column code elements so row headers render cleanly as bold monospace labels */
   .site-content tbody td:first-child code,
   .wide-wrap table tbody td:first-child code {
