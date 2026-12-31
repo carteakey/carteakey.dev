@@ -9,7 +9,14 @@ import { escapeHtml } from "./text.mjs";
 const HTML_CODE_RE =
   /(<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>)/gi;
 const TODO_COMMENT_RE = /<!--\s*TODO\s*:\s*([\s\S]*?)\s*-->/gi;
-const FENCED_CODE_RE = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g;
+// Consume whichever opens first. Splitting on code first breaks a TODO
+// containing backticks into two fragments, so neither matches the comment.
+const MARKDOWN_CODE_RE = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g;
+
+const CODE_OR_TODO_RE = new RegExp(
+  `${MARKDOWN_CODE_RE.source}|${TODO_COMMENT_RE.source}`,
+  "gi",
+);
 
 function transformOutside(text, skipRe, fn) {
   const parts = String(text || "").split(skipRe);
@@ -47,7 +54,8 @@ export function renderDraftTodos(html = "", { isDev = false } = {}) {
 }
 
 export function stripDraftTodos(markdown = "") {
-  return transformOutside(markdown, FENCED_CODE_RE, (chunk) =>
-    chunk.replace(TODO_COMMENT_RE, ""),
+  return String(markdown || "").replace(
+    CODE_OR_TODO_RE,
+    (_match, code) => code ?? "",
   );
 }
