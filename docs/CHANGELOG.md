@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.36.1] - 2026-12-31
 ### Changed
-- *Dune: Part Three* review (`/reviews/dune-part-three/`): a second weak point on how young Paul and Chani still look, a paragraph on Timothée Chalamet's Paul, and an open question about the voice he hears.
+- *Dune: Part Three* review (`/reviews/dune-part-three/`): a second weak point on how young Paul and Chani still look, a paragraph on Timothée Chalamet's Paul, a section on the sound and the score, and an open question about the voice he hears. The wait to see Paul now says it's the older Paul.
 
 ## [2.36.0] - 2026-12-31
 ### Changed

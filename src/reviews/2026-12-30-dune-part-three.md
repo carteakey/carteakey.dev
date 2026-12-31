@@ -2,7 +2,7 @@
 title: "Dune: Part Three Is Supposed to Make You Turn on Paul"
 description: "After two IMAX watches, I'm still in awe of how it looks. Visually, probably the best movie I've ever seen."
 date: 2026-12-30T16:20:00-05:00
-updated: 2026-12-31T15:05:00-05:00
+updated: 2026-12-31T15:10:00-05:00
 authored_by: ai-assisted
 kind: Review
 category: Film
@@ -24,6 +24,12 @@ The way they showed space travel through the Spacing Guild was just a slideshow 
 
 {% remote_image_cc "https://img.carteakey.dev/carteakey/posts/dune-part-three/fremen-sea-imax.webp", "Stilgar in profile watching Fremen soldiers wade into dark ocean waves in a grainy full-frame IMAX still from Dune: Part Three.", "", "Stilgar and the Fremen reaching the sea, shot in full-frame IMAX. Photo: Courtesy of Warner Bros. Pictures.", 1600, 1154 %}
 
+## The sound
+
+People are somehow criticizing the music this time, and again, I don't get it. Yes, it's a lot of rehashing of the old themes, which I don't mind actually, and I think it's beautiful. And then there's that chant, which is incredible - it makes you feel stuff that you don't know about. It's Hans Zimmer, like, what can you say about that?
+
+But I'd praise the sound design even more than the score, because it's absolutely off the charts. The laser scene, the opening fight, the worm riding - all incredibly well sound designed. I feel like the sound is more of a reason to go to IMAX than the picture itself. If I had like a 30-inch monitor with the sound of an IMAX hall, it would still be more immersive than a normal hall somehow. I don't know if that makes sense.
+
 ## Easier on the second watch
 
 The second time was an equally, maybe even more enjoyable watch, because I already knew what was going on and it was easier to track. They did have a lot of exposition up front trying to set the stage for someone who might not remember or might not have watched the first two, and I felt that was needed and pretty well done. So I'm a bit surprised people found it less accessible.
@@ -38,7 +44,9 @@ Everything below gets into major plot points for *Dune: Part Three* and a couple
 
 ## The scale of not showing him
 
-When people say the movie feels smaller, I keep thinking back to how it sets up how big Muad'Dib is right at the start. We don't even see Paul until I think 30 minutes have passed - it's just legends of him until then. And it's an extraordinary display of the emperor's power, conveyed without even showing him, just his capacity to know. Everyone plotting around him is scared that even murmuring a plan out loud will result in their death. And as soon as Irulan lands, they're terrified because he might already know - and he did know.
+When people say the movie feels smaller, I keep thinking back to how it sets up how big Muad'Dib is right at the start. After the time jump, we don't even see the older Paul until I think 30 minutes have passed - it's just legends of him until then. And it's an extraordinary display of the emperor's power, conveyed without even showing him, just his capacity to know. Everyone plotting around him is scared that even murmuring a plan out loud will result in their death. And as soon as Irulan lands, they're terrified because he might already know - and he did know.
+
+The Voice, the Bene Gesserit one, has become much stronger too. Alia can kill someone with just a voice, and it's just incredible to see that, so beautifully done technically.
 
 {% remote_image_cc "https://img.carteakey.dev/carteakey/posts/dune-part-three/imperial-palace.webp", "Wide shot of the monumental inverted-pyramid Imperial Palace surrounded by a square moat of water above Arrakeen, with a split central fissure and recessed eye motif.", "", "The inverted-pyramid Imperial Palace hovering over Arrakeen. Photo: Courtesy of Warner Bros. Pictures.", 1174, 532 %}
 
