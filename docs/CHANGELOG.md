@@ -5,9 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.35.1] - 2026-12-30
+## [2.35.1] - 2026-12-31
+### Added
+- Post: *2026 in review, and some favorites* (`/blog/2026-in-review/`).
+
 ### Changed
 - Refreshed the 2026 wrap card data: commits and posts to December 30, favorites settled, a new card for games, music from the full year, and a dot map of places (the new `map` card type).
+### Fixed
+- Inline draft TODOs no longer reach the feed or year-in-review posts in production, and they show in local previews of those posts.
 
 ## [2.35.0] - 2026-12-30
 ### Added

@@ -227,7 +227,7 @@ hasEthicalAds: false
       {% include "components/post-diff-workbench.njk" %}
     {% else %}
     <div class="post-body">
-      {{ (content if isWrap else opening[0]) | safe }}
+      {{ ((content | renderDraftTodos) if isWrap else opening[0]) | safe }}
     </div>
     {% endif %}
     </div>

@@ -42,6 +42,7 @@ describe("draft-todos", () => {
   it("strips TODO comments from raw markdown outside fenced code blocks", () => {
     const md = [
       "Paragraph.<!-- TODO: finish this -->",
+      "Write `<!-- TODO: like this -->` inline.",
       "```html",
       "<!-- TODO: example comment -->",
       "```",
@@ -49,9 +50,13 @@ describe("draft-todos", () => {
     const out = stripDraftTodos(md);
     assert.equal(
       out,
-      ["Paragraph.", "```html", "<!-- TODO: example comment -->", "```"].join(
-        "\n",
-      ),
+      [
+        "Paragraph.",
+        "Write `<!-- TODO: like this -->` inline.",
+        "```html",
+        "<!-- TODO: example comment -->",
+        "```",
+      ].join("\n"),
     );
   });
 });

@@ -2,14 +2,14 @@
 //   <!-- TODO: add second weak point -->
 //
 // In local/dev builds they render inline as visible workbench markers (and can
-// be listed in the post header). In production builds they are stripped cleanly
-// from HTML and raw.txt so unfinished notes never leak to readers.
+// be listed in the post header). Production builds strip them from the Markdown
+// before it renders, so unfinished notes never reach a page, feed or search index.
 import { escapeHtml } from "./text.mjs";
 
 const HTML_CODE_RE =
   /(<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>)/gi;
 const TODO_COMMENT_RE = /<!--\s*TODO\s*:\s*([\s\S]*?)\s*-->/gi;
-const FENCED_CODE_RE = /(```[\s\S]*?```|~~~[\s\S]*?~~~)/g;
+const FENCED_CODE_RE = /(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g;
 
 function transformOutside(text, skipRe, fn) {
   const parts = String(text || "").split(skipRe);

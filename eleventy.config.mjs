@@ -77,6 +77,11 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("twoColumn", twoColumn);
   eleventyConfig.addFilter("splitOpening", splitOpening);
   eleventyConfig.addFilter("foldOpeningUpdate", foldOpeningUpdate);
+  // Feeds and layouts read rendered content directly, so drop TODOs at the source.
+  if (IS_PRODUCTION_BUILD)
+    eleventyConfig.addPreprocessor("draft-todos", "md", (_data, content) =>
+      stripDraftTodos(content),
+    );
   eleventyConfig.addFilter("draftTodos", extractDraftTodos);
   eleventyConfig.addFilter("renderDraftTodos", (html) =>
     renderDraftTodos(html, { isDev: !IS_PRODUCTION_BUILD }),
