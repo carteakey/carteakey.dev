@@ -2,7 +2,7 @@
 title: "Dune: Part Three Is Supposed to Make You Turn on Paul"
 description: "After two IMAX watches, I'm still in awe of how it looks. Visually, probably the best movie I've ever seen."
 date: 2026-12-30T16:20:00-05:00
-updated: 2026-12-30T16:20:00-05:00
+updated: 2026-12-31T15:05:00-05:00
 authored_by: ai-assisted
 kind: Review
 category: Film
@@ -64,9 +64,15 @@ Meanwhile, the Fremen veterans who fought his war come home to rows of mass-prod
 
 The second one actually answered a question that was bugging me after watching: why did Paul walk openly into a trap knowing it was a trap, and how could he still "see" after the stone burner? In the book, he lives inside his prescient vision until Chani dies, there are two babies instead of one, and his visions stop. In the movie, when Paul is explaining things to Hayt, he clearly says he knew about both kids and kept them secret. Learning afterwards that he didn't know in the book changed how I read that scene: movie-Paul walked into the trap anyway, knowing what it would cost him and Chani - my guess is he saw no better path out, and just wanted to see Chani one last time.
 
+What I still don't know is who that voice is - the very screechy, womanly one that talks to Paul, or even Alia. It was there in the first two movies as well.
+
 ## Walking into the desert
 
-Chani dies in the book too, in childbirth, and losing her here strips away whatever is left of the emperor. Even after everything Paul has done, the film still sends him off to a good sort of ending - there's a lot of pain in it, and a beautiful way of showing that pain, just freeing the Fremen, losing everything, and walking into the desert blind, just being Fremen. If I do have a gripe with it, the ending feels abrupt - once things unravel, the story cuts off pretty fast.<!-- TODO: add second weak point -->
+Chani dies in the book too, in childbirth, and losing her here strips away whatever is left of the emperor. Even after everything Paul has done, the film still sends him off to a good sort of ending - there's a lot of pain in it, and a beautiful way of showing that pain, just freeing the Fremen, losing everything, and walking into the desert blind, just being Fremen. If I do have a gripe with it, the ending feels abrupt - once things unravel, the story cuts off pretty fast.
+
+My other gripe, and one of the bigger ones for me, is the aging. The movie jumps almost 20 years, so you're supposed to see older, more worn-down versions of Paul and Chani, and you do for the most part. They added tattoos to Paul's face, gave him a few wrinkles, made him look tired. But physically he's still the same very thin kid, which they try to hide with looser clothing - funny, but also smart - and by the end he looked like a kid with wrinkles. The allure and grandeur the movie sets him up with die down just a little when he actually starts talking, because he still has that young voice. He does look intimidating, just not intimidating enough. I think they did a better job with Chani - Zendaya definitely looked older, but again, not old enough.
+
+It's somehow thematically consistent though, because when you eat spice you age slowly, and Paul is supposed to be boyish. And Timothée is still the perfect casting. Before the jump, right after the short excerpt from the end of *Part Two*, there's a scene where Paul is just talking to his mother about not being able to find any other way, and all I could think was that this guy is literally the perfect Paul. You can sense how good of an actor he is from how he wears that worn-down face. What he did with the role is nothing short of incredible.
 
 {% remote_image_cc "https://img.carteakey.dev/carteakey/posts/dune-part-three/paul-and-chani.webp", "Timothée Chalamet as Paul holding Zendaya as Chani in a warm, grainy full-frame IMAX still from Dune: Part Three.", "", "Paul and Chani. Photo: Courtesy of Warner Bros. Pictures.", 1600, 1118 %}
 
