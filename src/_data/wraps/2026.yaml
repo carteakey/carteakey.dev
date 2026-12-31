@@ -162,19 +162,19 @@ cards:
     type: list
     tone: cobalt
     scene: bonfire
-    kicker: "Steam"
-    title: ["39 games"]
+    kicker: "Playtime"
+    title: ["Games"]
     data:
-      - ["Cyberpunk 2077", "24% of the time, 8 sessions", 1]
-      - ["No Man's Sky", "23%, over 35 sessions", 1]
-      - ["Overcooked! 2", "16%, in one session", 1]
-      - ["Windrose", "5%, first played this year", 1]
-      - ["Disco Elysium", "4%", 1]
-    source: "Steam Replay, to December 14"
+      - ["Grand Theft Auto VI", "95 hours on PS5", 1]
+      - ["Cyberpunk 2077", "24% of Steam time, 8 sessions", 1]
+      - ["No Man's Sky", "23% of Steam time, 35 sessions", 1]
+      - ["Overcooked! 2", "16% of Steam time, 1 session", 1]
+      - ["Windrose", "5% of Steam time, new this year", 1]
+    source: "PlayStation Wrap-Up, Steam Replay"
     alt: >-
-      Five of the 39 games I played on Steam in 2026, by share of playtime. Cyberpunk 2077
-      24% in 8 sessions, No Man's Sky 23% in 35 sessions, Overcooked! 2 16% in one session,
-      Windrose 5%, Disco Elysium 4%.
+      My most played games of 2026. Grand Theft Auto VI, 95 hours on PS5. Then on Steam, by
+      share of playtime there, Cyberpunk 2077 24% in 8 sessions, No Man's Sky 23% in 35
+      sessions, Overcooked! 2 16% in one session, and Windrose 5%.
   - id: fav-films
     type: list
     tone: night
