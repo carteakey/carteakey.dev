@@ -81,6 +81,7 @@ anchor text
 ```
 
 Sidenotes are distinct from annotations:
+
 - Sidenotes are factual, editorial, and calm.
 - Annotations are handwritten, opinionated, or playful.
 
@@ -102,8 +103,8 @@ Use for wide tables or content that should break out of the article measure.
 
 ```md
 {% wide %}
-| Tool | Notes |
-| --- | --- |
+| Tool    | Notes      |
+| ------- | ---------- |
 | Example | Wide table |
 {% endwide %}
 ```
@@ -178,17 +179,17 @@ Grammar ("ink and dots"): grey ink for context and the accent for the one thing 
 } %}
 ```
 
-| Type | For | Key options |
-|---|---|---|
-| `line` | change over time | `area`, `yMin`/`yMax`, `highlight`, `mark`, `ref`, `notes`, `count` (adds n to tooltips) |
-| `scatter` | two measured numbers, or an uneven x axis | `data` + `x` + `y` + `label`, or `series: [{ label, points: [[x, y, label]], line, highlight }]`; `log`, `xLabel`, `xUnit`, `xMin`/`xMax`, `xTicks` (values), `notes` with `at: [x, y]` |
-| `bars` | magnitude across categories or bins | `labelAll`, `total` (adds a share), `highlight`, `xTicks`, `ref`, `notes` |
-| `rank` | top-N lists | `total` (adds a share), `sub` (secondary key), `high` (key for the top of a range), `limit`, `unit` |
-| `heatmap` | two-way rhythm (weekday × hour) | `matrix`, `rows`, `cols`, `unit` |
-| `waffle` | one share out of 100 | `value` (percent), `label` |
-| `multiples` | several series, one accent | `labels`, `series`, `start`, `unit` |
-| `spark` | trend inside a stat tile (`chartSvg()`, no frame) | `yMin` |
-| `steps` | a few measured values in sequence | `points: [{ val, lbl, sub, highlight }]`, `unit` |
+| Type        | For                                               | Key options                                                                                                                                                                             |
+| ----------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `line`      | change over time                                  | `area`, `yMin`/`yMax`, `highlight`, `mark`, `ref`, `notes`, `count` (adds n to tooltips)                                                                                                |
+| `scatter`   | two measured numbers, or an uneven x axis         | `data` + `x` + `y` + `label`, or `series: [{ label, points: [[x, y, label]], line, highlight }]`; `log`, `xLabel`, `xUnit`, `xMin`/`xMax`, `xTicks` (values), `notes` with `at: [x, y]` |
+| `bars`      | magnitude across categories or bins               | `labelAll`, `total` (adds a share), `highlight`, `xTicks`, `ref`, `notes`                                                                                                               |
+| `rank`      | top-N lists                                       | `total` (adds a share), `sub` (secondary key), `high` (key for the top of a range), `limit`, `unit`                                                                                     |
+| `heatmap`   | two-way rhythm (weekday × hour)                   | `matrix`, `rows`, `cols`, `unit`                                                                                                                                                        |
+| `waffle`    | one share out of 100                              | `value` (percent), `label`                                                                                                                                                              |
+| `multiples` | several series, one accent                        | `labels`, `series`, `start`, `unit`                                                                                                                                                     |
+| `spark`     | trend inside a stat tile (`chartSvg()`, no frame) | `yMin`                                                                                                                                                                                  |
+| `steps`     | a few measured values in sequence                 | `points: [{ val, lbl, sub, highlight }]`, `unit`                                                                                                                                        |
 
 Data comes from `data` + `x` + `y` (rows and key names; global data such as `cartebase.*` works) or from `labels` + `values`. Keep it to one or two notes per chart. Never put more than one series in an accent hue: use `multiples` instead. Pass `table: false` only when the figure already prints every value.
 
@@ -210,21 +211,23 @@ The text sits beside the card on wide screens. A heading that opens the block go
 
 `{% wrap_card %}` places a card on its own. An unknown year, card, type, tone or scene fails the build, and so does a card without `alt`.
 
-| Type | Shows | Row in `data` | Also takes |
-| --- | --- | --- | --- |
-| `cover` | the year in dots over the footer coast | none | `season` |
-| `columns` | one value a month | `[label, value]` | `per` (units to a dot), `unit`, `highlight` (labels, or indexes from 0) |
-| `tokens` | one dot per token, a block per row | `[month, label, count]` | |
-| `stack` | two kinds stacked by month | `[label, filled, open]` | `legend` (two names) |
-| `screen` | a television made of `count` dots | none | `count`, `unit` |
-| `field` | one field in up to three groups, the last being the rest | `[label, count]` | `unit`, `suffix` |
-| `lead` | days between booking and going | `[label, days]` | `note` (handwritten) |
-| `list` | a favorites list with a scene | `[name, note, 1 or 0]`: 1 is in, 0 is an open dot (undecided) | `scene` |
+| Type      | Shows                                                    | Row in `data`                                                                | Also takes                                                                    |
+| --------- | -------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `cover`   | the year in dots over the footer coast                   | none                                                                         | `season`                                                                      |
+| `columns` | one value a month                                        | `[label, value]`                                                             | `per` (units to a dot), `unit`, `highlight` (labels, or indexes from 0)       |
+| `tokens`  | one dot per token, a block per row                       | `[month, label, count]`                                                      |                                                                               |
+| `stack`   | two kinds stacked by month                               | `[label, filled, open]`                                                      | `legend` (two names)                                                          |
+| `screen`  | a television made of `count` dots                        | none                                                                         | `count`, `unit`                                                               |
+| `field`   | one field in up to three groups, the last being the rest | `[label, count]`                                                             | `unit`, `suffix`                                                              |
+| `lead`    | days between booking and going                           | `[label, days]`                                                              | `note` (handwritten)                                                          |
+| `map`     | places on a dot map                                      | `[name, lat, lon, 1 or 0]`: 1 is a trip (big and labelled), 0 is a small dot | `map` (a name in `utils/wrap-maps.json`), `city` (`[name, lat, lon]`), `unit` |
+| `list`    | a favorites list with a scene                            | `[name, note, 1 or 0]`: 1 is in, 0 is an open dot (undecided)                | `scene`                                                                       |
 
 Every card also takes `id`, `kicker`, `title` (a list of lines), `source`, `alt` and `tone`.
 
 - **Tones:** `paper`, `cobalt` and `night`. They are fixed and don't follow the theme, like the halftone avatar. Vary them from card to card.
 - **Scenes:** `bonfire`, `coffee`, `moon`, `projector` and `vinyl` are the site's own halftone scenes; `graphics-card` is drawn for these cards.
+- **Maps:** small dots that would overlap are pushed apart, and a place past the edge gets an arrow that points to it. The data file is public, so list only public places, never a home or a stay.
 - **Titles state the finding.** Lines don't wrap by themselves: about 24 characters a line, and look at the card after changing one.
 
 ### Remote Post Images
@@ -271,12 +274,12 @@ dataset-id:
     - model: "Model name"
       engine: "Engine + version"
       quant: "Quantization"
-      vram_gb: 11.4        # optional number (null or omit if not measured)
-      pp_tps: 2431         # prefill tok/s (number or null)
-      tg_tps: 109.6        # decode tok/s (number or null)
+      vram_gb: 11.4 # optional number (null or omit if not measured)
+      pp_tps: 2431 # prefill tok/s (number or null)
+      tg_tps: 109.6 # decode tok/s (number or null)
       context: "256k"
-      command: "exact launch command"   # optional; renders Copy cmd button
-      notes: "Short measured aside"     # optional
+      command: "exact launch command" # optional; renders Copy cmd button
+      notes: "Short measured aside" # optional
 ```
 
 Only record measured numbers and exact commands; never invent tier branding or synthetic figures.
