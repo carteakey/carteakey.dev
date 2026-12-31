@@ -31,7 +31,8 @@
       {"label": "Plays", "value": topArtist.plays | localeNumber},
       {"label": "Minutes", "value": topArtist.minutes | round(0) | localeNumber},
       {"label": "Share of all plays", "value": (topArtist.share_pct | string) + "%"}
-    ]
+    ],
+    source="Spotify, all time"
   ) }}
 </div>
 

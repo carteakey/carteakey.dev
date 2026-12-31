@@ -57,7 +57,8 @@ collectionArchetype: ledger
       {"label": "Share of all plays", "value": (topArtist.share_pct | string) + "%"}
     ],
     image="/img/radiohead-hero.jpg",
-    image_alt="Spotify Wrapped 2025: My Top Artist - Radiohead"
+    image_alt="Spotify Wrapped 2025: My Top Artist - Radiohead",
+    source="Spotify, " + startYear + " to " + endYear
   ) }}
 </div>
 
@@ -115,7 +116,8 @@ collectionArchetype: ledger
       {"label": "Visits", "value": topDomain.visits | localeNumber},
       {"label": "Share of traffic", "value": (topDomain.share_pct | string) + "%"},
       {"label": "Distinct domains tracked", "value": (cartebase.browsing.top_domains_all_time | length) | string + "+"}
-    ]
+    ],
+    source="Browser history"
   ) }}
 </div>
 

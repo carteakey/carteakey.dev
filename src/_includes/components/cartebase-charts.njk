@@ -20,31 +20,27 @@
 </div>
 {% endmacro %}
 
-{% macro wrapped_card(label, title, subtitle="", stats=[], size="large", image="", image_alt="") %}
-<div class="relative overflow-hidden surface {% if size == 'large' %}p-6 md:p-10{% else %}p-5 md:p-6{% endif %}">
-  <div class="relative {% if image %}grid md:grid-cols-[1fr_auto] gap-6 items-center{% endif %}">
-    <div>
-      <div class="text-[0.78rem] uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 mb-3">{{ label }}</div>
-      <div class="{% if size == 'large' %}text-4xl md:text-6xl{% else %}text-2xl md:text-4xl{% endif %} font-bold tracking-tight leading-[0.95] mb-3 break-words accent-text">{{ title }}</div>
-      {% if subtitle %}<div class="editorial-support-compact mb-4">{{ subtitle }}</div>{% endif %}
+{% macro wrapped_card(label, title, subtitle="", stats=[], size="large", image="", image_alt="", source="") %}
+{# `large` is the one solid blue panel in its section. `small` stays on paper. #}
+<div class="surface figure-panel{% if size == 'large' %} figure-panel-solid{% endif %}">
+  <p class="figure-panel-rule">{{ label }}</p>
+  <div class="figure-panel-body{% if image %} figure-panel-body-image{% endif %}">
+    <div class="min-w-0">
+      <p class="figure-panel-title">{{ title }}</p>
+      {% if subtitle %}<p class="figure-panel-support">{{ subtitle }}</p>{% endif %}
       {% if stats | length > 0 %}
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-gray-200 dark:border-zinc-800">
+      <dl class="figure-panel-stats">
         {% for s in stats %}
-        <div>
-          <div class="text-[0.78rem] uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-0.5">{{ s.label }}</div>
-          <div class="text-base md:text-lg editorial-title">{{ s.value }}</div>
-          {% if s.sub %}<div class="text-[0.78rem] text-gray-400 dark:text-gray-500 mt-0.5">{{ s.sub }}</div>{% endif %}
-        </div>
+        <div><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>
         {% endfor %}
-      </div>
+      </dl>
       {% endif %}
     </div>
     {% if image %}
-    <div class="flex-shrink-0 mx-auto md:mx-0">
-      <img src="{{ image }}" alt="{{ image_alt or title }}" width="224" height="224" class="w-40 md:w-56 h-40 md:h-56 rounded-sm shadow-sm object-cover object-bottom" loading="lazy" />
-    </div>
+    <img src="{{ image }}" alt="{{ image_alt or title }}" width="224" height="224" class="w-40 md:w-56 h-40 md:h-56 object-cover object-bottom" loading="lazy" />
     {% endif %}
   </div>
+  {% if source %}<p class="figure-panel-rule figure-panel-foot">{{ source }}</p>{% endif %}
 </div>
 {% endmacro %}
 

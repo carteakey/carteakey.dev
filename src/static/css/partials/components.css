@@ -163,6 +163,118 @@
     }
   }
 
+  /* One big number or name with its figures (/data/). The solid version is
+     white on blue in both themes, like the year-in-review cards. */
+  .figure-panel {
+    padding: 1rem 1.1rem;
+    color: rgb(17 24 39);
+    --panel-dim: rgb(82 82 91);
+    --panel-rule: rgb(210 205 195 / 0.9);
+  }
+
+  .dark .figure-panel {
+    color: rgb(250 250 250);
+    --panel-dim: rgb(180 180 189);
+    --panel-rule: rgb(63 63 70);
+  }
+
+  .figure-panel.figure-panel-solid {
+    border-color: var(--accent-solid);
+    background: var(--accent-solid);
+    color: white;
+    --panel-dim: color-mix(in srgb, white 84%, var(--accent-solid));
+    --panel-rule: color-mix(in srgb, white 34%, var(--accent-solid));
+  }
+
+  @media (min-width: 640px) {
+    .figure-panel {
+      padding: 1.3rem 1.5rem;
+    }
+  }
+
+  .figure-panel p {
+    margin: 0;
+  }
+
+  .figure-panel .figure-panel-rule {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--panel-rule);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .figure-panel .figure-panel-foot {
+    padding: 0.5rem 0 0;
+    border-top: 1px solid var(--panel-rule);
+    border-bottom: 0;
+    color: var(--panel-dim);
+  }
+
+  .figure-panel-body {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    padding-block: 0.9rem;
+  }
+
+  @media (min-width: 768px) {
+    .figure-panel-body-image {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .figure-panel-title,
+  .figure-panel-stats dd {
+    font-family: var(--font-monument);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .figure-panel-title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .figure-panel-solid .figure-panel-title {
+    font-size: clamp(2.6rem, 9vw, 4.4rem);
+    line-height: 1;
+  }
+
+  .figure-panel .figure-panel-support {
+    max-width: 44rem;
+    padding-top: 0.55rem;
+    font-size: 0.96rem;
+    line-height: 1.45;
+    color: var(--panel-dim);
+  }
+
+  .figure-panel-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 1.25rem;
+    margin: 1.2rem 0 0;
+  }
+
+  @media (min-width: 640px) {
+    .figure-panel-solid .figure-panel-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .figure-panel-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--panel-dim);
+  }
+
+  .figure-panel-stats dd {
+    margin: 0.1rem 0 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
   .surface-compact {
     padding: 0.62rem 0.72rem;
   }

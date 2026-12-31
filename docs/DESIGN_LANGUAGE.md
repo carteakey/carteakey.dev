@@ -567,6 +567,9 @@ as standing layout craft across every page:
   they compare": `.link-hand`, plus `.link-hand-out` when it leaves the site. The
   arrow is drawn in CSS, so leave `→` and `↗` out of the label (`pageActions`
   labels are stripped for you). Links in sentences, lists and tables stay plain.
+- **One solid blue panel per section, on `/data/` only.** `wrapped_card` draws the
+  headline figure white on `--accent-solid` (`.figure-panel-solid`); its smaller
+  siblings stay on paper. Don't use it for calls to action.
 - **The accent is for links and the point of a chart.** Project status is a
   neutral badge, project authorship is plain text (`.authorship-note`), and tags
   are plain mono text.
