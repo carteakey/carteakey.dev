@@ -165,16 +165,18 @@ cards:
     kicker: "Playtime"
     title: ["Games"]
     data:
-      - ["Grand Theft Auto VI", "95 hours on PS5", 1]
+      - ["Grand Theft Auto VI", "126 hours on two accounts", 1]
+      - ["Resident Evil 4", "28 hours, finished", 1]
       - ["Cyberpunk 2077", "24% of Steam time, 8 sessions", 1]
       - ["No Man's Sky", "23% of Steam time, 35 sessions", 1]
       - ["Overcooked! 2", "16% of Steam time, 1 session", 1]
-      - ["Windrose", "5% of Steam time, new this year", 1]
-    source: "PlayStation Wrap-Up, Steam Replay"
+      - ["Easy Delivery Co.", "Special mention", 1]
+    source: "PlayStation, Steam and my own count"
     alt: >-
-      My most played games of 2026. Grand Theft Auto VI, 95 hours on PS5. Then on Steam, by
-      share of playtime there, Cyberpunk 2077 24% in 8 sessions, No Man's Sky 23% in 35
-      sessions, Overcooked! 2 16% in one session, and Windrose 5%.
+      My games of 2026. Grand Theft Auto VI, 126 hours on two accounts. Resident Evil 4, 28
+      hours and finished. Then by share of my Steam time, Cyberpunk 2077 24% in 8 sessions,
+      No Man's Sky 23% in 35 sessions and Overcooked! 2 16% in one session. Easy Delivery Co.
+      gets a special mention.
   - id: fav-films
     type: list
     tone: night
