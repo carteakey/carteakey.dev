@@ -168,6 +168,48 @@
           "tbt": 76
         }
       }
+    },
+    {
+      "date": "2027-01-01",
+      "source": "Lighthouse CI, monthly workflow",
+      "pages": {
+        "/": {
+          "performance": 70,
+          "accessibility": 96,
+          "bestPractices": 82,
+          "seo": 92,
+          "lcp": 5605,
+          "cls": 0.002,
+          "tbt": 120
+        },
+        "/blog/": {
+          "performance": 72,
+          "accessibility": 96,
+          "bestPractices": 82,
+          "seo": 92,
+          "lcp": 4910,
+          "cls": 0.001,
+          "tbt": 157
+        },
+        "/now/": {
+          "performance": 70,
+          "accessibility": 87,
+          "bestPractices": 82,
+          "seo": 92,
+          "lcp": 5335,
+          "cls": 0,
+          "tbt": 118
+        },
+        "/blog/local-inference/optimizing-gpt-oss-120b-local-inference/": {
+          "performance": 68,
+          "accessibility": 95,
+          "bestPractices": 79,
+          "seo": 92,
+          "lcp": 6637,
+          "cls": 0,
+          "tbt": 166
+        }
+      }
     }
   ]
 }
