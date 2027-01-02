@@ -2,7 +2,7 @@
 title: "Dune: Part Three Is Supposed to Make You Turn on Paul"
 description: "After two IMAX watches, I'm still in awe of how it looks. Visually, probably the best movie I've ever seen."
 date: 2026-12-30T16:20:00-05:00
-updated: 2026-12-30T16:20:00-05:00
+updated: 2026-12-31T15:10:00-05:00
 authored_by: ai-assisted
 kind: Review
 category: Film
@@ -24,6 +24,12 @@ The way they showed space travel through the Spacing Guild was just a slideshow 
 
 {% remote_image_cc "https://img.carteakey.dev/carteakey/posts/dune-part-three/fremen-sea-imax.webp", "Stilgar in profile watching Fremen soldiers wade into dark ocean waves in a grainy full-frame IMAX still from Dune: Part Three.", "", "Stilgar and the Fremen reaching the sea, shot in full-frame IMAX. Photo: Courtesy of Warner Bros. Pictures.", 1600, 1154 %}
 
+## The sound
+
+People are somehow criticizing the music this time, and again, I don't get it. Yes, it's a lot of rehashing of the old themes, which I don't mind actually, and I think it's beautiful. And then there's that chant, which is incredible - it makes you feel stuff that you don't know about. It's Hans Zimmer, like, what can you say about that?
+
+But I'd praise the sound design even more than the score, because it's absolutely off the charts. The laser scene, the opening fight, the worm riding - all incredibly well sound designed. I feel like the sound is more of a reason to go to IMAX than the picture itself. If I had like a 30-inch monitor with the sound of an IMAX hall, it would still be more immersive than a normal hall somehow. I don't know if that makes sense.
+
 ## Easier on the second watch
 
 The second time was an equally, maybe even more enjoyable watch, because I already knew what was going on and it was easier to track. They did have a lot of exposition up front trying to set the stage for someone who might not remember or might not have watched the first two, and I felt that was needed and pretty well done. So I'm a bit surprised people found it less accessible.
@@ -38,7 +44,9 @@ Everything below gets into major plot points for *Dune: Part Three* and a couple
 
 ## The scale of not showing him
 
-When people say the movie feels smaller, I keep thinking back to how it sets up how big Muad'Dib is right at the start. We don't even see Paul until I think 30 minutes have passed - it's just legends of him until then. And it's an extraordinary display of the emperor's power, conveyed without even showing him, just his capacity to know. Everyone plotting around him is scared that even murmuring a plan out loud will result in their death. And as soon as Irulan lands, they're terrified because he might already know - and he did know.
+When people say the movie feels smaller, I keep thinking back to how it sets up how big Muad'Dib is right at the start. After the time jump, we don't even see the older Paul until I think 30 minutes have passed - it's just legends of him until then. And it's an extraordinary display of the emperor's power, conveyed without even showing him, just his capacity to know. Everyone plotting around him is scared that even murmuring a plan out loud will result in their death. And as soon as Irulan lands, they're terrified because he might already know - and he did know.
+
+The Voice, the Bene Gesserit one, has become much stronger too. Alia can kill someone with just the Voice, and it's just incredible to see that, so beautifully done technically.
 
 {% remote_image_cc "https://img.carteakey.dev/carteakey/posts/dune-part-three/imperial-palace.webp", "Wide shot of the monumental inverted-pyramid Imperial Palace surrounded by a square moat of water above Arrakeen, with a split central fissure and recessed eye motif.", "", "The inverted-pyramid Imperial Palace hovering over Arrakeen. Photo: Courtesy of Warner Bros. Pictures.", 1174, 532 %}
 
@@ -64,9 +72,15 @@ Meanwhile, the Fremen veterans who fought his war come home to rows of mass-prod
 
 The second one actually answered a question that was bugging me after watching: why did Paul walk openly into a trap knowing it was a trap, and how could he still "see" after the stone burner? In the book, he lives inside his prescient vision until Chani dies, there are two babies instead of one, and his visions stop. In the movie, when Paul is explaining things to Hayt, he clearly says he knew about both kids and kept them secret. Learning afterwards that he didn't know in the book changed how I read that scene: movie-Paul walked into the trap anyway, knowing what it would cost him and Chani - my guess is he saw no better path out, and just wanted to see Chani one last time.
 
+What I still don't know is who that voice is - the very screechy, womanly one that talks to Paul, or even Alia. It was there in the first two movies as well.
+
 ## Walking into the desert
 
-Chani dies in the book too, in childbirth, and losing her here strips away whatever is left of the emperor. Even after everything Paul has done, the film still sends him off to a good sort of ending - there's a lot of pain in it, and a beautiful way of showing that pain, just freeing the Fremen, losing everything, and walking into the desert blind, just being Fremen. If I do have a gripe with it, the ending feels abrupt - once things unravel, the story cuts off pretty fast.<!-- TODO: add second weak point -->
+Chani dies in the book too, in childbirth, and losing her here strips away whatever is left of the emperor. Even after everything Paul has done, the film still sends him off to a good sort of ending - there's a lot of pain in it, and a beautiful way of showing that pain, just freeing the Fremen, losing everything, and walking into the desert blind, just being Fremen. If I do have a gripe with it, the ending feels abrupt - once things unravel, the story cuts off pretty fast.
+
+My other gripe, and one of the bigger ones for me, is the aging. The movie jumps almost 20 years, so you're supposed to see older, more worn-down versions of Paul and Chani, and you do for the most part. They added tattoos to Paul's face, gave him a few wrinkles, made him look tired. But physically he's still the same very thin kid, which they try to hide with looser clothing - funny, but also smart - and by the end he looked like a kid with wrinkles. The allure and grandeur the movie sets him up with die down just a little when he actually starts talking, because he still has that young voice. He does look intimidating, just not intimidating enough. I think they did a better job with Chani - Zendaya definitely looked older, but again, not old enough.
+
+It's somehow thematically consistent though, because when you eat spice you age slowly, and Paul is supposed to be boyish. And Timothée is still the perfect casting. Before the jump, right after the short excerpt from the end of *Part Two*, there's a scene where Paul is just talking to his mother about not being able to find any other way, and all I could think was that this guy is literally the perfect Paul. You can sense how good of an actor he is from how he wears that worn-down face. What he did with the role is nothing short of incredible.
 
 {% remote_image_cc "https://img.carteakey.dev/carteakey/posts/dune-part-three/paul-and-chani.webp", "Timothée Chalamet as Paul holding Zendaya as Chani in a warm, grainy full-frame IMAX still from Dune: Part Three.", "", "Paul and Chani. Photo: Courtesy of Warner Bros. Pictures.", 1600, 1118 %}
 
