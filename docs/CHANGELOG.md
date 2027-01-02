@@ -5,13 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.37.0] - 2027-01-01
+## [2.37.0] - 2027-01-02
 ### Added
 - `/data/#reading` is a bookshelf. Books I have read or want to read stand on planks as spines, and a toggle turns them face out. What I am reading now faces out as one-bit prints that fill with cobalt as I go.
 - `npm run ink:covers` turns covers into those prints: every synced book that lacks one, or a single book from a file or URL.
 ### Changed
-- 33 more books on the reading shelf, added by hand.
+- 32 more books on the reading shelf, added by hand.
 - A hand-added book and the same book from Goodreads no longer show twice when the editions differ, and a want-to-read entry leaves the shelf once Goodreads says it was started. A hidden book stays off every shelf.
+### Fixed
+- `/models/nemochonk-95b-shootout/`: link back to the published NemoChonk bring-up post while the engine shootout draft is still hidden, fixing the broken local link check.
+
+## [2.36.1] - 2026-12-31
+### Changed
+- *Dune: Part Three* review (`/reviews/dune-part-three/`): a second weak point on how young Paul and Chani still look, a paragraph on Timothée Chalamet's Paul, a section on the sound and the score, and an open question about the voice he hears. The wait to see Paul now says it's the older Paul.
 
 ## [2.36.0] - 2026-12-31
 ### Changed

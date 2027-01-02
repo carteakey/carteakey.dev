@@ -202,9 +202,9 @@ collectionArchetype: ledger
         {% for book in reading.currently_reading | head(3) %}
         <div class="py-3 flex gap-3">
           {% if book.ink %}
-          <span class="media-thumb media-thumb-book media-thumb-mini shrink-0" aria-hidden="true">
+          <a href="{{ book.url or reading.profileUrl }}" class="media-thumb media-thumb-book media-thumb-mini shrink-0" aria-label="{{ book.title }} cover">
             <img src="{{ book.ink.src }}" alt="" width="{{ book.ink.width }}" height="{{ book.ink.height }}" loading="lazy" decoding="async" class="media-thumb-image media-thumb-ink">
-          </span>
+          </a>
           {% elif book.cover %}
           <a href="{{ book.url or reading.profileUrl }}" class="media-thumb media-thumb-book media-thumb-mini shrink-0" aria-label="{{ book.title }} cover">
             <img src="{{ book.cover }}" alt="" width="200" height="300" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="media-thumb-image">

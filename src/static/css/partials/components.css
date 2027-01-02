@@ -313,6 +313,7 @@
   /* Inked book covers have clear ink pixels; see .book-cover. */
   .media-thumb-ink {
     background: #141414;
+    image-rendering: pixelated;
   }
 
   .media-thumb-poster {

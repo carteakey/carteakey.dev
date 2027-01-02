@@ -52,8 +52,8 @@ export function bookSpine({ title = "", author = "" }) {
   const seed = hash(title + author);
   const name = shortTitle(title);
   const surname = (author || "").split(",")[0].trim().split(/\s+/).pop();
-  const double = textWidth(name) > 11;
-  const lines = double ? halve(name) : [name];
+  const lines = textWidth(name) > 11 ? halve(name) : [name];
+  const double = lines.length > 1;
   const ems = longest(lines);
   const reserved = Math.round(surname.length * MONO_WIDTH + 46);
   const height = Math.min(

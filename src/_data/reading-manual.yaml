@@ -13,9 +13,8 @@ currently_reading:
   - title: "The Alchemist"
     author: "Paulo Coelho"
     goodreadsId: "25076674"
-  - title: "Vegetable Gardening for Beginners: A guide to start growing your own indoor or outdoor food garden"
-    author: "Elizabeth Martens"
-    goodreadsId: "61112714"
+  - goodreadsId: "61112714"
+    hidden: true
   - goodreadsId: "219948170"
     hidden: true
 

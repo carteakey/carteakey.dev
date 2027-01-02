@@ -10,6 +10,7 @@ function titleKey({ title = "", author = "" }) {
 
 function isSameBook(a, b) {
   if (a.goodreadsId && a.goodreadsId === b.goodreadsId) return true;
+  if (!a.title || !b.title) return false;
   return titleKey(a) === titleKey(b);
 }
 
