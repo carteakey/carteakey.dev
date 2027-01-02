@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.37.0] - 2027-01-01
+### Added
+- `/data/#reading` is a bookshelf. Covers stand on planks as one-bit prints, and each one fills with cobalt as I read it. Books with progress or a note keep a row with the details.
+- `npm run ink:covers` turns covers into those prints: every synced book that lacks one, or a single book from a file or URL.
+### Changed
+- 35 more books on the reading shelf, added by hand.
+- A hand-added book and the same book from Goodreads no longer show twice when the editions differ, and a want-to-read entry leaves the shelf once Goodreads says it was started.
+
 ## [2.36.0] - 2026-12-31
 ### Changed
 - Links that stand alone ("All projects", "Full reading shelf", "How they compare") are handwritten, with a pen-drawn arrow. Links in sentences, lists and tables are unchanged.

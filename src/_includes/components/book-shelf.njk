@@ -1,0 +1,66 @@
+{# Books on /data/#reading. Inked covers are one-bit PNGs with clear ink pixels (utils/ink-book-covers.mjs),
+   so the colour comes from behind: grey for unread, accent up to the progress line, black or accent once read. #}
+{% from "components/dot-progress.njk" import dotProgress %}
+
+{% macro bookCover(book, finished=false) %}
+<span class="book-cover{% if finished %}{% if book.rating == 5 %} book-cover-loved{% else %} book-cover-finished{% endif %}{% endif %}" aria-hidden="true">
+  {% if book.ink %}
+  {% if book.progress and not finished %}
+  <svg class="book-cover-read" viewBox="0 0 1 100" preserveAspectRatio="none"><rect y="{{ 100 - book.progress }}" width="1" height="{{ book.progress }}" fill="currentColor"></rect></svg>
+  {% endif %}
+  <img src="{{ book.ink.src }}" alt="" width="{{ book.ink.width }}" height="{{ book.ink.height }}" loading="lazy" decoding="async" class="book-cover-ink">
+  {% elif book.cover %}
+  <img src="{{ book.cover }}" alt="" width="104" height="156" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="book-cover-plain">
+  {% else %}
+  <span class="book-cover-blank">{{ book.shortTitle }}</span>
+  {% endif %}
+</span>
+{% endmacro %}
+
+{% macro bookStars(rating) %}
+<span class="book-stars" role="img" aria-label="{{ rating }} out of 5 stars">{% for star in [1, 2, 3, 4, 5] %}{% if star <= rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+{% endmacro %}
+
+{% macro bookRow(book, finished=false) %}
+<article class="book-row">
+  {{ bookCover(book, finished) }}
+  <div class="min-w-0">
+    {% if book.url %}<a href="{{ book.url }}" class="editorial-title-link">{{ book.title }}</a>{% else %}<span class="editorial-title">{{ book.title }}</span>{% endif %}
+    <p class="editorial-support-compact mt-0.5 mb-0">{{ book.author }}</p>
+    {% if book.progress !== undefined and not finished %}
+    {{ dotProgress(book.progress, book.title ~ " progress") }}
+    {% endif %}
+    <p class="meta-line mt-1.5">
+      {% if book.progress !== undefined and not finished %}<span>{{ book.progress }}%</span>{% endif %}
+      {% if book.started and not finished %}<time datetime="{{ book.started | htmlDateString }}">Started {{ book.started | readableDate }}</time>{% endif %}
+      {% if book.finished %}<time datetime="{{ book.finished | htmlDateString }}">{{ book.finished | readableDate }}</time>{% endif %}
+      {% if book.rating %}{{ bookStars(book.rating) }}{% endif %}
+    </p>
+    {% if book.notes %}<p class="editorial-support-compact mt-1.5 mb-0">{{ book.notes }}</p>{% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{% macro bookSection(heading, books, finished=false) %}
+{% if books and books.length > 0 %}
+<section class="not-prose mb-8">
+  <h3 class="editorial-kicker mb-3">{{ heading }} <span class="meta-text">{{ books.length }}</span></h3>
+  {% for book in books %}{% if book.detailed %}{{ bookRow(book, finished) }}{% endif %}{% endfor %}
+  {% set standing = books | rejectattr("detailed") | list %}
+  {% if standing.length > 0 %}
+  <ul class="book-shelf">
+    {% for book in standing %}
+    <li class="book-shelf-item">
+      {{ bookCover(book, finished) }}
+      <div class="book-shelf-label">
+        {% if book.url %}<a href="{{ book.url }}" class="book-shelf-title">{{ book.shortTitle }}</a>{% else %}<span class="book-shelf-title">{{ book.shortTitle }}</span>{% endif %}
+        <span class="book-shelf-author">{{ book.author }}</span>
+        {% if book.rating %}{{ bookStars(book.rating) }}{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endmacro %}

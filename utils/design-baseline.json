@@ -10,9 +10,6 @@
     "src/_includes/components/data/listening.njk": {
       "utility-text-stack": 1
     },
-    "src/_includes/components/data/reading.njk": {
-      "inline-style": 1
-    },
     "src/_includes/components/data/watching.njk": {
       "inline-style": 1
     },

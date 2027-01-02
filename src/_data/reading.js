@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { load } from "js-yaml";
+import { bookSlug, findInk, shortTitle } from "../_utils/bookInk.js";
 import { fetchWithFallback } from "../_utils/fetchWithFallback.js";
 
 const GOODREADS_USER_ID = "202119302";
@@ -134,31 +135,35 @@ async function fetchShelf(shelf) {
   });
 }
 
-function bookKey(book) {
-  if (book.goodreadsId) return `goodreads:${book.goodreadsId}`;
-  return `${book.title || ""}:${book.author || ""}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
+// Editions have different Goodreads ids, so the title and the first author's
+// surname count as the same book too.
+function titleKey({ title = "", author = "" }) {
+  const surname = author.split(",")[0].trim().split(/\s+/).pop().toLowerCase();
+  return `${bookSlug(title)}:${surname}`;
 }
 
-function mergeBooks(goodreadsBooks = [], manualBooks = []) {
-  const books = new Map(goodreadsBooks.map((book) => [bookKey(book), book]));
+function isSameBook(a, b) {
+  if (a.goodreadsId && a.goodreadsId === b.goodreadsId) return true;
+  return titleKey(a) === titleKey(b);
+}
 
-  for (const manualBook of manualBooks) {
-    const key = bookKey(manualBook);
+export function mergeBooks(goodreadsBooks = [], manualBooks = []) {
+  const books = [...(goodreadsBooks || [])];
+
+  for (const manualBook of manualBooks || []) {
+    const index = books.findIndex((book) => isSameBook(book, manualBook));
     if (manualBook.hidden) {
-      books.delete(key);
-      continue;
+      if (index >= 0) books.splice(index, 1);
+    } else if (index >= 0) {
+      const source =
+        books[index].source === "manual" ? "manual" : "goodreads+manual";
+      books[index] = { ...books[index], ...manualBook, source };
+    } else {
+      books.push({ ...manualBook, source: "manual" });
     }
-    const syncedBook = books.get(key) || {};
-    books.set(key, {
-      ...syncedBook,
-      ...manualBook,
-      source: syncedBook.source ? "goodreads+manual" : "manual",
-    });
   }
 
-  return [...books.values()];
+  return books;
 }
 
 function isInProgress(book) {
@@ -166,6 +171,39 @@ function isInProgress(book) {
   const hasStarted =
     book.started !== undefined && book.started !== null && book.started !== "";
   return hasProgress || hasStarted;
+}
+
+// Books with something to say (progress or a note) get a row with their details.
+// The rest stand on the shelf.
+function dress(book, inProgress) {
+  return {
+    ...book,
+    ...(book.url || !book.goodreadsId
+      ? {}
+      : { url: `https://www.goodreads.com/book/show/${book.goodreadsId}` }),
+    shortTitle: shortTitle(book.title),
+    ink: findInk(book.title),
+    detailed: inProgress || Boolean(book.notes),
+  };
+}
+
+export function arrangeShelves({ currently_reading, read, want_to_read }) {
+  const open = currently_reading.map((book) => dress(book, isInProgress(book)));
+  const in_progress = open.filter(isInProgress);
+  const started = [...currently_reading, ...read];
+
+  return {
+    currently_reading: [
+      ...in_progress,
+      ...open.filter((book) => !isInProgress(book)),
+    ],
+    in_progress,
+    read: read.map((book) => dress(book, false)),
+    // A manual want-to-read entry bows out once Goodreads says it was started.
+    want_to_read: want_to_read
+      .filter((book) => !started.some((other) => isSameBook(book, other)))
+      .map((book) => dress(book, false)),
+  };
 }
 
 export default async function () {
@@ -180,13 +218,15 @@ export default async function () {
     }),
   );
 
-  const shelvesData = Object.fromEntries(
-    shelfEntries.map(([key, books]) => [key, mergeBooks(books, manual[key])]),
-  );
-
   return {
     profileUrl: GOODREADS_PROFILE_URL,
-    ...shelvesData,
-    in_progress: (shelvesData.currently_reading || []).filter(isInProgress),
+    ...arrangeShelves(
+      Object.fromEntries(
+        shelfEntries.map(([key, books]) => [
+          key,
+          mergeBooks(books, manual[key]),
+        ]),
+      ),
+    ),
   };
 }
