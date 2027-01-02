@@ -8,7 +8,8 @@ import {
   inkPixels,
   shortTitle,
 } from "../src/_utils/bookInk.js";
-import { arrangeShelves, mergeBooks } from "../src/_data/reading.js";
+import * as readingData from "../src/_data/reading.js";
+import { arrangeShelves, mergeBooks } from "../src/_utils/readingShelves.js";
 import { inkCover } from "../utils/ink-book-covers.mjs";
 
 describe("book titles", () => {
@@ -57,6 +58,10 @@ describe("inked covers", () => {
 });
 
 describe("reading shelves", () => {
+  it("exports only a default function, so Eleventy calls it", () => {
+    assert.deepEqual(Object.keys(readingData), ["default"]);
+  });
+
   it("matches a manual book to a different Goodreads edition", () => {
     const books = mergeBooks(
       [
