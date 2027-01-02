@@ -996,22 +996,68 @@ figure.model-print {
   font-weight: 700;
   line-height: 1.2;
 }
-.book-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
-}
-/* Each row of the grid is a plank: covers stand on it, labels hang below. */
 .book-shelf {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  position: relative;
+  isolation: isolate;
   margin: 0;
-  padding: 0;
+  padding: 10px 10px 0;
   overflow-x: clip;
   list-style: none;
 }
-.book-shelf-item {
+/* Every book brings its own piece of plank, far wider than itself. Clipped to
+   the shelf they join into one board per row, however the row wraps. */
+.book-stand::after,
+.book-label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -100vw;
+  width: 300vw;
+  height: 14px;
+  border-top: 3px solid currentColor;
+  border-bottom: 1px solid rgb(168 160 145);
+  background: rgb(226 220 207);
+}
+.dark .book-stand::after,
+.dark .book-label::before {
+  border-bottom-color: rgb(82 82 91);
+  background: rgb(44 44 47);
+}
+.book-shelf-spines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px 3px;
+}
+.book-stand { position: relative; padding-bottom: 14px; }
+.book-stand::after { bottom: 0; }
+.book-spine {
+  display: block;
+  color: #141414;
+  outline: 1px solid #141414;
+  outline-offset: -1px;
+  background: #fffefa;
+  transition: translate 0.18s ease-out;
+}
+.book-spine-1 { background: #f0ece1; }
+.book-spine-2 { background: #e0dacb; }
+.book-spine.book-spine-finished { background: #141414; color: #f4f3ee; outline-color: rgb(82 82 91); }
+.book-spine.book-spine-loved { background: #2323e6; color: #fff; }
+.dark .book-spine { filter: brightness(0.9); }
+a.book-spine:hover { translate: 0 -6px; }
+/* The last book leans on its neighbour. */
+.book-stand:last-child:not(:first-child) { margin-left: 25px; }
+.book-stand:last-child:not(:first-child) .book-spine { transform: rotate(-7deg); transform-origin: bottom left; }
+.book-spine-art { display: block; }
+.book-spine-title { font-family: var(--font-monument); font-weight: 600; }
+.book-spine-author { font-family: var(--font-mono); }
+.book-shelf-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  column-gap: 8px;
+  padding-inline: 0;
+}
+.book-face {
   position: relative;
   display: grid;
   grid-template-rows: subgrid;
@@ -1019,25 +1065,16 @@ figure.model-print {
   row-gap: 0;
   min-width: 0;
 }
-.book-shelf-item > .book-cover { align-self: end; justify-self: start; }
-.book-shelf-label {
+.book-face > .book-cover { align-self: end; justify-self: start; }
+.book-label {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  margin-bottom: 1.75rem;
-  padding: 0.55rem 0.75rem 0 0;
-  border-top: 3px solid currentColor;
+  margin-bottom: 1.5rem;
+  padding: 22px 0.6rem 0 0;
 }
-/* The last plank runs to the edge of the page, even when it is half full. */
-.book-shelf-item:last-child .book-shelf-label::before {
-  content: "";
-  position: absolute;
-  left: 100%;
-  width: 100vw;
-  margin-top: calc(-0.55rem - 3px);
-  border-top: 3px solid currentColor;
-}
-.book-shelf-title {
+.book-label::before { margin-top: -22px; }
+.book-label-title {
   overflow-wrap: anywhere;
   color: inherit;
   font-family: var(--font-display);
@@ -1045,12 +1082,15 @@ figure.model-print {
   font-weight: 600;
   line-height: 1.25;
 }
-a.book-shelf-title::before { content: ""; position: absolute; inset: 0; }
-a.book-shelf-title:hover { color: var(--accent-color); }
-.book-shelf-author {
+a.book-label-title::before { content: ""; position: absolute; inset: 0; }
+a.book-label-title:hover { color: var(--accent-color); }
+.book-label-author {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1.35;
   opacity: 0.75;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-spine { transition: none; }
 }
 .book-stars { color: var(--accent-color); font-size: 0.875rem; }

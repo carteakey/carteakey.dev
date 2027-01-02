@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.37.0] - 2027-01-01
 ### Added
-- `/data/#reading` is a bookshelf. Covers stand on planks as one-bit prints, and each one fills with cobalt as I read it. Books with progress or a note keep a row with the details.
+- `/data/#reading` is a bookshelf. Books I have read or want to read stand on planks as spines, and a toggle turns them face out. What I am reading now faces out as one-bit prints that fill with cobalt as I go.
 - `npm run ink:covers` turns covers into those prints: every synced book that lacks one, or a single book from a file or URL.
 ### Changed
 - 33 more books on the reading shelf, added by hand.

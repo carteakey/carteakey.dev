@@ -272,7 +272,7 @@ Rows are the safe default, not a universal mandate. Choose the shape that best e
 
 - **Index** — writing, snippets, changelogs, and other title-led archives. Default to a compact chronological list.
 - **Wall** — projects, mixed feed items, quotes, and other objects whose varied size is meaningful. Default to a dense masonry grid.
-- **Shelf** — books, films, games, and other cover-led collections. Use a regular visual grid when equal-sized media matters more than text rhythm.
+- **Shelf** — books, films, games, and other cover-led collections. Use a regular visual grid when equal-sized media matters more than text rhythm. Books may also stand as spines on a plank, with the covers behind the view toggle (`/data/#reading`, `components/book-shelf.njk`).
 - **Ledger** — stats, repositories, status, and comparable records. Use aligned rows or a table.
 
 Do not force every collection into the same layout. Cohesion comes from the shared header, type roles, surfaces, metadata, spacing, and controls. Character comes from choosing the right archetype.

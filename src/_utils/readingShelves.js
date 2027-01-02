@@ -1,4 +1,5 @@
 import { bookSlug, findInk, shortTitle } from "./bookInk.js";
+import { bookSpine } from "./bookSpine.js";
 
 // Editions have different Goodreads ids, so the title and the first author's
 // surname count as the same book too.
@@ -38,9 +39,7 @@ function isInProgress(book) {
   return hasProgress || hasStarted;
 }
 
-// Books with something to say (progress or a note) get a row with their details.
-// The rest stand on the shelf.
-function dress(book, inProgress) {
+function dress(book) {
   return {
     ...book,
     ...(book.url || !book.goodreadsId
@@ -48,12 +47,12 @@ function dress(book, inProgress) {
       : { url: `https://www.goodreads.com/book/show/${book.goodreadsId}` }),
     shortTitle: shortTitle(book.title),
     ink: findInk(book.title),
-    detailed: inProgress || Boolean(book.notes),
+    spine: bookSpine(book),
   };
 }
 
 export function arrangeShelves({ currently_reading, read, want_to_read }) {
-  const open = currently_reading.map((book) => dress(book, isInProgress(book)));
+  const open = currently_reading.map(dress);
   const in_progress = open.filter(isInProgress);
   const started = [...currently_reading, ...read];
 
@@ -63,10 +62,10 @@ export function arrangeShelves({ currently_reading, read, want_to_read }) {
       ...open.filter((book) => !isInProgress(book)),
     ],
     in_progress,
-    read: read.map((book) => dress(book, false)),
+    read: read.map(dress),
     // A manual want-to-read entry bows out once Goodreads says it was started.
     want_to_read: want_to_read
       .filter((book) => !started.some((other) => isSameBook(book, other)))
-      .map((book) => dress(book, false)),
+      .map(dress),
   };
 }

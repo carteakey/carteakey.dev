@@ -9,6 +9,7 @@ import {
   shortTitle,
 } from "../src/_utils/bookInk.js";
 import * as readingData from "../src/_data/reading.js";
+import { bookSpine, textWidth } from "../src/_utils/bookSpine.js";
 import { arrangeShelves, mergeBooks } from "../src/_utils/readingShelves.js";
 import { inkCover } from "../utils/ink-book-covers.mjs";
 
@@ -54,6 +55,41 @@ describe("inked covers", () => {
     assert.equal(png.readUInt32BE(16), INK_WIDTH);
     assert.equal(png.readUInt32BE(20), 156);
     assert.ok(png.length < 2000);
+  });
+});
+
+describe("book spines", () => {
+  const books = [
+    { title: "Nexus", author: "Yuval Noah Harari" },
+    { title: "A Game of Thrones", author: "George R.R. Martin" },
+    {
+      title: "The Visual Display of Quantitative Information",
+      author: "Edward R. Tufte",
+    },
+  ];
+
+  it("keeps the title clear of the author on every spine", () => {
+    for (const book of books) {
+      const spine = bookSpine(book);
+      const room = spine.height - 21 - 16 - spine.surname.length * 6.1;
+      for (const line of spine.lines) {
+        assert.ok(textWidth(line.text) * spine.size <= room, line.text);
+      }
+    }
+  });
+
+  it("splits long titles over two lines and is stable between builds", () => {
+    assert.equal(bookSpine(books[0]).lines.length, 1);
+    assert.deepEqual(
+      bookSpine(books[2]).lines.map((line) => line.text),
+      ["The Visual Display of", "Quantitative Information"],
+    );
+    assert.deepEqual(bookSpine(books[1]), bookSpine(books[1]));
+  });
+
+  it("copes with a book that has no author", () => {
+    assert.equal(bookSpine({ title: "Beowulf" }).surname, "");
+    assert.ok(bookSpine({ title: "Beowulf", author: null }).size > 9);
   });
 });
 
@@ -116,11 +152,8 @@ describe("reading shelves", () => {
       ],
     });
     assert.deepEqual(
-      shelves.currently_reading.map((book) => [book.title, book.detailed]),
-      [
-        ["Dune", true],
-        ["Meditations", false],
-      ],
+      shelves.currently_reading.map((book) => book.title),
+      ["Dune", "Meditations"],
     );
     assert.equal(
       shelves.in_progress[0].url,

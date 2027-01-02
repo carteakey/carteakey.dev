@@ -5,6 +5,6 @@
 {% set pageDescription = 'Books I\'m reading, have read, and want to read. Each cover fills with ink as I get through it. Synced from <a href="' ~ reading.profileUrl ~ '" class="accent-link">Goodreads</a>, with a few manual additions.' %}
 {% include "components/data-panel-header.njk" %}
 
-{{ bookSection("Currently Reading", reading.currently_reading) }}
-{{ bookSection("Read", reading.read, true) }}
-{{ bookSection("Want to Read", reading.want_to_read) }}
+{{ bookSection("Currently Reading", reading.currently_reading, "reading-now", false, true) }}
+{{ bookSection("Read", reading.read, "reading-read", true) }}
+{{ bookSection("Want to Read", reading.want_to_read, "reading-want") }}

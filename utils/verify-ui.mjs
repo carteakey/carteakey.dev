@@ -603,11 +603,11 @@ async function main() {
   );
   const data = await readOutput("data/index.html");
   check(
-    data.includes('class="book-row"') &&
-      data.includes('class="book-shelf"') &&
+    data.includes('class="book-spine-title"') &&
+      data.includes("collectionView('reading-want-view', 'spines'") &&
       data.includes('class="book-cover-read"') &&
       data.includes('src="/img/books/dune.png"'),
-    "The reading shelf renders its books, inked covers and progress",
+    "The reading shelf renders spines, inked covers and progress",
   );
   check(
     projects.includes("projects-collection-grid") &&

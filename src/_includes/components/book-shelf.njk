@@ -1,6 +1,12 @@
-{# Books on /data/#reading. Inked covers are one-bit PNGs with clear ink pixels (utils/ink-book-covers.mjs),
-   so the colour comes from behind: grey for unread, accent up to the progress line, black or accent once read. #}
+{# The bookshelf on /data/#reading. Books stand on a plank as spines (the default for long shelves) or face out.
+   Inked covers are one-bit PNGs with clear ink pixels (utils/ink-book-covers.mjs), so the colour comes from behind:
+   grey for unread, accent up to the progress line, black or accent once read. Spine sizes: _utils/bookSpine.js. #}
 {% from "components/dot-progress.njk" import dotProgress %}
+{% from "components/view-toggle.njk" import viewToggle %}
+
+{% macro bookStars(rating) %}
+<span class="book-stars" role="img" aria-label="{{ rating }} out of 5 stars">{% for star in [1, 2, 3, 4, 5] %}{% if star <= rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+{% endmacro %}
 
 {% macro bookCover(book, finished=false) %}
 <span class="book-cover{% if finished %}{% if book.rating == 5 %} book-cover-loved{% else %} book-cover-finished{% endif %}{% endif %}" aria-hidden="true">
@@ -17,50 +23,76 @@
 </span>
 {% endmacro %}
 
-{% macro bookStars(rating) %}
-<span class="book-stars" role="img" aria-label="{{ rating }} out of 5 stars">{% for star in [1, 2, 3, 4, 5] %}{% if star <= rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+{% macro spineArt(spine) %}
+{% set w = spine.width %}{% set h = spine.height %}{% set mid = spine.width / 2 %}
+<svg class="book-spine-art" width="{{ w }}" height="{{ h }}" viewBox="0 0 {{ w }} {{ h }}" aria-hidden="true">
+  {% if spine.ornament == "rules" %}<path d="M0 8H{{ w }}M0 11H{{ w }}M0 {{ h - 11 }}H{{ w }}M0 {{ h - 8 }}H{{ w }}" stroke="currentColor"></path>
+  {% elif spine.ornament == "band" %}<path d="M0 6H{{ w }}V14H0z" fill="currentColor"></path>
+  {% elif spine.ornament == "lines" %}<path d="M0 12H{{ w }}M0 {{ h - 12 }}H{{ w }}" stroke="currentColor"></path>
+  {% else %}{% for x in range(6, w - 4, 6) %}<circle cx="{{ x }}" cy="8" r="1.7" fill="currentColor"></circle>{% endfor %}{% endif %}
+  {% for line in spine.lines %}<text class="book-spine-title" transform="translate({{ line.x }} 21) rotate(90)" dy="0.33em" font-size="{{ spine.size }}" fill="currentColor">{{ line.text }}</text>{% endfor %}
+  <text class="book-spine-author" transform="translate({{ mid }} {{ h - 16 }}) rotate(90)" dy="0.33em" text-anchor="end" font-size="10" fill="currentColor">{{ spine.surname }}</text>
+</svg>
 {% endmacro %}
 
-{% macro bookRow(book, finished=false) %}
-<article class="book-row">
-  {{ bookCover(book, finished) }}
-  <div class="min-w-0">
-    {% if book.url %}<a href="{{ book.url }}" class="editorial-title-link">{{ book.title }}</a>{% else %}<span class="editorial-title">{{ book.title }}</span>{% endif %}
-    <p class="editorial-support-compact mt-0.5 mb-0">{{ book.author }}</p>
-    {% if book.progress !== undefined and not finished %}
-    {{ dotProgress(book.progress, book.title ~ " progress") }}
-    {% endif %}
-    <p class="meta-line mt-1.5">
-      {% if book.progress !== undefined and not finished %}<span>{{ book.progress }}%</span>{% endif %}
-      {% if book.started and not finished %}<time datetime="{{ book.started | htmlDateString }}">Started {{ book.started | readableDate }}</time>{% endif %}
-      {% if book.finished %}<time datetime="{{ book.finished | htmlDateString }}">{{ book.finished | readableDate }}</time>{% endif %}
+{% macro bookSpines(books, finished=false) %}
+<ul class="book-shelf book-shelf-spines">
+  {% for book in books %}
+  <li class="book-stand">
+    {% if book.url %}<a href="{{ book.url }}"{% else %}<span{% endif %} title="{{ book.shortTitle }}, {{ book.author }}" class="book-spine book-spine-{{ book.spine.paper }}{% if finished %}{% if book.rating == 5 %} book-spine-loved{% else %} book-spine-finished{% endif %}{% endif %}">
+      {{ spineArt(book.spine) }}
+      <span class="sr-only">{{ book.title }} by {{ book.author }}{% if book.rating %}, {{ book.rating }} out of 5 stars{% endif %}</span>
+    {% if book.url %}</a>{% else %}</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro bookFaces(books, finished=false) %}
+<ul class="book-shelf book-shelf-faces">
+  {% for book in books %}
+  <li class="book-face">
+    {{ bookCover(book, finished) }}
+    <div class="book-label">
+      {% if book.url %}<a href="{{ book.url }}" class="book-label-title">{{ book.shortTitle }}</a>{% else %}<span class="book-label-title">{{ book.shortTitle }}</span>{% endif %}
+      <span class="book-label-author">{{ book.author }}</span>
+      {% if book.progress !== undefined and not finished %}
+      {{ dotProgress(book.progress, book.title ~ " progress", "", 10) }}
+      <span class="book-label-author">{{ book.progress }}%</span>
+      {% endif %}
       {% if book.rating %}{{ bookStars(book.rating) }}{% endif %}
-    </p>
-    {% if book.notes %}<p class="editorial-support-compact mt-1.5 mb-0">{{ book.notes }}</p>{% endif %}
-  </div>
-</article>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
 {% endmacro %}
 
-{% macro bookSection(heading, books, finished=false) %}
+{% macro bookNotes(books) %}
+{% for book in books %}{% if book.notes %}
+<p class="editorial-support-compact mt-3 mb-0"><strong>{{ book.shortTitle }}</strong>{% if book.started %}, started <time datetime="{{ book.started | htmlDateString }}">{{ book.started | readableDate }}</time>{% endif %}. {{ book.notes }}</p>
+{% endif %}{% endfor %}
+{% endmacro %}
+
+{# Short shelves stand face out. Long ones open as spines, with the covers a tap away. #}
+{% macro bookSection(heading, books, key, finished=false, faceOut=false) %}
 {% if books and books.length > 0 %}
-<section class="not-prose mb-8">
-  <h3 class="editorial-kicker mb-3">{{ heading }} <span class="meta-text">{{ books.length }}</span></h3>
-  {% for book in books %}{% if book.detailed %}{{ bookRow(book, finished) }}{% endif %}{% endfor %}
-  {% set standing = books | rejectattr("detailed") | list %}
-  {% if standing.length > 0 %}
-  <ul class="book-shelf">
-    {% for book in standing %}
-    <li class="book-shelf-item">
-      {{ bookCover(book, finished) }}
-      <div class="book-shelf-label">
-        {% if book.url %}<a href="{{ book.url }}" class="book-shelf-title">{{ book.shortTitle }}</a>{% else %}<span class="book-shelf-title">{{ book.shortTitle }}</span>{% endif %}
-        <span class="book-shelf-author">{{ book.author }}</span>
-        {% if book.rating %}{{ bookStars(book.rating) }}{% endif %}
-      </div>
-    </li>
-    {% endfor %}
-  </ul>
+<section class="not-prose mb-8"{% if not faceOut %} x-data="collectionView('{{ key }}-view', 'spines', ['spines', 'covers'])"{% endif %}>
+  <div class="flex items-end justify-between gap-4 mb-3">
+    <h3 class="editorial-kicker">{{ heading }} <span class="meta-text">{{ books.length }}</span></h3>
+    {% if not faceOut %}
+    {{ viewToggle([
+      { value: "spines", label: "Show spines", icon: "book" },
+      { value: "covers", label: "Show covers", icon: "image" }
+    ]) }}
+    {% endif %}
+  </div>
+  {% if faceOut %}
+  {{ bookFaces(books, finished) }}
+  {% else %}
+  <div x-show="view === 'spines'">{{ bookSpines(books, finished) }}</div>
+  <div x-show="view === 'covers'" x-cloak>{{ bookFaces(books, finished) }}</div>
   {% endif %}
+  {{ bookNotes(books) }}
 </section>
 {% endif %}
 {% endmacro %}
