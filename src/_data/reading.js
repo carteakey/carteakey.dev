@@ -139,6 +139,10 @@ async function fetchShelf(shelf) {
 // data, and Eleventy never calls its default function.
 export default async function () {
   const manual = load(await readFile(MANUAL_DATA_PATH, "utf8")) || {};
+  // A hidden book stays off the site whichever shelf Goodreads moves it to.
+  const hidden = Object.values(manual)
+    .flat()
+    .filter((book) => book?.hidden);
   const shelfEntries = await Promise.all(
     Object.entries(shelves).map(async ([key, shelf]) => {
       let books = await fetchShelf(shelf);
@@ -155,7 +159,7 @@ export default async function () {
       Object.fromEntries(
         shelfEntries.map(([key, books]) => [
           key,
-          mergeBooks(books, manual[key]),
+          mergeBooks(books, [...(manual[key] || []), ...hidden]),
         ]),
       ),
     ),

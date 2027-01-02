@@ -1,6 +1,6 @@
 # Manual books are merged with Goodreads. To add notes or Kindle progress to a
 # Goodreads book, copy its goodreadsId here; manual values override synced ones.
-# Set hidden: true to omit a synced book from the site.
+# Set hidden: true to omit a synced book from every shelf on the site.
 currently_reading:
   - title: "Dune"
     author: "Frank Herbert"
@@ -16,9 +16,8 @@ currently_reading:
   - title: "Vegetable Gardening for Beginners: A guide to start growing your own indoor or outdoor food garden"
     author: "Elizabeth Martens"
     goodreadsId: "61112714"
-  - title: "The Anti-Inflammatory Diet & Action Plans: 4-Week Meal Plans to Heal the Immune System and Restore Overall Health"
-    author: "Dorothy Calimeris"
-    goodreadsId: "219948170"
+  - goodreadsId: "219948170"
+    hidden: true
 
 read:
   - title: "Invincible #1"
@@ -93,9 +92,6 @@ want_to_read:
   - title: "Bhagavad Gita"
     author: "Vyasa"
     goodreadsId: "99944"
-  - title: "Salt, Fat, Acid, Heat"
-    author: "Samin Nosrat"
-    goodreadsId: "30753841"
   - title: "Systems Performance"
     author: "Brendan Gregg"
     goodreadsId: "18058001"

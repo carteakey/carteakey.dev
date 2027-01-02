@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/data/#reading` is a bookshelf. Covers stand on planks as one-bit prints, and each one fills with cobalt as I read it. Books with progress or a note keep a row with the details.
 - `npm run ink:covers` turns covers into those prints: every synced book that lacks one, or a single book from a file or URL.
 ### Changed
-- 35 more books on the reading shelf, added by hand.
-- A hand-added book and the same book from Goodreads no longer show twice when the editions differ, and a want-to-read entry leaves the shelf once Goodreads says it was started.
+- 33 more books on the reading shelf, added by hand.
+- A hand-added book and the same book from Goodreads no longer show twice when the editions differ, and a want-to-read entry leaves the shelf once Goodreads says it was started. A hidden book stays off every shelf.
 
 ## [2.36.0] - 2026-12-31
 ### Changed
