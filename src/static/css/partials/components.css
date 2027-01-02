@@ -310,6 +310,12 @@
     object-fit: cover;
   }
 
+  /* Inked book covers have clear ink pixels; see .book-cover. */
+  .media-thumb-ink {
+    background: #141414;
+    image-rendering: pixelated;
+  }
+
   .media-thumb-poster {
     width: 3.1rem;
     aspect-ratio: 2 / 3;

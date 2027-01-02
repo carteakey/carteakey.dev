@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { load } from "js-yaml";
 import { fetchWithFallback } from "../_utils/fetchWithFallback.js";
+import { arrangeShelves, mergeBooks } from "../_utils/readingShelves.js";
 
 const GOODREADS_USER_ID = "202119302";
 const GOODREADS_PROFILE_URL = "https://www.goodreads.com/carteakey";
@@ -134,42 +135,14 @@ async function fetchShelf(shelf) {
   });
 }
 
-function bookKey(book) {
-  if (book.goodreadsId) return `goodreads:${book.goodreadsId}`;
-  return `${book.title || ""}:${book.author || ""}`
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
-}
-
-function mergeBooks(goodreadsBooks = [], manualBooks = []) {
-  const books = new Map(goodreadsBooks.map((book) => [bookKey(book), book]));
-
-  for (const manualBook of manualBooks) {
-    const key = bookKey(manualBook);
-    if (manualBook.hidden) {
-      books.delete(key);
-      continue;
-    }
-    const syncedBook = books.get(key) || {};
-    books.set(key, {
-      ...syncedBook,
-      ...manualBook,
-      source: syncedBook.source ? "goodreads+manual" : "manual",
-    });
-  }
-
-  return [...books.values()];
-}
-
-function isInProgress(book) {
-  const hasProgress = book.progress !== undefined && book.progress !== null;
-  const hasStarted =
-    book.started !== undefined && book.started !== null && book.started !== "";
-  return hasProgress || hasStarted;
-}
-
+// Helpers live outside _data: a data file with named exports is read as plain
+// data, and Eleventy never calls its default function.
 export default async function () {
   const manual = load(await readFile(MANUAL_DATA_PATH, "utf8")) || {};
+  // A hidden book stays off the site whichever shelf Goodreads moves it to.
+  const hidden = Object.values(manual)
+    .flat()
+    .filter((book) => book?.hidden);
   const shelfEntries = await Promise.all(
     Object.entries(shelves).map(async ([key, shelf]) => {
       let books = await fetchShelf(shelf);
@@ -180,13 +153,15 @@ export default async function () {
     }),
   );
 
-  const shelvesData = Object.fromEntries(
-    shelfEntries.map(([key, books]) => [key, mergeBooks(books, manual[key])]),
-  );
-
   return {
     profileUrl: GOODREADS_PROFILE_URL,
-    ...shelvesData,
-    in_progress: (shelvesData.currently_reading || []).filter(isInProgress),
+    ...arrangeShelves(
+      Object.fromEntries(
+        shelfEntries.map(([key, books]) => [
+          key,
+          mergeBooks(books, [...(manual[key] || []), ...hidden]),
+        ]),
+      ),
+    ),
   };
 }

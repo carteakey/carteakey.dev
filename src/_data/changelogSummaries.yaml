@@ -2,6 +2,10 @@
 # plain voice: what the month was about, not every entry. Months without a
 # summary show only the generated counts. src/_data/changelog.js reads this.
 
+2027-01: >-
+  The year opened with a bookshelf: the reading list on /data/ now stands on planks, spines
+  out, with dithered covers that fill with ink as I read.
+
 2026-12: >-
   Kicking off December with a plotted diagram review of You Can See Everything. Images moved
   off the repo to img.carteakey.dev, wallpapers got their own shelf at /walls/, Qwen4 became

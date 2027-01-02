@@ -5,9 +5,18 @@ permalink: /models/nemochonk-95b-shootout/
 eleventyExcludeFromCollections: true
 sitemap: false
 ---
+{% set shootoutPostUrl = "/blog/local-inference/nemochonk-95b-engine-shootout/" %}
+{% set hasShootoutPost = false %}
+{% for item in collections.posts %}
+  {% if item.url == shootoutPostUrl %}{% set hasShootoutPost = true %}{% endif %}
+{% endfor %}
 <main class="py-6 px-2">
   {% shootoutCard "standalone" %}
   <p class="text-center text-sm mt-4 font-mono">
-    <a href="/blog/local-inference/nemochonk-95b-engine-shootout/">← Back to the post</a>
+    {% if hasShootoutPost or showHiddenContent %}
+    <a href="{{ shootoutPostUrl }}">← Back to the post</a>
+    {% else %}
+    <a href="/blog/local-inference/nemochonk-95b-on-an-rtx-4070/">← NemoChonk 95B bring-up post</a>
+    {% endif %}
   </p>
 </main>
