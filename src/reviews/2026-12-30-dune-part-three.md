@@ -46,7 +46,7 @@ Everything below gets into major plot points for *Dune: Part Three* and a couple
 
 When people say the movie feels smaller, I keep thinking back to how it sets up how big Muad'Dib is right at the start. After the time jump, we don't even see the older Paul until I think 30 minutes have passed - it's just legends of him until then. And it's an extraordinary display of the emperor's power, conveyed without even showing him, just his capacity to know. Everyone plotting around him is scared that even murmuring a plan out loud will result in their death. And as soon as Irulan lands, they're terrified because he might already know - and he did know.
 
-The Voice, the Bene Gesserit one, has become much stronger too. Alia can kill someone with just a voice, and it's just incredible to see that, so beautifully done technically.
+The Voice, the Bene Gesserit one, has become much stronger too. Alia can kill someone with just the Voice, and it's just incredible to see that, so beautifully done technically.
 
 {% remote_image_cc "https://img.carteakey.dev/carteakey/posts/dune-part-three/imperial-palace.webp", "Wide shot of the monumental inverted-pyramid Imperial Palace surrounded by a square moat of water above Arrakeen, with a split central fissure and recessed eye motif.", "", "The inverted-pyramid Imperial Palace hovering over Arrakeen. Photo: Courtesy of Warner Bros. Pictures.", 1174, 532 %}
 
